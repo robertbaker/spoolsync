@@ -15,11 +15,11 @@ export const SOCIAL_LINKS: Record<string, string> = {};
  */
 export const NAV_LINKS = [
   {
-    href: "/load",
+    href: "/app/",
     label: "Inventory",
     text: "Inventory",
     icon: "material-symbols:inventory-2-outline",
-    matchPaths: ["/load", "/sync", "/inventory"],
+    matchPaths: ["/app", "/load", "/sync", "/inventory"],
   },
   { href: "/", label: "Home", text: "Home", icon: "material-symbols:home-outline-rounded" },
   {
@@ -33,8 +33,8 @@ export const NAV_LINKS = [
 
 /** The three steps of the inventory workflow and the page each lives on. */
 export const WORKFLOW_STEPS = [
-  { id: "load", label: "Load", href: "/load", hint: "Add exports or connect" },
-  { id: "review", label: "Review", href: "/sync", hint: "Match and resolve" },
-  { id: "apply", label: "Apply", href: "/sync#tour-apply", hint: "Write or download" },
+  { id: "load", label: "Load", href: "/app/#/load", hint: "Add exports or connect" },
+  { id: "review", label: "Review", href: "/app/#/review", hint: "Match and resolve" },
+  { id: "apply", label: "Apply", href: "/app/#/apply", hint: "Write or download" },
 ] as const;
 export type WorkflowStepId = (typeof WORKFLOW_STEPS)[number]["id"];
