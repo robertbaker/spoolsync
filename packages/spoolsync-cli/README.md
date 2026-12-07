@@ -4,9 +4,17 @@ Compare and sync filament inventories from your terminal. `spoolsync` uses the s
 planning, and export adapters as the [SpoolSync web app](https://www.spoolsync.com), and works across
 <!-- services:cli-names-inline:start -->Spoolman, Spoolstock, Spoolio, TigerTag, 3DFilamentProfiles, Bambuddy, FilaMeter, Filadex, FilamentDB, Filament DB, SpoolMaster, Spool Hoarder, Spool, SpoolKeep, and PrintStudio<!-- services:cli-names-inline:end -->.
 
-> <!-- services:readonly-inline:start -->Spoolstock, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are read-only sources: SpoolSync reads their exports and uses their values to update other services, but they do not accept imports.<!-- services:readonly-inline:end --> For a walkthrough of the browser
->
-> app's Load, Review, and Apply flow, open [www.spoolsync.com](https://www.spoolsync.com) and select **Take a tour**.
+> <!-- services:readonly-inline:start -->Spoolstock, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are read-only sources: SpoolSync reads their exports and uses their values to update other services, but they do not accept imports.<!-- services:readonly-inline:end -->
+
+Run `spoolsync web` to launch the bundled browser app locally. It supports file-based loading, direct
+Spoolman reads, review, exports, data-quality checks, reorder lists, and browser storage settings
+without downloading the marketing site. Spoolman must allow the app's exact browser origin through
+CORS; the connection form tests this and shows the required origin. Other direct service connections
+and the broader analysis, cleanup, and recovery tools remain on the hosted `/load` and `/sync` pages
+while the Svelte migration continues.
+
+The app binds to `127.0.0.1:4317` so browser-service CORS settings can use a stable origin. Override
+the port with `spoolsync web --port 5000`, or use `--port 0` to let the operating system select one.
 
 Each service has its own input option:
 

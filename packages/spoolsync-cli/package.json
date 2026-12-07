@@ -17,6 +17,7 @@
   },
   "files": [
     "dist/cli.js",
+    "web",
     "schema/report.schema.json",
     "README.md",
     "LICENSE",
@@ -32,7 +33,9 @@
   },
   "scripts": {
     "build": "bun build src/cli.ts --target=node --outfile=dist/cli.js --external papaparse --external zod",
-    "prepack": "bun run test:dist",
+    "prepack": "bun run test:dist && bun run web:assets",
+    "postpack": "bun run src/web-assets.ts clean",
+    "web:assets": "bun run --cwd ../.. build:web && bun run src/web-assets.ts stage",
     "release": "release-it",
     "test": "bun test ./src/",
     "test:dist": "bun run build && SPOOLSYNC_CLI_PATH=./dist/cli.js bun test ./src/cli.test.ts"
