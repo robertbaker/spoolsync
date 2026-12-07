@@ -1,7 +1,7 @@
 # SpoolSync
 
-Compare filament spool inventories across <!-- services:list-inline:start -->**Spoolman / Spoolman-NG**, **Spoolstock**, **Spoolio**, **TigerTag**, **3DFilamentProfiles**, **Bambuddy**, **FilaMeter**, **Filadex**, **FilamentDB**, **Filament DB (hyiger/filament-db)**, **SpoolMaster**, **Spool Hoarder**, **Spool (Mac and iOS app)**, **SpoolKeep**, and **PrintStudio**<!-- services:list-inline:end -->, then sync changes to the services that accept them. The web app at
-<https://www.spoolsync.com> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser communicates with that service directly.
+Compare filament spool inventories across <!-- services:list-inline:start -->**Spoolman / Spoolman-NG**, **Spoolstock**, **Spoolio**, **TigerTag**, **3DFilamentProfiles**, **Bambuddy**, **FilaMeter**, **Filadex**, **FilamentDB**, **Filament DB (hyiger/filament-db)**, **SpoolMaster**, **Spool Hoarder**, **Spool (Mac and iOS app)**, **SpoolKeep**, and **PrintStudio**<!-- services:list-inline:end -->, then sync changes to the services that accept them. The inventory app at
+<https://www.spoolsync.com/app/> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser communicates with that service directly.
 
 > ☕ **Enjoying SpoolSync?** It's free and open source. [Support development on Ko-fi](https://ko-fi.com/spool_sync).
 
@@ -13,7 +13,7 @@ SpoolSync supports <!-- services:count-inline:start -->fifteen<!-- services:coun
 2. **Review.** Spools are matched across services by the IDs other tools already stamp on them (such as Spoolman's `spoolstock:spool:<id>` lot number or Spoolio's `spoolmanId`). Similar spools without a shared ID are suggested for you to confirm. Wherever services disagree, you pick the value to keep.
 3. **Apply.** Write changes directly to <!-- services:api-write-inline:start -->Spoolman, TigerTag cloud, Bambuddy, or FilamentDB<!-- services:api-write-inline:end -->, or download updated import files for file-based services.
 
-New to SpoolSync? Click **Take a tour** on any page for a quick walkthrough of connecting, loading, matching, resolving conflicts, and applying updates.
+New to SpoolSync? Open the full hosted workflow at `/load` and select **Take a tour** for a walkthrough of connecting, loading, matching, resolving conflicts, and applying updates.
 
 File imports accept UTF-8 byte-order marks and report empty files clearly. An unreadable replacement
 file leaves your previously loaded inventory available. Drop one file at a time onto its service card.
@@ -190,6 +190,7 @@ vendored in `src/components/starwind/`, so installing dependencies does not requ
 ```bash
 bun install
 bun run dev          # http://localhost:4321
+bun run dev:web      # Svelte app at http://localhost:5173
 bun run check        # Astro and TypeScript checks
 bun run check:packages # shared library and CLI TypeScript checks
 bun run lint
@@ -201,6 +202,21 @@ bun run build
 bun run preview      # built site at http://127.0.0.1:4324
 bun run deploy       # build and deploy to Cloudflare Workers
 ```
+
+The CLI npm package also includes the static app. Run `spoolsync web` to serve it on loopback and
+open the URL printed in the terminal. This local app handles file-based inventory loading, direct
+Spoolman reads, match review, file exports, data-quality checks, reorder lists, and browser storage
+settings. Spoolman must allow the app's exact origin through CORS; the connection form tests this and
+shows the required origin. Other direct service connections and the full analysis, cleanup, and
+recovery tools remain at `/load` and `/sync` on the hosted site while the Svelte migration continues.
+
+### MCP server
+
+The optional `spoolsync-mcp` server exposes project documentation, controls the CLI, and operates the
+local web app in a dedicated browser session. CLI writes require an explicit `allowWrites: true` tool
+argument; web app tools can load exports, navigate, review the page, and download results. Run it with
+`bun run spoolsync:mcp` and configure your MCP client as described in
+[the MCP package guide](packages/spoolsync-mcp/README.md).
 
 With local sample exports in `ref/`, run `bun tools/check-ref.ts` to check repeated round trips,
 edited fields, alternate CSV files, linked IDs, and matching CSV/JSON exports. This reads the

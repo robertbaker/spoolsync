@@ -1,13 +1,24 @@
 # Architecture
 
-SpoolSync has two clients: a static Astro website and a Node.js CLI. Both use the private
-`@spoolsync/core` TypeScript workspace package. The website is built into `dist/` and served
-as Cloudflare Workers static assets; inventory processing runs in the browser.
+SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, a compatibility Astro
+inventory workflow, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
+TypeScript workspace package. Astro builds the marketing site into `dist/`; Vite builds the Svelte
+app into `dist/app/`, and Cloudflare Workers serves both as static assets. The CLI npm package stages
+only the Svelte app files and serves them from loopback with `spoolsync web`.
+
+The Svelte app supports file-based loading, direct Spoolman reads, match review, conflict resolution,
+file export, local inventory health and reorder tools, and browser storage settings. Spoolman
+connections are saved in browser storage and fetched directly from the browser; the server must allow
+the app's exact origin through CORS. The CLI serves on `http://127.0.0.1:4317` by default for a
+stable origin. Other direct service connections, the full analysis suite, cleanup, and recovery tools
+remain available on the Astro `/load` and `/sync` routes while they are migrated. Keep those routes
+reachable until feature parity is established; do not copy inventory rules into Svelte components.
 
 ## Code boundaries
 
 | Location                                        | Responsibility                                                         |
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `apps/web/src/`                                 | Svelte app shell, inventory workflow, local tools, and settings        |
 | `src/pages/`, `src/components/`, `src/scripts/` | Website pages, UI, and browser interactions                            |
 | `src/lib/browser/`                              | Browser session and preference storage                                 |
 | `packages/spoolsync-core/src/core/`             | Common inventory model, normalization, comparison, and matching        |
@@ -17,11 +28,20 @@ as Cloudflare Workers static assets; inventory processing runs in the browser.
 | `packages/spoolsync-core/src/planner.ts`        | Resolutions and planned updates or creations                           |
 | `packages/spoolsync-core/src/apply.ts`          | Remote writes and inventory refresh                                    |
 | `packages/spoolsync-cli/src/`                   | Arguments, reports, output staging, and CLI execution                  |
+| `packages/spoolsync-mcp/src/`                   | MCP stdio server, documentation resources, and local app controls      |
 | `e2e/`                                          | Browser workflow tests                                                 |
 | `tools/`                                        | Reference checks, social assets, and the standalone TigerTag converter |
 
-Keep shared inventory logic independent of Astro, browser storage, and filesystem writes.
+Keep shared inventory logic independent of Astro, Svelte, browser storage, and filesystem writes.
 Adapters describe service capabilities; clients handle presentation, credentials, and output destinations.
+
+The optional `spoolsync-mcp` workspace package exposes the repository's contributor and usage guides
+as MCP resources, with list/read/search tools. It reports CLI inputs from the shared service registry
+and runs the existing CLI; writes require `allowWrites: true` on the MCP call and explicit CLI write
+options. Its browser controls launch a dedicated Chromium session against the loopback Vite app and
+can upload inventory exports, operate workflow controls, inspect page text, and collect downloads.
+This session is separate from the user's personal browser. Start it from the repository root with
+`bun run spoolsync:mcp` using an MCP client's stdio server configuration.
 
 The browser entry scripts compose smaller UI modules. `load.ts` wires the load state, status
 view, inventory table, file sources, and remote sources. `LoadState` receives an `InventoryStorage`

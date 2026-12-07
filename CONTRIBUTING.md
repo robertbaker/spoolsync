@@ -73,8 +73,10 @@ performs additional read-only round-trip checks; personal exports are not requir
 ## Project structure
 
 - `src/` contains the Astro website and browser-only UI.
+- `apps/web/` contains the dedicated Svelte inventory app and local tools.
 - `packages/spoolsync-core/` contains the shared inventory model, matching, planning, and service adapters.
 - `packages/spoolsync-cli/` contains the command-line interface.
+- `packages/spoolsync-mcp/` contains the optional MCP server and its local controls.
 - `e2e/` contains Playwright browser flow tests.
 
 Keep shared inventory behavior in `packages/spoolsync-core/` when it applies to both the website and CLI. Keep browser-specific behavior in `src/`.
