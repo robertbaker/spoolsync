@@ -1,0 +1,16 @@
+{
+  "name": "spoolsync-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server for SpoolSync documentation, CLI previews, and local web app control",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@spoolsync/core": "workspace:*",
+    "playwright": "^1.65.1",
+    "zod": "^4.6.7"
+  }
+}

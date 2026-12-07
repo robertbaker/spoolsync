@@ -1,0 +1,400 @@
+#!/usr/bin/env bun
+
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+import { cliCapabilities } from "./cli-capabilities";
+import { runCli, runCliPreview } from "./cli-control";
+import { DOCUMENTS, readDocument, searchDocuments, type DocumentId } from "./docs";
+import {
+  clickWebApp,
+  closeWebBrowser,
+  downloadWebAppFile,
+  fillWebApp,
+  inspectWebApp,
+  navigateWebApp,
+  openWebApp,
+  screenshotWebApp,
+  setWebAppCheckbox,
+  uploadWebAppFiles,
+} from "./web-browser";
+import { cleanupWebApp, startWebApp, stopWebApp, webAppStatus } from "./web-control";
+
+const server = new McpServer({ name: "spoolsync", version: "0.1.0" });
+const documentIds = Object.keys(DOCUMENTS) as [DocumentId, ...DocumentId[]];
+
+for (const [id, document] of Object.entries(DOCUMENTS)) {
+  server.registerResource(
+    id,
+    `spoolsync://docs/${id}`,
+    { title: document.title, description: `Read ${document.title}.`, mimeType: "text/markdown" },
+    async (uri) => ({
+      contents: [{ uri: uri.href, text: (await readDocument(id)).text }],
+    }),
+  );
+}
+
+server.registerTool(
+  "list_docs",
+  {
+    title: "List SpoolSync docs",
+    description: "List available SpoolSync documentation resources and their MCP URIs.",
+    inputSchema: {},
+  },
+  async () => {
+    const documents = Object.entries(DOCUMENTS).map(([id, document]) => ({
+      id,
+      title: document.title,
+      uri: `spoolsync://docs/${id}`,
+    }));
+    return {
+      content: [{ type: "text", text: JSON.stringify(documents, null, 2) }],
+      structuredContent: { documents },
+    };
+  },
+);
+
+server.registerTool(
+  "read_doc",
+  {
+    title: "Read a SpoolSync doc",
+    description: "Read one allowlisted SpoolSync guide by its document id.",
+    inputSchema: { id: z.enum(documentIds) },
+  },
+  async ({ id }) => {
+    const document = await readDocument(id);
+    return { content: [{ type: "text", text: document.text }] };
+  },
+);
+
+server.registerTool(
+  "cli_sources",
+  {
+    title: "List supported CLI inputs",
+    description:
+      "Return file and API input flags, formats, and write capabilities from SpoolSync's shared service registry.",
+    inputSchema: {},
+  },
+  async () => {
+    const services = cliCapabilities();
+    return {
+      content: [{ type: "text", text: JSON.stringify(services, null, 2) }],
+      structuredContent: { services },
+    };
+  },
+);
+
+server.registerTool(
+  "search_docs",
+  {
+    title: "Search SpoolSync docs",
+    description: "Search the project README, architecture, contributor, CLI, MCP, and docs guides.",
+    inputSchema: {
+      query: z.string().min(1).max(200),
+      limit: z.number().int().min(1).max(20).default(10),
+    },
+  },
+  async ({ query, limit }) => ({
+    content: [{ type: "text", text: await searchDocuments(query, limit) }],
+  }),
+);
+
+server.registerTool(
+  "cli_run",
+  {
+    title: "Run the SpoolSync CLI",
+    description:
+      "Run the local SpoolSync CLI with exact arguments. Writes are blocked by default; set allowWrites=true only when the requested operation should write files, update saved settings, or apply changes to a remote service. Saved settings and config files remain disabled, and credentials must come from the MCP process environment.",
+    inputSchema: {
+      args: z.array(z.string().max(4096)).max(100),
+      allowWrites: z.boolean().default(false),
+      timeoutSeconds: z.number().int().min(1).max(120).default(30),
+    },
+  },
+  async ({ args, allowWrites, timeoutSeconds }) => {
+    const result = await runCli(args, allowWrites, timeoutSeconds);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+      isError: result.exitCode !== 0,
+    };
+  },
+);
+
+server.registerTool(
+  "cli_preview",
+  {
+    title: "Run a SpoolSync CLI preview",
+    description:
+      "Run the SpoolSync CLI with supplied arguments. Apply, saved-settings mutation, output-file, watch, config-file, and direct credential flags are blocked. Configure credentials in the MCP process environment first.",
+    inputSchema: {
+      args: z.array(z.string().max(4096)).max(100),
+      timeoutSeconds: z.number().int().min(1).max(60).default(30),
+    },
+  },
+  async ({ args, timeoutSeconds }) => {
+    const result = await runCliPreview(args, timeoutSeconds);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+      isError: result.exitCode !== 0,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_open",
+  {
+    title: "Open a controllable SpoolSync web app",
+    description:
+      "Start the local app if needed, open it in a dedicated headless Chromium session, and return its URL and title.",
+    inputSchema: { port: z.number().int().min(1024).max(65535).default(5173) },
+  },
+  async ({ port }) => {
+    const result = await openWebApp(port);
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_inspect",
+  {
+    title: "Inspect the SpoolSync web app",
+    description:
+      "Return the current page text and accessible control names without returning input values or stored credentials.",
+    inputSchema: { port: z.number().int().min(1024).max(65535).default(5173) },
+  },
+  async ({ port }) => {
+    const result = await inspectWebApp(port);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_navigate",
+  {
+    title: "Navigate the SpoolSync app",
+    description: "Open Load, Review, Apply, Tools, or Settings in the controlled local app tab.",
+    inputSchema: {
+      route: z.enum(["load", "review", "apply", "tools", "settings"]),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ route, port }) => {
+    const result = await navigateWebApp(port, route);
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_click",
+  {
+    title: "Click a SpoolSync app control",
+    description:
+      "Click one accessible local-app control by role and exact name. Clearing or unloading inventory requires confirmDestructive=true.",
+    inputSchema: {
+      role: z.enum(["button", "link", "checkbox", "radio", "tab", "menuitem"]),
+      name: z.string().min(1).max(200),
+      confirmDestructive: z.boolean().default(false),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ role, name, confirmDestructive, port }) => {
+    const result = await clickWebApp(port, role, name, confirmDestructive);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_fill",
+  {
+    title: "Fill a SpoolSync app field",
+    description:
+      "Fill one field by its exact accessible label. The server never returns field values in inspection results.",
+    inputSchema: {
+      label: z.string().min(1).max(200),
+      value: z.string().max(20_000),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ label, value, port }) => {
+    const result = await fillWebApp(port, label, value);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_set_checkbox",
+  {
+    title: "Set a SpoolSync checkbox",
+    description: "Check or uncheck a local-app checkbox by its exact accessible label.",
+    inputSchema: {
+      label: z.string().min(1).max(200),
+      checked: z.boolean(),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ label, checked, port }) => {
+    const result = await setWebAppCheckbox(port, label, checked);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_upload",
+  {
+    title: "Load inventory files into the SpoolSync app",
+    description:
+      "Upload supported JSON, CSV, XLSX, TTAG, or ZIP inventory files into this MCP server's browser tab. Files are limited to 20 MB each and twelve per call.",
+    inputSchema: {
+      filePaths: z.array(z.string().min(1).max(4096)).min(1).max(12),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ filePaths, port }) => {
+    const result = await uploadWebAppFiles(port, filePaths);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_download",
+  {
+    title: "Download a file from the SpoolSync app",
+    description:
+      "Click a named app download button, save its file in the operating system temp directory, and return the path.",
+    inputSchema: {
+      buttonName: z.string().min(1).max(200),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ buttonName, port }) => {
+    const result = await downloadWebAppFile(port, buttonName);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_screenshot",
+  {
+    title: "Capture the SpoolSync app",
+    description: "Return a full-page PNG screenshot of the controlled local app tab.",
+    inputSchema: { port: z.number().int().min(1024).max(65535).default(5173) },
+  },
+  async ({ port }) => {
+    const screenshot = await screenshotWebApp(port);
+    return {
+      content: [{ type: "image", data: screenshot.toString("base64"), mimeType: "image/png" }],
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_close",
+  {
+    title: "Close the controlled SpoolSync browser",
+    description:
+      "Close the MCP-managed browser session while leaving the local dev server running.",
+    inputSchema: {},
+  },
+  async () => {
+    const result = await closeWebBrowser();
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_start",
+  {
+    title: "Start the local SpoolSync web app",
+    description:
+      "Start the repository's Vite web app on loopback, or report if it already responds.",
+    inputSchema: { port: z.number().int().min(1024).max(65535).default(5173) },
+  },
+  async ({ port }) => {
+    const result = await startWebApp(port);
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_status",
+  {
+    title: "Check the local SpoolSync web app",
+    description: "Check whether a SpoolSync web app responds on the selected loopback port.",
+    inputSchema: { port: z.number().int().min(1024).max(65535).default(5173) },
+  },
+  async ({ port }) => {
+    const result = await webAppStatus(port);
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_stop",
+  {
+    title: "Stop the local SpoolSync web app",
+    description: "Stop only a web app process started by this MCP server.",
+    inputSchema: {},
+  },
+  async () => {
+    await closeWebBrowser();
+    const result = stopWebApp();
+    return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+  },
+);
+
+server.registerTool(
+  "webapp_workflow_link",
+  {
+    title: "Create a SpoolSync workflow link",
+    description: "Return a loopback URL for the Load, Review, or Apply step in the local app.",
+    inputSchema: {
+      step: z.enum(["load", "review", "apply"]).default("load"),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ step, port }) => {
+    const url = `http://127.0.0.1:${port}/#/${step}`;
+    return { content: [{ type: "text", text: url }], structuredContent: { url, step } };
+  },
+);
+
+process.once("exit", cleanupWebApp);
+process.stdin.once("end", () => {
+  cleanupWebApp();
+  void closeWebBrowser();
+});
+process.stdin.once("close", () => {
+  cleanupWebApp();
+  void closeWebBrowser();
+});
+process.once("SIGINT", () => {
+  cleanupWebApp();
+  void closeWebBrowser().finally(() => process.exit(0));
+});
+process.once("SIGTERM", () => {
+  cleanupWebApp();
+  void closeWebBrowser().finally(() => process.exit(0));
+});
+
+await server.connect(new StdioServerTransport());
