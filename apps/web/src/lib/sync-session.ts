@@ -1,0 +1,32 @@
+import { SOURCE_IDS, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
+
+import {
+  loadMatchDecisions,
+  loadResolutions,
+  readLoadResult,
+  saveMatchDecisions,
+  saveResolutions,
+} from "~/lib/browser/storage";
+import { loadBulkEdits, saveBulkEdits } from "~/lib/browser/storage/bulk-edits";
+import { SyncSession } from "~/scripts/sync/session";
+
+export function readLoadedInventories(): Map<SourceId, LoadResult> {
+  return new Map(
+    SOURCE_IDS.flatMap((source) => {
+      const inventory = readLoadResult(source);
+      return inventory ? [[source, inventory] as const] : [];
+    }),
+  );
+}
+
+export function createSyncSession(loaded = readLoadedInventories()): SyncSession {
+  const session = new SyncSession(
+    loaded,
+    loadMatchDecisions(),
+    loadResolutions(),
+    { saveMatchDecisions, saveResolutions, saveBulkEdits },
+    loadBulkEdits(),
+  );
+  session.recompute();
+  return session;
+}
