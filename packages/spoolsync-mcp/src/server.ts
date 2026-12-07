@@ -16,6 +16,7 @@ import {
   navigateWebApp,
   openWebApp,
   screenshotWebApp,
+  selectWebAppOption,
   setWebAppCheckbox,
   uploadWebAppFiles,
 } from "./web-browser";
@@ -226,6 +227,27 @@ server.registerTool(
   },
   async ({ label, value, port }) => {
     const result = await fillWebApp(port, label, value);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
+  "webapp_select",
+  {
+    title: "Choose a SpoolSync app option",
+    description:
+      "Select an option in the local app using its exact accessible label and option text.",
+    inputSchema: {
+      label: z.string().min(1).max(200),
+      optionLabel: z.string().max(500),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ label, optionLabel, port }) => {
+    const result = await selectWebAppOption(port, label, optionLabel);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,

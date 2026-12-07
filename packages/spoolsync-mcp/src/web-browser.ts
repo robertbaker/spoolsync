@@ -19,7 +19,13 @@ type WebAppSnapshot = {
   url: string;
   title: string;
   text: string;
-  controls: Array<{ tag: string; name: string; type?: string; disabled: boolean }>;
+  controls: Array<{
+    tag: string;
+    name: string;
+    type?: string;
+    options?: string[];
+    disabled: boolean;
+  }>;
 };
 
 async function ensurePage(port: number): Promise<Page> {
@@ -66,12 +72,7 @@ export async function openWebApp(port: number): Promise<{ url: string; title: st
   return { url: current.url(), title: await current.title() };
 }
 
-export async function inspectWebApp(port: number): Promise<{
-  url: string;
-  title: string;
-  text: string;
-  controls: Array<{ tag: string; name: string; type?: string; disabled: boolean }>;
-}> {
+export async function inspectWebApp(port: number): Promise<WebAppSnapshot> {
   const current = await ensurePage(port);
   const text = (await current.locator("body").innerText()).slice(0, 12_000);
   const controls = await current
@@ -88,10 +89,15 @@ export async function inspectWebApp(port: number): Promise<{
           element.getAttribute("placeholder") ||
           "";
         const type = element.getAttribute("type") ?? undefined;
+        const options =
+          element.tagName === "SELECT"
+            ? [...(element as HTMLSelectElement).options].map((option) => option.label)
+            : undefined;
         return {
           tag: element.tagName.toLowerCase(),
           name: name.slice(0, 160),
           ...(type ? { type } : {}),
+          ...(options ? { options } : {}),
           disabled:
             "disabled" in element ? Boolean((element as HTMLButtonElement).disabled) : false,
         };
@@ -157,6 +163,16 @@ export async function setWebAppCheckbox(
   const checkbox = current.getByLabel(label, { exact: true });
   if (checked) await checkbox.check();
   else await checkbox.uncheck();
+  return await inspectWebApp(port);
+}
+
+export async function selectWebAppOption(
+  port: number,
+  label: string,
+  optionLabel: string,
+): Promise<WebAppSnapshot> {
+  const current = await ensurePage(port);
+  await current.getByLabel(label, { exact: true }).selectOption({ label: optionLabel });
   return await inspectWebApp(port);
 }
 
