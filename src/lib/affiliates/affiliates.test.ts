@@ -156,6 +156,33 @@ function amolenFront(): string {
   return program.link({ brand: "AMOLEN", material: "", color: "", languages: EN }) ?? "";
 }
 
+describe("Polymaker", () => {
+  test("a Polymaker spool or product line gets the store through the discount address", () => {
+    for (const brand of ["Polymaker", "Poly Maker", "PolyTerra", "Panchroma"]) {
+      const links = buyLinks({ brand, material: "PLA", color: "Teal" }, EN);
+      expect(links.map((link) => link.shop)).toEqual(["Polymaker", "Amazon"]);
+    }
+    const [link] = buyLinks({ brand: "Polymaker", material: "PETG", color: "Teal" }, EN);
+    const url = new URL(link!.url);
+    expect(url.origin + url.pathname).toBe("https://shop.polymaker.com/discount/SPOOLSYNC");
+    expect(url.searchParams.get("redirect")).toBe("/search");
+    expect(url.searchParams.get("q")).toBe("PETG Teal");
+    expect(url.searchParams.get("ref")).toBe("superfiliate-SPOOLSYNC");
+    expect(link!.couponCode).toBe("SPOOLSYNC");
+    expect(link!.couponOffer).toBeNull();
+  });
+
+  test("a brand-only link still applies the code and lands on the front page", () => {
+    const program = AFFILIATE_PROGRAMS.find((p) => p.id === "polymaker")!;
+    const url = new URL(
+      program.link({ brand: "Polymaker", material: "", color: "", languages: EN })!,
+    );
+    expect(url.pathname).toBe("/discount/SPOOLSYNC");
+    expect(url.searchParams.get("redirect")).toBe("/");
+    expect(url.searchParams.has("q")).toBe(false);
+  });
+});
+
 describe("the program registry", () => {
   test("a store program without material or color links to its front page", () => {
     const program = searchStoreProgram({

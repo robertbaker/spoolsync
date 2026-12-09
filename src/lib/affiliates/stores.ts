@@ -15,6 +15,11 @@ export interface SearchStoreConfig {
   params: Readonly<Record<string, string>>;
   /** Extra parameters for search links only, such as `type=product` on stores that need it. */
   searchParams?: Readonly<Record<string, string>>;
+  /**
+   * A path every link goes through first, which applies the code and then forwards to the page
+   * named in `redirect`, keeping the other parameters (Shopify's `/discount/<code>`).
+   */
+  discountPath?: string;
   disclosure: string;
   coupon?: { code: string; offer?: string };
 }
@@ -35,7 +40,9 @@ export function searchStoreProgram(config: SearchStoreConfig): AffiliateProgram 
     ...(config.coupon ? { coupon: config.coupon } : {}),
     link({ material, color }) {
       const terms = [material, color].filter(Boolean).join(" ");
-      const url = new URL(terms ? (config.searchPath ?? "/search") : "/", origin);
+      const page = terms ? (config.searchPath ?? "/search") : "/";
+      const url = new URL(config.discountPath ?? page, origin);
+      if (config.discountPath) url.searchParams.set("redirect", page);
       if (terms) {
         url.searchParams.set(config.queryParam ?? "q", terms);
         for (const [name, value] of Object.entries(config.searchParams ?? {})) {

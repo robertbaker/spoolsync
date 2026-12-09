@@ -49,11 +49,34 @@ const amolen = searchStoreProgram({
     "AMOLEN links are affiliate links: SpoolSync earns a commission on qualifying purchases.",
 });
 
+const polymaker = searchStoreProgram({
+  id: "polymaker",
+  name: "Polymaker",
+  brands: ["Polymaker", "Polymaker 3D", "PolyTerra", "PolyLite", "Panchroma"],
+  origin: "https://shop.polymaker.com",
+  discountPath: "/discount/SPOOLSYNC",
+  params: {
+    ref: "superfiliate-SPOOLSYNC",
+    utm_source: "superfiliate",
+    utm_medium: "influencer",
+    utm_campaign: "SPOOLSYNC",
+  },
+  disclosure:
+    "Polymaker links are affiliate links: SpoolSync earns a commission on qualifying purchases.",
+  coupon: { code: "SPOOLSYNC" },
+});
+
 /**
  * Every program, in the order their links are shown: a maker's own store first, general shops
  * after. Add a program here (see `types.ts`); nothing else needs to change.
  */
-export const AFFILIATE_PROGRAMS: readonly AffiliateProgram[] = [sunlu, overture, amolen, amazon];
+export const AFFILIATE_PROGRAMS: readonly AffiliateProgram[] = [
+  sunlu,
+  overture,
+  amolen,
+  polymaker,
+  amazon,
+];
 
 const key = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
