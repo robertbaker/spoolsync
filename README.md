@@ -204,11 +204,13 @@ bun run deploy       # build and deploy to Cloudflare Workers
 ```
 
 The CLI npm package also includes the static app. Run `spoolsync web` to serve it on loopback and
-open the URL printed in the terminal. This local app handles file-based inventory loading, direct
-Spoolman reads, match review, file exports, data-quality checks, reorder lists, and browser storage
-settings. Spoolman must allow the app's exact origin through CORS; the connection form tests this and
-shows the required origin. Other direct service connections and the full analysis, cleanup, and
-recovery tools remain at `/load` and `/sync` on the hosted site while the Svelte migration continues.
+open the URL printed in the terminal. Add sources from export files or a direct Spoolman
+connection, then browse loaded spools, follow health findings to the affected records, or review
+matches across inventories. You can stage weight and location corrections for supported sources and
+preview the changes before exporting or confirming a write. Spoolman writes save a rollback file
+first by default. Spoolman must allow the app's exact origin through CORS. The connection form shows the required
+origin. Other direct service connections and the full analysis, cleanup, and recovery tools remain at
+`/load` and `/sync` on the hosted site while the Svelte migration continues.
 
 ### MCP server
 

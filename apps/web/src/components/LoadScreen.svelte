@@ -17,9 +17,10 @@
     saveLoadResult,
   } from "~/lib/browser/storage";
   import { SERVICE_VIEWS } from "~/lib/services";
+  import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
   import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
   import SpoolmanConnection from "./SpoolmanConnection.svelte";
-import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state";
+  import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "~/scripts/load/state";
 
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
   const MAX_FILES_PER_BATCH = 12;
@@ -45,6 +46,8 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   const fileServices = SERVICE_VIEWS.filter((service) => service.formats.length > 0);
   const toolsLink = legacyLoadUrl();
   const localApp = isLocalApp();
+  const loads = new LoadState({ clearLoadResult, readLoadResult, saveLoadResult });
+  let mounted = false;
   // Keep binary input out of Svelte's reactive graph while an ambiguous format awaits a choice.
   const pendingInput = new Map<number, Uint8Array>();
 
@@ -61,9 +64,21 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   }
 
   onMount(() => {
+    mounted = true;
     refreshInventories();
+    function invalidateConnection(event: Event): void {
+      const source = changedConnectionSource(event);
+      if (!source || source === "spoolman") loads.invalidateApi("spoolman");
+      refreshInventories();
+    }
     document.addEventListener(INVENTORIES_CHANGED_EVENT, refreshInventories);
-    return () => document.removeEventListener(INVENTORIES_CHANGED_EVENT, refreshInventories);
+    document.addEventListener(CONNECTION_CHANGED, invalidateConnection);
+    return () => {
+      mounted = false;
+      pendingInput.clear();
+      document.removeEventListener(INVENTORIES_CHANGED_EVENT, refreshInventories);
+      document.removeEventListener(CONNECTION_CHANGED, invalidateConnection);
+    };
   });
 
   function updateTask(id: number, update: Partial<ImportTask>): void {
@@ -78,7 +93,7 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
     return `Loaded ${task.spoolCount ?? 0} ${task.spoolCount === 1 ? "spool" : "spools"}`;
   }
 
-  async function loadAs(task: ImportTask, source: SourceId): Promise<void> {
+  async function loadAs(task: ImportTask, source: SourceId, started = loads.foreignRevision(source)): Promise<void> {
     const input = pendingInput.get(task.id);
     if (!input) {
       updateTask(task.id, { status: "error", message: "The file could not be read again. Choose it once more." });
@@ -86,23 +101,18 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
     }
 
     updateTask(task.id, { status: "reading", source, message: undefined });
+    const ticket = loads.startFileRead(source);
     try {
       const result = await loadInventoryFile(source, input);
+      if (!mounted) return;
       if (!result.spools.length && result.warnings.length) {
         throw new Error(result.warnings.join(" "));
       }
 
-      // Review opens as a separate hash route, so only count inventories that made it into the
-      // shared tab-scoped storage that both screens read.
-      if (!saveLoadResult(result)) {
-        throw new Error("The browser could not save this inventory for Review. Free some browser storage and try again.");
+      if (started !== loads.foreignRevision(source) || !loads.claimFileStore(source, ticket)) {
+        throw new Error(`${SOURCE_LABELS[source]} changed while this file was being read. Add the file again to replace it.`);
       }
-
-      inventories = [
-        ...inventories.filter((inventory) => inventory.source !== source),
-        result,
-      ].toSorted((left, right) => SOURCE_IDS.indexOf(left.source) - SOURCE_IDS.indexOf(right.source));
-      pendingInput.delete(task.id);
+      storeInventory(result);
       updateTask(task.id, {
         status: "loaded",
         source,
@@ -113,32 +123,37 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
           : undefined,
       });
     } catch (error) {
-      pendingInput.delete(task.id);
+      if (!mounted) return;
       updateTask(task.id, {
         status: "error",
         source,
         message: error instanceof Error ? error.message : "This export could not be read.",
       });
+    } finally {
+      pendingInput.delete(task.id);
     }
   }
 
-  async function loadSpoolmanResult(result: LoadResult): Promise<void> {
-    if (!saveLoadResult(result)) {
+  function storeInventory(result: LoadResult): void {
+    const saved = saveLoadResult(result);
+    announceChange();
+    if (!saved) {
       throw new Error("The browser could not save this inventory for Review. Free some browser storage and try again.");
     }
+  }
 
-    inventories = [
-      ...inventories.filter((inventory) => inventory.source !== result.source),
-      result,
-    ].toSorted((left, right) => SOURCE_IDS.indexOf(left.source) - SOURCE_IDS.indexOf(right.source));
-    announceChange();
+  function loadSpoolmanResult(result: LoadResult, revision: number): boolean {
+    if (!mounted || !loads.isCurrent(result.source, revision, "api")) return false;
+    storeInventory(result);
+    return true;
   }
 
   async function processQueue(): Promise<void> {
-    if (isProcessing) return;
+    if (!mounted || isProcessing) return;
     isProcessing = true;
     try {
       for (const task of imports) {
+        if (!mounted) return;
         if (task.status !== "queued") continue;
         if (task.file.size > MAX_FILE_BYTES) {
           updateTask(task.id, {
@@ -149,9 +164,11 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
         }
 
         updateTask(task.id, { status: "reading" });
+        const revisions = new Map(SOURCE_IDS.map((source) => [source, loads.foreignRevision(source)]));
         try {
           const input = new Uint8Array(await task.file.arrayBuffer());
           const candidates = await detectInventorySources(task.file.name, input);
+          if (!mounted) return;
           if (candidates.length === 0) {
             updateTask(task.id, {
               status: "error",
@@ -170,7 +187,8 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
             break;
           }
 
-          await loadAs(task, candidates[0]!.source);
+          const { source } = candidates[0]!;
+          await loadAs(task, source, revisions.get(source));
         } catch (error) {
           updateTask(task.id, {
             status: "error",
@@ -180,7 +198,7 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
       }
     } finally {
       isProcessing = false;
-      if (imports.some((task) => task.status === "queued")) {
+      if (mounted && imports.some((task) => task.status === "queued")) {
         queueMicrotask(() => void processQueue());
       }
     }
@@ -232,8 +250,7 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   }
 
   function unload(source: SourceId): void {
-    clearLoadResult(source);
-    inventories = inventories.filter((inventory) => inventory.source !== source);
+    loads.unload(source);
   }
 
   function clearImportHistory(): void {
@@ -247,60 +264,67 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
       <h1 id="load-title">Load inventories</h1>
       <p>Bring exports together here. Your files stay in this browser tab.</p>
     </div>
-    {#if inventories.length >= 2}
-      <a class="primary-action" href="#/review">Review differences <span aria-hidden="true">→</span></a>
-    {/if}
+    <div class="button-row">
+      <a class="button secondary" href="#/inventory">Back to inventory</a>
+      {#if inventories.length >= 2}
+        <a class="button" href="#/review">Review differences</a>
+      {/if}
+    </div>
   </header>
 
   <div class="intake-layout">
-    <div
-      class="dropzone"
-      class:dragging={isDragging}
-      role="region"
-      ondragover={(event) => { event.preventDefault(); isDragging = true; }}
-      ondragleave={() => isDragging = false}
-      ondrop={onDrop}
-      aria-label="Inventory file drop area"
-    >
-      <div class="drop-icon" aria-hidden="true">↑</div>
-      <h2>Drop inventory exports here</h2>
-      <p>Choose up to {MAX_FILES_PER_BATCH} files at a time · 20 MB max per file</p>
-      <button class="secondary-action" type="button" onclick={() => fileInput?.click()}>Choose files</button>
-      <input
-        bind:this={fileInput}
-        class="visually-hidden"
-        type="file"
-        multiple
-        accept=".json,.csv,.xlsx,.ttag,.zip"
-        onchange={onFileChange}
-        aria-label="Choose inventory export files"
-      />
-      <span class="file-types">JSON <i></i> CSV <i></i> XLSX <i></i> TTAG <i></i> ZIP</span>
-    </div>
-
-    <aside class="connection-overview" aria-labelledby="connections-title">
-      <div>
-        <h2 id="connections-title">Connected services</h2>
-        <p>{localApp ? "Connect Spoolman directly from this browser, or load exports from other services." : "Connect to a local server or cloud account when an export file is not the right fit."}</p>
+    <section class="intake-card file-choice" aria-labelledby="file-choice-title">
+      <header class="choice-heading">
+        <div>
+          <h2 id="file-choice-title">Import an export file</h2>
+          <p>Works with every supported service. Files are read in this tab.</p>
+        </div>
+      </header>
+      <div
+        class="dropzone"
+        class:dragging={isDragging}
+        role="region"
+        ondragover={(event) => { event.preventDefault(); isDragging = true; }}
+        ondragleave={() => isDragging = false}
+        ondrop={onDrop}
+        aria-label="Inventory file drop area"
+      >
+        <div class="drop-icon" aria-hidden="true">↑</div>
+        <h3>Drop inventory exports here</h3>
+        <p>Up to {MAX_FILES_PER_BATCH} files at a time · 20 MB max per file</p>
+        <button class="secondary-action" type="button" onclick={() => fileInput?.click()}>Choose files</button>
+        <input
+          bind:this={fileInput}
+          class="visually-hidden"
+          type="file"
+          multiple
+          accept=".json,.csv,.xlsx,.ttag,.zip"
+          onchange={onFileChange}
+          aria-label="Choose inventory export files"
+        />
       </div>
-      <ul class="api-service-list">
-        {#each apiServices as service (service.id)}
-          <li><span class="connection-mark" aria-hidden="true">↗</span><span>{service.name}</span><span>{service.kind}</span></li>
-        {/each}
-      </ul>
-      {#if !localApp}
-        <a class="text-action" href={`${toolsLink}#tour-load`}>Connect a service <span aria-hidden="true">→</span></a>
-      {:else}
-        <span class="connection-note">Other API services can be connected in the full web workflow.</span>
-      {/if}
-    </aside>
-  </div>
-
-  {#if localApp}
-    <section class="local-connection" aria-label="Spoolman connection">
-      <SpoolmanConnection onLoaded={loadSpoolmanResult} />
     </section>
-  {/if}
+
+    {#if localApp}
+      <section class="intake-card spoolman-choice" aria-label="Direct Spoolman connection">
+        <SpoolmanConnection onFetchStart={() => loads.nextRevision("spoolman")} onLoaded={loadSpoolmanResult} />
+        <p class="other-sources-note">For other supported services, import an export file above.</p>
+      </section>
+    {:else}
+      <aside class="connection-overview" aria-labelledby="connections-title">
+        <div>
+          <h2 id="connections-title">Connected services</h2>
+          <p>Connect to a local server or cloud account when an export file is not the right fit.</p>
+        </div>
+        <ul class="api-service-list">
+          {#each apiServices as service (service.id)}
+            <li><span class="connection-mark" aria-hidden="true">↗</span><span>{service.name}</span><span>{service.kind}</span></li>
+          {/each}
+        </ul>
+        <a class="text-action" href={`${toolsLink}#tour-load`}>Connect a service <span aria-hidden="true">→</span></a>
+      </aside>
+    {/if}
+  </div>
 
   <details class="supported-services">
     <summary>Supported export formats</summary>
@@ -312,7 +336,7 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   </details>
 
   {#if imports.length}
-    <section class="import-queue" aria-labelledby="queue-title" aria-live="polite">
+    <section class="import-queue" aria-labelledby="queue-title">
       <div class="section-heading">
         <div>
           <h2 id="queue-title">Import activity</h2>
@@ -347,7 +371,7 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
                 </fieldset>
               {/if}
             </div>
-            <span class="activity-status">{statusText(task)}</span>
+            <span class="activity-status" role="status">{statusText(task)}</span>
           </li>
         {/each}
       </ul>
@@ -389,27 +413,28 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
 </section>
 
 <style>
-  .load-screen { --ink: #242321; --muted: #77746f; --line: #e9e6e1; --paper: #fff; --soft: #f8f7f5; --accent: #e86b35; color: var(--ink); margin-inline: auto; max-width: 1120px; padding: clamp(1.25rem, 4vw, 3.5rem); }
+  .load-screen { --soft: var(--canvas); color: var(--ink); }
   .page-heading, .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
-  .page-heading { align-items: center; margin-block-end: 2rem; }
+  .page-heading { align-items: center; flex-wrap:wrap; margin-block-end: 2rem; }
   h1, h2, p { margin: 0; }
   h1 { font-size: clamp(1.8rem, 3.2vw, 2.65rem); font-weight: 680; letter-spacing: -.045em; line-height: 1.08; }
   .page-heading p, .section-heading p { color: var(--muted); font-size: .94rem; margin-block-start: .55rem; }
   h2 { font-size: 1.08rem; font-weight: 640; letter-spacing: -.02em; }
-  .intake-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, .8fr); gap: 1rem; }
+  .intake-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .intake-card { align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); }
+  .choice-heading { align-items: start; display: flex; gap: .8rem; margin-block-end: 1rem; min-height: 48px; }
+  .choice-heading p { color: var(--muted); font-size: .82rem; line-height: 1.45; margin-block-start: .3rem; }
+  .spoolman-choice :global(> *) { margin: 0; }
+  .other-sources-note { color: var(--muted); font-size: .8rem; line-height: 1.45; margin-block-start: .75rem !important; }
   .dropzone { align-items: center; background: var(--soft); border: 1px dashed #d4d0c9; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease; }
-  .dropzone.dragging { background: #fff6f0; border-color: var(--accent); }
-  .drop-icon { align-items: center; border: 1px solid #ead8cc; border-radius: 14px; color: var(--accent); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
-  .dropzone h2 { font-size: 1.25rem; }
+  .dropzone.dragging { background: var(--accent-soft); border-color: var(--accent); }
+  .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; color: var(--accent); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
+  .dropzone h3 { font-size: 1.25rem; margin: 0; }
   .dropzone p { color: var(--muted); font-size: .9rem; margin-block: .45rem 1.15rem; }
-  .secondary-action, .primary-action { align-items: center; border-radius: 10px; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 620; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1rem; text-decoration: none; transition: background .15s ease, transform .15s ease; }
-  .primary-action { background: var(--accent); color: white; }
-  .primary-action:hover { background: #d65b28; transform: translateY(-1px); }
+  .secondary-action { align-items: center; border-radius: 10px; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 620; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1rem; text-decoration: none; }
   .secondary-action { background: var(--ink); border: 1px solid var(--ink); color: white; }
   .secondary-action:hover { background: #393733; }
-  .secondary-action:focus-visible, .primary-action:focus-visible, .text-action:focus-visible, .unload-action:focus-visible, .choice-button:focus-visible { outline: 3px solid #f2a47f; outline-offset: 3px; }
-  .file-types { color: #77746f; font-size: .67rem; font-weight: 700; letter-spacing: .12em; margin-block-start: 1.15rem; }
-  .file-types i { background: #ccc6be; border-radius: 50%; display: inline-block; height: 3px; margin-inline: .5rem; vertical-align: middle; width: 3px; }
+  .secondary-action:focus-visible, .text-action:focus-visible, .unload-action:focus-visible, .choice-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .connection-overview { align-content: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .7rem; padding: 1rem 1.1rem; }
   .connection-overview h2 { font-size: .98rem; }
   .connection-overview > div p { color: var(--muted); font-size: .79rem; line-height: 1.5; margin-block-start: .4rem; }
@@ -417,8 +442,6 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   .api-service-list li { align-items:center; border-block-start:1px solid var(--line); display:grid; gap:.45rem; grid-template-columns:20px minmax(0,1fr) auto; min-height:36px; font-size:.78rem; font-weight:600; }
   .api-service-list li span:last-child { color:var(--muted); font-size:.69rem; font-weight:500; text-align:end; }
   .connection-mark { color:var(--accent); }
-  .connection-note { color:var(--muted); font-size:.75rem; line-height:1.45; }
-  .local-connection { background:#fff; border:1px solid var(--line); border-radius:14px; margin-block-start:1rem; padding:clamp(1rem, 2.5vw, 1.5rem); }
   .supported-services { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
   .supported-services summary { color:var(--muted); cursor:pointer; font-size:.82rem; font-weight:620; }
   .supported-services ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); list-style:none; margin:0; padding:0; }
@@ -454,7 +477,6 @@ import { announceChange, INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state"
   .visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
   @keyframes pulse { to { opacity: .35; } }
   @media (max-width: 680px) {
-    .load-screen { padding: 1.2rem 1rem 2rem; }
     .page-heading { align-items: start; flex-direction: column; }
     .intake-layout { grid-template-columns: 1fr; }
     .dropzone { min-height: 235px; padding: 1.5rem 1rem; }

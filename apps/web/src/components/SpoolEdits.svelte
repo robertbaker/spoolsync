@@ -1,0 +1,101 @@
+<script lang="ts">
+  import { untrack } from "svelte";
+  import {
+    BULK_EDIT_LIMITS,
+    formatValue,
+    MAX_EDIT_GRAMS,
+    SOURCE_FIELDS,
+    type BulkEditKey,
+  } from "@spoolsync/core/core/compare";
+  import type { SpoolGroup } from "@spoolsync/core/core/match";
+  import { SOURCE_LABELS, WRITABLE_SOURCE_IDS } from "@spoolsync/core/core/model";
+  import type { SyncSession } from "~/scripts/sync/session";
+
+  let { group, session }: {
+    group: SpoolGroup;
+    session: Pick<SyncSession, "applyBulkEdit" | "bulkEdits" | "clearBulkEdit">;
+  } = $props();
+
+  const fields = ["remainingWeight", "location"] as const;
+  type EditableField = (typeof fields)[number];
+  const labels = { remainingWeight: "Remaining weight (g)", location: "Location" } as const;
+  const destinations = $derived(fields.map((field) => WRITABLE_SOURCE_IDS.filter((source) => {
+    const spool = group.members[source];
+    return spool && SOURCE_FIELDS[source].has(field) && !spool.unavailable?.includes(field);
+  })));
+
+  const staged = untrack(() => session.bulkEdits().get(group.id));
+  let grams = $state<number | undefined>(staged?.remainingWeight);
+  let location = $state(staged?.location ?? "");
+  let status = $state("");
+  let revision = $state(0);
+  const edits = $derived.by(() => {
+    void revision;
+    return session.bulkEdits().get(group.id);
+  });
+
+  function stage(event: SubmitEvent, field: EditableField): void {
+    event.preventDefault();
+    const value = field === "remainingWeight" ? grams : location.trim();
+    if (value === undefined || value === "") {
+      status = `Enter a value for ${labels[field].toLowerCase()}.`;
+      return;
+    }
+    const patch = field === "remainingWeight" ? { remainingWeight: grams } : { location: location.trim() };
+    const changed = session.applyBulkEdit([group.id], patch, `editing ${labels[field]}`);
+    status = changed ? `${labels[field]} staged. Preview the plan to see the change.` : "This value is already staged.";
+    revision++;
+  }
+
+  function remove(field: BulkEditKey): void {
+    session.clearBulkEdit([group.id], [field]);
+    if (field === "remainingWeight") grams = undefined;
+    if (field === "location") location = "";
+    status = "Staged edit removed.";
+    revision++;
+  }
+</script>
+
+{#if destinations.some((sources) => sources.length)}
+  <section class="spool-edits" aria-labelledby="correct-spool">
+    <h3 id="correct-spool">Correct spool details</h3>
+    <p>Stage a value for the listed sources, then preview it in Apply.</p>
+    {#each fields as field, index (field)}
+      {@const sources = destinations[index] ?? []}
+      {#if sources.length}
+        <form onsubmit={(event) => stage(event, field)}>
+          <label>
+            {labels[field]}
+            {#if field === "remainingWeight"}
+              <input type="number" bind:value={grams} min="0" max={MAX_EDIT_GRAMS} step="0.1" required aria-describedby={`edit-${field}-sources`} />
+            {:else}
+              <input type="text" bind:value={location} maxlength={BULK_EDIT_LIMITS.location} required aria-describedby={`edit-${field}-sources`} />
+            {/if}
+          </label>
+          <div class="edit-actions">
+            <button class="button outline" type="submit">Stage {field === "remainingWeight" ? "weight" : "location"}</button>
+            {#if edits?.[field] !== undefined}
+              <button class="button secondary" type="button" onclick={() => remove(field)}>Remove staged {field === "remainingWeight" ? "weight" : "location"}</button>
+            {/if}
+          </div>
+          <small id={`edit-${field}-sources`}>
+            Current values
+            {sources.map((source) => `${SOURCE_LABELS[source]} · ${formatValue(field, group.members[source]?.[field] ?? null)}`).join(", ")}
+          </small>
+        </form>
+      {/if}
+    {/each}
+    <p role="status">{status}</p>
+  </section>
+{/if}
+
+<style>
+  .spool-edits { border-block-start:1px solid var(--line); margin-block-start:18px; padding-block-start:16px; }
+  h3 { font-size:15px; font-weight:700; }
+  p, small { color:var(--muted); font-size:13px; }
+  form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:14px; }
+  label { display:grid; gap:4px; flex:1 1 145px; font-size:13px; font-weight:650; }
+  input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding:0 10px; }
+  small { flex-basis:100%; }
+  .edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
+</style>

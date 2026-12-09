@@ -19,7 +19,10 @@
   import { announceConnectionChange } from "~/scripts/connections/events";
   import { announceChange } from "~/scripts/load/state";
 
-  let { onLoaded }: { onLoaded: (result: LoadResult) => void | Promise<void> } = $props();
+  let { onFetchStart, onLoaded }: {
+    onFetchStart: () => number;
+    onLoaded: (result: LoadResult, revision: number) => boolean;
+  } = $props();
 
   let baseUrl = $state("");
   let token = $state("");
@@ -123,6 +126,7 @@
 
   async function fetchSpools(): Promise<void> {
     if (!canFetch || !savedConnection) return;
+    const revision = onFetchStart();
     const controller = new AbortController();
     fetchController = controller;
     const attempt = ++operation;
@@ -133,9 +137,9 @@
     try {
       const result = await loadSpoolman(savedConnection, { signal: controller.signal });
       if (controller.signal.aborted || attempt !== operation) return;
-      await onLoaded(result);
-      if (controller.signal.aborted || attempt !== operation) return;
-      status = `Loaded ${result.spools.length} ${result.spools.length === 1 ? "spool" : "spools"} from Spoolman.`;
+      status = onLoaded(result, revision)
+        ? `Loaded ${result.spools.length} ${result.spools.length === 1 ? "spool" : "spools"} from Spoolman.`
+        : "The inventory changed during this fetch. Fetch again to replace it.";
     } catch (error) {
       if (attempt !== operation) return;
       if (controller.signal.aborted) {
@@ -189,9 +193,11 @@
 </script>
 
 <section class="spoolman-panel" aria-labelledby="spoolman-title">
-  <header>
-    <h2 id="spoolman-title">Connect Spoolman</h2>
-    <p>Test the address from this browser before saving it. Requests go directly to your Spoolman server.</p>
+  <header class="panel-heading">
+    <div>
+      <h2 id="spoolman-title">Connect to Spoolman</h2>
+      <p>Fetch spools directly from your local server. Requests stay between this app and Spoolman.</p>
+    </div>
   </header>
 
   {#if savedConnection}
@@ -305,11 +311,12 @@
 
 <style>
   .spoolman-panel { color: var(--ink); display: grid; gap: 1rem; }
+  .panel-heading { align-items: start; display: flex; gap: .8rem; min-height: 48px; }
   h2, h3, h4, p { margin: 0; }
   h2 { font-size: 1.12rem; font-weight: 680; letter-spacing: -.025em; }
   h3 { font-size: .94rem; font-weight: 680; }
   h4 { font-size: .86rem; font-weight: 680; }
-  header > p, .fetch-section p, .forget-section p { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .35rem; }
+  .panel-heading p, .fetch-section p, .forget-section p { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .35rem; }
   .saved-status { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: .8rem; gap: .4rem; }
   .saved-status strong { color: var(--ink); overflow-wrap: anywhere; }
   .status-dot { background: #2a7954; border-radius: 50%; height: .55rem; width: .55rem; }
@@ -325,8 +332,8 @@
   .remember-option strong { font-size: .8rem; font-weight: 650; }
   .form-actions, .fetch-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem; }
   .primary-button, .secondary-button, .danger-button { align-items: center; border: 1px solid transparent; border-radius: 8px; cursor: pointer; display: inline-flex; font: inherit; font-size: .8rem; font-weight: 650; justify-content: center; min-height: 42px; padding: .58rem .85rem; }
-  .primary-button { background: var(--orange); color: white; }
-  .primary-button:hover:not(:disabled) { background: var(--orange-dark); }
+  .primary-button { background: var(--accent); color: white; }
+  .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
   .secondary-button { background: white; border-color: var(--line); color: var(--ink); }
   .secondary-button:hover:not(:disabled) { background: #f7f4f1; }
   .danger-button { background: white; border-color: #d9aaa3; color: #8f352b; }

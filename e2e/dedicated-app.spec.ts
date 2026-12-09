@@ -1,4 +1,8 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
+
+import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
 
 const spoolio = {
   name: "spoolio-export.json",
@@ -31,11 +35,406 @@ const spoolApp = {
   ),
 };
 
+test("a health finding opens a spool and stages a single-source correction for export", async ({
+  page,
+}) => {
+  await page.goto("/app/");
+  await page.getByRole("link", { name: "Add sources" }).click();
+  await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);
+  await expect(page.getByText("1 service · 1 spool")).toBeVisible();
+  await page.getByRole("link", { name: "Back to inventory" }).click();
+  const spools = page.getByRole("table");
+  await expect(spools.getByRole("link", { name: "Blue" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search spools" }).fill("orange");
+  await expect(page.getByText("No spools match these filters.")).toBeVisible();
+  await page.getByRole("link", { name: "Check inventory", exact: true }).click();
+  await page.getByRole("link", { name: "No remaining weight" }).click();
+  await expect(page.getByRole("link", { name: "Clear filter: No remaining weight" })).toBeVisible();
+  await spools.getByRole("link", { name: "Blue" }).click();
+  await page.getByRole("spinbutton", { name: "Remaining weight (g)" }).fill("0");
+  await page.getByRole("button", { name: "Stage weight" }).click();
+  await expect(page.getByText("Remaining weight (g) staged.")).toBeVisible();
+  await page.getByRole("button", { name: "Preview plan" }).click();
+  await page.getByText("View changes for Spoolio", { exact: true }).click();
+  await expect(page.getByText(/Remaining \(g\): .* → 0/)).toBeVisible();
+  await page.getByRole("checkbox", { name: /Remaining \(g\)/ }).uncheck();
+  await expect(page.getByText("0 of 1 changes included")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download file" })).toBeDisabled();
+  await page.getByRole("button", { name: "Back to review" }).click();
+  await expect(page.getByRole("heading", { name: "Correct spool details" })).toBeVisible();
+  await expect(page.getByRole("spinbutton", { name: "Remaining weight (g)" })).toHaveValue("0");
+  await page.getByRole("button", { name: "Preview plan" }).click();
+  await page.getByText("View changes for Spoolio", { exact: true }).click();
+  const weight = page.getByRole("checkbox", { name: /Remaining \(g\)/ });
+  await expect(weight).not.toBeChecked();
+  await weight.check();
+  const downloadReady = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download file" }).click();
+  const download = await downloadReady;
+  const path = await download.path();
+  expect(JSON.parse(await readFile(path, "utf8")).filaments[0].weightRemaining).toBe(0);
+});
+
+test("health preview adds, edits, and removes staged fixes while keeping other choices", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app/#/load");
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "bulk-spoolio.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: ["Blue", "Red", "Green"].map((colorName) => ({
+          id: colorName.toLowerCase(),
+          colorName,
+          brand: "Example",
+          type: "PLA",
+          weightTotal: 1000,
+          weightRemaining: colorName === "Green" ? 1100 : undefined,
+        })),
+      }),
+    ),
+  });
+  await expect(page.getByText("1 service · 3 spools")).toBeVisible();
+  await page.getByRole("link", { name: "Health", exact: true }).click();
+  await page.getByText("Fix multiple spools", { exact: true }).click();
+  const weight = page.getByRole("spinbutton", { name: "Remaining weight for each spool (g)" });
+  const issue = page.getByRole("combobox", { name: "Health issue" });
+  const undo = page.getByRole("button", { name: "Undo staged change", exact: true });
+  const redo = page.getByRole("button", { name: "Redo staged change", exact: true });
+  await page.getByRole("button", { name: "Select all 2 available" }).click();
+  await weight.fill("400");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await issue.selectOption("over-initial");
+  await page.getByRole("button", { name: "Select all 1 available" }).click();
+  await weight.fill("750");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await expect(page.getByText("2 fixes staged")).toBeVisible();
+  await page.getByRole("button", { name: "Preview batch" }).click();
+  await expect(page.getByRole("heading", { name: "Preview health fixes" })).toBeVisible();
+  await expect(page.getByText("3 of 3 changes included")).toBeVisible();
+  const green = page.getByRole("group", { name: /Example PLA Green/ });
+  const red = page.getByRole("group", { name: /Example PLA Red/ });
+  const add = page.getByRole("button", { name: "Add fix", exact: true });
+  const downloadFile = page.getByRole("button", { name: "Download file" });
+  await expect(add).toBeDisabled();
+  await expect(green.getByRole("checkbox")).toHaveAccessibleName(/1100 → 750/);
+  await undo.click();
+  await expect(green).toHaveCount(0);
+  await expect(page.getByText("2 of 2 changes included")).toBeVisible();
+  await undo.click();
+  await expect(page.getByRole("heading", { name: "No pending health fixes" })).toBeVisible();
+  await expect(add).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Download file" })).toHaveCount(0);
+  await expect(undo).toBeDisabled();
+  await expect(undo).toBeFocused();
+  await redo.click();
+  await redo.click();
+  await expect(page.getByText("3 of 3 changes included")).toBeVisible();
+
+  await undo.click();
+  await red.getByRole("checkbox").uncheck();
+  await expect(redo).toBeEnabled();
+  await add.click();
+  await expect(issue).toHaveValue("over-initial");
+  await expect(issue).toBeFocused();
+  await expect(downloadFile).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(add).toBeFocused();
+  await expect(downloadFile).toBeEnabled();
+  await add.click();
+  await page.getByRole("button", { name: "Select all 1 available" }).click();
+  await weight.fill("750");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await expect(page).toHaveURL(/#\/apply\?from=health$/);
+  await expect(add).toBeFocused();
+  await expect(add).toBeDisabled();
+  await expect(redo).toBeDisabled();
+  await expect(page.getByText("2 fixes staged")).toBeVisible();
+  await expect(green.getByRole("checkbox")).toBeChecked();
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByText("2 of 3 changes included")).toBeVisible();
+  const blueChange = page.getByRole("group", { name: /Example PLA Blue/ }).getByRole("checkbox");
+  const editWeight = page.getByRole("button", { name: /Edit fix .* for No remaining weight/ });
+  await green.getByRole("checkbox").uncheck();
+  await editWeight.click();
+  await expect(weight).toHaveValue("400");
+  await expect(weight).toBeFocused();
+  await expect(downloadFile).toBeDisabled();
+  await weight.fill("500");
+  await page.getByRole("button", { name: "Cancel edit" }).click();
+  await expect(editWeight).toBeFocused();
+  await expect(blueChange).toHaveAccessibleName(/→ 400/);
+  await editWeight.click();
+  await weight.fill("450");
+  await page.getByRole("button", { name: "Update staged fix" }).click();
+  await expect(page).toHaveURL(/#\/apply\?from=health$/);
+  await expect(blueChange).toHaveAccessibleName(/→ 450/);
+  await expect(green.getByRole("checkbox")).not.toBeChecked();
+  await green.getByRole("checkbox").check();
+  await undo.click();
+  await expect(blueChange).toHaveAccessibleName(/→ 400/);
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
+  await redo.click();
+  await expect(blueChange).toHaveAccessibleName(/→ 450/);
+  await expect(page.getByText("2 of 3 changes included")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: /Remove fix .* for Remaining exceeds full weight/ })
+    .click();
+  await expect(page.getByText("1 fix staged")).toBeVisible();
+  await expect(green).toHaveCount(0);
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByText("1 of 2 changes included")).toBeVisible();
+  await undo.click();
+  await expect(green.getByRole("checkbox")).toHaveAccessibleName(/1100 → 750/);
+  await expect(green.getByRole("checkbox")).toBeChecked();
+  await redo.click();
+  await expect(green).toHaveCount(0);
+
+  const downloadReady = page.waitForEvent("download");
+  await downloadFile.click();
+  const download = await downloadReady;
+  const result = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(
+    result.filaments.map((spool: { weightRemaining?: number }) => spool.weightRemaining ?? null),
+  ).toEqual([450, null, 1100]);
+
+  await page.getByRole("button", { name: /Remove fix .* for No remaining weight/ }).click();
+  await expect(page.getByRole("heading", { name: "No pending health fixes" })).toBeVisible();
+  await add.click();
+  await issue.selectOption("over-initial");
+  await page.getByRole("button", { name: "Select all 1 available" }).click();
+  await weight.fill("700");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await expect(green.getByRole("checkbox")).toHaveAccessibleName(/1100 → 700/);
+  await expect(page.getByText("1 of 1 changes included")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Inventory health" })).toBeVisible();
+});
+
+test("health batches keep shelf assignments for separate groups of the same issue", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app/#/load");
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolman.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify(
+        ["Blue", "Red", "Green", "Black"].map((name, index) => ({
+          id: index + 1,
+          location: null,
+          initial_weight: 1000,
+          remaining_weight: 500,
+          filament: { id: index + 1, name, material: "PLA", vendor: { id: 1, name: "Example" } },
+        })),
+      ),
+    ),
+  });
+  await page.getByRole("button", { name: "Spoolman 4 spools", exact: true }).click();
+  await expect(page.getByText("1 service · 4 spools")).toBeVisible();
+  await page.getByRole("link", { name: "Health", exact: true }).click();
+  await page.getByText("Fix multiple spools", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Health issue" }).selectOption("missing-location");
+  const location = page.getByRole("textbox", { name: "New location" });
+  const blue = page.getByRole("checkbox", { name: /Blue/ });
+  await blue.check();
+  await page.getByRole("checkbox", { name: /Red/ }).check();
+  await location.fill("Shelf A");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+
+  await expect(blue).toBeDisabled();
+  await expect(page.getByText("Already staged · Shelf A")).toHaveCount(2);
+  await page.getByRole("button", { name: "Select all 2 available" }).click();
+  await location.fill("Shelf B");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await expect(page.getByText("2 fixes staged")).toBeVisible();
+
+  await page.getByRole("button", { name: /Edit fix .* Shelf A/ }).click();
+  await expect(blue).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Green/ })).toBeDisabled();
+  await location.fill("Shelf A2");
+  await page.getByRole("button", { name: "Update staged fix" }).click();
+  await page.getByRole("button", { name: "Preview batch" }).click();
+  await expect(page.getByText("4 of 4 changes included")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Location: .* → Shelf A2/ })).toHaveCount(2);
+  await expect(page.getByRole("checkbox", { name: /Location: .* → Shelf B/ })).toHaveCount(2);
+
+  const downloadReady = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download file" }).click();
+  const result = JSON.parse(await readFile(await (await downloadReady).path(), "utf8")) as Array<{
+    location: string;
+  }>;
+  expect(result.map((spool) => spool.location)).toEqual([
+    "Shelf A2",
+    "Shelf A2",
+    "Shelf B",
+    "Shelf B",
+  ]);
+
+  await page.getByRole("button", { name: "Back to health" }).click();
+  await page.getByRole("button", { name: /Remove fix .* Shelf B/ }).click();
+  await expect(page.getByText("1 fix staged")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Green/ })).toBeEnabled();
+});
+
+test("health undoes and redoes selection changes across all pages", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const matching = Array.from({ length: 22 }, (_, index) => ({
+    id: `batch-${index}`,
+    colorName: `Batch ${index}`,
+    brand: "Polymaker",
+    type: "PLA",
+  }));
+  const extras = [
+    { id: "manual", colorName: "Batch Manual", brand: "Polymaker", type: "PETG" },
+    { id: "brand", colorName: "Batch Other brand", brand: "Prusament", type: "PLA" },
+    { id: "search", colorName: "Spot Check", brand: "Polymaker", type: "PLA" },
+  ];
+  await page.goto("/app/#/load");
+  const picker = page.getByLabel("Choose inventory export files");
+  await picker.setInputFiles({
+    name: "filter-spoolio.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, filaments: [...matching, ...extras] })),
+  });
+  await expect(page.getByText("1 service · 25 spools")).toBeVisible();
+  await picker.setInputFiles({
+    name: "spoolman.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify([
+        {
+          id: 41,
+          filament: {
+            id: 11,
+            name: "Batch Other source",
+            material: "PLA",
+            vendor: { id: 1, name: "Polymaker" },
+          },
+        },
+      ]),
+    ),
+  });
+  await page.getByRole("button", { name: /^Spoolman 1 spool/ }).click();
+  await expect(page.getByText("2 services · 26 spools")).toBeVisible();
+  await page.getByRole("link", { name: "Health", exact: true }).click();
+  await page.getByText("Fix multiple spools", { exact: true }).click();
+
+  const search = page.getByRole("searchbox", { name: "Search spools" });
+  const undo = page.getByRole("button", { name: "Undo selection", exact: true });
+  const redo = page.getByRole("button", { name: "Redo selection", exact: true });
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeDisabled();
+  await search.fill("nothing matches");
+  await expect(page.getByText("No eligible spools match these filters.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select all matching (0)" })).toBeDisabled();
+  await search.fill("batch manual");
+  await page.getByRole("checkbox", { name: /Batch Manual/ }).check();
+
+  await search.fill("BATCH");
+  await page
+    .getByRole("combobox", { name: "Brand", exact: true })
+    .selectOption({ label: "Polymaker" });
+  await page
+    .getByRole("combobox", { name: "Material", exact: true })
+    .selectOption({ label: "PLA" });
+  await expect(page.getByRole("button", { name: "Select all matching (23)" })).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Source", exact: true })
+    .selectOption({ label: "Spoolio" });
+  await expect(page.getByRole("checkbox")).toHaveCount(20);
+  const selectMatches = page.getByRole("button", { name: "Select all matching (22)" });
+  await selectMatches.click();
+  await selectMatches.press("Control+z");
+  await expect(
+    page.getByText(/1 selected.*22 available matches.*1 selected outside these filters/),
+  ).toBeVisible();
+  await selectMatches.press("Control+Shift+z");
+  await expect(
+    page.getByText(/23 selected.*22 available matches.*1 selected outside these filters/),
+  ).toBeVisible();
+  const selectedOnly = page.getByRole("button", { name: "Selected only", exact: true });
+  await selectedOnly.click();
+  await expect(selectedOnly).toHaveAttribute("aria-pressed", "true");
+  const reviewed = page.getByRole("list", { name: "Selected spools" });
+  await expect(reviewed.getByRole("checkbox")).toHaveCount(20);
+  await page.getByRole("button", { name: "Show more spools" }).click();
+  await expect(reviewed.getByRole("checkbox")).toHaveCount(23);
+  const manual = reviewed.getByRole("checkbox", { name: /Batch Manual/ });
+  await expect(manual).toBeChecked();
+  await reviewed.getByRole("checkbox", { name: /Batch 21/ }).click();
+  await expect(reviewed.getByRole("checkbox", { name: /Batch 21/ })).toHaveCount(0);
+  await expect(manual).toBeFocused();
+
+  await selectedOnly.click();
+  await expect(search).toHaveValue("BATCH");
+  await page.getByRole("button", { name: "Deselect matching (21)" }).click();
+  await expect(page.getByText(/1 selected.*1 selected outside these filters/)).toBeVisible();
+  await undo.click();
+  await expect(page.getByText(/22 selected.*1 selected outside these filters/)).toBeVisible();
+  await expect(search).toHaveValue("BATCH");
+  await redo.click();
+  await selectedOnly.click();
+  await expect(reviewed.getByRole("checkbox")).toHaveCount(1);
+  await expect(manual).toBeChecked();
+  await undo.click();
+  await expect(selectedOnly).toHaveAttribute("aria-pressed", "true");
+  await expect(reviewed.getByRole("checkbox")).toHaveCount(20);
+
+  await selectedOnly.click();
+  await selectMatches.click();
+  await expect(redo).toBeDisabled();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByText("23 of 26 available records selected")).toBeVisible();
+  await selectedOnly.click();
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(page.getByText(/No spools selected/)).toBeVisible();
+  await undo.click();
+  await expect(page.getByText("23 selected · Showing 20 of 23")).toBeVisible();
+  await page.getByRole("spinbutton", { name: /Remaining weight for each/ }).fill("350");
+  await page.getByRole("button", { name: "Stage fix", exact: true }).click();
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeDisabled();
+  await page.getByRole("button", { name: "Preview batch" }).click();
+  await expect(page.getByText("23 of 23 changes included")).toBeVisible();
+  await expect(page.getByText("View changes for Spoolman")).toHaveCount(0);
+
+  const downloadReady = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download file" }).click();
+  const result = JSON.parse(await readFile(await (await downloadReady).path(), "utf8")) as {
+    filaments: Array<{ weightRemaining?: number }>;
+  };
+  expect(result.filaments.map((spool) => spool.weightRemaining ?? null)).toEqual([
+    ...Array.from({ length: 23 }, () => 350),
+    null,
+    null,
+  ]);
+});
+
+test("an empty apply route opens sources and one source can enter review", async ({ page }) => {
+  await page.goto("/app/#/apply");
+  await expect(page).toHaveURL(/#\/load$/);
+  await expect(page.getByRole("heading", { name: "Load inventories" })).toBeVisible();
+
+  await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);
+  await expect(page.getByText("1 service · 1 spool")).toBeVisible();
+  await page.getByRole("link", { name: "Sync", exact: true }).click();
+  await expect(page).toHaveURL(/#\/review$/);
+  await expect(page.getByRole("link", { name: "Add another source" })).toBeVisible();
+});
+
 test("the dedicated app loads two sources and requires approval before merging a suggested match", async ({
   page,
 }) => {
   await page.goto("/app/");
-  await expect(page.getByRole("heading", { name: "Load inventories" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Inventory", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Add sources" }).click();
   await expect(page).toHaveTitle("Inventory · SpoolSync");
 
   await page.getByLabel("Choose inventory export files").setInputFiles([spoolio, spoolApp]);
@@ -90,7 +489,7 @@ test("the local app tests, fetches, and forgets a Spoolman inventory", async ({ 
     });
   });
 
-  await page.goto("/app/");
+  await page.goto("/app/#/load");
   await page.getByLabel("Spoolman server address").fill("http://spoolman.test:7912");
   await page.getByRole("button", { name: "Test and save connection" }).click();
   await expect(page.getByRole("heading", { name: "Connected to Spoolman 0.23.0" })).toBeVisible();
@@ -106,6 +505,120 @@ test("the local app tests, fetches, and forgets a Spoolman inventory", async ({ 
   ).toBeVisible();
   await page.getByRole("button", { name: "Forget connection" }).click();
   await expect(page.getByText("0 services · 0 spools")).toBeVisible();
+});
+
+test("the local app confirms Spoolman writes and downloads a rollback first", async ({ page }) => {
+  const vendor = { id: 7, name: "Example Filaments", empty_spool_weight: 193 };
+  const filament = {
+    id: 15,
+    name: "Midnight PLA",
+    material: "PLA",
+    density: 1.24,
+    diameter: 1.75,
+    weight: 1000,
+    color_hex: "1a1a1a",
+    vendor,
+  };
+  const fake = createFakeSpoolman({
+    info: { version: "0.23.0" },
+    vendors: [vendor],
+    filaments: [filament],
+    spools: [
+      {
+        id: 41,
+        registered: "2026-01-01T00:00:00Z",
+        filament,
+        initial_weight: 1000,
+        remaining_weight: 640,
+        used_weight: 360,
+        archived: false,
+        extra: {},
+      },
+    ],
+  });
+  const cors = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "*",
+  };
+  await page.route("http://spoolman.test:7912/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    if (new URL(request.url()).pathname === "/api/v1/info")
+      return route.fulfill({ json: { version: "0.23.0" }, headers: cors });
+    const response = await fake.fetchImpl(request.url(), {
+      method: request.method(),
+      body: request.postData() ?? undefined,
+    });
+    return route.fulfill({
+      status: response.status,
+      body: await response.text(),
+      headers: { ...cors, "content-type": "application/json" },
+    });
+  });
+
+  await page.goto("/app/#/load");
+  await page.getByLabel("Spoolman server address").fill("http://spoolman.test:7912");
+  await page.getByRole("button", { name: "Test and save connection" }).click();
+  await expect(page.getByRole("heading", { name: "Connected to Spoolman 0.23.0" })).toBeVisible();
+  await page.getByRole("button", { name: "Fetch spools" }).click();
+  await expect(page.getByText("Loaded 1 spool from Spoolman.")).toBeVisible();
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: [
+          {
+            id: "spoolio-41",
+            spoolmanId: 41,
+            type: "PLA",
+            brand: "Example Filaments",
+            colorName: "Midnight PLA",
+            colorHex: "#1a1a1a",
+            diameter: 1.75,
+            weightTotal: 1000,
+            weightRemaining: 700,
+            spoolWeight: 193,
+          },
+        ],
+      }),
+    ),
+  });
+  await expect(page.getByText("2 services · 2 spools")).toBeVisible();
+  await page.getByRole("link", { name: /Review differences/ }).click();
+  await expect(page.getByText("2 linked inventories")).toBeVisible();
+  const resolution = page.getByLabel("Use for all");
+  await expect(resolution).toBeVisible();
+  const spoolioOption = await resolution
+    .locator("option")
+    .filter({ hasText: "Spoolio" })
+    .getAttribute("value");
+  expect(spoolioOption).not.toBeNull();
+  await resolution.selectOption(spoolioOption!);
+  await page.getByRole("textbox", { name: "Location", exact: true }).fill("Shelf B");
+  await page.getByRole("button", { name: "Stage location" }).click();
+  await page.getByRole("button", { name: /Preview plan/ }).click();
+
+  await page.getByText("View changes for Spoolman", { exact: true }).click();
+  await page.getByRole("checkbox", { name: /Location:.*Shelf B/ }).uncheck();
+  await expect(page.getByRole("button", { name: "Write to Spoolman" })).toBeVisible();
+  await expect(page.getByLabel("Download a rollback file before writing")).toBeChecked();
+  const rollbackDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Write to Spoolman" }).click();
+  await expect(page.getByRole("dialog")).toContainText("1 update will be sent to Spoolman");
+  await page.getByRole("dialog").getByRole("button", { name: "Write changes" }).click();
+  const rollback = await rollbackDownload;
+  expect(rollback.suggestedFilename()).toMatch(/^spoolsync-rollback-spoolman-.*\.json$/);
+  await expect(page.getByText("Updated spool #41")).toBeVisible();
+  await expect(page.locator(".apply-status")).toBeEmpty();
+  expect(fake.spools.get(41)?.remaining_weight).toBe(700);
+  expect(fake.spools.get(41)?.location).not.toBe("Shelf B");
+  await expect(page.getByRole("button", { name: "Write to Spoolman" })).toBeDisabled();
+  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  const spoolmanRow = page.getByRole("row").filter({ hasText: "Spoolman" });
+  await expect(spoolmanRow).toContainText("700 g");
 });
 
 test("review lists expose every suggestion and group, with counts reset after searching", async ({
@@ -160,7 +673,7 @@ test("review lists expose every suggestion and group, with counts reset after se
     ),
   };
 
-  await page.goto("/app/");
+  await page.goto("/app/#/load");
   await page.getByLabel("Choose inventory export files").setInputFiles([spoolio, spoolApp]);
   await expect(page.getByText("2 services · 99 spools")).toBeVisible();
   await page.getByRole("link", { name: /Review differences/ }).click();

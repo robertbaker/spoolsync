@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { waitForAnimations } from "./wait-for-animations";
+
 const spoolio = (remaining: number[], price?: number) =>
   Buffer.from(
     JSON.stringify({
@@ -40,6 +42,7 @@ async function loadSpoolio(page: Page, remaining: number[], price?: number) {
 }
 
 async function violations(page: Page) {
+  await waitForAnimations(page);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "best-practice"])
     .analyze();

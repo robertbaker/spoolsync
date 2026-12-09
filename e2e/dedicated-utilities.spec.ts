@@ -18,8 +18,8 @@ test("mobile app navigation keeps tools and storage settings local", async ({ pa
   await expect(page.getByText("1 service · 1 spool")).toBeVisible();
 
   const mobileNavigation = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-  await mobileNavigation.getByRole("link", { name: "Tools" }).click();
-  await expect(page.getByRole("heading", { name: "Inventory tools" })).toBeVisible();
+  await mobileNavigation.getByRole("link", { name: "Health" }).click();
+  await expect(page.getByRole("heading", { name: "Inventory health" })).toBeVisible();
   await expect(page.getByText("No remaining weight")).toBeVisible();
   await expect(page.getByText("No spools are at or below the low-stock threshold.")).toBeVisible();
 
@@ -37,6 +37,6 @@ test("mobile app navigation keeps tools and storage settings local", async ({ pa
   await page.getByRole("button", { name: "Clear inventories" }).click();
   await expect(page.getByText("0 services · 0 spools")).toBeVisible();
 
-  await mobileNavigation.getByRole("link", { name: "Tools" }).click();
+  await mobileNavigation.getByRole("link", { name: "Health" }).click();
   await expect(page.getByText("Load an inventory to get started")).toBeVisible();
 });

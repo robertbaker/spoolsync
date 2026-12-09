@@ -6,13 +6,31 @@ TypeScript workspace package. Astro builds the marketing site into `dist/`; Vite
 app into `dist/app/`, and Cloudflare Workers serves both as static assets. The CLI npm package stages
 only the Svelte app files and serves them from loopback with `spoolsync web`.
 
-The Svelte app supports file-based loading, direct Spoolman reads, match review, conflict resolution,
-file export, local inventory health and reorder tools, and browser storage settings. Spoolman
-connections are saved in browser storage and fetched directly from the browser; the server must allow
-the app's exact origin through CORS. The CLI serves on `http://127.0.0.1:4317` by default for a
-stable origin. Other direct service connections, the full analysis suite, cleanup, and recovery tools
-remain available on the Astro `/load` and `/sync` routes while they are migrated. Keep those routes
-reachable until feature parity is established; do not copy inventory rules into Svelte components.
+The Svelte app opens on a filterable inventory workspace. Add Sources handles file imports and direct
+Spoolman reads. Health links findings to the affected spool records and includes the reorder list.
+Bulk health fixes queue remaining-weight and location corrections for selected eligible records.
+An issue can have several staged fixes for separate groups. A source record can have one staged
+value per field. Search, brand, material, and source filters let users select or deselect the full
+result set while keeping selections outside the filters. The Selected only view shows the group
+before staging, and selection undo and redo treat filtered bulk actions as one step.
+Users can add, edit, or remove staged fixes from Health or the preview, with undo and redo for each action.
+The preview recalculates from the staged batch and retains its per-field inclusion choices while
+open. The batch history resets when the session reloads or the app reconciles the inventory after
+a remote write attempt.
+The dedicated preview combines the selected changes into one update per source record and uses
+the shared planner.
+Sync reviews possible matches, unresolved fields and missing records. Opening a spool there also lets
+you stage remaining-weight and location corrections where supported, including with a single source.
+Apply uses the shared planner and shows per-source changes before file export or a confirmed write.
+Users can leave out individual fields, link IDs, or new records. Selections stay with the open
+session and both file exports and remote writes use the selected plan.
+Spoolman writes use the shared apply controller, require explicit confirmation, and save a
+downloadable rollback file first by default. Connections are saved in browser storage and requests
+go directly from the browser; Spoolman must allow the app's exact origin through CORS. The CLI serves
+on `http://127.0.0.1:4317` by default for a stable origin. Other direct service connections, the full
+analysis suite, cleanup, and recovery tools remain available on the Astro `/load` and `/sync` routes
+while they are migrated. Keep those routes reachable until feature parity is established; do not
+copy inventory rules into Svelte components.
 
 ## Code boundaries
 
@@ -850,7 +868,11 @@ program's disclosure once and a coupon next to its link, the CSV's `search_url` 
 and `pages/privacy.astro` lists the programs from the same array. Amazon (`amazon.ts`) picks its
 store (`AMAZON_STORES`: .com, .ca, .co.uk, .de, .fr, .it, .es, .nl, .pl, .se) from the browser's
 languages (`detectAmazonStore`: country first, then language, else .com) and adds the tracking tag;
-SUNLU, OVERTURE and AMOLEN search `store.sunlu.com/search`, `overture3d.com/search` and `www.amolen.com/search` with its referral and campaign parameters and shows the
+SUNLU, OVERTURE and AMOLEN search `store.sunlu.com/search`, `overture3d.com/search` and
+`www.amolen.com/search` with their referral and campaign parameters. Polymaker (also matched by its
+PolyTerra, PolyLite and Panchroma names) goes through `shop.polymaker.com/discount/SPOOLSYNC`
+(`discountPath`), which applies the code and forwards to the page in `redirect`; the search words stay
+a top-level `q`, because Shopify drops a query nested inside `redirect`. SUNLU and Polymaker show a
 coupon code. The CSV
 neutralizes cells that start with a formula character like `combinedInventoryCsv` does. The printable
 view builds a plain `#reorder-sheet` and sets `body.printing-reorder`, which `print.css` uses to print
@@ -1012,9 +1034,9 @@ Sync page reads the accepted list once at startup, plans it with the rest, shows
 count, and each change can still be left out like any other.
 
 In the CLI, `--cleanup[=rules]` runs the engine over the loaded spools and passes the safe,
-applicable proposals to `planSync` as record edits (`cleanup.ts`, `planning.ts`), so exports and
-`--apply` follow the plan unchanged; `--cleanup-report[=rules]` prints every proposal and warning
-and, on its own, plans nothing and accepts a single inventory (the `"inventory"` report gains a
+applicable proposals to `planSync` as record edits (`cleanup.ts`, `planning.ts`), so single-inventory
+updates, exports and `--apply` follow the plan unchanged; `--cleanup-report[=rules]` prints every
+proposal and warning and, on its own, plans nothing and accepts a single inventory (the `"inventory"` report gains a
 `cleanup` object, as does the `"compare"` report). Rule lists share `parseRuleSelection`. Matching
 still uses the values as loaded, so cleanup can change what a later run matches. Rules named in a
 stronger layer (command line over `--config` over saved settings) replace those named in a weaker

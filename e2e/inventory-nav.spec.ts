@@ -143,36 +143,6 @@ test.describe("Sidebar navigation", () => {
 });
 
 test.describe("Inventory workflow", () => {
-  test("the workflow stepper tracks loaded inventories and links between the steps", async ({
-    page,
-  }) => {
-    await page.goto("/load");
-    const stepper = page.getByRole("navigation", { name: "Inventory workflow" });
-    await expect(stepper.getByRole("link", { name: /Load/ })).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    await expect(stepper).toContainText("Needs two inventories");
-
-    await page.goto("/load?sample=1");
-    await expect(stepper).toContainText("inventories loaded");
-    await expect(stepper.locator('[data-step="load"]')).toHaveAttribute("data-state", "current");
-
-    await stepper.getByRole("link", { name: /Review/ }).click();
-    await expect(page).toHaveURL(/\/sync$/);
-    const syncStepper = page.getByRole("navigation", { name: "Inventory workflow" });
-    await expect(syncStepper.getByRole("link", { name: /Review/ })).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    await syncStepper.getByRole("link", { name: /Apply/ }).click();
-    await expect(page).toHaveURL(/\/sync#tour-apply$/);
-    await expect(syncStepper.locator('[data-step="apply"]')).toHaveAttribute(
-      "data-state",
-      "current",
-    );
-  });
-
   test("/inventory sends people to Load when nothing is loaded and Review when something is", async ({
     page,
   }) => {
