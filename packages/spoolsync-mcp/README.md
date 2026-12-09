@@ -40,15 +40,18 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
   MCP process environment.
 - `webapp_start`, `webapp_status`, `webapp_stop`: manage or inspect the Vite app on loopback.
   Stop only terminates a server started by this MCP process.
-- `webapp_open`, `webapp_inspect`, `webapp_navigate`, `webapp_click`, `webapp_fill`,
+- `webapp_open`, `webapp_inspect`, `webapp_navigate`, `webapp_wait`, `webapp_click`, `webapp_fill`,
   `webapp_select`, `webapp_set_checkbox`, `webapp_upload`, `webapp_download`,
   `webapp_screenshot`, `webapp_close`:
   control a persistent, headless Chromium tab. Uploads accept supported inventory formats up to
   20 MB per file. Downloads are saved in the operating system temp directory.
+- `webapp_wait`: wait for text to appear/disappear or the URL to change before inspecting the page.
 - `webapp_workflow_link`: return a URL for the Load, Review, or Apply step.
 
 The MCP-controlled browser has its own tab storage and browser session. It does not attach to the
-user's personal browser profile. `webapp_inspect` omits field values, and clearing or unloading browser
-inventories through `webapp_click` requires `confirmDestructive: true`. Configure service credentials
-in the MCP process environment instead of passing them as CLI arguments. Remote CLI writes require
-the explicit `allowWrites: true` tool argument and `--apply` in the CLI arguments.
+user's personal browser profile. If Playwright cannot find its installed Chromium, set
+`SPOOLSYNC_CHROMIUM_EXECUTABLE` to an installed Chromium-based browser executable. `webapp_inspect`
+omits field values, and clearing or unloading browser inventories through `webapp_click` requires
+`confirmDestructive: true`. Configure service credentials in the MCP process environment instead of
+passing them as CLI arguments. Remote CLI writes require the explicit `allowWrites: true` tool
+argument and `--apply` in the CLI arguments.

@@ -1,8 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import path from "node:path";
+
+import { createServer, type ViteDevServer } from "vite";
 
 import { repositoryRoot } from "./docs";
 
-type ManagedApp = { child: ChildProcess; port: number };
+type ManagedApp = { server: ViteDevServer; port: number };
 let managedApp: ManagedApp | undefined;
 
 async function probe(port: number): Promise<boolean> {
@@ -22,40 +24,30 @@ export async function startWebApp(port: number): Promise<{
   started: boolean;
   managed: boolean;
 }> {
-  if (managedApp && managedApp.port === port && managedApp.child.exitCode === null) {
+  if (managedApp && managedApp.port === port) {
     return { url: `http://127.0.0.1:${port}/`, started: false, managed: true };
   }
   if (await probe(port))
     return { url: `http://127.0.0.1:${port}/`, started: false, managed: false };
-
-  const child = spawn(
-    "bun",
-    ["run", "dev:web", "--", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
-    {
-      cwd: repositoryRoot,
-      env: process.env,
-      stdio: "ignore",
-      windowsHide: true,
-    },
-  );
-  managedApp = { child, port };
-  child.once("exit", () => {
-    if (managedApp?.child === child) managedApp = undefined;
-  });
-
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      managedApp = undefined;
-      throw new Error(`Web app server exited with code ${child.exitCode}.`);
-    }
-    if (await probe(port))
-      return { url: `http://127.0.0.1:${port}/`, started: true, managed: true };
-    await new Promise((resolve) => setTimeout(resolve, 250));
+  if (managedApp) {
+    throw new Error(
+      `This MCP server already manages the web app on port ${managedApp.port}. Stop it before starting port ${port}.`,
+    );
   }
-  child.kill();
-  managedApp = undefined;
-  throw new Error("Web app server did not become ready within 15 seconds.");
+
+  const server = await createServer({
+    configFile: path.join(repositoryRoot, "apps/web/vite.config.ts"),
+    logLevel: "silent",
+    server: { host: "127.0.0.1", port, strictPort: true },
+  });
+  try {
+    await server.listen();
+  } catch (error) {
+    await server.close().catch(() => undefined);
+    throw error;
+  }
+  managedApp = { server, port };
+  return { url: `http://127.0.0.1:${port}/`, started: true, managed: true };
 }
 
 export async function webAppStatus(port: number): Promise<{
@@ -66,23 +58,22 @@ export async function webAppStatus(port: number): Promise<{
   const running = await probe(port);
   return {
     running,
-    managed: Boolean(managedApp && managedApp.port === port && managedApp.child.exitCode === null),
+    managed: Boolean(managedApp && managedApp.port === port),
     url: `http://127.0.0.1:${port}/`,
   };
 }
 
-export function stopWebApp(): { stopped: boolean; port?: number } {
-  if (!managedApp || managedApp.child.exitCode !== null) {
-    managedApp = undefined;
-    return { stopped: false };
-  }
-  const port = managedApp.port;
-  managedApp.child.kill();
+export async function stopWebApp(): Promise<{ stopped: boolean; port?: number }> {
+  if (!managedApp) return { stopped: false };
+  const current = managedApp;
   managedApp = undefined;
-  return { stopped: true, port };
+  await current.server.close();
+  return { stopped: true, port: current.port };
 }
 
-export function cleanupWebApp(): void {
-  if (managedApp?.child.exitCode === null) managedApp.child.kill();
+export async function cleanupWebApp(): Promise<void> {
+  const current = managedApp;
   managedApp = undefined;
+  if (!current) return;
+  await current.server.close();
 }

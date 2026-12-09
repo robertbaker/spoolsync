@@ -73,7 +73,7 @@ export async function runCli(
 ): Promise<{ exitCode: number; stdout: string; stderr: string; truncated: boolean }> {
   validateCliArgs(args, allowWrites);
   const standaloneMode =
-    args.length === 1 && ["--help", "-h", "--version", "-V"].includes(args[0]!);
+    args.length === 1 && ["--help", "-h", "--version", "-V", "--show-config"].includes(args[0]!);
   const safeArgs =
     standaloneMode || args.includes("--no-user-config") ? args : [...args, "--no-user-config"];
 

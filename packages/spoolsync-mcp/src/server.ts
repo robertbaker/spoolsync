@@ -19,6 +19,7 @@ import {
   selectWebAppOption,
   setWebAppCheckbox,
   uploadWebAppFiles,
+  waitForWebApp,
 } from "./web-browser";
 import { cleanupWebApp, startWebApp, stopWebApp, webAppStatus } from "./web-control";
 
@@ -192,6 +193,28 @@ server.registerTool(
 );
 
 server.registerTool(
+  "webapp_wait",
+  {
+    title: "Wait for the SpoolSync app",
+    description:
+      "Wait for page text to appear or disappear, or for the URL to contain a value; then return a fresh page snapshot.",
+    inputSchema: {
+      condition: z.enum(["text-present", "text-absent", "url-contains"]),
+      value: z.string().min(1).max(500),
+      timeoutSeconds: z.number().int().min(1).max(60).default(10),
+      port: z.number().int().min(1024).max(65535).default(5173),
+    },
+  },
+  async ({ condition, value, timeoutSeconds, port }) => {
+    const result = await waitForWebApp(port, condition, value, timeoutSeconds);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      structuredContent: result,
+    };
+  },
+);
+
+server.registerTool(
   "webapp_click",
   {
     title: "Click a SpoolSync app control",
@@ -200,12 +223,13 @@ server.registerTool(
     inputSchema: {
       role: z.enum(["button", "link", "checkbox", "radio", "tab", "menuitem"]),
       name: z.string().min(1).max(200),
+      occurrence: z.number().int().min(0).default(0),
       confirmDestructive: z.boolean().default(false),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ role, name, confirmDestructive, port }) => {
-    const result = await clickWebApp(port, role, name, confirmDestructive);
+  async ({ role, name, occurrence, confirmDestructive, port }) => {
+    const result = await clickWebApp(port, role, name, occurrence, confirmDestructive);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -222,11 +246,12 @@ server.registerTool(
     inputSchema: {
       label: z.string().min(1).max(200),
       value: z.string().max(20_000),
+      occurrence: z.number().int().min(0).default(0),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ label, value, port }) => {
-    const result = await fillWebApp(port, label, value);
+  async ({ label, value, occurrence, port }) => {
+    const result = await fillWebApp(port, label, value, occurrence);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -243,11 +268,12 @@ server.registerTool(
     inputSchema: {
       label: z.string().min(1).max(200),
       optionLabel: z.string().max(500),
+      occurrence: z.number().int().min(0).default(0),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ label, optionLabel, port }) => {
-    const result = await selectWebAppOption(port, label, optionLabel);
+  async ({ label, optionLabel, occurrence, port }) => {
+    const result = await selectWebAppOption(port, label, optionLabel, occurrence);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -263,11 +289,12 @@ server.registerTool(
     inputSchema: {
       label: z.string().min(1).max(200),
       checked: z.boolean(),
+      occurrence: z.number().int().min(0).default(0),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ label, checked, port }) => {
-    const result = await setWebAppCheckbox(port, label, checked);
+  async ({ label, checked, occurrence, port }) => {
+    const result = await setWebAppCheckbox(port, label, checked, occurrence);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -303,11 +330,12 @@ server.registerTool(
       "Click a named app download button, save its file in the operating system temp directory, and return the path.",
     inputSchema: {
       buttonName: z.string().min(1).max(200),
+      occurrence: z.number().int().min(0).default(0),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ buttonName, port }) => {
-    const result = await downloadWebAppFile(port, buttonName);
+  async ({ buttonName, occurrence, port }) => {
+    const result = await downloadWebAppFile(port, buttonName, occurrence);
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       structuredContent: result,
@@ -380,7 +408,7 @@ server.registerTool(
   },
   async () => {
     await closeWebBrowser();
-    const result = stopWebApp();
+    const result = await stopWebApp();
     return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
   },
 );
@@ -401,22 +429,15 @@ server.registerTool(
   },
 );
 
-process.once("exit", cleanupWebApp);
-process.stdin.once("end", () => {
-  cleanupWebApp();
-  void closeWebBrowser();
-});
-process.stdin.once("close", () => {
-  cleanupWebApp();
-  void closeWebBrowser();
-});
-process.once("SIGINT", () => {
-  cleanupWebApp();
-  void closeWebBrowser().finally(() => process.exit(0));
-});
-process.once("SIGTERM", () => {
-  cleanupWebApp();
-  void closeWebBrowser().finally(() => process.exit(0));
-});
+let shutdown: Promise<void> | undefined;
+const closeSession = (): Promise<void> => {
+  shutdown ??= Promise.allSettled([cleanupWebApp(), closeWebBrowser()]).then(() => undefined);
+  return shutdown;
+};
+
+process.stdin.once("end", () => void closeSession());
+process.stdin.once("close", () => void closeSession());
+process.once("SIGINT", () => void closeSession().finally(() => process.exit(0)));
+process.once("SIGTERM", () => void closeSession().finally(() => process.exit(0)));
 
 await server.connect(new StdioServerTransport());
