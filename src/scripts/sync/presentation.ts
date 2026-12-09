@@ -1,7 +1,9 @@
-import type { CommonSpool, SourceId } from "@spoolsync/core/core/model";
+import type { SourceId } from "@spoolsync/core/core/model";
 import { SOURCE_LABELS } from "@spoolsync/core/core/model";
 
 import { h, notice, showToast } from "../dom";
+
+export { spoolTitle } from "./spool-title";
 
 export function swatches(colors: string[]): HTMLElement {
   return h(
@@ -16,10 +18,6 @@ export function swatches(colors: string[]): HTMLElement {
       return dot;
     }),
   );
-}
-
-export function spoolTitle(spool: CommonSpool): string {
-  return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || "Unnamed spool";
 }
 
 export function sourceTag(source: SourceId, id?: string): HTMLElement {

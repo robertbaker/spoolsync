@@ -318,10 +318,10 @@ export class SyncSession {
     return suggestions.length;
   }
 
-  visibleGroups(): SpoolGroup[] {
+  visibleGroups(filter = this.filter): SpoolGroup[] {
     return this.match.groups.filter((group) => {
-      if (this.filter === "open") return openConflicts(group, this.resolutionFor(group)).length > 0;
-      if (this.filter === "missing") return this.missingSources(group).length > 0;
+      if (filter === "open") return openConflicts(group, this.resolutionFor(group)).length > 0;
+      if (filter === "missing") return this.missingSources(group).length > 0;
       return true;
     });
   }
