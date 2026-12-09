@@ -58,10 +58,13 @@ export class FilamentCatalog {
    * range.
    */
   private ranges = false;
-  private readonly client: Pick<SpoolmanWriteClient, "createVendor" | "createFilament">;
+  private readonly client: Pick<
+    SpoolmanWriteClient,
+    "createVendor" | "updateVendor" | "createFilament"
+  >;
 
   constructor(
-    client: Pick<SpoolmanWriteClient, "createVendor" | "createFilament">,
+    client: Pick<SpoolmanWriteClient, "createVendor" | "updateVendor" | "createFilament">,
     vendors: SpoolmanVendor[],
     filaments: SpoolmanFilament[],
   ) {
@@ -99,7 +102,14 @@ export class FilamentCatalog {
     if (!rawName?.trim()) return null;
     const name = limitText("vendor name", rawName, warn);
     const existing = this.vendorsByName.get(norm(name));
-    if (existing) return existing.id;
+    if (existing) {
+      if (existing.name.trim() !== name.trim()) {
+        const updated = await this.client.updateVendor(existing.id, { name: name.trim() });
+        this.vendorsByName.set(norm(updated.name), updated);
+        return updated.id;
+      }
+      return existing.id;
+    }
     // Recreating the template filament's own vendor keeps what the vendor record carried.
     const same = template && norm(template.name) === norm(name) ? template : undefined;
     const created: SpoolmanVendor = await this.client.createVendor({

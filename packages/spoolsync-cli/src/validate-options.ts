@@ -308,24 +308,23 @@ export function validateOptions(options: Options): void {
     throw new Error(
       `--${summary ? "summary" : reorder ? "reorder" : cleanupOnly ? "cleanup-report" : "reference-report"} only reports what is loaded, so it cannot be combined with ${changeOptions.join(", ")}.`,
     );
-  if (cleanup && inventories < 2 && !saveConfig)
-    throw new Error(
-      "--cleanup adds changes to the plan between inventories, so it needs at least two. Use --cleanup-report to list the proposals for a single inventory.",
-    );
   if (reference && inventories < 2 && !saveConfig)
     throw new Error(
       "--reference adds changes to the plan between inventories, so it needs at least two. Use --reference-report to list the matches for a single inventory.",
     );
   // Saving defaults does not run a comparison, so it needs no inventories at all.
   if (inventories < 2 && !saveConfig) {
-    if (!(exportCsv || reportOnly))
+    if (!(exportCsv || reportOnly || cleanup))
       throw new Error(
         "Provide at least two inventories to compare, for example --spoolman <file> --spoolio <file>. With a single inventory, use --summary to see what it holds, --reorder for what is running low, or --export-csv <file> to export it.",
       );
     if (inventories < 1) throw new Error("Provide at least one inventory to report on or export.");
-    if (changeOptions.length)
+    const unsupportedSingleInventoryChanges = changeOptions.filter(
+      (option) => !(cleanup && (option === "--apply" || option === "--output-dir")),
+    );
+    if (unsupportedSingleInventoryChanges.length)
       throw new Error(
-        `With a single inventory, comparing, resolving, and writing need at least two inventories; remove ${changeOptions.join(", ")}.`,
+        `With a single inventory, comparing and resolving need at least two inventories; remove ${unsupportedSingleInventoryChanges.join(", ")}.`,
       );
   }
   // Saving defaults runs nothing, so the checks that tie options to loaded inventories do not apply.

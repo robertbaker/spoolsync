@@ -9,6 +9,7 @@ export interface SpoolmanWriteClient extends Pick<
   | "listFilaments"
   | "listSpools"
   | "createVendor"
+  | "updateVendor"
   | "createFilament"
   | "updateFilament"
   | "createSpool"

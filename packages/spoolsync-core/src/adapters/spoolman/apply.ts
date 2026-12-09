@@ -29,9 +29,10 @@ function isFatalInfoError(error: unknown): boolean {
  * Writes planned changes to Spoolman. Each change is applied on its own and logged, so one failure
  * does not stop the rest.
  *
- * Filament fields (brand, material, colour…) live on the Spoolman filament, which other spools may
- * share. A filament used only by this spool is edited in place; a shared one is left alone and the
- * spool is moved to a matching filament, created if none exists.
+ * Vendor names are shared vendor records. Other filament fields (material, colour…) live on the
+ * Spoolman filament, which other spools may share. A filament used only by this spool is edited in
+ * place; a shared one is left alone and the spool is moved to a matching filament, created if none
+ * exists.
  */
 export async function applyToSpoolman(
   rawClient: SpoolmanWriteClient,
@@ -63,6 +64,13 @@ export async function applyToSpoolman(
         const filament = await rawClient.updateFilament(...args);
         written.push(`updated filament #${filament.id}`);
         return filament;
+      },
+    },
+    updateVendor: {
+      value: async (...args: Parameters<SpoolmanWriteClient["updateVendor"]>) => {
+        const vendor = await rawClient.updateVendor(...args);
+        written.push(`updated vendor #${vendor.id}`);
+        return vendor;
       },
     },
   });

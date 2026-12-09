@@ -495,6 +495,37 @@ describe("applyToSpoolman", () => {
     expect(edited.vendor?.name).toBe("Prusa Research");
   });
 
+  test("renames an existing vendor when a planned update only changes its casing", async () => {
+    const lowerVendor = { id: 5, name: "esun" };
+    const lowerFilament = { ...filament, id: 51, vendor: lowerVendor };
+    const server = createFakeSpoolman({
+      vendors: [lowerVendor],
+      filaments: [lowerFilament],
+      spools: [spool(51, { filament: lowerFilament })],
+    });
+    const client = new SpoolmanClient({ baseUrl: "http://spoolman.test" }, server.fetchImpl);
+    const entry = spoolmanToCommon(server.spools.get(51)!);
+    const result = await applyToSpoolman(client, [
+      {
+        kind: "update",
+        source: "spoolman",
+        groupId: "vendor-casing",
+        spool: entry,
+        links: {},
+        changes: [{ field: "vendor", from: "esun", to: "eSUN" }],
+      },
+    ]);
+
+    expect(result[0]?.ok).toBe(true);
+    expect(server.vendors.get(5)?.name).toBe("eSUN");
+    expect(server.filaments.get(51)?.vendor?.name).toBe("eSUN");
+    expect(server.requests).toContainEqual({
+      method: "PATCH",
+      path: "/vendor/5",
+      body: { name: "eSUN" },
+    });
+  });
+
   test("moves the spool to another filament when the current one is shared", async () => {
     const { server, client } = setup([spool(51), spool(52)]);
     const spoolman = spoolmanToCommon(server.spools.get(51)!);

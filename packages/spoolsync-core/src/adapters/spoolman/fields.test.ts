@@ -409,6 +409,7 @@ describe("API writes", () => {
           created.push(params);
           return { id: 9, ...params, extra: params.extra ?? undefined };
         },
+        updateVendor: async (id, params) => ({ id, name: params.name ?? "Acme" }),
         createFilament: async () => base,
       },
       [],

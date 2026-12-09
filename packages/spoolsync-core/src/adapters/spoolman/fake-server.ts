@@ -110,6 +110,13 @@ export function createFakeSpoolman(
       vendors.set(vendor.id, vendor);
       return json(vendor);
     }
+    if (method === "PATCH" && entity === "vendor") {
+      const current = vendors.get(Number(id));
+      if (!current) return json({ message: "not found" }, 404);
+      const updated = { ...current, ...body } as SpoolmanVendor;
+      vendors.set(updated.id, updated);
+      return json(updated);
+    }
     if (
       (method === "POST" && path === "/filament") ||
       (method === "PATCH" && entity === "filament")

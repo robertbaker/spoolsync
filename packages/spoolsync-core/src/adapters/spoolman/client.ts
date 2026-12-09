@@ -168,6 +168,10 @@ export class SpoolmanClient {
     return this.transport.request("POST", "/vendor", { body: params, schema: VendorSchema });
   }
 
+  updateVendor(id: number, params: Partial<VendorParameters>): Promise<SpoolmanVendor> {
+    return this.transport.request("PATCH", `/vendor/${id}`, { body: params, schema: VendorSchema });
+  }
+
   createFilament(params: FilamentParameters): Promise<SpoolmanFilament> {
     return this.transport.request("POST", "/filament", { body: params, schema: FilamentSchema });
   }

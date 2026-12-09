@@ -7,8 +7,9 @@ planning, and export adapters as the [SpoolSync web app](https://www.spoolsync.c
 > <!-- services:readonly-inline:start -->Spoolstock, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are read-only sources: SpoolSync reads their exports and uses their values to update other services, but they do not accept imports.<!-- services:readonly-inline:end -->
 
 Run `spoolsync web` to launch the bundled browser app locally. It supports file-based loading, direct
-Spoolman reads, review, exports, data-quality checks, reorder lists, and browser storage settings
-without downloading the marketing site. Spoolman must allow the app's exact browser origin through
+Spoolman reads and confirmed writes, review, exports, data-quality checks, reorder lists, and browser
+storage settings without downloading the marketing site. Spoolman writes require explicit approval
+and save a rollback file first by default. Spoolman must allow the app's exact browser origin through
 CORS; the connection form tests this and shows the required origin. Other direct service connections
 and the broader analysis, cleanup, and recovery tools remain on the hosted `/load` and `/sync` pages
 while the Svelte migration continues.
@@ -219,8 +220,7 @@ spoolsync --completion zsh > ~/.zfunc/_spoolsync   # zsh, with ~/.zfunc on your 
   [`schema/report.schema.json`](schema/report.schema.json), also importable as
   `spoolsync/report.schema.json`. See [JSON reports](#json-reports).
 - **`--cleanup[=rules]` and `--cleanup-report[=rules]`:** data cleanup, described in
-  [Data cleanup](#data-cleanup). `--cleanup` needs two inventories; `--cleanup-report` also works
-  with one.
+  [Data cleanup](#data-cleanup). Both work with one inventory; `--cleanup-report` plans nothing.
 - **`--reference <file>` and `--reference-report <file>`:** reference data, described in
   [Reference data](#reference-data). `--reference` needs two inventories; `--reference-report` also
   works with one.
@@ -240,6 +240,8 @@ proposal names the rule that made it and is either **safe** (only form changes) 
 (an alias, a unit conversion, or a value moved between fields).
 
 ```sh
+spoolsync --spoolman-url http://spoolman.local --cleanup=casing,vendor-alias
+spoolsync --spoolman-url http://spoolman.local --cleanup=casing,vendor-alias --apply
 spoolsync --spoolman spoolman.json --spoolio spoolio.json --cleanup --output-dir updated
 spoolsync --spoolio spoolio.json --cleanup-report            # one inventory, nothing planned
 spoolsync --spoolman a.json --spoolio b.json --cleanup=whitespace,casing
@@ -248,8 +250,10 @@ spoolsync --spoolman a.json --spoolio b.json --cleanup=all,-vendor-alias
 
 - **`--cleanup[=rules]`** adds the **safe** proposals to the plan as updates to the record they came
   from, so they appear in `plannedChanges`, in written files, and with `--apply`. Review proposals
-  are never applied; they are counted and, with `--cleanup-report`, listed. A change is planned only
-  where the service is writable and stores the field. Matching still uses the values as loaded.
+  are never applied; they are counted and, with `--cleanup-report`, listed. With one inventory, it
+  plans safe updates to that service's records; use `--apply` for a direct API or `--output-dir` for
+  an exported file. A change is planned only where the service is writable and stores the field.
+  Matching still uses the values as loaded.
 - **`--cleanup-report[=rules]`** prints every proposal (with its rule, confidence and reason) and
   every warning. On its own it plans and writes nothing and works with a single inventory; it
   cannot be combined with `--summary`, `--reorder`, or options that change something.

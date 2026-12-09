@@ -46,6 +46,15 @@ export {
   type HealthReport,
 } from "./workflow/health";
 export {
+  HEALTH_CORRECTION_FIELDS,
+  healthCorrectionCandidates,
+  healthCorrectionWeightLimit,
+  planHealthCorrection,
+  planHealthCorrections,
+  type CorrectableHealthIssue,
+  type HealthCorrection,
+} from "./workflow/health-corrections";
+export {
   HEALTH_FACTOR_IDS,
   HEALTH_WEIGHTS,
   computeHealthScore,

@@ -36,10 +36,17 @@ describe("cleanup options", () => {
     );
   });
 
-  test("--cleanup needs two inventories; --cleanup-report works with one and plans nothing", () => {
-    expect(() => parseArgs(["--spoolman", "spools.json", "--cleanup"])).toThrow(
-      "needs at least two",
-    );
+  test("--cleanup plans safe edits for one inventory; --cleanup-report stays read-only", () => {
+    expect(parseArgs(["--spoolman", "spools.json", "--cleanup"]).cleanup).toBe(true);
+    expect(
+      parseArgs(["--spoolman-url", "http://localhost:7912", "--cleanup", "--apply"]),
+    ).toMatchObject({ cleanup: true, apply: true });
+    expect(
+      parseArgs(["--spoolman", "spools.json", "--cleanup", "--output-dir", "updated"]),
+    ).toMatchObject({ cleanup: true, outputDir: "updated" });
+    expect(() =>
+      parseArgs(["--spoolman", "spools.json", "--cleanup", "--resolve", "vendor=spoolman"]),
+    ).toThrow("comparing and resolving need at least two");
     expect(parseArgs(["--spoolman", "spools.json", "--cleanup-report"]).cleanupReport).toBe(true);
     expect(() =>
       parseArgs(["--spoolman", "spools.json", "--cleanup-report", "--output-dir", "updated"]),
@@ -98,6 +105,29 @@ describe("cleanup in the plan", () => {
     const planning = createCliPlan(parseArgs([...files]), loaded);
     expect(planning.cleanup).toBeUndefined();
     expect(plannedFields(planning, "spoolio")).toEqual([]);
+  });
+
+  test("--cleanup updates safe fields on a single loaded service", () => {
+    const onlySpoolio = new Map<SourceId, LoadResult>([
+      [
+        "spoolio",
+        result("spoolio", [
+          makeSpool("spoolio", "A", {
+            vendor: "esun",
+            name: " galaxy  black ",
+            material: "pla plus",
+          }),
+        ]),
+      ],
+    ]);
+    const options = parseArgs(["--spoolio", "inventory.json", "--cleanup"]);
+    const planning = createCliPlan(options, onlySpoolio);
+    expect(plannedFields(planning, "spoolio")).toEqual(["material", "name", "vendor"]);
+    expect(planning.cleanup?.applied.map((proposal) => proposal.id).sort()).toEqual([
+      "spoolio:A#material",
+      "spoolio:A#name",
+      "spoolio:A#vendor",
+    ]);
   });
 
   test("--cleanup plans safe changes only, and review changes stay proposals", () => {

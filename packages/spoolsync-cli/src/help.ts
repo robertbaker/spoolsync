@@ -87,7 +87,7 @@ Reports and data quality:
   --summary               Print counts for each loaded inventory instead of planning changes
   --reorder               Print a shopping list of spools that are running low
   --low-threshold <pct>   With --summary or --reorder, the percent of full weight at or under which a spool is low (default 20)
-  --cleanup[=<rules>]     Apply safe data cleanups (whitespace, casing, color codes, number formats) to the plan
+  --cleanup[=<rules>]     Add safe data cleanups to one inventory or a comparison plan
                           before comparing; changes that need a person to look are listed, not applied.
                           <rules> is a comma list of: ${CLEANUP_RULE_IDS.join(", ")} (or all, -rule to leave one out)
   --cleanup-report[=<rules>] List every proposed cleanup and warning (alone it plans nothing and works with one inventory)
