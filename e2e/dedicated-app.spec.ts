@@ -821,11 +821,8 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   first.remaining_weight = 700;
   first.used_weight = 300;
   await preview.getByRole("button", { name: "Close preview" }).click();
-  await history
-    .getByRole("listitem")
-    .filter({ hasText: /2 updates, 0 new/ })
-    .getByRole("button", { name: "Preview rollback", exact: true })
-    .click();
+  const originalWrite = history.getByRole("listitem").filter({ hasText: /2 updates, 0 new/ });
+  await originalWrite.getByRole("button", { name: "Preview rollback", exact: true }).click();
   await expect(otherSpool).toBeVisible();
   await otherSpool.check();
   await confirm.click();
@@ -838,9 +835,27 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   await expect(preview.getByRole("region", { name: "Failed · 1" })).toContainText(
     "Bright PLA · #42",
   );
+  const viewResults = originalWrite.getByRole("button", { name: "View rollback results" });
+  await expect(viewResults).toBeVisible();
+  await page.reload();
+  const requestsBeforeOpening = fake.requests.length;
+  await viewResults.click();
+  const savedResults = page.getByRole("region", { name: "Rollback results", exact: true });
+  await expect(savedResults.getByRole("region", { name: "Failed · 1" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
+    "700 → 640",
+  );
+  await expect(savedResults.getByRole("region", { name: "Skipped · 1" })).toContainText("Location");
+  expect(fake.requests.length).toBe(requestsBeforeOpening);
+  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await viewResults.click();
+  await expect(savedResults.getByRole("region", { name: "Failed · 1" })).toBeVisible();
   failRestoreOnSecondSpool = false;
   const requestsBeforeRetry = fake.requests.length;
-  await preview.getByRole("button", { name: "Retry failed fields" }).click();
+  await savedResults.getByRole("button", { name: "Retry failed fields" }).click();
   const retryDialog = page.getByRole("dialog");
   await expect(retryDialog).toContainText("1 field will be restored on 1 spool");
   await expect(retryDialog.getByRole("region", { name: "Selected changes" })).toContainText(
@@ -852,10 +867,10 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   const retryBackup = page.waitForEvent("download");
   await retryDialog.getByRole("button", { name: "Restore values" }).click();
   await retryBackup;
-  await expect(preview.getByRole("region", { name: "Restored · 2" })).toContainText(
+  await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
     "Bright PLA · #42",
   );
-  await expect(preview.getByRole("button", { name: "Retry failed fields" })).toHaveCount(0);
+  await expect(savedResults.getByRole("button", { name: "Retry failed fields" })).toHaveCount(0);
   expect(
     fake.requests
       .slice(requestsBeforeRetry)
@@ -863,6 +878,51 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
       .map(({ path }) => path),
   ).toEqual(["/spool/42"]);
   expect(fake.spools.get(42)?.location).toBe("Shelf X");
+  await page.reload();
+  await viewResults.click();
+  const attempts = savedResults.getByRole("combobox", { name: "Rollback attempt" });
+  await expect(attempts.getByRole("option")).toHaveCount(3);
+  await expect(attempts.getByRole("option").first()).toContainText("Attempt 3 · Retry");
+  await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await expect(savedResults.getByRole("region", { name: "Restored · 1" })).not.toContainText(
+    "Midnight PLA",
+  );
+  await attempts.selectOption({ index: 1 });
+  await expect(savedResults.getByRole("region", { name: "Failed · 1" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
+    "700 → 640",
+  );
+  await expect(savedResults.getByRole("region", { name: "Skipped · 1" })).toContainText("Location");
+  await expect(savedResults.getByRole("button", { name: "Retry failed fields" })).toHaveCount(0);
+  await attempts.selectOption({ index: 2 });
+  await expect(savedResults.getByRole("region", { name: "Skipped · 2" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await attempts.selectOption({ index: 0 });
+  await expect(savedResults.getByRole("button", { name: "Retry failed fields" })).toHaveCount(0);
+  const compare = savedResults.getByRole("button", { name: "Compare attempts", exact: true });
+  await compare.click();
+  const comparison = savedResults.getByRole("region", { name: "Compare rollback attempts" });
+  const brightOutcome = comparison.getByRole("row").filter({ hasText: "Bright PLA · #42" });
+  await expect(
+    comparison.getByRole("heading", { name: "Compare rollback attempts" }),
+  ).toBeFocused();
+  await expect(comparison.getByText("1 restored after failure · 0 still failed")).toBeVisible();
+  await expect(brightOutcome.getByRole("cell").nth(0)).toContainText("Failed");
+  await expect(brightOutcome.getByRole("cell").nth(1)).toContainText("Restored");
+  const midnightOutcome = comparison
+    .getByRole("row")
+    .filter({ hasText: /Midnight PLA.*700 → 640/ });
+  await expect(midnightOutcome.getByRole("cell").nth(1)).toHaveText("Not included");
+  await comparison.getByRole("combobox", { name: "Earlier attempt" }).selectOption({ index: 0 });
+  await expect(comparison.getByText("0 restored after failure · 0 still failed")).toBeVisible();
+  await expect(brightOutcome.getByRole("cell").nth(0)).toContainText("Skipped");
+  await compare.click();
+  await expect(attempts.getByRole("option").first()).toContainText("Attempt 3 · Retry");
   await page.getByRole("link", { name: "Inventory", exact: true }).click();
   await expect(spoolmanRow).toContainText("640 g");
 });

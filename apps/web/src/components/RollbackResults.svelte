@@ -1,26 +1,20 @@
 <script lang="ts">
   import { describeRestoreField } from "../lib/rollback-presentation";
-  import type { RollbackOutcome } from "../lib/rollback-outcomes";
+  import { rollbackOutcomeLabels, rollbackOutcomeStatuses, type RollbackOutcome } from "../lib/rollback-outcomes";
 
   let { outcomes, messages }: {
     outcomes: readonly RollbackOutcome[];
     messages: readonly string[];
   } = $props();
 
-  const sections = [
-    { status: "restored", label: "Restored" },
-    { status: "skipped", label: "Skipped" },
-    { status: "failed", label: "Failed" },
-    { status: "unverified", label: "Unverified" },
-  ] as const;
 </script>
 
 <h4 tabindex="-1">Restore results</h4>
-{#each sections as section (section.status)}
-  {@const rows = outcomes.filter((row) => row.status === section.status)}
+{#each rollbackOutcomeStatuses as status (status)}
+  {@const rows = outcomes.filter((row) => row.status === status)}
   {#if rows.length}
-    <section aria-labelledby={`rollback-${section.status}`}>
-      <h5 id={`rollback-${section.status}`}>{section.label} · {rows.length}</h5>
+    <section aria-labelledby={`rollback-${status}`}>
+      <h5 id={`rollback-${status}`}>{rollbackOutcomeLabels[status]} · {rows.length}</h5>
       <ul>
         {#each rows as row (JSON.stringify([row.sourceId, row.field]))}
           <li>

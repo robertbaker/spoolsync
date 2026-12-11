@@ -10,6 +10,7 @@
   import { legacySyncUrl } from "../lib/legacy-links";
   import { readHistoryRollback, savedRollbackIds } from "../lib/write-history";
   import type { HistoryRollback } from "../lib/history-rollback";
+  import { readRollbackReport, savedRollbackReportIds, type RollbackReport } from "../lib/rollback-report-storage";
   import HistoryRollbackPreview from "./HistoryRollbackPreview.svelte";
 
   let { session, onInventoryRefresh }: {
@@ -24,7 +25,9 @@
   let status = $state("");
   let history = $state.raw(readSyncHistory().toReversed());
   let rollbacks = $state.raw(savedRollbackIds());
+  let reports = $state.raw(savedRollbackReportIds());
   let selected = $state.raw<HistoryRollback | null>(null);
+  let selectedReport = $state.raw<RollbackReport>();
   let rollbackMessage = $state("");
   let rollbackTrigger: HTMLButtonElement | undefined;
   const rollbackUrl = legacySyncUrl("#rollback");
@@ -48,16 +51,24 @@
     }
   }
 
-  function openRollback(id: string, trigger: HTMLButtonElement): void {
-    const saved = readHistoryRollback(id);
-    rollbackMessage = saved ? "" : "The saved rollback is unavailable. Use the rollback file if you downloaded one.";
+  function openRollback(id: string, trigger: HTMLButtonElement, showResults = false): void {
+    const result = showResults ? readRollbackReport(id) : null;
+    const saved = showResults ? result?.rollback : readHistoryRollback(id);
+    rollbackMessage = saved ? "" : showResults ? "The saved rollback results are unavailable." :
+      "The saved rollback is unavailable. Use the rollback file if you downloaded one.";
     if (!saved) return;
     rollbackTrigger = trigger;
+    selectedReport = result?.report;
     selected = saved;
+  }
+
+  function refreshReports(): void {
+    reports = savedRollbackReportIds();
   }
 
   async function closeRollback(): Promise<void> {
     selected = null;
+    selectedReport = undefined;
     await tick();
     rollbackTrigger?.focus();
   }
@@ -176,18 +187,25 @@
     </div>
     <p role="status">{rollbackMessage}</p>
     {#if selected && session}
-      <HistoryRollbackPreview rollback={selected} {session} onApplied={() => session && afterRestore(session)} onClose={closeRollback} />
+      <HistoryRollbackPreview rollback={selected} {session} initialReport={selectedReport} onApplied={() => session && afterRestore(session)} onReportSaved={refreshReports} onClose={closeRollback} />
     {/if}
     {#if history.length}
       <ol class="activity-list">
         {#each history as entry}
           <li>
             <time datetime={entry.at}>{formatHistoryTime(entry.at)}</time>{describeHistoryEntry(entry)}
-            {#if session && entry.rollbackId && rollbacks.has(entry.rollbackId)}
+            {#if session && entry.rollbackId}
               {@const id = entry.rollbackId}
-              <div class="activity-action">
-                <button class="button secondary" type="button" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>Preview rollback</button>
-              </div>
+              {#if rollbacks.has(id) || reports.has(id)}
+                <div class="activity-action button-row">
+                  {#if rollbacks.has(id)}
+                    <button class="button secondary" type="button" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>Preview rollback</button>
+                  {/if}
+                  {#if reports.has(id)}
+                    <button class="button secondary" type="button" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget, true)}>View rollback results</button>
+                  {/if}
+                </div>
+              {/if}
             {/if}
           </li>
         {/each}

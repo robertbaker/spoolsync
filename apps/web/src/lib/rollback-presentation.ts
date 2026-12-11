@@ -6,11 +6,24 @@ import {
 } from "@spoolsync/core/core/compare";
 import type { CommonSpool, ComparableField } from "@spoolsync/core/core/model";
 
+import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
 import { h } from "~/scripts/dom";
 import { spoolTitle } from "~/scripts/sync/spool-title";
 
+import type { RollbackAttempt } from "./rollback-report-storage";
+
 export function rollbackSpoolTitle(spool: CommonSpool): string {
   return `${spoolTitle(spool)} · #${spool.sourceId}`;
+}
+
+export function describeRollbackAttempt(attempt: RollbackAttempt, number: number): string {
+  const kind =
+    attempt.kind === "retry"
+      ? "Retry"
+      : attempt.kind === "earlier"
+        ? "Earlier saved report"
+        : "Rollback";
+  return `Attempt ${number} · ${kind} · ${formatHistoryTime(attempt.at)}`;
 }
 
 function restoreValue(field: ComparableField, value: FieldValue): string {

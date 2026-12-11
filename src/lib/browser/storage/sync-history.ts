@@ -4,6 +4,7 @@ import { local, read, write } from "./access";
 
 const KEY = "spoolsync:sync-history";
 export const SYNC_ROLLBACKS_KEY = "spoolsync:history-rollbacks";
+export const SYNC_ROLLBACK_RESULTS_KEY = "spoolsync:history-rollback-results";
 /** Entries kept; the oldest are dropped first, so the stored size stays bounded. */
 export const MAX_SYNC_HISTORY = 100;
 const MAX_ERROR_LENGTH = 200;
@@ -124,6 +125,7 @@ export function recordSyncHistory(record: SyncHistoryRecord, now?: Date): SyncHi
 export function clearSyncHistory(): void {
   write(local, KEY, null);
   write(local, SYNC_ROLLBACKS_KEY, null);
+  write(local, SYNC_ROLLBACK_RESULTS_KEY, null);
 }
 
 const plural = (count: number, one: string, many = `${one}s`) =>

@@ -32,6 +32,13 @@ changes after confirmation and stops for a new review if they differ.
 The rollback results compare each attempted field with the refreshed Spoolman inventory. Failed
 fields can be retried after a fresh eligibility check and confirmation. Fields without a readback
 can be verified separately before they become eligible for retry.
+Sync history stores each confirmed rollback and retry under the original write. It retains up to
+20 recent writes and 20 attempts per write within a browser storage budget. A retry report lists
+only the failed fields it considered, and older attempts remain available for review. Verification
+updates the same attempt, and retry actions are available on the latest attempt. Reports open
+without a server request, and clearing sync history also clears them.
+The attempt comparison aligns two saved reports by spool ID and field. It distinguishes fields
+absent from an attempt and counts earlier failures that were restored or still failed later.
 Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.

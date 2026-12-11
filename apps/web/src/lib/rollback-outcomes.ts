@@ -4,7 +4,14 @@ import type { RollbackDocument, RollbackPlan } from "@spoolsync/core/workflow";
 
 import { filterRollbackChanges } from "./history-rollback";
 
-type Outcome = "restored" | "skipped" | "failed" | "unverified";
+export const rollbackOutcomeStatuses = ["restored", "skipped", "failed", "unverified"] as const;
+type Outcome = (typeof rollbackOutcomeStatuses)[number];
+export const rollbackOutcomeLabels = {
+  restored: "Restored",
+  skipped: "Skipped",
+  failed: "Failed",
+  unverified: "Unverified",
+} satisfies Record<Outcome, string>;
 type RestoreField = PlannedUpdate["changes"][number];
 
 export interface RollbackOutcome extends RestoreField {
@@ -17,6 +24,36 @@ export interface RollbackOutcome extends RestoreField {
 const keyFor = (id: string, field: ComparableField | null) => JSON.stringify([id, field]);
 const keyOf = ({ sourceId, field }: Pick<RollbackOutcome, "sourceId" | "field">) =>
   keyFor(sourceId, field);
+
+export function compareRollbackOutcomes(
+  first: readonly RollbackOutcome[],
+  second: readonly RollbackOutcome[],
+) {
+  const firstByField = new Map(first.map((row) => [keyOf(row), row]));
+  const secondByField = new Map(second.map((row) => [keyOf(row), row]));
+  const fields = new Map([...firstByField, ...secondByField]);
+  const rows = [...fields].map(([key, field]) => ({
+    key,
+    field,
+    first: firstByField.get(key),
+    second: secondByField.get(key),
+  }));
+  const firstFailures = rows.filter(({ first }) => first?.status === "failed");
+  return {
+    rows,
+    restoredAfterFailure: firstFailures.filter(({ second }) => second?.status === "restored")
+      .length,
+    stillFailed: firstFailures.filter(({ second }) => second?.status === "failed").length,
+  };
+}
+
+export function attemptedRollbackFields(changes: readonly PlannedUpdate[]): ReadonlySet<string> {
+  return new Set(
+    changes.flatMap(({ spool, changes }) =>
+      changes.map(({ field }) => keyFor(spool.sourceId, field)),
+    ),
+  );
+}
 
 function skipReason(plan: RollbackPlan) {
   const reasons = new Map(
@@ -46,46 +83,49 @@ export function initialRollbackOutcomes(
 
 export function verifyRollbackOutcomes(
   outcomes: readonly RollbackOutcome[],
-  attempted: readonly PlannedUpdate[],
+  attempted: ReadonlySet<string>,
   inventory: LoadResult | undefined,
-  log: readonly ApplyLogEntry[],
+  log: readonly ApplyLogEntry[] = [],
 ): RollbackOutcome[] {
   const evidence = new Map(
     log.filter((entry) => !entry.ok).map((entry) => [entry.groupId, entry.message]),
   );
   const spools = inventory && new Map(inventory.spools.map((spool) => [spool.sourceId, spool]));
-  const results = new Map<string, Pick<RollbackOutcome, "status" | "reason">>();
-  for (const { spool, groupId, changes } of attempted) {
-    const current = spools?.get(spool.sourceId);
-    for (const { field, from, to } of changes) {
-      let result: Pick<RollbackOutcome, "status" | "reason">;
-      if (!spools) {
-        result = { status: "unverified", reason: "SpoolSync couldn’t read back this field." };
-      } else if (
-        !current ||
-        (!strictValuesEqual(current[field], from) && !strictValuesEqual(current[field], to))
-      ) {
-        result = {
-          status: "skipped",
-          reason: current
-            ? "The server now has a different value."
-            : "The spool is no longer in Spoolman.",
-        };
-      } else if (strictValuesEqual(current[field], to)) {
-        result = { status: "restored", reason: "" };
-      } else {
-        result = {
-          status: "failed",
-          reason:
-            evidence.get(groupId) ??
-            evidence.get("") ??
-            "The field still has its pre-rollback value.",
-        };
-      }
-      results.set(keyFor(spool.sourceId, field), result);
+  return outcomes.map((row): RollbackOutcome => {
+    if (!attempted.has(keyOf(row))) return row;
+    const { sourceId, field, from, to } = row;
+    const current = spools?.get(sourceId);
+    if (!spools) {
+      return { ...row, status: "unverified", reason: "SpoolSync couldn’t read back this field." };
     }
-  }
-  return outcomes.map((row) => ({ ...row, ...results.get(keyOf(row)) }));
+    if (
+      !current ||
+      (!strictValuesEqual(current[field], from) && !strictValuesEqual(current[field], to))
+    ) {
+      return {
+        ...row,
+        status: "skipped",
+        reason: current
+          ? "The server now has a different value."
+          : "The spool is no longer in Spoolman.",
+      };
+    }
+    if (strictValuesEqual(current[field], to)) return { ...row, status: "restored", reason: "" };
+    return {
+      ...row,
+      status: "failed",
+      reason:
+        evidence.get(`rollback:${sourceId}`) ??
+        evidence.get("") ??
+        "The field still has its pre-rollback value.",
+    };
+  });
+}
+
+export function unverifiedRollbackFields(
+  outcomes: readonly RollbackOutcome[],
+): ReadonlySet<string> {
+  return new Set(outcomes.filter(({ status }) => status === "unverified").map(keyOf));
 }
 
 export function prepareRollbackRetry(outcomes: readonly RollbackOutcome[], plan: RollbackPlan) {
