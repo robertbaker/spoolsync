@@ -12,12 +12,16 @@
   } from "@spoolsync/core/workflow";
   import { executeHistoryRollback, loadHistoryRollbackPreview, type HistoryRollback } from "../lib/history-rollback";
   import { readRollbackSelection, saveRollbackSelection } from "../lib/rollback-selection-history";
-  import { describeRollbackAttempt, describeRollbackSelection, rollbackConfirmationDetails } from "../lib/rollback-presentation";
+  import { describeRollbackAttempt, rollbackConfirmationDetails } from "../lib/rollback-presentation";
+  import { describeSelectionRestore } from "../lib/selection-presentation";
   import { readRollbackReport, saveRollbackAttempt, type RollbackAttempt, type RollbackReport } from "../lib/rollback-report-storage";
   import RollbackSelection from "./RollbackSelection.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
   import RollbackResults from "./RollbackResults.svelte";
   import RollbackAttemptComparison from "./RollbackAttemptComparison.svelte";
   import RollbackReportDownload from "./RollbackReportDownload.svelte";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { rollback, session, initialReport, onApplied, onReportSaved, onClose }: {
     rollback: HistoryRollback;
@@ -100,7 +104,7 @@
     const result = restoreRollbackSelection(activeSelection, direction);
     if (!result) return false;
     updateSelection(result.state);
-    selectionMessage = describeRollbackSelection(direction, result.step);
+    selectionMessage = describeSelectionRestore(direction, result.step);
     return true;
   }
 
@@ -267,8 +271,8 @@
     {/if}
     <div class="button-row">
       {#if attempts.length > 1}
-        <button class="button secondary" type="button" aria-pressed={comparing} disabled={busy}
-          onclick={() => comparing = !comparing}>Compare attempts</button>
+        <ToggleButton label="Compare attempts" pressed={comparing} disabled={busy}
+          onclick={() => comparing = !comparing} />
       {/if}
       <RollbackReportDownload rollbackId={rollback.id} {attempts} />
     </div>
@@ -322,53 +326,59 @@
       </ul>
     {/if}
     {#if retryReview && ineligibleRetryRows.length}
-      <details open>
-        <summary>{ineligibleRetryRows.length} {ineligibleRetryRows.length === 1 ? "field" : "fields"} unavailable to retry</summary>
-        <ul>
-          {#each ineligibleRetryRows as row (JSON.stringify([row.sourceId, row.field]))}
-            <li>{row.label} · #{row.sourceId} · {FIELD_LABELS[row.field]}. {row.reason}</li>
-          {/each}
-        </ul>
-      </details>
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger class="rollback-trigger">{ineligibleRetryRows.length} {ineligibleRetryRows.length === 1 ? "field" : "fields"} unavailable to retry</Collapsible.Trigger>
+        <Collapsible.Panel>
+          <ul>
+            {#each ineligibleRetryRows as row (JSON.stringify([row.sourceId, row.field]))}
+              <li>{row.label} · #{row.sourceId} · {FIELD_LABELS[row.field]}. {row.reason}</li>
+            {/each}
+          </ul>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     {/if}
     {#if !retryReview && preview?.plan.skipped.length}
-      <details open>
-        <summary>{preview.plan.skipped.length} skipped</summary>
-        <ul>
-          {#each preview.plan.skipped as skip}
-            <li>{skip.label}{skip.field ? ` · ${FIELD_LABELS[skip.field]}` : ""} {skip.reason}</li>
-          {/each}
-        </ul>
-      </details>
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger class="rollback-trigger">{preview.plan.skipped.length} skipped</Collapsible.Trigger>
+        <Collapsible.Panel>
+          <ul>
+            {#each preview.plan.skipped as skip}
+              <li>{skip.label}{skip.field ? ` · ${FIELD_LABELS[skip.field]}` : ""} {skip.reason}</li>
+            {/each}
+          </ul>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     {/if}
     {#if !retryReview && preview?.plan.creations.length}
-      <details>
-        <summary>{preview.plan.creations.length} new spools kept</summary>
-        <ul>{#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}</ul>
-      </details>
+      <Collapsible.Root>
+        <Collapsible.Trigger class="rollback-trigger">{preview.plan.creations.length} new spools kept</Collapsible.Trigger>
+        <Collapsible.Panel>
+          <ul>{#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}</ul>
+        </Collapsible.Panel>
+      </Collapsible.Root>
     {/if}
   {/if}
   <div bind:this={statusArea} aria-live="polite"></div>
   <div class="button-row">
     {#if retryReview}
       {#if reviewableCount}
-        <button class="button" type="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>Review and confirm retry</button>
+        <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>Review and confirm retry</ButtonRoot>
       {/if}
-      <button class="button secondary" type="button" disabled={busy} onclick={closeRetry}>Back to results</button>
+      <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>Back to results</ButtonRoot>
     {:else}
       {#if canReviewRetry}
-        <button class="button" type="button" disabled={busy} onclick={reviewRetry}>Retry failed fields</button>
+        <ButtonRoot class="button" disabled={busy} onclick={reviewRetry}>Retry failed fields</ButtonRoot>
       {/if}
       {#if hasUnverified}
-        <button class="button secondary" type="button" disabled={busy} onclick={() => checkResults()}>Check results again</button>
+        <ButtonRoot class="button secondary" disabled={busy} onclick={() => checkResults()}>Check results again</ButtonRoot>
       {/if}
     {/if}
     {#if !finished && preview?.plan.fields}
-      <button class="button" type="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>Review and confirm restore</button>
+      <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>Review and confirm restore</ButtonRoot>
     {:else if !finished && !preview && !busy}
-      <button class="button secondary" type="button" onclick={refresh}>Retry preview</button>
+      <ButtonRoot class="button secondary" onclick={refresh}>Retry preview</ButtonRoot>
     {/if}
-    <button class="button secondary" type="button" disabled={busy} onclick={onClose}>Close preview</button>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={onClose}>Close preview</ButtonRoot>
   </div>
 </section>
 
@@ -380,6 +390,5 @@
   .report-time { color: var(--muted); font-size: 13px; }
   .attempt-picker { display: grid; gap: 4px; max-inline-size: 26rem; font-size: 13px; font-weight: 650; }
   .attempt-picker select { min-block-size: 42px; min-inline-size: 0; padding-inline: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
-  .button.secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  details summary { cursor: pointer; }
+  :global(.rollback-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }
 </style>

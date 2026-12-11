@@ -40,3 +40,34 @@ test("mobile app navigation keeps tools and storage settings local", async ({ pa
   await mobileNavigation.getByRole("link", { name: "Health" }).click();
   await expect(page.getByText("Load an inventory to get started")).toBeVisible();
 });
+
+test("mobile bottom navbar, tablet rail, and Starwind collapsible disclosure work across viewports", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app/#/load");
+
+  const bottomNav = page.locator("nav.mobile-bottom-nav");
+  await expect(bottomNav).toBeVisible();
+  const navBox = await bottomNav.boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(navBox!.y).toBeGreaterThan(700);
+  await expect(bottomNav.getByRole("link", { name: "Inventory" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  const formatsTrigger = page.getByRole("button", { name: "Supported export formats" });
+  await expect(formatsTrigger).toHaveAttribute("aria-expanded", "false");
+  await formatsTrigger.click();
+  await expect(formatsTrigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("3DFilamentProfiles")).toBeVisible();
+
+  await page.setViewportSize({ width: 820, height: 1024 });
+  await expect(bottomNav).toBeHidden();
+  const rail = page.locator("aside.rail");
+  await expect(rail).toBeVisible();
+  const railBox = await rail.boundingBox();
+  expect(railBox).not.toBeNull();
+  expect(railBox!.width).toBeLessThanOrEqual(80);
+});

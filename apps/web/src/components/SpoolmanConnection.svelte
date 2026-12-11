@@ -18,6 +18,9 @@
   } from "~/lib/browser/storage";
   import { announceConnectionChange } from "~/scripts/connections/events";
   import { announceChange } from "~/scripts/load/state";
+  import { AlertDialog } from "./starwind-primitives/alert-dialog";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
 
   let { onFetchStart, onLoaded }: {
     onFetchStart: () => number;
@@ -155,7 +158,7 @@
   }
 
   function confirmForget(): void {
-    if (!savedConnection || !confirmingForget) return;
+    if (!savedConnection) return;
     operation++;
     fetchController?.abort();
     fetchController = null;
@@ -228,20 +231,19 @@
           bind:value={token}
           type={showToken ? "text" : "password"}
           autocomplete="off"
-          placeholder="Only needed for protected Spoolman-NG servers"
+          placeholder="Optional · Spoolman-NG only"
           spellcheck="false"
           disabled={testing || fetching}
         />
-        <button
+        <ToggleRoot
           class="token-toggle"
-          type="button"
-          aria-pressed={showToken}
+          pressed={showToken}
           aria-label={showToken ? "Hide API token" : "Show API token"}
           disabled={testing || fetching}
-          onclick={() => { showToken = !showToken; }}
+          onPressedChange={(next) => { showToken = next; }}
         >
           {showToken ? "Hide" : "Show"}
-        </button>
+        </ToggleRoot>
       </div>
       <small>The token is sent directly to Spoolman and is never included in diagnostic messages.</small>
     </label>
@@ -252,11 +254,11 @@
     </label>
 
     <div class="form-actions">
-      <button class="primary-button" type="submit" disabled={testing || fetching || !baseUrl.trim()}>
+      <ButtonRoot class="primary-button" type="submit" disabled={testing || fetching || !baseUrl.trim()}>
         {testing ? "Testing and saving…" : "Test and save connection"}
-      </button>
+      </ButtonRoot>
       {#if savedConnection && isDirty}
-        <button class="secondary-button" type="button" disabled={testing || fetching} onclick={restoreSaved}>Restore saved details</button>
+        <ButtonRoot class="secondary-button" disabled={testing || fetching} onclick={restoreSaved}>Restore saved details</ButtonRoot>
       {/if}
     </div>
   </form>
@@ -289,11 +291,11 @@
         <p>This reads spools directly from the saved server. Nothing is changed on Spoolman.</p>
       </div>
       <div class="fetch-actions">
-        <button class="primary-button" type="button" disabled={!canFetch} onclick={() => void fetchSpools()}>
+        <ButtonRoot class="primary-button" disabled={!canFetch} onclick={() => void fetchSpools()}>
           {fetching ? "Fetching…" : "Fetch spools"}
-        </button>
+        </ButtonRoot>
         {#if fetching}
-          <button class="secondary-button" type="button" onclick={() => fetchController?.abort()}>Cancel fetch</button>
+          <ButtonRoot class="secondary-button" onclick={() => fetchController?.abort()}>Cancel fetch</ButtonRoot>
         {/if}
       </div>
       {#if isDirty}<p class="dirty-note">Test and save these edited details before fetching.</p>{/if}
@@ -304,18 +306,24 @@
         <h3 id="forget-title">Remove saved connection</h3>
         <p>Forget the address and token saved for this app.</p>
       </div>
-      {#if confirmingForget}
-        <div class="confirm-panel" role="group" aria-labelledby="confirm-forget-title">
-          <h4 id="confirm-forget-title">Forget this Spoolman connection?</h4>
-          <p>This removes the saved address and token, unloads its API inventory, and clears saved match answers and review choices.</p>
-          <div class="form-actions">
-            <button class="secondary-button" type="button" onclick={() => { confirmingForget = false; }}>Keep connection</button>
-            <button class="danger-button" type="button" onclick={confirmForget}>Forget connection</button>
-          </div>
-        </div>
-      {:else}
-        <button class="danger-button" type="button" onclick={() => { confirmingForget = true; }}>Forget connection</button>
-      {/if}
+      <AlertDialog.Root bind:open={confirmingForget}>
+        <AlertDialog.Trigger class="danger-button">Forget connection</AlertDialog.Trigger>
+        <AlertDialog.Portal>
+          <AlertDialog.Backdrop />
+          <AlertDialog.Viewport>
+            <AlertDialog.Popup>
+              <AlertDialog.Title>Forget this Spoolman connection?</AlertDialog.Title>
+              <AlertDialog.Description>
+                This removes the saved address and token, unloads its API inventory, and clears saved match answers and review choices.
+              </AlertDialog.Description>
+              <div class="alert-dialog-actions">
+                <AlertDialog.Close class="secondary-button">Keep connection</AlertDialog.Close>
+                <AlertDialog.Close class="danger-button" onclick={confirmForget}>Forget connection</AlertDialog.Close>
+              </div>
+            </AlertDialog.Popup>
+          </AlertDialog.Viewport>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </section>
   {/if}
 
@@ -325,21 +333,20 @@
 <style>
   .spoolman-panel { color: var(--ink); display: grid; gap: 1rem; }
   .panel-heading { align-items: start; display: flex; gap: .8rem; min-height: 48px; }
-  h2, h3, h4, p { margin: 0; }
+  h2, h3, p { margin: 0; }
   h2 { font-size: 1.12rem; font-weight: 680; letter-spacing: -.025em; }
   h3 { font-size: .94rem; font-weight: 680; }
-  h4 { font-size: .86rem; font-weight: 680; }
   .panel-heading p, .fetch-section p, .forget-section p { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .35rem; }
   .saved-status { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: .8rem; gap: .4rem; }
   .saved-status strong { color: var(--ink); overflow-wrap: anywhere; }
-  .status-dot { background: #2a7954; border-radius: 50%; height: .55rem; width: .55rem; }
+  .status-dot { background: var(--green); border-radius: 50%; height: .55rem; width: .55rem; }
   .connection-form { display: grid; gap: .9rem; }
   .connection-form > label:not(.remember-option) { display: grid; gap: .35rem; font-size: .82rem; font-weight: 640; }
-  input[type="text"], input[type="password"] { background: white; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 43px; padding: .6rem .75rem; width: 100%; }
+  input[type="text"], input[type="password"] { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 43px; padding: .6rem .75rem; width: 100%; }
   .token-field { display: flex; gap: .45rem; align-items: stretch; }
   .token-field input { flex: 1; min-width: 0; }
-  .token-toggle { background: white; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-height: 43px; padding: 0 .8rem; white-space: nowrap; }
-  .token-toggle:hover:not(:disabled) { background: var(--accent-soft); }
+  .token-field :global(.token-toggle) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-height: 43px; padding: 0 .8rem; white-space: nowrap; }
+  .token-field :global(.token-toggle:hover:not(:disabled)) { background: var(--accent-soft); border-color: var(--primary); }
   input:disabled { opacity: .65; }
   .connection-form small { color: var(--muted); font-size: .73rem; font-weight: 400; line-height: 1.45; }
   .optional { display: inline; }
@@ -348,31 +355,30 @@
   .remember-option span { display: grid; gap: .18rem; }
   .remember-option strong { font-size: .8rem; font-weight: 650; }
   .form-actions, .fetch-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem; }
-  .primary-button, .secondary-button, .danger-button { align-items: center; border: 1px solid transparent; border-radius: 8px; cursor: pointer; display: inline-flex; font: inherit; font-size: .8rem; font-weight: 650; justify-content: center; min-height: 42px; padding: .58rem .85rem; }
-  .primary-button { background: var(--accent); color: white; }
-  .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
-  .secondary-button { background: white; border-color: var(--line); color: var(--ink); }
-  .secondary-button:hover:not(:disabled) { background: #f7f4f1; }
-  .danger-button { background: white; border-color: #d9aaa3; color: #8f352b; }
-  .danger-button:hover { background: #fff3f1; }
-  button:disabled { cursor: not-allowed; opacity: .5; }
-  button:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+  :global(.primary-button), :global(.secondary-button), :global(.danger-button) { align-items: center; border: 1px solid transparent; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; font-weight: 660; justify-content: center; min-height: 42px; padding: .58rem .95rem; }
+  :global(.primary-button) { background: var(--primary); color: var(--primary-foreground); }
+  :global(.primary-button:hover:not(:disabled)) { background: var(--primary-hover); }
+  :global(.secondary-button) { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+  :global(.secondary-button:hover:not(:disabled)) { background: var(--accent-soft); border-color: var(--primary); }
+  :global(.danger-button) { background: var(--paper); border-color: color-mix(in oklab, var(--danger) 40%, var(--line)); color: var(--danger); }
+  :global(.danger-button:hover) { background: color-mix(in oklab, var(--danger) 10%, var(--paper)); }
+  :global(button:disabled) { cursor: not-allowed; opacity: .65; }
+  :global(.primary-button:disabled) { background: var(--secondary); border-color: var(--line); color: var(--muted); opacity: 1; }
+  :global(button:focus-visible), input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .diagnosis { border: 1px solid; border-radius: 10px; padding: .9rem 1rem; }
   .diagnosis p { font-size: .8rem; line-height: 1.5; margin-block-start: .3rem; }
-  .diagnosis.success { background: #f3fbf6; border-color: #b8dcc5; color: #245d3e; }
-  .diagnosis.error { background: #fff7f4; border-color: #ecc5bb; color: #7d3025; }
+  .diagnosis.success { background: color-mix(in oklab, var(--green) 10%, var(--paper)); border-color: color-mix(in oklab, var(--green) 35%, var(--line)); color: var(--green); }
+  .diagnosis.error { background: color-mix(in oklab, var(--danger) 8%, var(--paper)); border-color: color-mix(in oklab, var(--danger) 35%, var(--line)); color: var(--danger); }
   .cors-help { border-block-start: 1px solid currentColor; margin-block-start: .8rem; padding-block-start: .65rem; }
-  pre { background: #fff; border: 1px solid #0002; border-radius: 6px; margin: .55rem 0; overflow-x: auto; padding: .65rem .75rem; }
+  pre { background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; margin: .55rem 0; overflow-x: auto; padding: .65rem .75rem; }
   code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .78rem; overflow-wrap: anywhere; }
   .version-line { font-weight: 650; }
   .fetch-section, .forget-section { border-block-start: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-block-start: 1rem; }
   .fetch-section > div:first-child, .forget-section > div:first-child { flex: 1; min-width: 220px; }
-  .dirty-note { color: #8b4b00 !important; flex-basis: 100%; }
-  .confirm-panel { background: #fff8f5; border: 1px solid #e9c8c1; border-radius: 10px; flex-basis: 100%; padding: .9rem; }
-  .confirm-panel > p { margin-block: .35rem .75rem; }
+  .dirty-note { color: var(--warning) !important; flex-basis: 100%; }
   .status-message { color: var(--muted); font-size: .8rem; min-height: 1.25rem; }
   @media (max-width: 600px) {
     .fetch-section, .forget-section { align-items: stretch; flex-direction: column; }
-    .fetch-actions > button, .forget-section > button, .confirm-panel .form-actions > button { flex: 1; }
+    .fetch-actions :global(> button), .forget-section :global(> button) { flex: 1; }
   }
 </style>

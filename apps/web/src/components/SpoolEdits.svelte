@@ -4,25 +4,24 @@
     BULK_EDIT_LIMITS,
     formatValue,
     MAX_EDIT_GRAMS,
-    SOURCE_FIELDS,
     type BulkEditKey,
   } from "@spoolsync/core/core/compare";
   import type { SpoolGroup } from "@spoolsync/core/core/match";
-  import { SOURCE_LABELS, WRITABLE_SOURCE_IDS } from "@spoolsync/core/core/model";
+  import { SOURCE_LABELS } from "@spoolsync/core/core/model";
+  import { spoolEditSources } from "@spoolsync/core/workflow";
   import type { SyncSession } from "~/scripts/sync/session";
+  import { ButtonRoot } from "./starwind-primitives/button";
 
-  let { group, session }: {
+  let { group, session, onChange }: {
     group: SpoolGroup;
     session: Pick<SyncSession, "applyBulkEdit" | "bulkEdits" | "clearBulkEdit">;
+    onChange: () => void;
   } = $props();
 
   const fields = ["remainingWeight", "location"] as const;
   type EditableField = (typeof fields)[number];
   const labels = { remainingWeight: "Remaining weight (g)", location: "Location" } as const;
-  const destinations = $derived(fields.map((field) => WRITABLE_SOURCE_IDS.filter((source) => {
-    const spool = group.members[source];
-    return spool && SOURCE_FIELDS[source].has(field) && !spool.unavailable?.includes(field);
-  })));
+  const destinations = $derived(fields.map((field) => spoolEditSources(group, field)));
 
   const staged = untrack(() => session.bulkEdits().get(group.id));
   let grams = $state<number | undefined>(staged?.remainingWeight);
@@ -45,14 +44,16 @@
     const changed = session.applyBulkEdit([group.id], patch, `editing ${labels[field]}`);
     status = changed ? `${labels[field]} staged. Preview the plan to see the change.` : "This value is already staged.";
     revision++;
+    if (changed) onChange();
   }
 
   function remove(field: BulkEditKey): void {
-    session.clearBulkEdit([group.id], [field]);
+    const changed = session.clearBulkEdit([group.id], [field]);
     if (field === "remainingWeight") grams = undefined;
     if (field === "location") location = "";
     status = "Staged edit removed.";
     revision++;
+    if (changed) onChange();
   }
 </script>
 
@@ -73,9 +74,9 @@
             {/if}
           </label>
           <div class="edit-actions">
-            <button class="button outline" type="submit">Stage {field === "remainingWeight" ? "weight" : "location"}</button>
+            <ButtonRoot class="button outline" type="submit">Stage {field === "remainingWeight" ? "weight" : "location"}</ButtonRoot>
             {#if edits?.[field] !== undefined}
-              <button class="button secondary" type="button" onclick={() => remove(field)}>Remove staged {field === "remainingWeight" ? "weight" : "location"}</button>
+              <ButtonRoot class="button secondary" onclick={() => remove(field)}>Remove staged {field === "remainingWeight" ? "weight" : "location"}</ButtonRoot>
             {/if}
           </div>
           <small id={`edit-${field}-sources`}>
@@ -95,8 +96,8 @@
   p, small { color:var(--muted); font-size:13px; }
   form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:14px; }
   label { display:grid; gap:4px; flex:1 1 145px; font-size:13px; font-weight:650; }
-  input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding:0 10px; }
-  input:user-invalid { border-color:#b23b32; }
+  input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding:0 10px; }
+  input:user-invalid { border-color:var(--danger); }
   small { flex-basis:100%; }
   .edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
   .edit-status { margin:0; color:var(--green); font-weight:600; }

@@ -10,6 +10,8 @@ import {
 import { loadBulkEdits, saveBulkEdits } from "~/lib/browser/storage/bulk-edits";
 import { SyncSession } from "~/scripts/sync/session";
 
+import { syncHistoryDraft } from "./sync-history-draft";
+
 export function readLoadedInventories(): Map<SourceId, LoadResult> {
   return new Map(
     SOURCE_IDS.flatMap((source) => {
@@ -19,12 +21,17 @@ export function readLoadedInventories(): Map<SourceId, LoadResult> {
   );
 }
 
-export function createSyncSession(loaded = readLoadedInventories()): SyncSession {
+export function createSyncSession(loaded?: Map<SourceId, LoadResult>): SyncSession {
   const session = new SyncSession(
-    loaded,
+    loaded ?? readLoadedInventories(),
     loadMatchDecisions(),
     loadResolutions(),
-    { saveMatchDecisions, saveResolutions, saveBulkEdits },
+    {
+      saveMatchDecisions,
+      saveResolutions,
+      saveBulkEdits,
+      ...(loaded ? {} : { history: syncHistoryDraft }),
+    },
     loadBulkEdits(),
   );
   session.recompute();

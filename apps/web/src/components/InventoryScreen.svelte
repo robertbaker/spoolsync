@@ -2,6 +2,7 @@
   import { SOURCE_LABELS, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { HEALTH_LABELS, matchesSpoolSearch, spoolIssues, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { formatWeight } from "~/lib/units";
+  import { ButtonRoot } from "./starwind-primitives/button";
   import WorkspaceIcon from "./WorkspaceIcon.svelte";
 
   let { inventories, issue }: {
@@ -53,7 +54,7 @@
 <header class="inventory-heading">
   <div>
     <h1 class="page-heading">Inventory</h1>
-    <p class="page-description">Browse your spools, check for issues, or compare inventories.</p>
+    <p class="page-description">Browse your spools, spot data issues, and sync across services.</p>
   </div>
   <a class="button" href="#/load">Add sources</a>
 </header>
@@ -112,8 +113,9 @@
         {/if}
       </div>
       {#if filtered.length}
-        <div class="spool-table">
-          <table aria-labelledby="spools-title">
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div class="spool-table" tabindex="0" role="region" aria-labelledby="spools-title">
+          <table>
             <thead><tr><th scope="col">Spool</th><th scope="col">Material</th><th scope="col">Source</th><th scope="col">Remaining</th></tr></thead>
             <tbody>
               {#each filtered.slice(start, start + PAGE_SIZE) as spool}
@@ -141,8 +143,8 @@
           <span role="status">{start + 1}–{Math.min(start + PAGE_SIZE, filtered.length)} of {filtered.length} spools</span>
           {#if lastPage}
             <div class="button-row">
-              <button class="button secondary" disabled={currentPage === 0} onclick={() => page = currentPage - 1}>Previous</button>
-              <button class="button secondary" disabled={currentPage === lastPage} onclick={() => page = currentPage + 1}>Next</button>
+              <ButtonRoot class="button secondary" disabled={currentPage === 0} onclick={() => page = currentPage - 1}>Previous</ButtonRoot>
+              <ButtonRoot class="button secondary" disabled={currentPage === lastPage} onclick={() => page = currentPage + 1}>Next</ButtonRoot>
             </div>
           {/if}
         </footer>
@@ -150,7 +152,7 @@
         <div class="spool-empty" role="status">
           <p>No spools match these filters.</p>
           {#if hasActiveFilters}
-            <button class="button secondary" type="button" onclick={clearFilters}>Clear filters</button>
+            <ButtonRoot class="button secondary" onclick={clearFilters}>Clear filters</ButtonRoot>
           {/if}
         </div>
       {/if}
@@ -168,33 +170,37 @@
 
 <style>
   .inventory-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
-  .inventory-heading :global(.button) { min-height:48px; padding-inline:24px; font-size:16px; }
-  .inventory-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-block:34px 28px; }
-  .inventory-action { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:21px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:24px; }
-  .action-icon { display:grid; place-items:center; inline-size:64px; block-size:60px; border-radius:13px; corner-shape:squircle; color:var(--accent); background:#dceeff; }
-  .action-icon.health { color:#146d56; background:#d9f5eb; }
+  .inventory-heading :global(.button) { min-height:46px; padding-inline:22px; font-size:15px; }
+  .inventory-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-block:26px 24px; }
+  .inventory-action { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:18px; background:var(--paper); border:1px solid var(--line); border-radius:14px; corner-shape:squircle; padding:20px; }
+  .action-icon { display:grid; place-items:center; inline-size:56px; block-size:54px; border-radius:13px; corner-shape:squircle; color:var(--accent-text); background:var(--orange-soft); }
+  .action-icon.health { color:var(--info); background:color-mix(in oklab, var(--info) 15%, var(--paper)); }
   .action-content { display:grid; justify-items:start; grid-template-rows:auto 1fr auto; min-width:0; height:100%; }
-  .action-content h2, .spool-panel h2 { font-size:clamp(19px,1.65vw,25px); line-height:1.2; font-weight:750; letter-spacing:-.032em; }
-  .action-content p { color:var(--muted); font-size:16px; line-height:1.5; margin-block:5px 14px; }
-  .action-content :global(.button) { font-size:15px; font-weight:620; }
-  .spool-panel { border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+  .action-content h2, .spool-panel h2 { font-size:clamp(18px,1.55vw,22px); line-height:1.2; font-weight:750; letter-spacing:-.03em; margin:0; }
+  .action-content p { color:var(--muted); font-size:14.5px; line-height:1.5; margin-block:6px 14px; }
+  .action-content :global(.button) { font-size:14px; font-weight:640; }
+  .spool-panel { border:1px solid var(--line); border-radius:14px; corner-shape:squircle; background:var(--paper); }
   .spool-panel header { padding:15px 18px; border-block-end:1px solid var(--line); }
-  .spool-content { padding:14px 18px 8px; }
-  .spool-toolbar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-block-end:10px; }
-  .spool-toolbar input, .spool-toolbar select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); padding:0 12px; font-size:14px; }
-  .spool-toolbar select { min-width:166px; max-width:100%; }
-  .spool-toolbar .search { display:flex; align-items:center; position:relative; width:min(100%,320px); color:var(--muted); }
+  .spool-content { padding:14px 18px 10px; }
+  .spool-toolbar { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; margin-block-end:12px; }
+  .spool-toolbar input, .spool-toolbar select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0 12px; font-size:14px; }
+  .spool-toolbar select { min-width:156px; max-width:100%; }
+  .spool-toolbar .search { display:flex; align-items:center; position:relative; width:min(100%,300px); color:var(--muted); }
   .search :global(svg) { position:absolute; inset-inline-start:12px; pointer-events:none; }
   .search input { width:100%; padding-inline-start:38px; color:var(--ink); }
-  .issue-filter { color:var(--accent); font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+  .issue-filter { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px; border:1px solid color-mix(in oklab, var(--primary) 38%, var(--line)); border-radius:999px; background:var(--accent-soft); color:var(--accent-text); font-size:13px; font-weight:640; text-decoration:none; }
+  .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
+  .spool-table { container-type:inline-size; overflow-x:auto; max-inline-size:100%; }
+  .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
   .spool-table table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:start; }
-  th, td { padding:10px 8px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:anywhere; font-size:15px; }
-  th { color:var(--muted); font-weight:650; }
+  th, td { padding:11px 8px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:anywhere; font-size:15px; }
+  th { color:var(--muted); font-size:13px; font-weight:650; }
+  tbody tr:hover { background:var(--secondary); }
   th:first-child { width:40%; }
   .spool-name { display:flex; align-items:center; gap:14px; }
-  .swatch { flex:none; width:40px; height:40px; border:1px solid #17243824; border-radius:50%; background:var(--canvas); }
-  .spool-name a { font-weight:700; }
-  .spool-name a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .swatch { flex:none; width:38px; height:38px; border:1px solid rgb(0 0 0 / 0.14); border-radius:50%; background:var(--canvas); }
+  .spool-name a { font-weight:700; text-decoration:none; }
+  .spool-name a:hover { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
   .spool-name small { display:block; color:var(--muted); font-size:13px; }
   .spool-name .mobile-metadata { display:none; }
   .spool-pagination { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 8px 4px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
@@ -202,23 +208,24 @@
   .spool-empty { display:grid; justify-items:start; gap:10px; padding:24px 18px; color:var(--muted); }
   .spool-empty strong { color:var(--ink); }
   .spool-empty p { margin:0; }
-  @media(max-width:730px) {
+  @media(max-width:820px) {
     .inventory-actions { grid-template-columns:1fr; gap:12px; margin-block:20px; }
     .inventory-action { padding:16px; gap:14px; }
-    .action-icon { inline-size:44px; block-size:44px; }
+    .action-icon { inline-size:46px; block-size:46px; }
   }
-  @media(max-width:500px) {
-    .inventory-heading :global(.button) { min-height:42px; padding-inline:16px; font-size:14px; }
-    .inventory-action { align-items:center; }
-    .action-content p { display:none; }
-    .action-content :global(.button) { margin-block-start:6px; min-height:38px; padding-inline:12px; font-size:13px; }
-    .spool-content { padding-inline:10px; }
-    .spool-toolbar { gap:8px; }
-    .spool-toolbar .search { min-width:130px; flex:1; }
-    .spool-toolbar select { min-width:0; width:128px; }
+  @container (width < 520px) {
     th:first-child { width:72%; }
     th:nth-child(2), th:nth-child(3), td:nth-child(2), td:nth-child(3) { display:none; }
     .spool-name .mobile-metadata { display:block; }
-    .swatch { width:28px; height:28px; }
+    .swatch { width:30px; height:30px; }
+  }
+  @media(max-width:540px) {
+    .inventory-heading :global(.button) { min-height:42px; padding-inline:16px; font-size:14px; }
+    .action-content p { font-size:13.5px; margin-block:4px 10px; }
+    .action-content :global(.button) { min-height:38px; padding-inline:14px; font-size:13px; }
+    .spool-content { padding-inline:12px; }
+    .spool-toolbar { gap:8px; }
+    .spool-toolbar .search { min-width:100%; width:100%; }
+    .spool-toolbar select { flex:1 1 130px; min-width:0; }
   }
 </style>

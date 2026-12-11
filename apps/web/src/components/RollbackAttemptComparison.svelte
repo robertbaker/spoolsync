@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import { compareRollbackOutcomes, type RollbackOutcome } from "@spoolsync/core/workflow";
+  import { compareRollbackOutcomes, type RollbackAttempt, type RollbackOutcome } from "@spoolsync/core/workflow";
   import { describeRestoreField, describeRollbackAttempt, rollbackOutcomeLabels } from "../lib/rollback-presentation";
-  import type { RollbackAttempt } from "../lib/rollback-report-storage";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { attempts, currentId }: { attempts: readonly RollbackAttempt[]; currentId: string } = $props();
   const initial = untrack(() => {
@@ -70,7 +70,8 @@
     <p class="muted" role="status">{comparison.restoredAfterFailure.length} restored after failure · {comparison.stillFailed.length} still failed · {comparison.needsReview.length} to review</p>
     <div class="button-row" role="group" aria-label="Filter field outcomes">
       {#each filters as choice (choice.key)}
-        <button class="button secondary" type="button" aria-pressed={filter === choice} onclick={() => filter = choice}>{choice.label}</button>
+        <ToggleButton label={choice.label} pressed={filter === choice} count={comparison[choice.key].length}
+          onclick={() => filter = choice} />
       {/each}
     </div>
     {#if rows.length}
@@ -114,5 +115,4 @@
   th:first-child { inline-size: 40%; }
   small { display: block; margin-block-start: 3px; color: var(--muted); font-weight: 400; }
   .muted { color: var(--muted); font-size: 13px; }
-  .button.secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 </style>

@@ -16,6 +16,10 @@
   import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "@spoolsync/core/workflow";
   import HealthSpoolFilters from "./HealthSpoolFilters.svelte";
   import HealthBatchHistory from "./HealthBatchHistory.svelte";
+  import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { options, batch, draftScope, onStage, onRemove, onRestore, onPreview, onEditingChange, disabled = false }: {
     options: ReadonlyMap<CorrectableHealthIssue, CommonSpool[]>;
@@ -268,37 +272,32 @@
       </div>
     {/if}
     <div class="button-row">
-      <button
-        class="button secondary"
-        type="button"
-        bind:this={selectedViewButton}
-        aria-pressed={selectedOnly}
+      <ToggleButton
+        label="Selected only"
+        bind:button={selectedViewButton}
+        pressed={selectedOnly}
         onclick={toggleSelectedView}
-      >Selected only</button>
-      <button class="button secondary" type="button" disabled={!selectedRows.length} onclick={clearSelection}>Clear selection</button>
+      />
+      <ButtonRoot class="button secondary" disabled={!selectedRows.length} onclick={clearSelection}>Clear selection</ButtonRoot>
     </div>
-    <div class="button-row" role="group" aria-label="Selection history">
-      <button class="button secondary" type="button" aria-disabled={!undoSelection.length}
-        aria-keyshortcuts="Control+Z Meta+Z" onclick={() => restoreSelection("undo")}>Undo selection</button>
-      <button class="button secondary" type="button" aria-disabled={!redoSelection.length}
-        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" onclick={() => restoreSelection("redo")}>Redo selection</button>
-    </div>
+    <SelectionHistoryControls canUndo={Boolean(undoSelection.length)} canRedo={Boolean(redoSelection.length)}
+      onRestore={restoreSelection} />
     {#if !selectedOnly}
       <HealthSpoolFilters {rows} {filters} onChange={updateFilters} />
       <div class="button-row">
-        <button
+        <ButtonRoot
           class="button secondary"
-          type="button"
-          aria-disabled={matchingKeys.isSubsetOf(selected)}
+          disabled={matchingKeys.isSubsetOf(selected)}
+          focusableWhenDisabled
           onclick={() => changeSelection(selected.union(matchingKeys), filtered ? "selecting matching spools" : "selecting all available spools")}
-        >{filtered ? `Select all matching (${matchingKeys.size})` : `Select all ${matchingKeys.size} available`}</button>
+        >{filtered ? `Select all matching (${matchingKeys.size})` : `Select all ${matchingKeys.size} available`}</ButtonRoot>
         {#if filtered}
-          <button
+          <ButtonRoot
             class="button secondary"
-            type="button"
-            aria-disabled={!selectedMatchCount}
+            disabled={!selectedMatchCount}
+            focusableWhenDisabled
             onclick={() => changeSelection(selected.difference(matchingKeys), "deselecting matching spools")}
-          >Deselect matching ({selectedMatchCount})</button>
+          >Deselect matching ({selectedMatchCount})</ButtonRoot>
         {/if}
       </div>
     {/if}
@@ -322,7 +321,7 @@
       <p class="fix-status">{selectedOnly ? "No spools selected. Turn off Selected only to pick spools." : "No eligible spools match these filters."}</p>
     {/if}
     {#if displayRows.length > visibleCount}
-      <button class="button secondary" type="button" onclick={() => visibleCount += pageSize}>Show more spools</button>
+      <ButtonRoot class="button secondary" onclick={() => visibleCount += pageSize}>Show more spools</ButtonRoot>
     {/if}
     <p class="fix-status" role="status">
       {#if selectedOnly}
@@ -348,13 +347,13 @@
             aria-describedby={weightLimit < MAX_EDIT_GRAMS ? "health-weight-limit" : undefined} />
         </label>
       {/if}
-      <button
+      <ButtonRoot
         class="button"
         type="submit"
         disabled={!canStage}
-      >{staged ? "Update staged fix" : "Stage fix"}</button>
+      >{staged ? "Update staged fix" : "Stage fix"}</ButtonRoot>
       {#if (staged || adding) && activeIssue}
-        <button class="button secondary" type="button" onclick={cancelEditor}>{adding ? "Cancel" : "Cancel edit"}</button>
+        <ButtonRoot class="button secondary" onclick={cancelEditor}>{adding ? "Cancel" : "Cancel edit"}</ButtonRoot>
       {/if}
     </div>
     {#if field === "remainingWeight" && weightLimit < MAX_EDIT_GRAMS}
@@ -373,15 +372,15 @@
           <p class="fix-status" role="status">{corrections.length} {corrections.length === 1 ? "fix" : "fixes"} staged</p>
         </div>
         {#if onPreview}
-          <button class="button" type="button" disabled={!corrections.length} onclick={onPreview}>Preview batch</button>
+          <ButtonRoot class="button" disabled={!corrections.length} onclick={onPreview}>Preview batch</ButtonRoot>
         {:else}
-          <button
+          <ButtonRoot
             class="button secondary"
-            type="button"
             aria-expanded={adding}
-            aria-disabled={disabled || adding || editingId !== null || !firstAddableIssue}
+            disabled={disabled || adding || editingId !== null || !firstAddableIssue}
+            focusableWhenDisabled
             onclick={(event) => addFix(event.currentTarget)}
-          >Add fix</button>
+          >Add fix</ButtonRoot>
         {/if}
       </div>
       <HealthBatchHistory {batch} {disabled} onRestore={restoreBatch} />
@@ -405,8 +404,8 @@
                   </p>
                 </div>
                 <div class="button-row">
-                  <button class="button secondary" type="button" disabled={disabled || adding} aria-disabled={editingId !== null} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={`Edit ${description}`} onclick={(event) => editFix(correction, event.currentTarget)}>Edit</button>
-                  <button class="button secondary" type="button" disabled={disabled || editingId === correction.id} aria-label={`Remove ${description}`} onclick={(event) => remove(correction, event.currentTarget)}>Remove</button>
+                  <ButtonRoot class="button secondary" disabled={disabled || adding || editingId !== null} focusableWhenDisabled={editingId !== null && !disabled && !adding} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={`Edit ${description}`} onclick={(event) => editFix(correction, event.currentTarget)}>Edit</ButtonRoot>
+                  <ButtonRoot class="button secondary" disabled={disabled || editingId === correction.id} aria-label={`Remove ${description}`} onclick={(event) => remove(correction, event.currentTarget)}>Remove</ButtonRoot>
                 </div>
               </div>
               {#if !onPreview && editingId === correction.id}
@@ -421,33 +420,34 @@
 {/snippet}
 
 {#if onPreview}
-  <details class="bulk-fixes" bind:open={opened}>
-    <summary>Fix multiple spools</summary>
-    {#if opened}
-      {@render editor()}
-      {@render stagedBatch()}
-    {/if}
-  </details>
+  <Collapsible.Root class="bulk-fixes" bind:open={opened}>
+    <Collapsible.Trigger class="bulk-fixes-trigger">Fix multiple spools</Collapsible.Trigger>
+    <Collapsible.Panel>
+      {#if opened}
+        {@render editor()}
+        {@render stagedBatch()}
+      {/if}
+    </Collapsible.Panel>
+  </Collapsible.Root>
 {:else}
   {@render stagedBatch()}
 {/if}
 
 <style>
-  .bulk-fixes { margin-block: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-  summary { padding: 14px 18px; color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer; }
+  :global(.bulk-fixes) { margin-block: 20px; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); }
+  :global(.bulk-fixes-trigger) { display: flex; width: 100%; text-align: start; border: 0; background: transparent; padding: 14px 18px; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
   .fix-form { display: grid; justify-items: start; gap: 12px; padding: 0 18px 18px; }
   .fix-toolbar { width: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
   .field { min-width: 0; display: grid; flex: 1 1 220px; gap: 4px; font-size: 13px; font-weight: 650; }
-  .field :is(select, input) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); padding-inline: 10px; }
+  .field :is(select, input) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 10px; }
   .fix-records { width: 100%; max-block-size: 20rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-block-start: 1px solid var(--line); }
   .record { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 52px; gap: 12px; border-block-end: 1px solid var(--line); padding: 8px; font-size: 13px; cursor: pointer; }
   .record:hover { background: var(--accent-soft); }
   .record input { width: 16px; height: 16px; accent-color: var(--accent); }
   .record :is(small, strong) { display: block; overflow-wrap: anywhere; }
   .record small, .fix-status { color: var(--muted); font-size: 13px; }
-  .button.secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  .button[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
-  .button.secondary[aria-disabled="true"]:hover { background: var(--paper); }
+  :global(.button[aria-disabled="true"]) { cursor: not-allowed; opacity: .5; }
+  :global(.button.secondary[aria-disabled="true"]:hover) { background: var(--paper); }
   .fix-batch { border-block-start: 1px solid var(--line); margin-inline: 18px; padding-block: 14px; }
   .fix-batch.preview-batch { margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
   .fix-form.preview-editor { margin-block: 4px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }

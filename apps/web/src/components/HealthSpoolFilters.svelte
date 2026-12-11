@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SOURCE_IDS, SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { emptySpoolFilters, hasSpoolFilters, spoolFilterOptions, type SpoolFilters } from "@spoolsync/core/workflow";
+  import { ButtonRoot } from "./starwind-primitives/button";
 
   let { rows, filters, onChange }: {
     rows: readonly CommonSpool[];
@@ -23,7 +24,7 @@
   <legend class="sr-only">Filter eligible spools</legend>
   <label class="search">
     Search spools
-    <input type="search" bind:this={searchInput} value={filters.search}
+    <input type="search" placeholder="Name, brand, or material" bind:this={searchInput} value={filters.search}
       oninput={(event) => onChange({ ...filters, search: event.currentTarget.value })}
       onkeydown={(event) => { if (event.key === "Enter" && !event.isComposing) event.preventDefault(); }}
     />
@@ -52,17 +53,18 @@
     </select>
   </label>
   {#if hasSpoolFilters(filters)}
-    <button class="button secondary clear-filters" type="button" onclick={() => {
+    <ButtonRoot class="button secondary clear-filters" onclick={() => {
       onChange({ ...emptySpoolFilters });
       searchInput?.focus();
-    }}>Clear filters</button>
+    }}>Clear filters</ButtonRoot>
   {/if}
 </fieldset>
 
 <style>
   .spool-filters { min-inline-size: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; }
   label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 650; }
-  :is(input, select) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); padding-inline: 10px; }
-  .clear-filters { grid-column: 1 / -1; justify-self: start; }
+  :is(input, select) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 10px; }
+  :global(.clear-filters) { grid-column: 1 / -1; justify-self: start; }
   @media (max-width: 720px) { .spool-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 500px) { .search { grid-column: 1 / -1; } }
 </style>

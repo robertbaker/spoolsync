@@ -1,9 +1,17 @@
 <script lang="ts">
-import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsync/core/core/compare";
-  import { SOURCE_IDS, SOURCE_LABELS, WRITABLE_SOURCE_IDS, type ComparableField } from "@spoolsync/core/core/model";
-  import type { MatchSuggestion, SpoolGroup } from "@spoolsync/core/core/match";
-  import { spoolKey } from "@spoolsync/core/workflow";
+  import { tick } from "svelte";
+  import { compareGroup, FIELD_LABELS } from "@spoolsync/core/core/compare";
+  import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
+  import type { MatchSuggestion } from "@spoolsync/core/core/match";
+  import { reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
+  import PreviewPager from "./PreviewPager.svelte";
+  import PreviewSearch from "./PreviewSearch.svelte";
+  import SyncFieldComparison from "./SyncFieldComparison.svelte";
   import SpoolEdits from "./SpoolEdits.svelte";
+  import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
+  import SyncHistoryPanel from "./SyncHistoryPanel.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
   import type { SyncSession } from "~/scripts/sync/session";
 
   let { session, targetSpool, onBack, onContinue }: {
@@ -13,98 +21,137 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
     onContinue: () => void;
   } = $props();
   let revision = $state(0);
+  let restoredEdits = $state(0);
+  let historyMessage = $state("");
+  let historyOpen = $state(false);
+  let reviewHistory = $state<HTMLDivElement>();
   let search = $state("");
   let selectedId = $state("");
   let filter = $state<SyncSession["filter"]>("all");
   let visibleSuggestionCount = $state(8);
   let visibleGroupCount = $state(80);
 
-  const groups = $derived.by(() => {
+  let detailsHeading = $state<HTMLHeadingElement>();
+  let groupsHeading = $state<HTMLHeadingElement>();
+  const review = $derived.by(() => {
     void revision;
-    const all = session.visibleGroups(filter);
-    const needle = search.trim().toLocaleLowerCase();
-    return needle ? all.filter((group) => groupName(group).toLocaleLowerCase().includes(needle)) : all;
+    return reviewGroups(session.visibleGroups(filter), search, filter === "all" ? targetSpool : null);
   });
-  const linkedGroup = $derived(
-    targetSpool && !search && filter === "all"
-      ? groups.find((group) => Object.values(group.members).some((spool) => spoolKey(spool) === targetSpool))
-      : undefined,
-  );
+  const groups = $derived(review.matching);
+  const linkedGroup = $derived(review.linked);
   const selected = $derived(groups.find((group) => group.id === selectedId) ?? linkedGroup ?? groups[0] ?? null);
+  const selectionResolution = $derived.by(() => {
+    void revision;
+    return selected ? session.resolutionFor(selected) : undefined;
+  });
   const suggestions = $derived.by(() => {
     void revision;
     return session.match.suggestions;
   });
-  const conflictCounts = $derived.by(() => {
+  const counts = $derived.by(() => {
     void revision;
-    return new Map(session.match.groups.map((group) => [
-      group.id,
-      openConflicts(group, session.resolutionFor(group)).length,
-    ]));
+    return reviewCounts(session);
   });
-  const unresolvedConflictCount = $derived(conflictCounts.values().reduce((sum, count) => sum + count, 0));
-  const unresolvedCount = $derived(suggestions.length + unresolvedConflictCount);
+  const unresolvedConflictCount = $derived(counts.conflictCount);
+  const unresolvedCount = $derived(counts.suggestionCount + unresolvedConflictCount);
+  const groupsById = $derived.by(() => {
+    void revision;
+    return new Map(session.match.groups.map((group) => [group.id, group]));
+  });
+  const historyState = $derived.by(() => {
+    void revision;
+    return { undo: session.undoLabel(), redo: session.redoLabel(), saved: session.historySave, steps: session.historyTimeline() };
+  });
 
-  function groupName(group: SpoolGroup): string {
-    const spool = SOURCE_IDS.map((source) => group.members[source]).find(Boolean);
-    if (!spool) return "Unlabelled spool";
-    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" · ") || `${spool.source} ${spool.sourceId}`;
+  async function closeTimeline(): Promise<void> {
+    historyOpen = false;
+    await tick();
+    reviewHistory?.querySelector<HTMLButtonElement>("[aria-expanded]")?.focus();
   }
 
-  function printable(value: unknown, field?: ComparableField): string {
-    if (Array.isArray(value)) return value.length ? value.join(", ") : "—";
-    if (value === null || value === undefined || value === "") return "—";
-    return field ? formatValue(field, value as never) : String(value);
+  async function returnToStep(position: number): Promise<void> {
+    if (!session.restoreHistoryPosition(position)) return;
+    restoredEdits++;
+    revision++;
+    historyMessage = `Returned to step ${position}.`;
+    await closeTimeline();
   }
 
-  function decide(suggestion: MatchSuggestion, same: boolean): void {
-    session.decide(suggestion, same);
-    session.recompute();
-    selectedId = "";
+  function changed(): void {
+    historyMessage = "";
     revision++;
   }
 
-  function searchGroups(event: Event): void {
-    search = (event.currentTarget as HTMLInputElement).value;
+  function restoreHistory(direction: SelectionDirection): boolean {
+    const action = session[direction]();
+    if (!action) return false;
+    session.recompute();
+    restoredEdits++;
+    revision++;
+    historyMessage = `${direction === "undo" ? "Undid" : "Redid"} ${action}.`;
+    return true;
+  }
+
+  function historyShortcut(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.closest(".sync-review") ||
+      !target.matches('button, select, input[type="checkbox"]')) return;
+    const key = event.key.toLowerCase();
+    if (key === "z" && restoreHistory(event.shiftKey ? "redo" : "undo")) event.preventDefault();
+    if (key === "y" && event.ctrlKey && !event.shiftKey && restoreHistory("redo")) event.preventDefault();
+  }
+
+  async function selectGroup(id: string): Promise<void> {
+    selectedId = id;
+    if (matchMedia("(max-width: 760px)").matches) {
+      await tick();
+      detailsHeading?.focus();
+    }
+  }
+
+  function decide(suggestion: MatchSuggestion, same: boolean): void {
+    const titles = suggestion.groupIds.map((id) => groupsById.get(id)).filter((group) => group !== undefined).map(groupName);
+    const action = same ? "confirming a match" : "keeping spools separate";
+    session.decide(suggestion, same, titles.length ? `${action} for ${titles.join(" ↔ ")}` : action);
+    session.recompute();
+    selectedId = "";
+    changed();
+  }
+
+  function searchGroups(value: string): void {
+    search = value;
     visibleGroupCount = 80;
     selectedId = "";
   }
 
-  function resolve(field: ComparableField, value: string): void {
+  function resolve(field: ComparableField, index: number): void {
     if (!selected) return;
-    const comparison = compareGroup(selected).find((entry) => entry.field === field);
-    const option = comparison?.options[Number(value)];
-    if (!option && value !== "-1") return;
-    session.checkpoint(`resolving ${FIELD_LABELS[field]}`);
-    session.updateResolution(selected, (draft) => {
-      if (option) draft.values[field] = option.value;
-      else delete draft.values[field];
-    });
-    session.persist();
-    revision++;
+    const action = index === -1 ? `leaving ${FIELD_LABELS[field]} unresolved` : `choosing ${FIELD_LABELS[field]}`;
+    if (session.resolveField(selected, field, index, `${action} for ${groupName(selected)}`)) changed();
   }
 
-  function toggleCreate(source: (typeof WRITABLE_SOURCE_IDS)[number], checked: boolean): void {
+  function toggleCreate(source: WritableSourceId, checked: boolean): void {
     if (!selected) return;
-    session.checkpoint(`changing ${SOURCE_LABELS[source]} creation`);
-    session.updateResolution(selected, (draft) => {
-      draft.createIn = checked
-        ? [...new Set([...draft.createIn, source])]
-        : draft.createIn.filter((candidate) => candidate !== source);
-    });
-    session.persist();
-    revision++;
+    session.setCreation(selected, source, checked, `changing ${SOURCE_LABELS[source]} creation`);
+    changed();
   }
-
 </script>
 
+<svelte:window onkeydown={historyShortcut} />
+
 {#if session.loaded.size < 1}
-  <section class="empty-state">
+  <header>
     <h1 class="page-heading">Sync inventories</h1>
-    <p>Add sources to compare spools and review changes.</p>
-    <button class="button" type="button" onclick={onBack}>Load inventories</button>
+    <p class="page-description">Compare matched spools, resolve conflicts, and stage edits.</p>
+  </header>
+  <section class="empty-state" aria-labelledby="sync-empty-title">
+    <h2 class="section-heading" id="sync-empty-title">Load an inventory to get started</h2>
+    <p>Add one or more sources to compare spools, resolve differences, and prepare updates.</p>
+    <ButtonRoot class="button" onclick={onBack}>Load inventories</ButtonRoot>
   </section>
 {:else}
+  <div class="sync-review">
   <header class="review-heading">
     <div>
       <h1 class="page-heading">{linkedGroup ? "Correct spool" : "Review changes"}</h1>
@@ -116,11 +163,30 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
       {#if linkedGroup}
         <a class="button secondary" href="#/inventory">Back to inventory</a>
       {:else}
-        <button class="button secondary" type="button" onclick={onBack}>Manage sources</button>
+        <ButtonRoot class="button secondary" onclick={onBack}>Manage sources</ButtonRoot>
       {/if}
-      <button class="button" type="button" onclick={onContinue}>Preview plan</button>
+      <ButtonRoot class="button" onclick={onContinue}>Preview plan</ButtonRoot>
     </div>
   </header>
+  <div class="review-history" bind:this={reviewHistory}>
+    <div class="history-actions">
+    <SelectionHistoryControls label="Sync history" undoText="Undo Sync change" redoText="Redo Sync change"
+      canUndo={Boolean(historyState.undo)} canRedo={Boolean(historyState.redo)} onRestore={restoreHistory} />
+    <ButtonRoot class="button secondary" aria-expanded={historyOpen} onclick={() => historyOpen = !historyOpen}>View Sync decision history</ButtonRoot>
+    </div>
+    <p class="history-status" role="status">{historyMessage}</p>
+    {#if historyState.saved === "limited"}
+      <p role="status">The browser saved only the most recent history. Keep this tab open to use older steps.</p>
+    {:else if historyState.saved === "unavailable"}
+      <p role="status">The browser couldn’t save undo and redo. Keep this tab open to use the history.</p>
+    {/if}
+    {#if historyOpen}
+      {#key revision}
+        <SyncHistoryPanel steps={historyState.steps} preview={(position) => session.previewHistory(position)}
+          onRestore={returnToStep} onClose={closeTimeline} />
+      {/key}
+    {/if}
+  </div>
 
   {#if !linkedGroup && unresolvedCount}
     <div class="review-readiness" role="status">
@@ -152,7 +218,7 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
           <option value="missing">Missing from a source</option>
         </select>
       </label>
-      <label class="search-label"> <span class="sr-only">Search spool groups</span><input value={search} oninput={searchGroups} type="search" placeholder="Search spools" /></label>
+      <PreviewSearch label="Search spool groups" value={search} onSearch={searchGroups} />
     </div>
   </div>
   {/if}
@@ -161,22 +227,15 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
     <section class="suggestions section-block" aria-labelledby="possible-matches-heading">
       <div class="section-intro"><div><h2 class="section-heading" id="possible-matches-heading">Possible matches</h2><p>These groups stay separate until you confirm they are the same spool.</p></div></div>
       {#each suggestions.slice(0, visibleSuggestionCount) as suggestion (suggestion.pair.join("|"))}
-        {@const left = session.match.groups.find((group) => group.id === suggestion.groupIds[0])}
-        {@const right = session.match.groups.find((group) => group.id === suggestion.groupIds[1])}
+        {@const left = groupsById.get(suggestion.groupIds[0])}
+        {@const right = groupsById.get(suggestion.groupIds[1])}
         <article class="suggestion-row">
           <div class="suggestion-names"><strong>{left ? groupName(left) : "Spool"}</strong><span aria-hidden="true">↔</span><strong>{right ? groupName(right) : "Spool"}</strong><small>{suggestion.reasons.slice(0, 3).join(" · ")}</small></div>
-          <div class="button-row"><button class="button" type="button" onclick={() => decide(suggestion, true)}>Confirm match</button><button class="button secondary" type="button" onclick={() => decide(suggestion, false)}>Keep separate</button></div>
+          <div class="button-row"><ButtonRoot class="button" onclick={() => decide(suggestion, true)}>Confirm match</ButtonRoot><ButtonRoot class="button secondary" onclick={() => decide(suggestion, false)}>Keep separate</ButtonRoot></div>
         </article>
       {/each}
-      <div class="list-reveal" aria-live="polite">
-        <p class="more-note">Showing {Math.min(visibleSuggestionCount, suggestions.length)} of {suggestions.length} possible matches.</p>
-        {#if suggestions.length > visibleSuggestionCount}
-          <div class="reveal-actions">
-            <button class="button secondary" type="button" onclick={() => visibleSuggestionCount = Math.min(visibleSuggestionCount + 8, suggestions.length)}>Show 8 more</button>
-            <button class="text-action" type="button" onclick={() => visibleSuggestionCount = suggestions.length}>Show all {suggestions.length}</button>
-          </div>
-        {/if}
-      </div>
+      <PreviewPager count={visibleSuggestionCount} total={suggestions.length} label="possible matches" more="Show 8 more"
+        onMore={() => visibleSuggestionCount += 8} onAll={() => visibleSuggestionCount = suggestions.length} />
     </section>
   {/if}
 
@@ -184,61 +243,34 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
     <div class="review-layout" class:focused={linkedGroup !== undefined}>
       {#if !linkedGroup}
       <nav class="group-list" aria-label="Spool groups">
-        <h2 class="section-heading">Spools</h2>
+        <h2 class="section-heading" tabindex="-1" bind:this={groupsHeading}>Spools</h2>
         <div class="review-list">
           {#each groups.slice(0, visibleGroupCount) as group (group.id)}
             {@const differences = compareGroup(group)}
-            {@const conflicts = conflictCounts.get(group.id)}
-            <button class="review-row" class:active={selected?.id === group.id} aria-pressed={selected?.id === group.id} type="button" onclick={() => { selectedId = group.id; }}>
+            {@const conflicts = counts.conflicts.get(group.id)}
+            <ToggleRoot class={`review-row${selected?.id === group.id ? " active" : ""}`} pressed={selected?.id === group.id} onPressedChange={() => selectGroup(group.id)}>
               <span class="group-mark" class:conflict={Boolean(conflicts)} aria-hidden="true">{conflicts ? "!" : "✓"}</span>
               <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? `${differences.length} differences` : Object.keys(group.members).length === 1 ? "Single source" : "Values agree"}</small></span>
-            </button>
+            </ToggleRoot>
           {/each}
         </div>
-        <div class="list-reveal" aria-live="polite">
-          <p class="more-note">Showing {Math.min(visibleGroupCount, groups.length)} of {groups.length} spool groups{search.trim() ? " matching your search" : ""}.</p>
-          {#if groups.length > visibleGroupCount}
-            <div class="reveal-actions">
-              <button class="button secondary" type="button" onclick={() => visibleGroupCount = Math.min(visibleGroupCount + 80, groups.length)}>Show 80 more</button>
-              <button class="text-action" type="button" onclick={() => visibleGroupCount = groups.length}>Show all {groups.length}</button>
-            </div>
-          {/if}
-        </div>
+        <PreviewPager count={visibleGroupCount} total={groups.length} label="spool groups" more="Show 80 more"
+          suffix={search.trim() ? " matching your search" : ""} onMore={() => visibleGroupCount += 80}
+          onAll={() => visibleGroupCount = groups.length} />
       </nav>
       {/if}
 
-      {#if selected}
+      {#if selected && selectionResolution}
         {@const memberSources = SOURCE_IDS.filter((source) => selected.members[source])}
         <section class="review-detail" aria-label={`Review ${groupName(selected)}`}>
-          <div class="detail-title"><div><h2>{groupName(selected)}</h2><p>{memberSources.length > 1 ? `${memberSources.length} linked inventories` : SOURCE_LABELS[memberSources[0]!]}</p></div></div>
-          {#if memberSources.length > 1}
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need to scroll wide comparisons) -->
-          <div class="comparison-scroll" role="region" aria-label="Field comparison" tabindex="0"><table class="compare-table"><thead><tr><th scope="col">Field</th>{#each memberSources as source}<th scope="col">{SOURCE_LABELS[source]}</th>{/each}</tr></thead>
-            <tbody>
-              {#each compareGroup(selected) as comparison (comparison.field)}
-                <tr class:diff={comparison.kind === "conflict"}>
-                  <th scope="row">{FIELD_LABELS[comparison.field]}{comparison.kind === "conflict" ? " · choose value" : " · fill"}</th>
-                  {#each memberSources as source}
-                    <td>{printable(selected.members[source]?.[comparison.field], comparison.field)}</td>
-                  {/each}
-                </tr>
-                {#if comparison.kind === "conflict"}
-                  <tr class="resolution-row"><th scope="row"><label for={`resolve-${comparison.field}`}>Use for all</label></th><td colspan={memberSources.length}>
-                    <select id={`resolve-${comparison.field}`} value={String(comparison.options.findIndex((option) => JSON.stringify(option.value) === JSON.stringify(session.resolutionFor(selected).values[comparison.field])))} onchange={(event) => resolve(comparison.field, event.currentTarget.value)}>
-                      <option value="-1">Leave conflict unresolved</option>
-                      {#each comparison.options as option, index}<option value={String(index)}>{printable(option.value, comparison.field)} — {option.sources.map((source) => SOURCE_LABELS[source]).join(", ")}</option>{/each}
-                    </select>
-                  </td></tr>
-                {/if}
-              {:else}
-                <tr><td colspan={memberSources.length + 1}>Values agree across the linked records.</td></tr>
-              {/each}
-            </tbody>
-          </table></div>
-          {/if}
+          <div class="detail-title"><div><h2 tabindex="-1" bind:this={detailsHeading}>{groupName(selected)}</h2><p>{memberSources.length > 1 ? `${memberSources.length} linked inventories` : SOURCE_LABELS[memberSources[0]!]}</p></div></div>
+          {#if !linkedGroup}<ButtonRoot class="button secondary back-to-groups" onclick={() => groupsHeading?.focus()}>Back to spool groups</ButtonRoot>{/if}
+          <SyncFieldComparison group={selected} resolution={selectionResolution} onResolve={resolve} />
 
           {#key selected}
-            <SpoolEdits group={selected} {session} />
+            {#key restoredEdits}
+              <SpoolEdits group={selected} {session} onChange={changed} />
+            {/key}
           {/key}
 
           {#if session.loaded.size > 1}
@@ -246,8 +278,8 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
             <h3 id="create-targets-heading">Add this spool to</h3>
             <p>Choose a writable loaded inventory. Suggestions never merge automatically.</p>
             <div class="target-list">
-              {#each WRITABLE_SOURCE_IDS.filter((source) => session.loaded.has(source) && !selected.members[source]) as source}
-                <label><input type="checkbox" checked={session.resolutionFor(selected).createIn.includes(source)} onchange={(event) => toggleCreate(source, event.currentTarget.checked)} /><span>{SOURCE_LABELS[source]}</span></label>
+              {#each session.missingSources(selected) as source}
+                <label><input type="checkbox" checked={selectionResolution.createIn.includes(source)} onchange={(event) => toggleCreate(source, event.currentTarget.checked)} /><span>{SOURCE_LABELS[source]}</span></label>
               {:else}
                 <span class="status">No missing writable inventory for this spool.</span>
               {/each}
@@ -261,14 +293,19 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
     <div class="empty-state" role="status">
       <p>No spool groups match this search.</p>
       {#if search.trim() || filter !== "all"}
-        <button class="button secondary" type="button" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>Reset filters</button>
+        <ButtonRoot class="button secondary" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>Reset filters</ButtonRoot>
       {/if}
     </div>
   {/if}
 
+  </div>
 {/if}
 
 <style>
+  .review-history { margin-block: 12px; }
+  .history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .review-history p { color: var(--muted); font-size: 13px; }
+  .history-status:empty { margin: 0; }
   .review-layout.focused { grid-template-columns:minmax(0, 820px); }
   .review-layout.focused .review-detail { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(16px, 3vw, 25px); }
   .review-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
@@ -278,43 +315,35 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
   .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-inline:8px; font-size:13px; }
   .notice a { text-decoration:underline; }
-  .search-label input { width:min(300px, 35vw); min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:white; padding:0 12px; }
   .section-intro { margin-bottom:10px; }
-  .review-readiness { display:grid; gap:3px; border:1px solid #ead0bb; border-radius:10px; background:#fff9f4; margin-block:1rem; padding:.8rem 1rem; }
-  .review-readiness strong { color:#79411f; font-size:13px; }
+  .review-readiness { display:grid; gap:3px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); margin-block:1rem; padding:.85rem 1rem; }
+  .review-readiness strong { color:var(--orange-dark); font-size:13px; }
   .review-readiness span, .review-readiness small { color:var(--muted); font-size:12px; line-height:1.45; }
-  .review-readiness.ready { background:#f4faf6; border-color:#c8e0d1; }
-  .review-readiness.ready strong { color:#286042; }
-  .section-intro p, .suggestion-names small, .detail-title p, .create-targets p, .more-note { margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+  .review-readiness.ready { background:color-mix(in oklab, var(--green) 10%, var(--paper)); border-color:color-mix(in oklab, var(--green) 35%, var(--line)); }
+  .review-readiness.ready strong { color:var(--green); }
+  .section-intro p, .suggestion-names small, .detail-title p, .create-targets p { margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
   .suggestion-row { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--line); padding:14px 0; }
-  .list-reveal { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; }
-  .reveal-actions { display:flex; align-items:center; gap:12px; }
-  .reveal-actions .button { min-height:36px; padding:6px 10px; font-size:12px; }
-  .text-action { border:0; background:transparent; color:var(--accent); cursor:pointer; font:inherit; font-size:12px; font-weight:650; padding:8px 4px; text-decoration:underline; text-underline-offset:3px; }
   .suggestion-names { display:grid; grid-template-columns:minmax(90px,1fr) 24px minmax(90px,1fr); align-items:center; gap:8px; font-size:13px; }
   .suggestion-names small { grid-column:1/-1; }
   .suggestion-names > span { color:var(--orange); text-align:center; }
   .group-list { min-width:0; }
-  .review-row { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-align:left; }
-  .group-mark { display:grid; width:22px; height:22px; place-items:center; border:1px solid #c8e0d1; border-radius:50%; background:#f4faf6; color:var(--green); font-size:12px; font-weight:700; }
-  .group-mark.conflict { border-color:#e6b896; background:var(--orange-soft); color:var(--orange-dark); }
-  .review-row:has(.group-mark) { padding-inline:9px; }
-  .review-row.active .group-mark { border-color:var(--accent); }
+  :global(.back-to-groups) { display:none; }
+  @media(max-width:900px) { :global(.back-to-groups) { display:inline-flex; } .review-layout { grid-template-columns:minmax(0, 1fr); } }
+  :global(.review-row) { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-align:left; }
+  .group-mark { display:grid; width:22px; height:22px; place-items:center; border:1px solid color-mix(in oklab, var(--green) 40%, var(--line)); border-radius:50%; background:color-mix(in oklab, var(--green) 12%, var(--paper)); color:var(--green); font-size:12px; font-weight:700; }
+  .group-mark.conflict { border-color:color-mix(in oklab, var(--primary) 40%, var(--line)); background:var(--orange-soft); color:var(--orange-dark); }
+  :global(.review-row:has(.group-mark)) { padding-inline:9px; }
+  :global(.review-row.active) .group-mark { border-color:var(--accent); }
   .group-label { min-width:0; display:grid; gap:3px; }
   .group-label strong { overflow:hidden; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
   .group-label small { color:var(--muted); font-size:12px; }
   .detail-title { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; }
   .detail-title h2 { margin:0; font-size:20px; letter-spacing:-.03em; }
-  .compare-table { min-width:540px; }
   .review-detail { min-width:0; }
-  .comparison-scroll { overflow-x:auto; }
   .review-list { max-block-size:32rem; overflow-y:auto; scrollbar-gutter:stable; }
-  .compare-table td { min-width:100px; }
-  .resolution-row th { color:var(--muted); font-size:12px; }
-  .resolution-row select { width:100%; min-height:38px; border:1px solid var(--line-strong); border-radius:6px; background:white; padding:0 8px; font-size:13px; }
   .create-targets { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
   .create-targets h3 { margin:0; font-size:14px; }
   .target-list { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .target-list label { display:flex; min-height:36px; align-items:center; gap:7px; font-size:13px; }
-  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar, .suggestion-row { align-items:stretch; flex-direction:column; } .review-count { flex-wrap:wrap; } .search-label input { width:100%; } .suggestion-names { grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); } .suggestion-row .button-row .button { flex:1; } .list-reveal { align-items:flex-start; flex-direction:column; } }
+  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar, .suggestion-row { align-items:stretch; flex-direction:column; } .review-count { flex-wrap:wrap; } .suggestion-names { grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); } .suggestion-row .button-row :global(.button) { flex:1; } }
 </style>

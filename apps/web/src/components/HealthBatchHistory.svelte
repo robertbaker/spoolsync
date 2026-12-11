@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { HealthBatchSnapshot, HistoryDirection } from "@spoolsync/core/workflow";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
 
   let { batch, onRestore, disabled = false }: {
     batch: HealthBatchSnapshot;
@@ -9,40 +11,43 @@
 </script>
 
 <div class="button-row" role="group" aria-label="Staged fix history">
-  <button
+  <ButtonRoot
     class="button secondary"
-    type="button"
-    aria-disabled={disabled || !batch.canUndo}
+    disabled={disabled || !batch.canUndo}
+    focusableWhenDisabled
     onclick={() => !disabled && batch.canUndo && onRestore("undo")}
-  >Undo staged change</button>
-  <button
+  >Undo staged change</ButtonRoot>
+  <ButtonRoot
     class="button secondary"
-    type="button"
-    aria-disabled={disabled || !batch.canRedo}
+    disabled={disabled || !batch.canRedo}
+    focusableWhenDisabled
     onclick={() => !disabled && batch.canRedo && onRestore("redo")}
-  >Redo staged change</button>
+  >Redo staged change</ButtonRoot>
 </div>
 <p class="history-status" role="status">{batch.announcement}</p>
 {#if batch.canUndo || batch.canRedo}
-  <details class="history-log">
-    <summary>Batch history</summary>
-    <ol aria-label="Staged changes, newest first">
-      {#each batch.redoActions as action}
-        <li>{action[0]?.toUpperCase()}{action.slice(1)} · Undone</li>
-      {/each}
-      {#each batch.undoActions as action}
-        <li>{action[0]?.toUpperCase()}{action.slice(1)}</li>
-      {/each}
-    </ol>
-  </details>
+  <Collapsible.Root class="history-log">
+    <Collapsible.Trigger class="history-log-trigger">Batch history</Collapsible.Trigger>
+    <Collapsible.Panel>
+      <ol aria-label="Staged changes, newest first">
+        {#each batch.redoActions as action}
+          <li>{action[0]?.toUpperCase()}{action.slice(1)} · Undone</li>
+        {/each}
+        {#each batch.undoActions as action}
+          <li>{action[0]?.toUpperCase()}{action.slice(1)}</li>
+        {/each}
+      </ol>
+    </Collapsible.Panel>
+  </Collapsible.Root>
 {/if}
 
 <style>
-  .button[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
-  .button[aria-disabled="true"]:hover { background: var(--paper); }
+  :global(.button[aria-disabled="true"]) { cursor: not-allowed; opacity: .55; }
+  :global(.button.secondary[aria-disabled="true"]:hover) { background: var(--paper); border-color: var(--line-strong); }
   .history-status { color: var(--muted); font-size: 13px; }
   .history-status:not(:empty) { margin-block-start: 6px; }
-  .history-log { margin-block: 8px; font-size: 13px; color: var(--muted); }
-  .history-log summary { cursor: pointer; font-weight: 650; }
-  .history-log ol { padding-inline-start: 20px; list-style: decimal; }
+  :global(.history-log) { margin-block: 8px; font-size: 13px; color: var(--muted); }
+  :global(.history-log-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; border-radius: 6px; color: var(--ink); cursor: pointer; font: inherit; font-weight: 650; }
+  :global(.history-log) ol { padding-inline-start: 20px; list-style: decimal; margin-block-start: 4px; }
+  :global(.history-log) ol li { margin-block-end: 4px; line-height: 1.5; }
 </style>

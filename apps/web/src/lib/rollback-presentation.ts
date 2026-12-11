@@ -5,7 +5,7 @@ import {
   type PlannedUpdate,
 } from "@spoolsync/core/core/compare";
 import type { CommonSpool, ComparableField } from "@spoolsync/core/core/model";
-import type { RollbackOutcome, SelectionDirection, SelectionStep } from "@spoolsync/core/workflow";
+import type { RollbackOutcome } from "@spoolsync/core/workflow";
 
 import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
 import { h } from "~/scripts/dom";
@@ -19,15 +19,6 @@ export const rollbackOutcomeLabels = {
   failed: "Failed",
   unverified: "Unverified",
 } satisfies Record<RollbackOutcome["status"], string>;
-
-export function describeRollbackSelection(
-  direction: SelectionDirection,
-  step: SelectionStep,
-): string {
-  const count = step.keys.length;
-  const action = `${step.include ? "selecting" : "deselecting"} ${count} ${count === 1 ? "field" : "fields"}`;
-  return `${direction === "undo" ? "Undid" : "Redid"} ${action}.`;
-}
 
 export function rollbackSpoolTitle(spool: CommonSpool): string {
   return `${spoolTitle(spool)} · #${spool.sourceId}`;

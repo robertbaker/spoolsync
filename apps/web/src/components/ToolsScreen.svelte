@@ -19,6 +19,7 @@
   import { loadMatchDecisions } from "~/lib/browser/storage";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
 
   let { inventories, healthBatch, draftScope, correctionOptions, onStage, onRemove, onRestore, onPreview }: {
     inventories: readonly LoadResult[];
@@ -62,7 +63,7 @@
   <header>
     <h1 class="page-heading" id="tools-title">Inventory health</h1>
     <p class="page-description">
-Find missing details, weight issues, and spools that are running low.
+      Audit missing fields, invalid weights, and low-stock spools.
     </p>
   </header>
 
@@ -128,12 +129,12 @@ Find missing details, weight issues, and spools that are running low.
           {#if reorder.length > 6}
             <div class="low-more-row">
               <p class="more-note">Showing {showAllLow ? reorder.length : 6} of {reorder.length}. The downloaded list includes every low spool.</p>
-              <button class="text-action" type="button" onclick={() => { showAllLow = !showAllLow; }}>
+              <ButtonRoot class="text-action" onclick={() => { showAllLow = !showAllLow; }}>
                 {showAllLow ? "Show fewer" : `Show all ${reorder.length}`}
-              </button>
+              </ButtonRoot>
             </div>
           {/if}
-          <button class="button secondary" type="button" onclick={downloadReorderList}>Download reorder list</button>
+          <ButtonRoot class="button secondary" onclick={downloadReorderList}>Download reorder list</ButtonRoot>
         {:else}
           <div class="tool-empty-note">No spools are at or below the low-stock threshold.</div>
         {/if}
@@ -163,23 +164,24 @@ Find missing details, weight issues, and spools that are running low.
   .tool-card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; }
   .tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tool-description { min-height: 42px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-  .health-pill, .count-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: #f3f1ee; padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .health-pill.good { background: #e8f4ec; color: var(--green); }
+  .health-pill, .count-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: var(--secondary); padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .health-pill.good { background: color-mix(in oklab, var(--green) 14%, var(--paper)); color: var(--green); }
   .count-pill { background: var(--orange-soft); color: var(--orange-dark); }
   .metric-list, .low-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
   .metric-list li, .low-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
-  .metric-list a, .low-list a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .metric-list a, .low-list a { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
   .metric-list strong, .low-list > li > strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
   .low-more-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
   .more-note { margin: 0; color: var(--muted); font-size: 12px; }
-  .text-action { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
-  .tool-empty-note { border-radius: 9px; background: #f7f5f2; padding: 16px; color: var(--muted); font-size: 13px; }
+  :global(.text-action) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+  .tool-empty-note { border-radius: 9px; background: var(--secondary); padding: 16px; color: var(--muted); font-size: 13px; }
   .low-list li { min-height: 54px; }
   .low-list li > span { display: grid; gap: 3px; min-width: 0; }
   .low-list li > span a { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
   .low-list small { color: var(--muted); font-size: 11px; }
-  .tool-card .button { margin-top: 12px; }
+  .tool-card :global(.button) { margin-top: 12px; }
   .inventory-breakdown { margin-top: 20px; }
-  @media (max-width: 760px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
+  @media (max-width: 900px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
   @media (max-width: 440px) { .tool-card { padding: 16px; } .low-list li { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 10px; } .low-list > li > strong { text-align: start; } }
+  @media (max-width: 380px) { .tool-summary { grid-template-columns: 1fr; } }
 </style>

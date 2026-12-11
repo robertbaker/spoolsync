@@ -1,38 +1,42 @@
 <script lang="ts">
-  import { omitExcluded, openConflicts } from "@spoolsync/core/core/compare";
   import {
     SOURCE_LABELS,
-    isWritableSource,
     type ApplyLogEntry,
     type CommonSpool,
     type WritableSourceId,
   } from "@spoolsync/core/core/model";
-  import type { PlannedChange } from "@spoolsync/core/core/compare";
-  import { planSync } from "@spoolsync/core/planner";
   import type { SyncSession } from "~/scripts/sync/session";
   import {
-    exportInventory,
-    planHealthCorrections,
+    buildWorkspacePlan,
+    changeSelectionHistory,
+    restrictApplySelection,
+    restoreSelectionHistory,
+    reviewCounts,
+    summarizeApplyPlan,
     type CorrectableHealthIssue,
     type HealthCorrection,
+    type SelectionDirection,
+    type SelectionHistory,
   } from "@spoolsync/core/workflow";
   import { onMount } from "svelte";
 
   import type { ApplyController } from "~/scripts/sync/apply-controller";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
-  import { recordSyncHistory } from "~/lib/browser/storage/sync-history";
   import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
+  import { applySelectionId, readApplySelection, saveApplySelection } from "../lib/apply-selection";
+  import { describeSelectionRestore } from "../lib/selection-presentation";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
-  import { createWorkspaceApply } from "../lib/workspace-apply";
+  import { createWorkspaceApply, createWorkspaceDownload } from "../lib/workspace-apply";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
-  import PlanDetails from "./PlanDetails.svelte";
+  import ApplySourceCard from "./ApplySourceCard.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
 
-  let { session, healthBatch, draftScope, healthExcluded, onHealthInclusion, correctionOptions, onStageHealthFix, onRemoveHealthFix, onRestoreHealthBatch, onBack, onInventoryRefresh }: {
+  let { session, healthBatch, draftScope, legacyHealthExcluded, correctionOptions, onStageHealthFix, onRemoveHealthFix, onRestoreHealthBatch, onBack, onInventoryRefresh }: {
     session: SyncSession;
     healthBatch: HealthBatchSnapshot | null;
     draftScope: string;
-    healthExcluded: ReadonlySet<string>;
-    onHealthInclusion: (key: string, include: boolean) => void;
+    legacyHealthExcluded: ReadonlySet<string>;
     correctionOptions?: ReadonlyMap<CorrectableHealthIssue, CommonSpool[]>;
     onStageHealthFix: (correction: HealthCorrection, editingId: number | null) => boolean;
     onRemoveHealthFix: (id: number) => void;
@@ -42,11 +46,11 @@
   } = $props();
   const healthCorrections = $derived(healthBatch?.fixes ?? null);
   let revision = $state(0);
-  let selectionRevision = $state(0);
   let busy = $state(false);
   let healthFixEditorOpen = $state(false);
   const applyDisabled = $derived(busy || healthFixEditorOpen);
-  let status = $state("");
+  let exportStatus = $state<HTMLDivElement>();
+  const downloads = createWorkspaceDownload();
   let applyStatus = $state<HTMLDivElement>();
   let rollbackBeforeWrite = $state(true);
   let controller = $state<ApplyController | null>(null);
@@ -55,71 +59,73 @@
   const toolsUrl = legacyLoadUrl();
   const fullPlan = $derived.by(() => {
     void revision;
-    if (healthCorrections) return planHealthCorrections([...session.loaded.values()], healthCorrections);
-    return planSync(session.match.groups, session.resolutions, session.match.suggestions, session.bulkEdits());
+    return buildWorkspacePlan(session, healthCorrections);
   });
-  const excluded = $derived.by(() => {
-    void selectionRevision;
-    return new Set(healthCorrections ? healthExcluded : session.excluded());
-  });
-  const plan = $derived(omitExcluded(fullPlan, excluded));
-  const outputs = $derived([...fullPlan].filter(
-    (entry): entry is [WritableSourceId, PlannedChange[]] => isWritableSource(entry[0]) && entry[1].length > 0,
-  ));
-  const includedOutputs = $derived(outputs.filter(([source]) => plan.get(source)?.length));
-  const changeCount = $derived(includedOutputs.reduce((total, [source]) => total + (plan.get(source)?.length ?? 0), 0));
+  const noExclusions = new Set<string>();
+  const selectionId = $derived(applySelectionId(draftScope, Boolean(healthCorrections)));
+  let draft = $state.raw<{ id: string; state: SelectionHistory; saved: ReturnType<typeof saveApplySelection> }>();
+  let selectionMessage = $state("");
+  let planSection = $state<HTMLElement>();
+  const savedSelection = $derived(draft?.id === selectionId ? draft : undefined);
+  const selection = $derived(restrictApplySelection(fullPlan, savedSelection?.state ??
+    readApplySelection(selectionId, healthCorrections ? legacyHealthExcluded : noExclusions)));
+  const excluded = $derived(selection.selected);
+  const outputs = $derived(summarizeApplyPlan(fullPlan, excluded));
+  const includedOutputs = $derived(outputs.filter(({ included }) => included.length));
+  const changeCount = $derived(includedOutputs.reduce((total, { included }) => total + included.length, 0));
   const spoolmanViaApi = $derived.by(() => {
     void revision;
     return localApp && session.loaded.get("spoolman")?.origin === "api";
   });
-  const apiSpoolmanChanges = $derived(spoolmanViaApi ? (plan.get("spoolman") ?? []) : []);
-  const unresolvedSuggestions = $derived.by(() => {
+  const apiSpoolmanChanges = $derived(spoolmanViaApi
+    ? outputs.find(({ source }) => source === "spoolman")?.included ?? []
+    : []);
+  const counts = $derived.by(() => {
     void revision;
-    return session.match.suggestions.length;
+    return healthCorrections ? null : reviewCounts(session);
   });
-  const unresolvedConflicts = $derived.by(() => {
-    void revision;
-    return session.match.groups.reduce(
-      (count, group) => count + openConflicts(group, session.resolutionFor(group)).length,
-      0,
-    );
-  });
+  const unresolvedSuggestions = $derived(counts?.suggestionCount ?? 0);
+  const unresolvedConflicts = $derived(counts?.conflictCount ?? 0);
 
-  function selectChange(key: string, include: boolean, description: string): void {
+  function rememberSelection(state: SelectionHistory): void {
+    draft = { id: selectionId, state, saved: saveApplySelection(selectionId, state) };
+  }
+
+  function selectChange(keys: readonly string[], include: boolean): void {
     if (busy) return;
-    if (healthCorrections) {
-      onHealthInclusion(key, include);
-      return;
-    }
-    if (session.setExcluded(key, !include, `${include ? "including" : "excluding"} ${description}`)) {
-      selectionRevision++;
-    }
+    const next = changeSelectionHistory(selection, keys, !include);
+    if (next === selection) return;
+    rememberSelection(next);
+    selectionMessage = "";
+  }
+
+  function restoreSelection(direction: SelectionDirection): boolean {
+    if (busy) return false;
+    const result = restoreSelectionHistory(selection, direction);
+    if (!result) return false;
+    rememberSelection(result.state);
+    selectionMessage = describeSelectionRestore(direction, { ...result.step, include: !result.step.include }, "change");
+    return true;
+  }
+
+  function selectionShortcut(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement || (target instanceof HTMLInputElement && target.type === "checkbox"))) return;
+    if (!planSection?.contains(target)) return;
+    const key = event.key.toLowerCase();
+    if (key === "z" && restoreSelection(event.shiftKey ? "redo" : "undo")) event.preventDefault();
+    if (key === "y" && event.ctrlKey && !event.shiftKey && restoreSelection("redo")) event.preventDefault();
   }
 
   async function download(source: WritableSourceId): Promise<void> {
-    if (applyDisabled) return;
+    if (applyDisabled || !exportStatus) return;
     const loaded = session.loaded.get(source);
-    const changes = plan.get(source);
+    const changes = outputs.find((entry) => entry.source === source)?.included;
     if (!loaded || !changes?.length) return;
-    const updates = changes.filter((change) => change.kind === "update").length;
     busy = true;
-    status = `Preparing ${SOURCE_LABELS[source]} export…`;
     try {
-      const result = await exportInventory(source, loaded, changes);
-      const extension = result.extension ?? (result.mediaType === "text/csv" ? "csv" : "json");
-      const content = result.bytes ? (result.bytes.slice().buffer as ArrayBuffer) : result.text;
-      const blob = new Blob([content], { type: result.mediaType });
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = href;
-      link.download = `${source}-spoolsync-${new Date().toISOString().slice(0, 10)}.${extension}`;
-      link.click();
-      URL.revokeObjectURL(href);
-      status = `Downloaded ${SOURCE_LABELS[source]} export with ${result.updated} updates and ${result.created} new spools.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`;
-      recordSyncHistory({ source, via: "download", updates, creations: changes.length - updates, succeeded: result.updated + result.created, failed: 0 });
-    } catch (error) {
-      status = error instanceof Error ? error.message : "Could not prepare the export.";
-      recordSyncHistory({ source, via: "download", updates, creations: changes.length - updates, succeeded: 0, failed: changes.length, error: status });
+      await downloads.run(source, () => loaded, changes, exportStatus);
     } finally {
       busy = false;
     }
@@ -156,6 +162,18 @@
     revision++;
   });
 </script>
+
+<svelte:window onkeydown={selectionShortcut} />
+
+{#snippet spoolmanSafety()}
+  <section class="remote-apply" aria-labelledby="spoolman-apply-heading">
+    <h3 id="spoolman-apply-heading">Spoolman safety</h3>
+    <label class="rollback-option">
+      <input type="checkbox" checked={rollbackBeforeWrite} disabled={busy} onchange={(event) => setRollbackBeforeWrite(event.currentTarget.checked)} />
+      <span><strong>Download a rollback file before writing</strong><small>Recommended. If the download cannot start, Spoolman will not be changed.</small></span>
+    </label>
+  </section>
+{/snippet}
 
 {#if !session}
   <p role="status">Preparing your plan…</p>
@@ -196,7 +214,7 @@
       {/if}
     </section>
   {:else}
-    <section class="section-block" aria-labelledby="plan-heading">
+    <section class="section-block" aria-labelledby="plan-heading" bind:this={planSection}>
       <div class="section-intro">
         <h2 id="plan-heading" class="section-heading">Your plan</h2>
         <p role="status">
@@ -207,37 +225,34 @@
           {/if}
         </p>
       </div>
+      <SelectionHistoryControls label="Apply selection history" canUndo={!busy && selection.undo.length > 0}
+        canRedo={!busy && selection.redo.length > 0} onRestore={restoreSelection} />
+      <p class="selection-status" role="status">{savedSelection ? selectionMessage : ""}</p>
+      {#if savedSelection?.saved === "selection"}
+        <p role="status">Your choices are saved. Keep this preview open to retain undo and redo.</p>
+      {:else if savedSelection?.saved === "unavailable"}
+        <p role="status">The browser couldn’t save your choices. Keep this preview open to retain them.</p>
+      {/if}
       <div class="service-actions">
-        {#each outputs as [source, changes] (source)}
-          {@const selectedChanges = plan.get(source) ?? []}
-          {@const updates = selectedChanges.filter((change) => change.kind === "update").length}
-          {@const creations = selectedChanges.length - updates}
-          <article class="service-action">
-            <div class="action-copy">
-              <strong>{SOURCE_LABELS[source]}</strong>
-              <p>{updates} {updates === 1 ? "update" : "updates"}{#if !healthCorrections} · {creations} {creations === 1 ? "new spool" : "new spools"}{/if}</p>
-            </div>
-            {#if source === "spoolman" && spoolmanViaApi}
-              <button class="button write-button" disabled={applyDisabled || !selectedChanges.length} type="button" onclick={() => void applyToSpoolman()}>{busy ? "Applying…" : "Write to Spoolman"}</button>
-            {:else}
-              <button class="button" disabled={applyDisabled || !selectedChanges.length} type="button" onclick={() => void download(source)}>{busy ? "Preparing…" : "Download file"}</button>
-            {/if}
-            <PlanDetails sourceLabel={SOURCE_LABELS[source]} {changes} {excluded} disabled={busy} onSelection={selectChange} startOpen={Boolean(healthCorrections)} />
-          </article>
+        {#each outputs as { source, changes, included, updates, creations } (source)}
+          {@const remote = source === "spoolman" && spoolmanViaApi}
+          <ApplySourceCard
+            label={SOURCE_LABELS[source]}
+            {changes}
+            {excluded}
+            {updates}
+            {creations}
+            action={remote ? (busy ? "Applying…" : "Write to Spoolman") : (busy ? "Preparing…" : "Download file")}
+            {remote}
+            disabled={applyDisabled || !included.length}
+            selectionDisabled={busy}
+            corrections={Boolean(healthCorrections)}
+            options={remote && included.length ? spoolmanSafety : undefined}
+            onAction={() => remote ? void applyToSpoolman() : void download(source)}
+            onSelection={selectChange}
+          />
         {/each}
       </div>
-      {#if apiSpoolmanChanges.length}
-        <section class="remote-apply" aria-labelledby="spoolman-apply-heading">
-          <div>
-            <h3 id="spoolman-apply-heading">Spoolman safety</h3>
-            <p>Writes go directly from this browser. Test the saved connection first and keep its CORS origin current.</p>
-          </div>
-          <label class="rollback-option">
-            <input type="checkbox" checked={rollbackBeforeWrite} disabled={busy} onchange={(event) => setRollbackBeforeWrite(event.currentTarget.checked)} />
-            <span><strong>Download a rollback file before writing</strong><small>Recommended. If the download cannot start, Spoolman will not be changed.</small></span>
-          </label>
-        </section>
-      {/if}
     </section>
   {/if}
   <div bind:this={applyStatus} class="apply-status" aria-live="polite"></div>
@@ -251,9 +266,9 @@
       </ul>
     </section>
   {/if}
-  <p class="status" role="status" aria-live="polite">{status}</p>
+  <div bind:this={exportStatus} class="export-status" aria-live="polite"></div>
   <div class="bottom-actions">
-    <button class="button secondary" type="button" disabled={busy} onclick={onBack}>{healthCorrections ? "Back to health" : "Back to review"}</button>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={onBack}>{healthCorrections ? "Back to health" : "Back to review"}</ButtonRoot>
     {#if !healthCorrections}
       {#if localApp}<a class="button secondary" href="#/tools">Open local inventory tools</a>{:else}<a class="button secondary" href={toolsUrl}>Open full service tools</a>{/if}
     {/if}
@@ -262,22 +277,19 @@
 
 <style>
   .section-intro p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
-  .action-copy { flex:1; min-width:180px; }
-  .action-copy strong { font-size:14px; }
-  .write-button { background:#a4411c; color:white; }
-  .write-button:hover:not(:disabled) { background:#813214; }
-  .remote-apply { align-items:center; background:#fff8f3; border:1px solid #ecd3c2; border-radius:12px; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; margin-block-start:1rem; padding:1rem; }
+  .selection-status:empty { margin: 0; }
+  .selection-status:not(:empty) { color: var(--muted); font-size: 13px; }
+  .remote-apply { align-items:center; background:var(--orange-soft); border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:12px; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; margin-block-start:1rem; padding:1rem; }
   .remote-apply h3 { font-size:14px; margin:0; }
-  .remote-apply p { color:var(--muted); font-size:12px; line-height:1.5; margin:.25rem 0 0; }
   .rollback-option { align-items:flex-start; display:flex; gap:.6rem; max-width:420px; }
   .rollback-option input { accent-color:var(--orange); margin-block-start:.15rem; }
   .rollback-option span { display:grid; gap:.2rem; }
   .rollback-option strong { font-size:12px; }
   .rollback-option small { color:var(--muted); font-size:11px; line-height:1.4; }
-  .apply-status:not(:empty) { margin-block-start:1rem; }
+  .apply-status:not(:empty), .export-status:not(:empty) { margin-block-start:1rem; }
   .apply-results { border-block-start:1px solid var(--line); margin-block-start:1.4rem; padding-block-start:1rem; }
   .apply-results h2 { font-size:15px; margin:0; }
   .apply-results ul { display:grid; gap:.45rem; list-style:none; margin:.8rem 0 0; padding:0; }
-  .apply-results li { align-items:start; color:#236b48; display:flex; font-size:13px; gap:.55rem; }
-  .apply-results li.failed { color:#9c3028; }
+  .apply-results li { align-items:start; color:var(--green); display:flex; font-size:13px; gap:.55rem; }
+  .apply-results li.failed { color:var(--danger); }
 </style>

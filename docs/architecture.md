@@ -46,15 +46,25 @@ without a server request unless an interrupted attempt needs reconciliation. Rep
 exported with their retained field-by-field results. Clearing sync history also clears them.
 The attempt comparison aligns two saved reports by spool ID and field. It distinguishes fields
 absent from an attempt and can filter to earlier failures that were restored, still failed, or
-need review after being skipped, unverified, or left out.
+need review after being skipped, unverified, or left out. Each filter shows its current result count.
 Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.
 Sync reviews possible matches, unresolved fields and missing records. Opening a spool there also lets
 you stage remaining-weight and location corrections where supported, including with a single source.
+Sync keeps a tab-local undo and redo history for match decisions and review choices while the same
+inventory snapshots are loaded. The history survives refresh and navigation to Apply.
+The Sync decision timeline previews the changes between the current and selected steps before
+restoring a saved state. Returning to a step keeps the intervening steps available to redo.
 Apply uses the shared planner and shows per-source changes before file export or a confirmed write.
-Users can leave out individual fields, link IDs, or new records. Selections stay with the open
-session and both file exports and remote writes use the selected plan.
+Users can leave out individual fields, link IDs, or new records. File exports and remote writes use
+the selected plan. Apply remembers inclusion choices and undo and redo in the tab across refresh
+and navigation. Sync and Health previews have separate selection histories tied to the loaded
+inventory snapshots. Each filtered bulk action is one history step.
+On phones, Sync stacks source values under each field and moves focus to the selected spool.
+Apply can search each source's preview and select or deselect matching changes without altering
+choices outside the search. Included only shows the full selection and restores the search when
+switched off.
 Spoolman writes use the shared apply controller, require explicit confirmation, and save a
 downloadable rollback file first by default. Connections are saved in browser storage and requests
 go directly from the browser; Spoolman must allow the app's exact origin through CORS. The CLI serves
@@ -68,6 +78,9 @@ outcome comparison, and report serialization. Its rollback execution coordinates
 recheck, a pre-write checkpoint, and readback through injected operations. The web app binds those
 operations to Spoolman, the existing apply controller, and browser storage, and supplies the clock
 and attempt IDs. Svelte handles the dialog, input state, and focus.
+The shared Sync session owns match decisions, field choices, creation targets, and plan exclusions
+and accepts injected persistence. Core also supplies the Sync review and Apply preview models.
+The web app shares the browser download and write controllers with the compatibility workflow.
 
 ## Code boundaries
 

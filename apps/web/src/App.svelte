@@ -100,14 +100,6 @@
     draftSaved = saveHealthDraft(draftScope, batch.state, healthExcluded);
   }
 
-  function setHealthIncluded(key: string, include: boolean): void {
-    const next = new Set(healthExcluded);
-    if (include) next.delete(key);
-    else next.add(key);
-    healthExcluded = next;
-    persistHealthDraft();
-  }
-
   function stageHealthCorrection(correction: HealthCorrection, editingId: number | null): boolean {
     if (!batch.stage(correction, editingId)) return false;
     healthBatch = batch.snapshot;
@@ -164,16 +156,39 @@
 </script>
 
 {#snippet navigation(mobile: boolean)}
-  <nav class={mobile ? "mobile-nav" : "rail-nav"} aria-label="Main">
-    {#each destinations as item (item.id)}
-      <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}>
-        <WorkspaceIcon name={item.icon} size={mobile ? 18 : 22} />
-        <span>{item.label}</span>
-        {#if !mobile && item.id === "inventory" && totalSpools > 0}
-          <span class="nav-badge" aria-label={`${totalSpools} loaded`}>{totalSpools}</span>
-        {/if}
-      </a>
-    {/each}
+  <nav class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label="Main">
+    {#if mobile}
+      <ul>
+        {#each destinations as item (item.id)}
+          {@const showsCount = item.id === "inventory" && totalSpools > 0}
+          <li>
+            <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}
+              aria-label={showsCount ? item.label : undefined}
+              aria-describedby={showsCount ? "mobile-inventory-count" : undefined}>
+              <WorkspaceIcon name={item.icon} size={22} />
+              <span>{item.label}</span>
+              {#if showsCount}
+                <span class="mobile-nav-badge" id="mobile-inventory-count">{totalSpools}<span class="visually-hidden"> loaded</span></span>
+              {/if}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      {#each destinations as item (item.id)}
+        {@const showsCount = item.id === "inventory" && totalSpools > 0}
+        <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}
+          aria-label={showsCount ? item.label : undefined}
+          aria-describedby={showsCount ? "desktop-inventory-count" : undefined}
+          title={item.label}>
+          <WorkspaceIcon name={item.icon} size={22} />
+          <span class="nav-label">{item.label}</span>
+          {#if showsCount}
+            <span class="nav-badge" id="desktop-inventory-count">{totalSpools}<span class="visually-hidden"> loaded</span></span>
+          {/if}
+        </a>
+      {/each}
+    {/if}
   </nav>
 {/snippet}
 
@@ -181,16 +196,16 @@
   <a class="skip-link visually-hidden" href="#main-content">Skip to main content</a>
   <aside class="rail" aria-label="Application">
     <a class="brand" href="#/inventory" aria-label="SpoolSync inventory">
-      <img src="./logo-mark.svg" alt="" width="32" height="32" />
-      <span>SpoolSync</span>
+      <img src="./logo-mark.svg" alt="" width="30" height="30" />
+      <span class="brand-text">Spool<span class="brand-accent">Sync</span></span>
     </a>
     {@render navigation(false)}
-    <div class="rail-footer">Data stays in this tab</div>
+    <div class="rail-footer">Local-only · stays in this tab</div>
   </aside>
 
   <main class="workspace">
     <header class="app-topbar">
-      <a class="mobile-brand" href="#/inventory"><img src="./logo-mark.svg" alt="" width="25" height="25" />SpoolSync</a>
+      <a class="mobile-brand" href="#/inventory"><img src="./logo-mark.svg" alt="" width="24" height="24" /><span>Spool<span class="brand-accent">Sync</span></span></a>
       <div class="breadcrumb">
         <span>Workspace</span>
         <span aria-hidden="true">/</span>
@@ -212,7 +227,6 @@
           <a class="topbar-pill muted" href="#/load">No sources loaded</a>
         {/if}
       </div>
-      {@render navigation(true)}
     </header>
 
     <div class="screen" id="main-content" bind:this={content}>
@@ -239,8 +253,7 @@
               {session}
               healthBatch={healthPreview ? healthBatch : null}
               {draftScope}
-              {healthExcluded}
-              onHealthInclusion={setHealthIncluded}
+              legacyHealthExcluded={healthExcluded}
               correctionOptions={healthPreview ? correctionOptions : undefined}
               onStageHealthFix={stageHealthCorrection}
               onRemoveHealthFix={removeHealthCorrection}
@@ -268,4 +281,5 @@
       {/if}
     </div>
   </main>
+  {@render navigation(true)}
 </div>

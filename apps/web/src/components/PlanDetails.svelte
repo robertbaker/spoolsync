@@ -1,44 +1,63 @@
 <script lang="ts">
-  import { changeParts, type PlannedChange } from "@spoolsync/core/core/compare";
+  import { tick, untrack } from "svelte";
+  import type { PlannedChange } from "@spoolsync/core/core/compare";
+  import { previewPlanSelection } from "@spoolsync/core/workflow";
   import { previewPlan } from "~/scripts/sync/plan-preview-data";
+  import PreviewPager from "./PreviewPager.svelte";
+  import PreviewSearch from "./PreviewSearch.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { sourceLabel, changes, excluded, disabled, onSelection, startOpen = false }: {
     sourceLabel: string;
     changes: readonly PlannedChange[];
     excluded: ReadonlySet<string>;
     disabled: boolean;
-    onSelection: (key: string, include: boolean, description: string) => void;
+    onSelection: (keys: readonly string[], include: boolean) => void;
     startOpen?: boolean;
   } = $props();
 
   const pageSize = 20;
+  let open = $state(untrack(() => startOpen));
+  let search = $state("");
+  let includedOnly = $state(false);
+  let includedToggle = $state<HTMLButtonElement>();
   let visibleCount = $state(pageSize);
-  const allSpools = $derived(previewPlan(changes, excluded));
-  const keys = $derived(changes.flatMap((change) => changeParts(change).map((part) => part.key)));
-  const spools = $derived(allSpools.slice(0, visibleCount));
-  const includedCount = $derived(keys.filter((key) => !excluded.has(key)).length);
+  const activeSearch = $derived(includedOnly ? "" : search);
+  const selection = $derived(previewPlanSelection(changes, activeSearch, excluded, includedOnly));
+  const spools = $derived(previewPlan(selection.visible.slice(0, visibleCount), excluded));
 
-  function setAll(include: boolean): void {
-    for (const spool of allSpools) {
-      for (const item of spool.items) {
-        if (item.excluded === include) {
-          onSelection(item.key, include, `${item.short} for ${spool.title}`);
-        }
-      }
+  function searchSpools(value: string): void {
+    search = value;
+    visibleCount = pageSize;
+  }
+
+  async function selectItem(input: HTMLInputElement, key: string): Promise<void> {
+    onSelection([key], input.checked);
+    if (includedOnly && !input.checked) {
+      await tick();
+      if (!input.isConnected) includedToggle?.focus();
     }
   }
 </script>
 
-<details open={startOpen}>
-  <summary>View changes for {sourceLabel}</summary>
-  <p class="plan-instructions">Choose what to include for this source.</p>
+<Collapsible.Root class="plan-details" bind:open={open}>
+  <Collapsible.Trigger class="plan-trigger">View changes for {sourceLabel}</Collapsible.Trigger>
+  <Collapsible.Panel>
+  <div class="plan-tools" class:only={includedOnly}>
+    {#if !includedOnly}<PreviewSearch label={`Search ${sourceLabel} changes`} value={search} onSearch={searchSpools} />{/if}
+    <ToggleButton label="Included only" pressed={includedOnly} bind:button={includedToggle}
+      onclick={() => { includedOnly = !includedOnly; visibleCount = pageSize; }} />
+  </div>
   <div class="plan-meta">
-    <p role="status">{includedCount} of {keys.length} changes included</p>
-    {#if keys.length > 1}
+    <p role="status">{selection.includedCount} of {selection.keys.length} {activeSearch.trim() ? "matching " : ""}changes included</p>
+    {#if !includedOnly && selection.keys.length}
       <div class="plan-bulk-actions">
-        <button class="text-action" type="button" {disabled} onclick={() => setAll(includedCount < keys.length)}>
-          {includedCount < keys.length ? "Select all" : "Deselect all"}
-        </button>
+        <ButtonRoot class="button secondary" disabled={disabled || selection.includedCount === selection.keys.length}
+          onclick={() => onSelection(selection.keys, true)}>{search.trim() ? "Select matching" : "Select all"}</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={disabled || selection.includedCount === 0}
+          onclick={() => onSelection(selection.keys, false)}>{search.trim() ? "Deselect matching" : "Deselect all"}</ButtonRoot>
       </div>
     {/if}
   </div>
@@ -55,7 +74,7 @@
                     type="checkbox"
                     checked={!item.excluded}
                     {disabled}
-                    onchange={(event) => onSelection(item.key, event.currentTarget.checked, `${item.short} for ${spool.title}`)}
+                    onchange={(event) => selectItem(event.currentTarget, item.key)}
                   />
                   <span>{item.label}</span>
                 </label>
@@ -66,34 +85,30 @@
       </li>
     {/each}
   </ul>
-  {#if changes.length > visibleCount}
-    <button class="button secondary" type="button" onclick={() => visibleCount += pageSize}>Show more changes</button>
+  {#if !spools.length}
+    <p class="plan-empty">{includedOnly ? "No included spools match this view." : "No spools match this search."}</p>
+  {:else if selection.visible.length > visibleCount}
+    <PreviewPager count={visibleCount} total={selection.visible.length} label="spools" more="Show more changes" onMore={() => visibleCount += pageSize} />
   {/if}
-</details>
+  </Collapsible.Panel>
+</Collapsible.Root>
 
 <style>
-  details { flex-basis:100%; padding-block:4px; interpolate-size:allow-keywords; }
-  details::details-content { overflow:clip; }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (interpolate-size: allow-keywords) {
-      details::details-content {
-        block-size:0;
-        transition:block-size 160ms ease, content-visibility 160ms allow-discrete;
-      }
-      details[open]::details-content { block-size:auto; }
-    }
-  }
-  summary { display:inline-flex; align-items:center; min-block-size:40px; border-radius:6px; color:var(--accent); cursor:pointer; font-size:14px; font-weight:650; }
-  summary:hover { text-decoration:underline; text-underline-offset:3px; }
-  .plan-instructions, .plan-meta p[role="status"] { margin-block-start:6px; color:var(--muted); font-size:13px; }
+  :global(.plan-details) { min-inline-size:0; padding-block:4px; }
+  :global(.plan-trigger) { display:inline-flex; align-items:center; min-block-size:40px; border:0; background:transparent; padding:0; border-radius:6px; color:var(--accent-text); cursor:pointer; font:inherit; font-size:14px; font-weight:650; }
+  :global(.plan-trigger:hover) { text-decoration:underline; text-underline-offset:3px; }
+  .plan-empty, .plan-meta p[role="status"] { margin-block-start:6px; color:var(--muted); font-size:13px; }
+  .plan-tools { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px; margin-block:8px; max-inline-size:32rem; }
+  .plan-tools.only { grid-template-columns: auto; justify-content: start; }
+  .plan-bulk-actions { display:flex; flex-wrap:wrap; gap:6px; }
   .plan-meta { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; }
   .plan-meta p[role="status"] { font-variant-numeric:tabular-nums; }
-  .text-action { border:0; background:transparent; color:var(--accent); cursor:pointer; font:inherit; font-size:12px; font-weight:650; padding:4px 0; text-decoration:underline; text-underline-offset:3px; }
-  .text-action:disabled { opacity:.5; cursor:not-allowed; }
-  .planned-changes { display:grid; gap:10px; margin-block:12px; font-size:13px; }
-  fieldset { min-inline-size:0; border:0; padding:0; }
+  .planned-changes { display:grid; gap:14px; margin-block:12px; padding:0; list-style:none; font-size:13px; }
+  .planned-changes ul { list-style:none; padding:0; }
+  fieldset { min-inline-size:0; border:0; border-block-end:1px solid var(--line); padding:0 0 8px; }
   legend { color:var(--ink); font-weight:650; overflow-wrap:anywhere; }
   label { display:flex; align-items:flex-start; gap:10px; min-block-size:44px; border-radius:6px; cursor:pointer; padding:10px; overflow-wrap:anywhere; }
   label:hover { background:var(--accent-soft); }
   input { flex:none; block-size:16px; inline-size:16px; margin-block-start:2px; accent-color:var(--accent); }
+  @media (max-width: 360px) { .plan-tools { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,0 +1,49 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { PlannedChange } from "@spoolsync/core/core/compare";
+  import PlanDetails from "./PlanDetails.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+
+  let { label, changes, excluded, updates, creations, action, remote, disabled, selectionDisabled,
+    corrections, options, onAction, onSelection }: {
+    label: string;
+    changes: readonly PlannedChange[];
+    excluded: ReadonlySet<string>;
+    updates: number;
+    creations: number;
+    action: string;
+    remote: boolean;
+    disabled: boolean;
+    selectionDisabled: boolean;
+    corrections: boolean;
+    options?: Snippet;
+    onAction: () => void;
+    onSelection: (keys: readonly string[], include: boolean) => void;
+  } = $props();
+</script>
+
+<article>
+  <header>
+    <h3>{label}</h3>
+    <p>{updates} {updates === 1 ? "update" : "updates"}{#if !corrections} · {creations} {creations === 1 ? "new spool" : "new spools"}{/if}</p>
+  </header>
+  <PlanDetails sourceLabel={label} {changes} {excluded} disabled={selectionDisabled} {onSelection} startOpen={corrections} />
+  {#if options}{@render options()}{/if}
+  <footer>
+    <ButtonRoot class={`button${remote ? " write" : ""}`} {disabled} onclick={onAction}>{action}</ButtonRoot>
+  </footer>
+</article>
+
+<style>
+  article { min-inline-size: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: clamp(14px, 3vw, 20px); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
+  h3, p { margin: 0; }
+  h3 { font-size: 16px; }
+  p { color: var(--muted); font-size: 13px; }
+  footer { margin-block-start: 10px; }
+  :global(.button.write) { background: var(--danger); color: var(--paper); }
+  :global(.button.write:hover:not(:disabled)) { opacity: .9; }
+  @media (max-width: 600px) {
+    footer :global(.button) { inline-size: 100%; }
+  }
+</style>

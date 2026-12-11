@@ -2,6 +2,7 @@
   import { download } from "~/scripts/sync/presentation";
   import { serializeRollbackReport } from "@spoolsync/core/workflow";
   import type { RollbackReport } from "@spoolsync/core/workflow";
+  import { ButtonRoot } from "./starwind-primitives/button";
 
   let { rollbackId, attempts }: RollbackReport & { rollbackId: string } = $props();
 
@@ -14,6 +15,6 @@
   }
 </script>
 
-<button class="button secondary" type="button" onclick={exportReport}>
+<ButtonRoot class="button secondary" onclick={exportReport}>
   Export rollback report
-</button>
+</ButtonRoot>

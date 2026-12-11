@@ -5,6 +5,9 @@
   import { filterRollbackChanges } from "@spoolsync/core/workflow";
   import { describeRestoreField, rollbackSpoolTitle } from "../lib/rollback-presentation";
   import type { SelectionDirection } from "@spoolsync/core/workflow";
+  import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { changes, selected, disabled, canUndo, canRedo, selectionMessage, onSelect, onRestoreSelection }: {
     changes: readonly PlannedUpdate[];
@@ -76,19 +79,16 @@
 
 <div class="selection-panel" bind:this={selectionPanel}>
 <div class="button-row">
-  <button
-    class="button secondary"
-    type="button"
-    bind:this={selectedViewButton}
-    aria-pressed={selectedOnly}
+  <ToggleButton
+    label="Selected only"
+    bind:button={selectedViewButton}
+    pressed={selectedOnly}
     {disabled}
     onclick={() => selectedOnly = !selectedOnly}
-  >Selected only</button>
+  />
 </div>
-<div class="button-row" role="group" aria-label="Selection history">
-  <button class="button secondary" type="button" aria-disabled={disabled || !canUndo} aria-keyshortcuts="Control+Z Meta+Z" onclick={() => onRestoreSelection("undo")}>Undo selection</button>
-  <button class="button secondary" type="button" aria-disabled={disabled || !canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" onclick={() => onRestoreSelection("redo")}>Redo selection</button>
-</div>
+<SelectionHistoryControls canUndo={!disabled && canUndo} canRedo={!disabled && canRedo}
+  onRestore={onRestoreSelection} />
 <p class="filter-status history-message" role="status">{selectionMessage}</p>
 {#if !selectedOnly}
 <div class="filters">
@@ -106,12 +106,12 @@
     </select>
   </label>
   {#if filtered}
-    <button class="button secondary" type="button" {disabled} onclick={clearFilters}>Clear filters</button>
+    <ButtonRoot class="button secondary" {disabled} onclick={clearFilters}>Clear filters</ButtonRoot>
   {/if}
 </div>
 <div class="button-row" role="group" aria-label="Restore selection">
-  <button class="button secondary" type="button" aria-disabled={!canSelectMatching} onclick={() => canSelectMatching && onSelect(matchingKeys, true)}>{filtered ? `Select all matching (${matchingKeys.length})` : "Select all fields"}</button>
-  <button class="button secondary" type="button" aria-disabled={!canDeselectMatching} onclick={() => canDeselectMatching && onSelect(matchingKeys, false)}>{filtered ? `Deselect matching (${matchingSelected})` : "Clear selection"}</button>
+  <ButtonRoot class="button secondary" disabled={!canSelectMatching} focusableWhenDisabled onclick={() => canSelectMatching && onSelect(matchingKeys, true)}>{filtered ? `Select all matching (${matchingKeys.length})` : "Select all fields"}</ButtonRoot>
+  <ButtonRoot class="button secondary" disabled={!canDeselectMatching} focusableWhenDisabled onclick={() => canDeselectMatching && onSelect(matchingKeys, false)}>{filtered ? `Deselect matching (${matchingSelected})` : "Clear selection"}</ButtonRoot>
 </div>
 {#if filtered}
   <p class="filter-status" role="status">{matchingKeys.length} {matchingKeys.length === 1 ? "matching change" : "matching changes"} · {selectedOutside} selected outside filters</p>
@@ -157,7 +157,7 @@
   .restore-list > li { border-block-end: 1px solid var(--line); padding-block: 6px; }
   fieldset { min-inline-size: 0; }
   legend { font-weight: 650; overflow-wrap: anywhere; }
-  .restore-list label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 8px; min-block-size: 36px; overflow-wrap: anywhere; cursor: pointer; }
+  .restore-list label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; min-block-size: 44px; border-radius: 6px; overflow-wrap: anywhere; cursor: pointer; }
   .restore-list label:hover { background: var(--accent-soft); }
   li li { margin-inline-start: 16px; }
   input[type="checkbox"] { flex: none; inline-size: 16px; block-size: 16px; margin-block-start: 2px; accent-color: var(--accent); }
@@ -166,6 +166,5 @@
   .filters label { display: grid; gap: 4px; min-inline-size: 0; flex: 1 1 160px; font-size: 13px; font-weight: 650; }
   .filters :is(input, select) { inline-size: 100%; min-block-size: 42px; padding-inline: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
   .filter-status { color: var(--muted); font-size: 13px; }
-  .button[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
-  .button.secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  :global(.button[aria-disabled="true"]) { cursor: not-allowed; opacity: .5; }
 </style>

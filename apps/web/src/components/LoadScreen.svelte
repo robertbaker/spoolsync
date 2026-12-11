@@ -20,6 +20,8 @@
   import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
   import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
   import SpoolmanConnection from "./SpoolmanConnection.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
   import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "~/scripts/load/state";
 
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -262,7 +264,7 @@
   <header class="page-heading">
     <div>
       <h1 id="load-title">Load inventories</h1>
-      <p>Bring exports together here. Your files stay in this browser tab.</p>
+      <p>Drop export files or connect Spoolman. Everything stays in this tab.</p>
     </div>
     <div class="button-row">
       <a class="button secondary" href="#/inventory">Back to inventory</a>
@@ -292,7 +294,7 @@
         <div class="drop-icon" aria-hidden="true">↑</div>
         <h3>Drop inventory exports here</h3>
         <p>Up to {MAX_FILES_PER_BATCH} files at a time · 20 MB max per file</p>
-        <button class="secondary-action" type="button" onclick={() => fileInput?.click()}>Choose files</button>
+        <ButtonRoot class="secondary-action" onclick={() => fileInput?.click()}>Choose files</ButtonRoot>
         <input
           bind:this={fileInput}
           class="visually-hidden"
@@ -308,7 +310,7 @@
     {#if localApp}
       <section class="intake-card spoolman-choice" aria-label="Direct Spoolman connection">
         <SpoolmanConnection onFetchStart={() => loads.nextRevision("spoolman")} onLoaded={loadSpoolmanResult} />
-        <p class="other-sources-note">For other supported services, import an export file above.</p>
+        <p class="other-sources-note">For other supported services, use the export file importer.</p>
       </section>
     {:else}
       <aside class="connection-overview" aria-labelledby="connections-title">
@@ -326,14 +328,19 @@
     {/if}
   </div>
 
-  <details class="supported-services">
-    <summary>Supported export formats</summary>
-    <ul>
-      {#each fileServices as service (service.id)}
-        <li><strong>{service.name}</strong><span>{service.formats.join(", ").toUpperCase()}</span></li>
-      {/each}
-    </ul>
-  </details>
+  <Collapsible.Root class="supported-services">
+    <Collapsible.Trigger class="supported-services-trigger">
+      <span>Supported export formats</span>
+      <span class="disclosure-chevron" aria-hidden="true">▾</span>
+    </Collapsible.Trigger>
+    <Collapsible.Panel class="supported-services-panel">
+      <ul>
+        {#each fileServices as service (service.id)}
+          <li><strong>{service.name}</strong><span>{service.formats.join(", ").toUpperCase()}</span></li>
+        {/each}
+      </ul>
+    </Collapsible.Panel>
+  </Collapsible.Root>
 
   {#if imports.length}
     <section class="import-queue" aria-labelledby="queue-title">
@@ -343,7 +350,7 @@
           <p role="status" aria-live="polite">{pendingCount ? `${pendingCount} file${pendingCount === 1 ? "" : "s"} to finish` : "Your selected files have been checked"}</p>
         </div>
         {#if pendingCount === 0}
-          <button class="text-action" type="button" onclick={clearImportHistory}>Clear activity</button>
+          <ButtonRoot class="text-action" onclick={clearImportHistory}>Clear activity</ButtonRoot>
         {/if}
       </div>
       <ul class="activity-list">
@@ -358,15 +365,14 @@
                 <fieldset class="source-choice">
                   <legend>Which service exported this file?</legend>
                   {#each task.candidates as candidate (candidate.source)}
-                    <button
-                      type="button"
+                    <ButtonRoot
                       class="choice-button"
                       onclick={() => void chooseSource(task, candidate.source)}
                       disabled={isProcessing}
                     >
                       <span>{SOURCE_LABELS[candidate.source]}</span>
                       <span class="candidate-count">{candidate.spoolCount} {candidate.spoolCount === 1 ? "spool" : "spools"}</span>
-                    </button>
+                    </ButtonRoot>
                   {/each}
                 </fieldset>
               {/if}
@@ -391,9 +397,8 @@
 
     {#if inventories.length === 0}
       <div class="empty-state">
-        <span class="empty-line" aria-hidden="true"></span>
         <p>No inventories loaded yet</p>
-        <span>Start with an export file above. SpoolSync will identify its service when possible.</span>
+        <span>Start with an export file or connect a service. SpoolSync will identify its format when possible.</span>
       </div>
     {:else}
       <ul class="inventory-list">
@@ -404,7 +409,7 @@
               <strong>{SOURCE_LABELS[inventory.source]}</strong>
               <span>{inventory.spools.length} {inventory.spools.length === 1 ? "spool" : "spools"}{inventory.warnings.length ? ` · ${inventory.warnings.length} import ${inventory.warnings.length === 1 ? "note" : "notes"}` : ""}</span>
             </div>
-            <button class="unload-action" type="button" onclick={() => unload(inventory.source)} aria-label={`Unload ${SOURCE_LABELS[inventory.source]} inventory`}>Unload</button>
+            <ButtonRoot class="unload-action" onclick={() => unload(inventory.source)} aria-label={`Unload ${SOURCE_LABELS[inventory.source]} inventory`}>Unload</ButtonRoot>
           </li>
         {/each}
       </ul>
@@ -421,38 +426,39 @@
   .page-heading p, .section-heading p { color: var(--muted); font-size: .94rem; margin-block-start: .55rem; }
   h2 { font-size: 1.08rem; font-weight: 640; letter-spacing: -.02em; }
   .intake-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  .intake-card { align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); }
+  .intake-card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); }
   .choice-heading { align-items: start; display: flex; gap: .8rem; margin-block-end: 1rem; min-height: 48px; }
   .choice-heading p { color: var(--muted); font-size: .82rem; line-height: 1.45; margin-block-start: .3rem; }
+  .spoolman-choice { justify-content: space-between; }
   .spoolman-choice :global(> *) { margin: 0; }
   .other-sources-note { color: var(--muted); font-size: .8rem; line-height: 1.45; margin-block-start: .75rem !important; }
-  .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
-  .dropzone:has(.secondary-action:hover), .dropzone:has(.secondary-action:focus-visible) { border-color: var(--accent); background: #f6f9fe; }
-  .dropzone.dragging { background: var(--accent-soft); border-color: var(--accent); transform: scale(1.01); }
-  .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; corner-shape: squircle; color: var(--accent); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
-  .dropzone h3 { font-size: 1.25rem; margin: 0; }
-  .dropzone p { color: var(--muted); font-size: .9rem; margin-block: .45rem 1.15rem; }
-  .secondary-action { align-items: center; border-radius: 10px; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 620; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1rem; text-decoration: none; }
-  .secondary-action { background: var(--ink); border: 1px solid var(--ink); color: white; }
-  .secondary-action:hover { background: #393733; }
-  .secondary-action:focus-visible, .text-action:focus-visible, .unload-action:focus-visible, .choice-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .connection-overview { align-content: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .7rem; padding: 1rem 1.1rem; }
+  .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+  .dropzone:has(:global(.secondary-action:hover)), .dropzone:has(:global(.secondary-action:focus-visible)) { border-color: var(--primary); background: var(--accent-soft); }
+  .dropzone.dragging { background: var(--accent-soft); border-color: var(--primary); transform: scale(1.01); }
+  .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; corner-shape: squircle; color: var(--accent-text); background: var(--paper); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
+  .dropzone h3 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+  .dropzone p { color: var(--muted); font-size: .88rem; margin-block: .45rem 1.15rem; }
+  :global(.secondary-action) { align-items: center; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 650; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1.1rem; text-decoration: none; background: var(--ink); border: 1px solid var(--ink); color: var(--paper); transition: opacity 120ms ease; }
+  :global(.secondary-action:hover) { opacity: .88; }
+  :global(.secondary-action:focus-visible), :global(.text-action:focus-visible), :global(.unload-action:focus-visible), :global(.choice-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .connection-overview { align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .7rem; padding: 1rem 1.1rem; }
   .connection-overview h2 { font-size: .98rem; }
   .connection-overview > div p { color: var(--muted); font-size: .79rem; line-height: 1.5; margin-block-start: .4rem; }
   .api-service-list { list-style:none; margin:0; padding:0; }
   .api-service-list li { align-items:center; border-block-start:1px solid var(--line); display:grid; gap:.45rem; grid-template-columns:20px minmax(0,1fr) auto; min-height:36px; font-size:.78rem; font-weight:600; }
   .api-service-list li span:last-child { color:var(--muted); font-size:.69rem; font-weight:500; text-align:end; }
   .connection-mark { color:var(--accent); }
-  .supported-services { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
-  .supported-services summary { border-radius:6px; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; min-height:36px; padding-inline:4px; font-size:.84rem; font-weight:620; }
-  .supported-services summary:hover { color:var(--ink); }
-  .supported-services summary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
-  .supported-services::details-content { block-size:0; opacity:0; overflow:clip; transition:block-size .22s ease, opacity .18s ease, content-visibility .22s allow-discrete; }
-  .supported-services[open]::details-content { block-size:auto; opacity:1; }
-  .supported-services ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); list-style:none; margin:0; padding:0; }
-  .supported-services li { align-items:center; border-block-end:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; min-height:42px; padding-inline:.3rem; }
-  .supported-services li strong { font-size:.76rem; font-weight:600; }
-  .supported-services li span { color:var(--muted); font-size:.66rem; letter-spacing:.05em; }
+  :global(.supported-services) { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
+  :global(.supported-services-trigger) { border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; min-height:38px; padding:.35rem .85rem; font-size:.84rem; font-weight:620; transition:border-color .15s ease, background .15s ease; }
+  :global(.supported-services-trigger:hover) { border-color:var(--line-strong); background:var(--accent-soft); }
+  :global(.supported-services-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
+  .disclosure-chevron { color:var(--muted); font-size:.85rem; transition:transform .18s ease; }
+  :global(.supported-services[data-state="open"]) .disclosure-chevron { transform:rotate(180deg); }
+  :global(.supported-services-panel[hidden]) { display:none; }
+  :global(.supported-services) ul { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:0 24px; list-style:none; margin:.75rem 0 0; padding:0; }
+  :global(.supported-services) li { align-items:center; border-block-end:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; min-height:42px; padding-inline:.3rem; }
+  :global(.supported-services) li strong { font-size:.8rem; font-weight:620; }
+  :global(.supported-services) li span { color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
   .loaded-section, .import-queue { border-block-start: 1px solid var(--line); margin-block-start: 2.4rem; padding-block-start: 1.45rem; }
   .activity-list, .inventory-list { list-style: none; margin: 1rem 0 0; padding: 0; }
   .activity-row, .inventory-row { align-items: center; border-block-start: 1px solid var(--line); display: flex; gap: .85rem; min-height: 68px; padding: .8rem .25rem; }
@@ -468,23 +474,24 @@
   .error-row .activity-copy > span { color: #a73931; }
   .source-choice { border: 0; display: flex; flex-wrap: wrap; gap: .45rem; margin: .75rem 0 .2rem; padding: 0; }
   .source-choice legend { color: var(--ink); font-size: .82rem; font-weight: 620; margin-block-end: .45rem; }
-  .choice-button { align-items: center; background: white; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; gap: .65rem; min-height: 40px; padding: .45rem .7rem; }
-  .choice-button:hover { border-color: var(--accent); }
+  :global(.choice-button) { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; gap: .65rem; min-height: 40px; padding: .45rem .7rem; }
+  :global(.choice-button:hover) { border-color: var(--primary); }
   .candidate-count { color: var(--muted); font-size: .74rem; }
-  .text-action { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: .85rem; font-weight: 620; padding: .4rem 0; text-decoration: none; }
-  .service-mark { align-items: center; background: #f3f1ed; border-radius: 9px; color: #4d4a45; display: grid; flex: 0 0 38px; font-size: 1rem; font-weight: 700; height: 38px; justify-content: center; }
-  .unload-action { background: transparent; border: 1px solid var(--line); border-radius: 8px; color: #625e58; cursor: pointer; font: inherit; font-size: .78rem; min-height: 36px; padding: .4rem .7rem; }
-  .unload-action:hover { border-color: #c5bfb7; color: var(--ink); }
-  .empty-state { align-items: center; color: var(--muted); display: flex; flex-direction: column; min-height: 165px; justify-content: center; text-align: center; }
-  .empty-state p { color: var(--ink); font-size: .94rem; font-weight: 620; margin-block: .8rem .3rem; }
-  .empty-state > span:last-child { font-size: .82rem; }
-  .empty-line { background: #e6e2dc; height: 1px; width: 32px; }
+  :global(.text-action) { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-size: .85rem; font-weight: 640; padding: .4rem 0; text-decoration: none; }
+  .service-mark { align-items: center; background: var(--secondary); border-radius: 9px; color: var(--ink); display: grid; flex: 0 0 38px; font-size: 1rem; font-weight: 700; height: 38px; justify-content: center; }
+  :global(.unload-action) { background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--muted); cursor: pointer; font: inherit; font-size: .78rem; min-height: 36px; padding: .4rem .7rem; }
+  :global(.unload-action:hover) { border-color: var(--primary); color: var(--ink); }
+  .empty-state { align-items: center; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); color: var(--muted); display: flex; flex-direction: column; margin-top: 1rem; min-height: 140px; justify-content: center; padding: 1.5rem; text-align: center; }
+  .empty-state p { color: var(--ink); font-size: .94rem; font-weight: 650; margin: 0 0 .35rem; }
+  .empty-state > span:last-child { font-size: .84rem; }
   .visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
   @keyframes pulse { to { opacity: .35; } }
+  @media (max-width: 960px) {
+    .intake-layout { grid-template-columns: 1fr; }
+    .dropzone { min-height: 220px; padding: 1.5rem 1.25rem; }
+  }
   @media (max-width: 680px) {
     .page-heading { align-items: start; flex-direction: column; }
-    .intake-layout { grid-template-columns: 1fr; }
-    .dropzone { min-height: 235px; padding: 1.5rem 1rem; }
     .activity-row { align-items: start; }
     .activity-status { display: none; }
     .section-heading { align-items: start; }
