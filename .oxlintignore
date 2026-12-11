@@ -2,6 +2,9 @@
 
 *.astro
 
+# Vendored Starwind Svelte primitives
+apps/web/src/components/starwind-primitives/
+
 ## Build outputs
 
 dist/

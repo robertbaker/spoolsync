@@ -170,11 +170,46 @@
       "registry": "default"
     }
   ],
+  "primitives": [
+    {
+      "name": "button",
+      "version": "1.0.4",
+      "framework": "svelte",
+      "source": "bundled"
+    },
+    {
+      "name": "collapsible",
+      "version": "1.1.1",
+      "framework": "svelte",
+      "source": "bundled"
+    },
+    {
+      "name": "toggle",
+      "version": "1.1.1",
+      "framework": "svelte",
+      "source": "bundled"
+    },
+    {
+      "name": "alert-dialog",
+      "version": "1.4.0",
+      "framework": "svelte",
+      "source": "bundled"
+    },
+    {
+      "name": "checkbox",
+      "version": "1.2.0",
+      "framework": "svelte",
+      "source": "bundled"
+    }
+  ],
   "tailwind": {
     "css": "src/styles/global.css",
     "baseColor": "neutral",
     "cssVariables": true
   },
   "componentDir": "src/components/starwind",
+  "primitiveDirs": {
+    "svelte": "apps/web/src/components/starwind-primitives"
+  },
   "utilsDir": "src/lib/utils"
 }
