@@ -44,7 +44,7 @@ function validFieldValue(field: ComparableField, value: unknown): boolean {
 }
 
 /** Drops damaged session choices before they reach the planner's typed resolution logic. */
-function sanitizeResolutions(raw: unknown): Map<string, GroupResolution> {
+export function sanitizeResolutions(raw: unknown): Map<string, GroupResolution> {
   const result = new Map<string, GroupResolution>();
   if (!Array.isArray(raw)) return result;
   for (const entry of raw) {

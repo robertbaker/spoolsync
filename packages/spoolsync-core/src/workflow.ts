@@ -50,14 +50,20 @@ export {
   selectedRollbackChanges,
 } from "./workflow/rollback-selection";
 export {
-  changeRollbackSelection,
-  newRollbackSelection,
-  restoreRollbackSelection,
-  rollbackSelectionHistoryLimit,
-  type RollbackSelectionState,
+  changeSelectionHistory,
+  changeSelectionHistory as changeRollbackSelection,
+  newSelectionHistory,
+  newSelectionHistory as newRollbackSelection,
+  restoreSelectionHistory,
+  restoreSelectionHistory as restoreRollbackSelection,
+  restrictSelectionHistory,
+  selectionHistoryLimit,
+  selectionHistoryLimit as rollbackSelectionHistoryLimit,
+  type SelectionHistory,
+  type SelectionHistory as RollbackSelectionState,
   type SelectionDirection,
   type SelectionStep,
-} from "./workflow/rollback-selection-state";
+} from "./workflow/selection-history";
 export {
   compareRollbackOutcomes,
   latestRollbackFailures,
@@ -148,6 +154,25 @@ export {
   type WeightChange,
 } from "./workflow/inventory-changes";
 export { spoolKey } from "./workflow/spool-key";
+export {
+  SyncSession,
+  syncHistoryLimit,
+  type SyncPersistence,
+  type SyncHistory,
+  type SyncHistoryEntry,
+} from "./workflow/sync-session";
+export type { SyncHistoryChange } from "./workflow/sync-history-preview";
+export {
+  buildWorkspacePlan,
+  previewPlanSelection,
+  restrictApplySelection,
+  reviewCounts,
+  reviewFields,
+  reviewGroups,
+  spoolEditSources,
+  summarizeApplyPlan,
+  syncGroupTitle,
+} from "./workflow/sync-preview";
 export { costPerKg, type CostBreakdown, type CostGrouping, type CostShare } from "./workflow/cost";
 export {
   NO_BRAND,

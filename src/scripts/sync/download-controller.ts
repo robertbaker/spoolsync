@@ -5,13 +5,14 @@ import type { exportInventory } from "@spoolsync/core/workflow";
 import { cleanErrorText, type SyncHistoryRecord } from "~/lib/browser/storage/sync-history";
 
 import { h, notice } from "../dom";
-import { downloadPresentation } from "./download-presentation";
+import { downloadPresentation, type DownloadPresentation } from "./download-presentation";
 import { button, reportExportError } from "./presentation";
 
 export interface DownloadDependencies {
   exportInventory: typeof exportInventory;
   download(filename: string, content: string | Uint8Array, mediaType: string): void;
   today(): string;
+  presentation?(source: WritableSourceId): DownloadPresentation;
   /** Called once per finished download attempt, successful or not. */
   record?(entry: SyncHistoryRecord): void;
 }
@@ -75,7 +76,7 @@ export class DownloadController {
       const alternate =
         alternateIndex === undefined ? undefined : result.alternateFiles?.[alternateIndex];
       const mediaType = alternate?.mediaType ?? result.mediaType;
-      const presentation = downloadPresentation(source);
+      const presentation = this.dependencies.presentation?.(source) ?? downloadPresentation(source);
       const extension =
         alternate?.extension ??
         presentation.extension ??
