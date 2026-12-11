@@ -1,29 +1,28 @@
-import { strictValuesEqual, type PlannedUpdate } from "@spoolsync/core/core/compare";
-import type { ApplyLogEntry, ComparableField, LoadResult } from "@spoolsync/core/core/model";
-import type { RollbackDocument, RollbackPlan } from "@spoolsync/core/workflow";
-
-import { filterRollbackChanges } from "./history-rollback";
+import { changeParts } from "../core/comparison/exclusions";
+import { strictValuesEqual } from "../core/comparison/record-edits";
+import type { PlannedUpdate } from "../core/comparison/types";
+import type { ApplyLogEntry, ComparableField, FieldChange, LoadResult } from "../core/model";
+import {
+  rollbackDocumentFields,
+  rollbackFieldKey,
+  type RollbackDocument,
+  type RollbackPlan,
+} from "./rollback";
+import { selectedRollbackChanges } from "./rollback-selection";
 
 export const rollbackOutcomeStatuses = ["restored", "skipped", "failed", "unverified"] as const;
 type Outcome = (typeof rollbackOutcomeStatuses)[number];
-export const rollbackOutcomeLabels = {
-  restored: "Restored",
-  skipped: "Skipped",
-  failed: "Failed",
-  unverified: "Unverified",
-} satisfies Record<Outcome, string>;
-type RestoreField = PlannedUpdate["changes"][number];
 
-export interface RollbackOutcome extends RestoreField {
+export interface RollbackOutcome extends FieldChange {
   sourceId: string;
   label: string;
   status: Outcome;
   reason: string;
 }
 
-const keyFor = (id: string, field: ComparableField | null) => JSON.stringify([id, field]);
 const keyOf = ({ sourceId, field }: Pick<RollbackOutcome, "sourceId" | "field">) =>
-  keyFor(sourceId, field);
+  rollbackFieldKey(sourceId, field);
+const notSelectedReason = "Not selected for restore.";
 
 export function compareRollbackOutcomes(
   first: readonly RollbackOutcome[],
@@ -43,23 +42,26 @@ export function compareRollbackOutcomes(
     rows,
     restoredAfterFailure: firstFailures.filter(({ second }) => second?.status === "restored"),
     stillFailed: firstFailures.filter(({ second }) => second?.status === "failed"),
+    needsReview: firstFailures.filter(
+      ({ second }) => !second || second.status === "skipped" || second.status === "unverified",
+    ),
   };
 }
 
 export function attemptedRollbackFields(changes: readonly PlannedUpdate[]): ReadonlySet<string> {
   return new Set(
     changes.flatMap(({ spool, changes }) =>
-      changes.map(({ field }) => keyFor(spool.sourceId, field)),
+      changes.map(({ field }) => rollbackFieldKey(spool.sourceId, field)),
     ),
   );
 }
 
 function skipReason(plan: RollbackPlan) {
   const reasons = new Map(
-    plan.skipped.map(({ sourceId, field, reason }) => [keyFor(sourceId, field), reason]),
+    plan.skipped.map(({ sourceId, field, reason }) => [rollbackFieldKey(sourceId, field), reason]),
   );
   return (id: string, field: ComparableField) =>
-    reasons.get(keyFor(id, field)) ?? reasons.get(keyFor(id, null));
+    reasons.get(rollbackFieldKey(id, field)) ?? reasons.get(rollbackFieldKey(id, null));
 }
 
 export function initialRollbackOutcomes(
@@ -67,17 +69,11 @@ export function initialRollbackOutcomes(
   plan: RollbackPlan,
 ): RollbackOutcome[] {
   const reason = skipReason(plan);
-  return document.updates.flatMap(({ sourceId, label, changes }) =>
-    changes.map(({ field, after, before }) => ({
-      sourceId,
-      label,
-      field,
-      from: after,
-      to: before,
-      status: "skipped",
-      reason: reason(sourceId, field) ?? "Not selected for restore.",
-    })),
-  );
+  return rollbackDocumentFields(document).map((field) => ({
+    ...field,
+    status: "skipped",
+    reason: reason(field.sourceId, field.field) ?? notSelectedReason,
+  }));
 }
 
 export function verifyRollbackOutcomes(
@@ -127,10 +123,55 @@ export function unverifiedRollbackFields(
   return new Set(outcomes.filter(({ status }) => status === "unverified").map(keyOf));
 }
 
+export function pendingRollbackOutcomes(
+  outcomes: readonly RollbackOutcome[],
+  attempted: ReadonlySet<string>,
+): RollbackOutcome[] {
+  return outcomes.map((row) =>
+    attempted.has(keyOf(row))
+      ? {
+          ...row,
+          status: "unverified",
+          reason: "Restore was confirmed. Waiting to check Spoolman.",
+        }
+      : row,
+  );
+}
+
+export function reconcilePendingRollback(
+  outcomes: readonly RollbackOutcome[],
+  inventory: LoadResult,
+): RollbackOutcome[] {
+  const verified = verifyRollbackOutcomes(outcomes, unverifiedRollbackFields(outcomes), inventory);
+  // A request in flight during a refresh may finish after this read.
+  return verified.map((row, index) => (row.status === "failed" ? outcomes[index]! : row));
+}
+
+export function latestRollbackFailures(
+  attempts: readonly { outcomes: readonly RollbackOutcome[] }[],
+) {
+  const latest = new Map<string, RollbackOutcome>();
+  for (const { outcomes } of attempts) {
+    for (const row of outcomes) {
+      if (row.status !== "skipped" || row.reason !== notSelectedReason) latest.set(keyOf(row), row);
+    }
+  }
+  return [...latest.values()].filter(({ status }) => status === "failed");
+}
+
+export function selectedRetryOutcomes(
+  outcomes: readonly RollbackOutcome[],
+  attempted: ReadonlySet<string>,
+): RollbackOutcome[] {
+  return outcomes.filter((row) => row.status === "skipped" || attempted.has(keyOf(row)));
+}
+
 export function prepareRollbackRetry(outcomes: readonly RollbackOutcome[], plan: RollbackPlan) {
   const eligible = new Map(
-    filterRollbackChanges(plan.changes, "", "").flatMap(({ spool, items }) =>
-      items.map(({ field, key }) => [keyFor(spool.sourceId, field), key] as const),
+    plan.changes.flatMap((change) =>
+      changeParts(change).map(
+        ({ field, key }) => [rollbackFieldKey(change.spool.sourceId, field ?? null), key] as const,
+      ),
     ),
   );
   const reason = skipReason(plan);
@@ -148,5 +189,5 @@ export function prepareRollbackRetry(outcomes: readonly RollbackOutcome[], plan:
       reason: reason(row.sourceId, row.field) ?? "This field is no longer eligible for restore.",
     };
   });
-  return { selected, results };
+  return { selected, results, changes: selectedRollbackChanges(plan.changes, selected) };
 }

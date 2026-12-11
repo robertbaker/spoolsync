@@ -1,10 +1,9 @@
 import { SOURCE_IDS, type LoadResult } from "@spoolsync/core/core/model";
 import { HEALTH_CORRECTION_FIELDS, type CorrectableHealthIssue } from "@spoolsync/core/workflow";
+import { healthHistoryLimit, type HealthBatchState } from "@spoolsync/core/workflow";
 import { z } from "zod";
 
 import { read, session, write } from "~/lib/browser/storage/access";
-
-import { healthHistoryLimit, type HealthBatchState } from "./health-batch";
 
 const batchKey = "spoolsync:health-draft";
 const editorKey = (surface: "health" | "preview") => `spoolsync:health-editor:${surface}`;

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { describeRestoreField } from "../lib/rollback-presentation";
-  import { rollbackOutcomeLabels, rollbackOutcomeStatuses, type RollbackOutcome } from "../lib/rollback-outcomes";
+  import { rollbackOutcomeStatuses, type RollbackOutcome } from "@spoolsync/core/workflow";
+  import { describeRestoreField, rollbackOutcomeLabels } from "../lib/rollback-presentation";
 
   let { outcomes, messages }: {
     outcomes: readonly RollbackOutcome[];

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { SOURCE_IDS, SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
-  import { emptySpoolFilters, hasSpoolFilters, spoolFilterOptions, type SpoolFilters } from "../lib/spool-filters";
+  import { emptySpoolFilters, hasSpoolFilters, spoolFilterOptions, type SpoolFilters } from "@spoolsync/core/workflow";
 
   let { rows, filters, onChange }: {
     rows: readonly CommonSpool[];

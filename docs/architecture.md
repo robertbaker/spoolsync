@@ -19,7 +19,9 @@ preview inclusion choices in session storage. Drafts survive refresh and route c
 load against the same inventory snapshots. Clearing inventories also clears their drafts.
 After a remote write attempt the batch reconciles with the refreshed inventory and starts a new
 undo history. Settings shows completed downloads and write attempts from the browser's sync
-history. Recent successful Spoolman updates keep a bounded rollback record in browser storage.
+history. Recent Spoolman writes keep a bounded rollback record in browser storage. It records
+the effective values Spoolman confirmed, including fields that landed before a separate part
+of the same write failed.
 Sync history previews the exact values that can be restored from the original server. Spool search
 and field filters scope the bulk selection controls without changing selections outside the results.
 Selected only brings the full restore selection into view, with search and field filters restored
@@ -28,17 +30,23 @@ tab. Selecting or deselecting a filtered group counts as one step.
 If the undo history exceeds browser storage limits, the app tries to save the current selection
 on its own and keeps the undo stack available while the preview is open.
 The confirmation dialog lists the exact selected field changes by spool. The app rechecks those
-changes after confirmation and stops for a new review if they differ.
+changes after confirmation and stops for a new review if they differ. The Spoolman adapter then
+checks each spool immediately before its restore and leaves that spool alone if any selected
+value has changed. Spoolman does not expose an atomic compare-and-update in this workflow.
 The rollback results compare each attempted field with the refreshed Spoolman inventory. Failed
-fields can be retried after a fresh eligibility check and confirmation. Fields without a readback
-can be verified separately before they become eligible for retry.
+fields can be retried after reviewing current eligibility and selecting the fields to try again.
+Fields without a readback can be verified separately before they become eligible for retry.
+Before dispatching a confirmed restore, the app saves an attempt so that reopening it after
+an interrupted request can check what reached Spoolman.
 Sync history stores each confirmed rollback and retry under the original write. It retains up to
 20 recent writes and 20 attempts per write within a browser storage budget. A retry report lists
 only the failed fields it considered, and older attempts remain available for review. Verification
 updates the same attempt, and retry actions are available on the latest attempt. Reports open
-without a server request, and clearing sync history also clears them.
+without a server request unless an interrupted attempt needs reconciliation. Reports can be
+exported with their retained field-by-field results. Clearing sync history also clears them.
 The attempt comparison aligns two saved reports by spool ID and field. It distinguishes fields
-absent from an attempt and can filter to earlier failures that were restored or still failed later.
+absent from an attempt and can filter to earlier failures that were restored, still failed, or
+need review after being skipped, unverified, or left out.
 Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.
@@ -55,11 +63,17 @@ analysis suite, cleanup, and recovery tools remain available on the Astro `/load
 while they are migrated. Keep those routes reachable until feature parity is established; do not
 copy inventory rules into Svelte components.
 
+The core package owns health batch transitions, spool filtering, rollback selection and retries,
+outcome comparison, and report serialization. Its rollback execution coordinates a post-confirmation
+recheck, a pre-write checkpoint, and readback through injected operations. The web app binds those
+operations to Spoolman, the existing apply controller, and browser storage, and supplies the clock
+and attempt IDs. Svelte handles the dialog, input state, and focus.
+
 ## Code boundaries
 
 | Location                                        | Responsibility                                                         |
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
-| `apps/web/src/`                                 | Svelte app shell, inventory workflow, local tools, and settings        |
+| `apps/web/src/`                                 | Svelte views, browser adapters, local tools, and settings              |
 | `src/pages/`, `src/components/`, `src/scripts/` | Website pages, UI, and browser interactions                            |
 | `src/lib/browser/`                              | Browser session and preference storage                                 |
 | `packages/spoolsync-core/src/core/`             | Common inventory model, normalization, comparison, and matching        |

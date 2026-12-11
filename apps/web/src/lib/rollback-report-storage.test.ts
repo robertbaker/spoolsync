@@ -71,3 +71,36 @@ test("keeps an older cumulative report when a new retry is saved", () => {
   );
   expect(readRollbackReport(rollback.id)!.report.attempts).toHaveLength(2);
 });
+
+test("stores a pending attempt before any result and replaces it when the same attempt finishes", () => {
+  const pending = {
+    id: "pending-a",
+    kind: "rollback" as const,
+    at,
+    updatedAt: at,
+    pending: true as const,
+    messages: [],
+    outcomes: [
+      {
+        sourceId: "12",
+        label: "Test PLA",
+        field: "location" as const,
+        from: "Shelf B",
+        to: "Shelf A",
+        status: "unverified" as const,
+        reason: "Restore was confirmed. Waiting to check Spoolman.",
+      },
+    ],
+  };
+  expect(saveRollbackAttempt(rollback, pending)).toBe(true);
+  expect(readRollbackReport(rollback.id)?.report.attempts).toEqual([pending]);
+  const { pending: _pending, ...saved } = pending;
+  const finished = {
+    ...saved,
+    outcomes: pending.outcomes.map((row) => ({ ...row, status: "restored" as const, reason: "" })),
+  };
+  expect(saveRollbackAttempt(rollback, finished)).toBe(true);
+  const attempts = readRollbackReport(rollback.id)?.report.attempts;
+  expect(attempts).toHaveLength(1);
+  expect(attempts?.[0]).toMatchObject(finished);
+});

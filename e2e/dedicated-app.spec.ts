@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
+import { SYNC_ROLLBACK_RESULTS_KEY } from "../src/lib/browser/storage/sync-history";
 
 const spoolio = {
   name: "spoolio-export.json",
@@ -575,6 +576,8 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
     "access-control-allow-methods": "*",
   };
   let failRestoreOnSecondSpool = false;
+  let captureInterruptedRetry = false;
+  let interruptedReport: string | null = null;
   await page.route("http://spoolman.test:7912/**", async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
@@ -591,6 +594,16 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
     }
     if (new URL(request.url()).pathname === "/api/v1/info")
       return route.fulfill({ json: { version: "0.23.0" }, headers: cors });
+    if (
+      captureInterruptedRetry &&
+      request.method() === "PATCH" &&
+      new URL(request.url()).pathname === "/api/v1/spool/42"
+    ) {
+      interruptedReport = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        SYNC_ROLLBACK_RESULTS_KEY,
+      );
+    }
     const response = await fake.fetchImpl(request.url(), {
       method: request.method(),
       body: request.postData() ?? undefined,
@@ -856,6 +869,15 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   failRestoreOnSecondSpool = false;
   const requestsBeforeRetry = fake.requests.length;
   await savedResults.getByRole("button", { name: "Retry failed fields" }).click();
+  const retryField = savedResults.getByRole("checkbox", {
+    name: 'Location · "Shelf Y" → "Shelf X"',
+  });
+  const confirmRetry = savedResults.getByRole("button", { name: "Review and confirm retry" });
+  await expect(retryField).toBeChecked();
+  await retryField.uncheck();
+  await expect(confirmRetry).toBeDisabled();
+  await retryField.check();
+  await confirmRetry.click();
   const retryDialog = page.getByRole("dialog");
   await expect(retryDialog).toContainText("1 field will be restored on 1 spool");
   await expect(retryDialog.getByRole("region", { name: "Selected changes" })).toContainText(
@@ -865,6 +887,7 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
     "Midnight PLA",
   );
   const retryBackup = page.waitForEvent("download");
+  captureInterruptedRetry = true;
   await retryDialog.getByRole("button", { name: "Restore values" }).click();
   await retryBackup;
   await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
@@ -878,11 +901,24 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
       .map(({ path }) => path),
   ).toEqual(["/spool/42"]);
   expect(fake.spools.get(42)?.location).toBe("Shelf X");
+  // Recreate a refresh before the retry returned, using the report captured at dispatch.
+  expect(interruptedReport).toContain('"pending":true');
+  await page.evaluate(([key, report]) => localStorage.setItem(key, report!), [
+    SYNC_ROLLBACK_RESULTS_KEY,
+    interruptedReport,
+  ] as const);
   await page.reload();
   await viewResults.click();
   const attempts = savedResults.getByRole("combobox", { name: "Rollback attempt" });
   await expect(attempts.getByRole("option")).toHaveCount(3);
   await expect(attempts.getByRole("option").first()).toContainText("Attempt 3 · Retry");
+  const exportDownload = page.waitForEvent("download");
+  await savedResults.getByRole("button", { name: "Export rollback report" }).click();
+  const exported = JSON.parse(await readFile(await (await exportDownload).path(), "utf8"));
+  expect(exported.attempts).toHaveLength(3);
+  expect(exported.attempts[2].outcomes).toEqual([
+    expect.objectContaining({ sourceId: "42", field: "location", status: "restored" }),
+  ]);
   await expect(savedResults.getByRole("region", { name: "Restored · 1" })).toContainText(
     "Bright PLA · #42",
   );
@@ -928,6 +964,10 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   await stillFailed.click();
   await expect(stillFailed).toHaveAttribute("aria-pressed", "true");
   await expect(comparison.getByText("No fields failed in both attempts.")).toBeVisible();
+  await expect(brightOutcome).toHaveCount(0);
+  const needsReview = filter.getByRole("button", { name: "Needs review" });
+  await needsReview.click();
+  await expect(needsReview).toHaveAttribute("aria-pressed", "true");
   await expect(brightOutcome).toHaveCount(0);
   await fixed.click();
   await comparison.getByRole("combobox", { name: "Earlier attempt" }).selectOption({ index: 0 });

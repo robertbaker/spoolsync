@@ -22,7 +22,7 @@
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import { recordSyncHistory } from "~/lib/browser/storage/sync-history";
   import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
-  import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "../lib/health-batch";
+  import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import { createWorkspaceApply } from "../lib/workspace-apply";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
   import PlanDetails from "./PlanDetails.svelte";

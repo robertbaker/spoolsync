@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import { compareRollbackOutcomes, rollbackOutcomeLabels, type RollbackOutcome } from "../lib/rollback-outcomes";
-  import { describeRestoreField, describeRollbackAttempt } from "../lib/rollback-presentation";
+  import { compareRollbackOutcomes, type RollbackOutcome } from "@spoolsync/core/workflow";
+  import { describeRestoreField, describeRollbackAttempt, rollbackOutcomeLabels } from "../lib/rollback-presentation";
   import type { RollbackAttempt } from "../lib/rollback-report-storage";
 
   let { attempts, currentId }: { attempts: readonly RollbackAttempt[]; currentId: string } = $props();
@@ -18,6 +18,7 @@
     { key: "rows", label: "All fields", empty: "No fields to compare." },
     { key: "restoredAfterFailure", label: "Fixed by retry", empty: "No earlier failures were restored in the later attempt." },
     { key: "stillFailed", label: "Still failed", empty: "No fields failed in both attempts." },
+    { key: "needsReview", label: "Needs review", empty: "No earlier failures were skipped, unverified, or omitted in the later attempt." },
   ] as const;
   let filter = $state.raw<(typeof filters)[number]>(filters[0]);
   let heading = $state<HTMLHeadingElement>();
@@ -66,7 +67,7 @@
     </label>
   </div>
   {#if comparison && first && second}
-    <p class="muted" role="status">{comparison.restoredAfterFailure.length} restored after failure · {comparison.stillFailed.length} still failed</p>
+    <p class="muted" role="status">{comparison.restoredAfterFailure.length} restored after failure · {comparison.stillFailed.length} still failed · {comparison.needsReview.length} to review</p>
     <div class="button-row" role="group" aria-label="Filter field outcomes">
       {#each filters as choice (choice.key)}
         <button class="button secondary" type="button" aria-pressed={filter === choice} onclick={() => filter = choice}>{choice.label}</button>

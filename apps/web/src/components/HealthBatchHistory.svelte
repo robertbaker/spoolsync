@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HealthBatchSnapshot, HistoryDirection } from "../lib/health-batch";
+  import type { HealthBatchSnapshot, HistoryDirection } from "@spoolsync/core/workflow";
 
   let { batch, onRestore, disabled = false }: {
     batch: HealthBatchSnapshot;

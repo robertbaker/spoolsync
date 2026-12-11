@@ -17,7 +17,7 @@
   } from "@spoolsync/core/workflow";
 
   import { loadMatchDecisions } from "~/lib/browser/storage";
-  import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "../lib/health-batch";
+  import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
 
   let { inventories, healthBatch, draftScope, correctionOptions, onStage, onRemove, onRestore, onPreview }: {
@@ -31,6 +31,7 @@
     onPreview: () => void;
   } = $props();
   let status = $state("");
+  let showAllLow = $state(false);
 
   const totalSpools = $derived(
     inventories.reduce((total, inventory) => total + inventory.spools.length, 0),
@@ -117,14 +118,21 @@ Find missing details, weight issues, and spools that are running low.
         </p>
         {#if reorder.length}
           <ul class="low-list">
-            {#each reorder.slice(0, 6) as item (`${item.spool.source}:${item.spool.sourceId}`)}
+            {#each (showAllLow ? reorder : reorder.slice(0, 6)) as item (`${item.spool.source}:${item.spool.sourceId}`)}
               <li>
                 <span><a href={`#/review?spool=${encodeURIComponent(spoolKey(item.spool))}`}>{[item.spool.vendor, item.spool.material, item.spool.name].filter(Boolean).join(" ") || "Unlabelled spool"}</a><small>{SOURCE_LABELS[item.spool.source]}</small></span>
                 <strong>{item.spool.remainingWeight === null ? "Weight unknown" : `${Math.round(item.spool.remainingWeight)} g left`}</strong>
               </li>
             {/each}
           </ul>
-          {#if reorder.length > 6}<p class="more-note">Showing 6 of {reorder.length}. The downloaded list includes every low spool.</p>{/if}
+          {#if reorder.length > 6}
+            <div class="low-more-row">
+              <p class="more-note">Showing {showAllLow ? reorder.length : 6} of {reorder.length}. The downloaded list includes every low spool.</p>
+              <button class="text-action" type="button" onclick={() => { showAllLow = !showAllLow; }}>
+                {showAllLow ? "Show fewer" : `Show all ${reorder.length}`}
+              </button>
+            </div>
+          {/if}
           <button class="button secondary" type="button" onclick={downloadReorderList}>Download reorder list</button>
         {:else}
           <div class="tool-empty-note">No spools are at or below the low-stock threshold.</div>
@@ -148,11 +156,11 @@ Find missing details, weight issues, and spools that are running low.
 <style>
   .tools-empty { margin-top: 28px; }
   .tool-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 18px; }
-  .tool-summary article { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 15px 17px; }
+  .tool-summary article { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; corner-shape: squircle; background: var(--paper); padding: 15px 17px; }
   .tool-summary span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
-  .tool-summary strong { font-size: 25px; letter-spacing: -.04em; }
+  .tool-summary strong { font-size: 25px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
   .tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .tool-card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 20px; }
+  .tool-card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; }
   .tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tool-description { min-height: 42px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
   .health-pill, .count-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: #f3f1ee; padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -161,7 +169,10 @@ Find missing details, weight issues, and spools that are running low.
   .metric-list, .low-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
   .metric-list li, .low-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
   .metric-list a, .low-list a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
-  .metric-list strong, .low-list > li > strong { color: var(--ink); font-size: 12px; text-align: end; }
+  .metric-list strong, .low-list > li > strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
+  .low-more-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .more-note { margin: 0; color: var(--muted); font-size: 12px; }
+  .text-action { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
   .tool-empty-note { border-radius: 9px; background: #f7f5f2; padding: 16px; color: var(--muted); font-size: 13px; }
   .low-list li { min-height: 54px; }
   .low-list li > span { display: grid; gap: 3px; min-width: 0; }

@@ -2,9 +2,9 @@
   import { tick } from "svelte";
   import { changeParts, FIELD_LABELS, type PlannedUpdate } from "@spoolsync/core/core/compare";
   import type { ComparableField } from "@spoolsync/core/core/model";
-  import { filterRollbackChanges } from "../lib/history-rollback";
+  import { filterRollbackChanges } from "@spoolsync/core/workflow";
   import { describeRestoreField, rollbackSpoolTitle } from "../lib/rollback-presentation";
-  import type { SelectionDirection } from "../lib/rollback-selection-history";
+  import type { SelectionDirection } from "@spoolsync/core/workflow";
 
   let { changes, selected, disabled, canUndo, canRedo, selectionMessage, onSelect, onRestoreSelection }: {
     changes: readonly PlannedUpdate[];

@@ -4,16 +4,20 @@
   import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
   import { confirmDialog } from "~/scripts/confirm-dialog";
   import type { SyncSession } from "~/scripts/sync/session";
-  import { createSyncSession } from "../lib/sync-session";
-  import { loadHistoryRollbackPreview, rollbackChangesKey, rollbackSelectionConflicts, selectedRollbackChanges, type HistoryRollback } from "../lib/history-rollback";
-  import { changeRollbackSelection, newRollbackSelection, readRollbackSelection, restoreRollbackSelection, saveRollbackSelection, type RollbackSelectionState, type SelectionDirection } from "../lib/rollback-selection-history";
-  import { describeRollbackAttempt, rollbackConfirmationDetails } from "../lib/rollback-presentation";
-  import { attemptedRollbackFields, initialRollbackOutcomes, prepareRollbackRetry, unverifiedRollbackFields, verifyRollbackOutcomes, type RollbackOutcome } from "../lib/rollback-outcomes";
+  import {
+    changeRollbackSelection, latestRollbackFailures, newRollbackSelection,
+    prepareRollbackRetry, restoreRollbackSelection, rollbackSelectionConflicts,
+    selectedRollbackChanges, verifyRollbackAttempt, type RollbackReview, type RollbackSelectionState,
+    type SelectionDirection,
+  } from "@spoolsync/core/workflow";
+  import { executeHistoryRollback, loadHistoryRollbackPreview, type HistoryRollback } from "../lib/history-rollback";
+  import { readRollbackSelection, saveRollbackSelection } from "../lib/rollback-selection-history";
+  import { describeRollbackAttempt, describeRollbackSelection, rollbackConfirmationDetails } from "../lib/rollback-presentation";
   import { readRollbackReport, saveRollbackAttempt, type RollbackAttempt, type RollbackReport } from "../lib/rollback-report-storage";
-  import { createWorkspaceApply } from "../lib/workspace-apply";
   import RollbackSelection from "./RollbackSelection.svelte";
   import RollbackResults from "./RollbackResults.svelte";
   import RollbackAttemptComparison from "./RollbackAttemptComparison.svelte";
+  import RollbackReportDownload from "./RollbackReportDownload.svelte";
 
   let { rollback, session, initialReport, onApplied, onReportSaved, onClose }: {
     rollback: HistoryRollback;
@@ -24,12 +28,22 @@
     onClose: () => void;
   } = $props();
 
-  let preview = $state.raw<Awaited<ReturnType<typeof loadHistoryRollbackPreview>>>();
+  let preview = $state.raw<RollbackReview>();
+  let retryReview = $state.raw<{
+    checked: RollbackReview;
+    retry: ReturnType<typeof prepareRollbackRetry>;
+    selection: RollbackSelectionState;
+    draftId: string;
+  }>();
   let selectionState = $state.raw<RollbackSelectionState>();
-  const selected = $derived(selectionState?.selected);
-  const selectedChanges = $derived(preview && selected ? selectedRollbackChanges(preview.plan.changes, selected) : []);
+  const activeSelection = $derived(retryReview?.selection ?? selectionState);
+  const selected = $derived(activeSelection?.selected);
+  const reviewableChanges = $derived(retryReview?.retry.changes ?? preview?.plan.changes ?? []);
+  const reviewableCount = $derived(reviewableChanges.reduce((count, change) => count + change.changes.length, 0));
+  const selectedChanges = $derived(selected ? selectedRollbackChanges(reviewableChanges, selected) : []);
   const selectedFieldCount = $derived(selectedChanges.reduce((count, change) => count + change.changes.length, 0));
   const conflicts = $derived(rollbackSelectionConflicts(selectedChanges));
+  const ineligibleRetryRows = $derived(retryReview?.retry.results.filter(({ status }) => status === "skipped") ?? []);
   const saved = untrack(() => initialReport);
   let busy = $state(!saved);
   let message = $state("");
@@ -40,20 +54,23 @@
   let comparing = $state(false);
   const latestAttempt = $derived(attempts.at(-1));
   const viewedAttempt = $derived(attempts.find(({ id }) => id === viewedId) ?? latestAttempt);
-  const outcomes = $derived(viewedAttempt?.outcomes);
   let reportSaved = $state(true);
-  const finished = $derived(Boolean(outcomes));
+  const finished = $derived(Boolean(viewedAttempt));
   const isLatest = $derived(viewedAttempt?.id === latestAttempt?.id);
-  const failedCount = $derived(!comparing && isLatest ? outcomes?.filter(({ status }) => status === "failed").length ?? 0 : 0);
-  const hasUnverified = $derived(!comparing && isLatest && outcomes?.some(({ status }) => status === "unverified"));
+  const failed = $derived(latestRollbackFailures(attempts));
+  const canReviewRetry = $derived(!comparing && isLatest && !latestAttempt?.pending && failed.length > 0);
+  const hasUnverified = $derived(!comparing && isLatest && viewedAttempt?.outcomes.some(({ status }) => status === "unverified"));
   let statusArea = $state<HTMLDivElement>();
   let heading = $state<HTMLHeadingElement>();
+  let retryHeading = $state<HTMLHeadingElement>();
   let resultPanel = $state<HTMLDivElement>();
   let disposed = false;
 
   onMount(() => {
-    if (saved) resultPanel?.querySelector("h4")?.focus();
-    else {
+    if (saved) {
+      resultPanel?.querySelector("h4")?.focus();
+      if (latestAttempt?.pending) void checkResults(true);
+    } else {
       heading?.focus();
       void refresh();
     }
@@ -61,24 +78,29 @@
   });
 
   function select(keys: readonly string[], include: boolean): void {
-    if (busy || finished || !selectionState) return;
-    const next = changeRollbackSelection(selectionState, keys, include);
-    if (next === selectionState) return;
+    if (busy || (finished && !retryReview) || !activeSelection) return;
+    const next = changeRollbackSelection(activeSelection, keys, include);
+    if (next === activeSelection) return;
     updateSelection(next);
     selectionMessage = "";
   }
 
   function updateSelection(next: RollbackSelectionState): void {
+    if (retryReview) {
+      retryReview = { ...retryReview, selection: next };
+      selectionStorage = saveRollbackSelection(retryReview.draftId, next);
+      return;
+    }
     selectionState = next;
     selectionStorage = saveRollbackSelection(rollback.id, next);
   }
 
   function restoreSelection(direction: SelectionDirection): boolean {
-    if (busy || finished || !selectionState) return false;
-    const result = restoreRollbackSelection(selectionState, direction);
+    if (busy || (finished && !retryReview) || !activeSelection) return false;
+    const result = restoreRollbackSelection(activeSelection, direction);
     if (!result) return false;
     updateSelection(result.state);
-    selectionMessage = result.message;
+    selectionMessage = describeRollbackSelection(direction, result.step);
     return true;
   }
 
@@ -103,17 +125,27 @@
     await runRestore(preview, selected);
   }
 
-  async function retryFailed(): Promise<void> {
-    if (!outcomes || !failedCount || busy) return;
-    const failed = outcomes.filter(({ status }) => status === "failed");
+  async function reviewRetry(): Promise<void> {
+    if (!canReviewRetry || !viewedAttempt || busy) return;
+    const draftId = JSON.stringify([rollback.id, viewedAttempt.id]);
+    const failures = failed;
     busy = true;
     message = "Checking failed fields in Spoolman…";
     try {
       const fresh = await loadHistoryRollbackPreview(rollback);
       if (disposed) return;
-      const retry = prepareRollbackRetry(failed, fresh.plan);
-      if (retry.selected.size) await runRestore(fresh, retry.selected, retry.results);
-      else message = "No failed fields are still eligible for restore.";
+      const retry = prepareRollbackRetry(failures, fresh.plan);
+      retryReview = {
+        checked: fresh,
+        retry,
+        draftId,
+        selection: readRollbackSelection(draftId) ?? newRollbackSelection(retry.selected),
+      };
+      selectionMessage = "";
+      selectionStorage = "history";
+      message = retry.selected.size ? "" : "No failed fields are still eligible for restore.";
+      await tick();
+      retryHeading?.focus();
     } catch (error) {
       message = error instanceof Error ? error.message : "Could not check the failed fields.";
     } finally {
@@ -121,19 +153,35 @@
     }
   }
 
-  async function checkResults(): Promise<void> {
+  async function restoreRetry(): Promise<void> {
+    if (!retryReview || !selected || !selectedFieldCount || conflicts.length || busy) return;
+    const { checked, retry } = retryReview;
+    await runRestore(checked, selected.intersection(retry.selected), true);
+  }
+
+  async function closeRetry(): Promise<void> {
+    retryReview = undefined;
+    message = "";
+    await tick();
+    resultPanel?.querySelector("h4")?.focus();
+  }
+
+  async function checkResults(automatic = false): Promise<void> {
     if (!viewedAttempt || !hasUnverified || busy) return;
     const attempt = viewedAttempt;
-    const unchecked = unverifiedRollbackFields(attempt.outcomes);
     busy = true;
     message = "Checking restore results in Spoolman…";
     try {
       const fresh = await loadHistoryRollbackPreview(rollback);
-      recordAttempt({
-        ...attempt,
-        outcomes: verifyRollbackOutcomes(attempt.outcomes, unchecked, fresh.inventory),
-        updatedAt: new Date().toISOString(),
-      });
+      if (disposed) return;
+      const stored = readRollbackReport(rollback.id)?.report;
+      const savedAttempt = stored?.attempts.find(({ id }) => id === attempt.id);
+      if (attempt.pending && stored && savedAttempt && !savedAttempt.pending) {
+        attempts = stored.attempts;
+        message = "";
+        return;
+      }
+      recordAttempt(verifyRollbackAttempt(attempt, fresh.inventory, new Date().toISOString(), automatic));
       message = "";
     } catch (error) {
       message = error instanceof Error ? error.message : "Could not check the restore results.";
@@ -152,81 +200,55 @@
     if (reportSaved) onReportSaved();
   }
 
-  async function runRestore(
-    reviewed: Awaited<ReturnType<typeof loadHistoryRollbackPreview>>,
-    selection: ReadonlySet<string>,
-    retryRows?: readonly RollbackOutcome[],
-  ): Promise<void> {
+  async function runRestore(reviewed: RollbackReview, selection: ReadonlySet<string>, retry = false): Promise<void> {
     if (!statusArea) return;
-    const changes = selectedRollbackChanges(reviewed.plan.changes, selection);
-    if (rollbackSelectionConflicts(changes).length) {
-      message = "The failed weight fields cannot be restored together safely.";
-      return;
-    }
-    const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
-    const spoolCount = changes.length;
-    const rollbackSession = createSyncSession(new Map([["spoolman", reviewed.inventory]]));
-    const controller = createWorkspaceApply(rollbackSession, () => {
-      const inventory = rollbackSession.loaded.get("spoolman");
-      if (inventory) session.loaded.set("spoolman", inventory);
-      else session.loaded.delete("spoolman");
-      session.recompute();
-      onApplied();
-    }, async (_message, details) => {
-      const confirmed = await confirmDialog({
-        title: "Restore these values in Spoolman?",
-        body: [
-          `${fieldCount} ${fieldCount === 1 ? "field" : "fields"} will be restored on ${spoolCount} ${spoolCount === 1 ? "spool" : "spools"} at ${details.target}.`,
-          ...(details.rollback ? ["A rollback file will be downloaded before the restore."] : []),
-        ],
-        details: rollbackConfirmationDetails(changes),
-        confirmLabel: "Restore values",
-        tone: "danger",
-      });
-      if (!confirmed) return false;
-      try {
-        const fresh = await loadHistoryRollbackPreview(rollback);
-        if (disposed) return false;
-        const freshSelection = selectedRollbackChanges(fresh.plan.changes, selection);
-        if (rollbackChangesKey(freshSelection) === rollbackChangesKey(changes) && !rollbackSelectionConflicts(freshSelection).length) {
-          changes.splice(0, changes.length, ...freshSelection);
-          return true;
-        }
-        preview = fresh;
-        message = retryRows
-          ? "Spoolman changed while you were reviewing. Retry failed fields to review the current values."
-          : "Spoolman changed while you were reviewing. Check the updated preview before confirming again.";
-      } catch (error) {
-        preview = undefined;
-        message = error instanceof Error ? error.message : "Could not recheck the rollback.";
-      }
-      return false;
-    });
+    const status = statusArea;
     busy = true;
     message = "";
-    const at = new Date().toISOString();
     try {
-      const before = rollbackSession.loaded.get("spoolman");
-      await controller.run("spoolman", changes, statusArea);
-      const log = controller.logs.get("spoolman");
-      if (log) {
-        if (selected && log.some((entry) => entry.ok)) updateSelection(newRollbackSelection(selected));
-        const after = rollbackSession.loaded.get("spoolman");
-        const next = verifyRollbackOutcomes(
-          retryRows ?? initialRollbackOutcomes(rollback.document, reviewed.plan),
-          attemptedRollbackFields(changes),
-          after !== before ? after : undefined,
-          log,
-        );
-        recordAttempt({
-          id: crypto.randomUUID(),
-          kind: retryRows ? "retry" : "rollback",
-          at,
-          updatedAt: new Date().toISOString(),
-          outcomes: next,
-          messages: log.map((entry) => entry.message),
-        });
-        statusArea.replaceChildren();
+      const result = await executeHistoryRollback(rollback, reviewed, selection, {
+        session,
+        status,
+        onApplied,
+        isActive: () => !disposed,
+        record(attempt) {
+          if (attempt.pending) retryReview = undefined;
+          recordAttempt(attempt);
+        },
+        confirm: (details, changes) => {
+          const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
+          const spoolCount = changes.length;
+          return confirmDialog({
+            title: "Restore these values in Spoolman?",
+            body: [
+              `${fieldCount} ${fieldCount === 1 ? "field" : "fields"} will be restored on ${spoolCount} ${spoolCount === 1 ? "spool" : "spools"} at ${details.target}.`,
+              ...(details.rollback ? ["A rollback file will be downloaded before the restore."] : []),
+            ],
+            details: rollbackConfirmationDetails(changes),
+            confirmLabel: "Restore values",
+            tone: "danger",
+          });
+        },
+      }, retry ? failed : undefined);
+
+      if (result.kind === "changed") {
+        if (retryReview) {
+          const fresh = result.review;
+          retryReview = { ...retryReview, checked: fresh, retry: prepareRollbackRetry(failed, fresh.plan) };
+        } else {
+          preview = result.review;
+        }
+        message = retry
+          ? "Spoolman changed while you were reviewing. Check the updated retry preview before confirming again."
+          : "Spoolman changed while you were reviewing. Check the updated preview before confirming again.";
+      } else if (result.kind === "recheck-failed") {
+        if (!retryReview) preview = undefined;
+        message = result.error instanceof Error ? result.error.message : "Could not recheck the rollback.";
+      } else if (result.kind === "blocked") {
+        message = "The failed weight fields cannot be restored together safely.";
+      } else if (result.kind === "completed") {
+        if (!retry && result.succeeded) updateSelection(newRollbackSelection(selection));
+        status.replaceChildren();
         await tick();
         resultPanel?.querySelector("h4")?.focus();
       }
@@ -239,16 +261,17 @@
 <section class="rollback-preview" aria-labelledby="rollback-preview-heading">
   <h3 id="rollback-preview-heading" tabindex="-1" bind:this={heading}>{saved ? "Rollback results" : "Rollback preview"}</h3>
   <p role="status">{message}</p>
-  {#if viewedAttempt}
+  {#if viewedAttempt && !retryReview}
     {#if !reportSaved}
       <p role="status">The browser couldn’t save the latest rollback results. Keep this view open to retain them.</p>
     {/if}
-    {#if attempts.length > 1}
-      <div class="button-row">
+    <div class="button-row">
+      {#if attempts.length > 1}
         <button class="button secondary" type="button" aria-pressed={comparing} disabled={busy}
           onclick={() => comparing = !comparing}>Compare attempts</button>
-      </div>
-    {/if}
+      {/if}
+      <RollbackReportDownload rollbackId={rollback.id} {attempts} />
+    </div>
     {#if comparing}
       <RollbackAttemptComparison {attempts} currentId={viewedAttempt.id} />
     {:else}
@@ -261,25 +284,31 @@
         </select>
       </label>
       <p class="report-time">Last checked <time datetime={viewedAttempt.updatedAt}>{formatHistoryTime(viewedAttempt.updatedAt)}</time></p>
+      {#if viewedAttempt.pending}
+        <p class="report-time">SpoolSync saved this attempt before the write. Check results again to verify any fields that are still unverified.</p>
+      {/if}
       {#if !isLatest}<p class="report-time">Select the latest attempt to retry failed fields.</p>{/if}
       <div class="result-panel" bind:this={resultPanel}>
         <RollbackResults outcomes={viewedAttempt.outcomes} messages={viewedAttempt.messages} />
       </div>
     {/if}
-  {:else if preview && selected}
-    <p role="status">{selectedFieldCount} of {preview.plan.fields} fields selected across {selectedChanges.length} {selectedChanges.length === 1 ? "spool" : "spools"}.</p>
+  {:else if selected && (retryReview || preview)}
+    {#if retryReview}<h4 tabindex="-1" bind:this={retryHeading}>Choose fields to retry</h4>{/if}
+    {#if reviewableCount || !retryReview}
+      <p role="status">{selectedFieldCount} of {reviewableCount} fields selected across {selectedChanges.length} {selectedChanges.length === 1 ? "spool" : "spools"}.</p>
+    {/if}
     {#if selectionStorage === "selection"}
       <p role="status">Your selections are saved. Keep this preview open to retain undo and redo.</p>
     {:else if selectionStorage === "unavailable"}
       <p role="status">The browser couldn’t save your latest selections. Keep this preview open to retain them.</p>
     {/if}
-    {#if preview.plan.fields}
+    {#if reviewableCount}
       <RollbackSelection
-        changes={preview.plan.changes}
+        changes={reviewableChanges}
         {selected}
         disabled={busy}
-        canUndo={Boolean(selectionState?.undo.length)}
-        canRedo={Boolean(selectionState?.redo.length)}
+        canUndo={Boolean(activeSelection?.undo.length)}
+        canRedo={Boolean(activeSelection?.redo.length)}
         {selectionMessage}
         onSelect={select}
         onRestoreSelection={restoreSelection}
@@ -292,7 +321,17 @@
         {/each}
       </ul>
     {/if}
-    {#if preview.plan.skipped.length}
+    {#if retryReview && ineligibleRetryRows.length}
+      <details open>
+        <summary>{ineligibleRetryRows.length} {ineligibleRetryRows.length === 1 ? "field" : "fields"} unavailable to retry</summary>
+        <ul>
+          {#each ineligibleRetryRows as row (JSON.stringify([row.sourceId, row.field]))}
+            <li>{row.label} · #{row.sourceId} · {FIELD_LABELS[row.field]}. {row.reason}</li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
+    {#if !retryReview && preview?.plan.skipped.length}
       <details open>
         <summary>{preview.plan.skipped.length} skipped</summary>
         <ul>
@@ -302,7 +341,7 @@
         </ul>
       </details>
     {/if}
-    {#if preview.plan.creations.length}
+    {#if !retryReview && preview?.plan.creations.length}
       <details>
         <summary>{preview.plan.creations.length} new spools kept</summary>
         <ul>{#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}</ul>
@@ -311,11 +350,18 @@
   {/if}
   <div bind:this={statusArea} aria-live="polite"></div>
   <div class="button-row">
-    {#if failedCount}
-      <button class="button" type="button" disabled={busy} onclick={retryFailed}>Retry failed fields</button>
-    {/if}
-    {#if hasUnverified}
-      <button class="button secondary" type="button" disabled={busy} onclick={checkResults}>Check results again</button>
+    {#if retryReview}
+      {#if reviewableCount}
+        <button class="button" type="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>Review and confirm retry</button>
+      {/if}
+      <button class="button secondary" type="button" disabled={busy} onclick={closeRetry}>Back to results</button>
+    {:else}
+      {#if canReviewRetry}
+        <button class="button" type="button" disabled={busy} onclick={reviewRetry}>Retry failed fields</button>
+      {/if}
+      {#if hasUnverified}
+        <button class="button secondary" type="button" disabled={busy} onclick={() => checkResults()}>Check results again</button>
+      {/if}
     {/if}
     {#if !finished && preview?.plan.fields}
       <button class="button" type="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>Review and confirm restore</button>
@@ -329,6 +375,7 @@
 <style>
   .rollback-preview { display: grid; gap: 8px; margin-block: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
   .rollback-preview h3, .rollback-preview p { margin: 0; }
+  .rollback-preview h4 { margin-block: 4px; font-weight: 650; }
   .result-panel { display: grid; gap: 8px; }
   .report-time { color: var(--muted); font-size: 13px; }
   .attempt-picker { display: grid; gap: 4px; max-inline-size: 26rem; font-size: 13px; font-weight: 650; }

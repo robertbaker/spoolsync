@@ -26,6 +26,7 @@
 
   let baseUrl = $state("");
   let token = $state("");
+  let showToken = $state(false);
   let rememberToken = $state(false);
   let savedConnection = $state<StoredSpoolmanConnection | null>(null);
   let diagnosis = $state<Diagnosis | null>(null);
@@ -222,14 +223,26 @@
 
     <label>
       <span>API token <small class="optional">(optional)</small></span>
-      <input
-        bind:value={token}
-        type="password"
-        autocomplete="off"
-        placeholder="Only needed for protected Spoolman-NG servers"
-        spellcheck="false"
-        disabled={testing || fetching}
-      />
+      <div class="token-field">
+        <input
+          bind:value={token}
+          type={showToken ? "text" : "password"}
+          autocomplete="off"
+          placeholder="Only needed for protected Spoolman-NG servers"
+          spellcheck="false"
+          disabled={testing || fetching}
+        />
+        <button
+          class="token-toggle"
+          type="button"
+          aria-pressed={showToken}
+          aria-label={showToken ? "Hide API token" : "Show API token"}
+          disabled={testing || fetching}
+          onclick={() => { showToken = !showToken; }}
+        >
+          {showToken ? "Hide" : "Show"}
+        </button>
+      </div>
       <small>The token is sent directly to Spoolman and is never included in diagnostic messages.</small>
     </label>
 
@@ -322,7 +335,11 @@
   .status-dot { background: #2a7954; border-radius: 50%; height: .55rem; width: .55rem; }
   .connection-form { display: grid; gap: .9rem; }
   .connection-form > label:not(.remember-option) { display: grid; gap: .35rem; font-size: .82rem; font-weight: 640; }
-  input[type="text"], input[type="password"] { background: white; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 43px; padding: .6rem .75rem; width: 100%; }
+  input[type="text"], input[type="password"] { background: white; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 43px; padding: .6rem .75rem; width: 100%; }
+  .token-field { display: flex; gap: .45rem; align-items: stretch; }
+  .token-field input { flex: 1; min-width: 0; }
+  .token-toggle { background: white; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-height: 43px; padding: 0 .8rem; white-space: nowrap; }
+  .token-toggle:hover:not(:disabled) { background: var(--accent-soft); }
   input:disabled { opacity: .65; }
   .connection-form small { color: var(--muted); font-size: .73rem; font-weight: 400; line-height: 1.45; }
   .optional { display: inline; }

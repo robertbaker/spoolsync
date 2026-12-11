@@ -1,12 +1,12 @@
-import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
+import type { CommonSpool, LoadResult } from "../core/model";
+import { HEALTH_LABELS } from "./health";
 import {
   HEALTH_CORRECTION_FIELDS,
-  HEALTH_LABELS,
   healthCorrectionCandidates,
-  spoolKey,
   type CorrectableHealthIssue,
   type HealthCorrection,
-} from "@spoolsync/core/workflow";
+} from "./health-corrections";
+import { spoolKey } from "./spool-key";
 
 export interface StagedHealthFix extends HealthCorrection {
   id: number;

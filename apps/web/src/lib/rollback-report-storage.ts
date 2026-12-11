@@ -1,30 +1,25 @@
-import { parseRollback, serializeRollback } from "@spoolsync/core/workflow";
+import {
+  parseRollback,
+  rollbackDocumentFields,
+  rollbackFieldKey,
+  rollbackOutcomeStatuses,
+  serializeRollback,
+  type RollbackAttempt,
+  type RollbackOutcome,
+  type RollbackReport,
+} from "@spoolsync/core/workflow";
 
 import { local, read, write } from "~/lib/browser/storage/access";
 import { cleanErrorText, SYNC_ROLLBACK_RESULTS_KEY } from "~/lib/browser/storage/sync-history";
 
 import type { HistoryRollback } from "./history-rollback";
-import { rollbackOutcomeStatuses, type RollbackOutcome } from "./rollback-outcomes";
 
 const maxReports = 20;
 const maxAttempts = 20;
 const maxCharacters = 1_000_000;
 const maxMessages = 100;
 
-type AttemptKind = "rollback" | "retry" | "earlier";
-
-export interface RollbackAttempt {
-  id: string;
-  kind: AttemptKind;
-  outcomes: readonly RollbackOutcome[];
-  messages: readonly string[];
-  at: string;
-  updatedAt: string;
-}
-
-export interface RollbackReport {
-  attempts: readonly RollbackAttempt[];
-}
+export type { RollbackAttempt, RollbackReport } from "@spoolsync/core/workflow";
 
 type Result = readonly [RollbackOutcome["status"], string];
 interface StoredAttempt extends Omit<RollbackAttempt, "outcomes"> {
@@ -58,6 +53,7 @@ function isAttempt(value: unknown): value is StoredAttempt {
     (attempt.kind === "rollback" || attempt.kind === "retry" || attempt.kind === "earlier") &&
     isDate(attempt.at) &&
     isDate(attempt.updatedAt) &&
+    (attempt.pending === undefined || attempt.pending === true) &&
     isMessageList(attempt.messages) &&
     Array.isArray(attempt.rows) &&
     attempt.rows.every(
@@ -134,18 +130,6 @@ export function savedRollbackReportIds(): ReadonlySet<string> {
   return new Set(readReports().map(({ id }) => id));
 }
 
-function documentFields(document: HistoryRollback["document"]) {
-  return document.updates.flatMap(({ sourceId, label, changes }) =>
-    changes.map(({ field, before, after }) => ({
-      sourceId,
-      label,
-      field,
-      from: after,
-      to: before,
-    })),
-  );
-}
-
 export function readRollbackReport(
   id: string,
 ): { rollback: HistoryRollback; report: RollbackReport } | null {
@@ -154,7 +138,7 @@ export function readRollbackReport(
   try {
     const document = parseRollback(stored.document);
     if (document.source !== "spoolman") return null;
-    const fields = documentFields(document);
+    const fields = rollbackDocumentFields(document);
     const attempts = stored.attempts.flatMap(({ rows, ...attempt }): RollbackAttempt[] => {
       if (
         !rows.length ||
@@ -181,25 +165,25 @@ export function readRollbackReport(
   }
 }
 
-const fieldKey = ({ sourceId, field }: Pick<RollbackOutcome, "sourceId" | "field">) =>
-  JSON.stringify([sourceId, field]);
-
 /** Add one real attempt or update the readback of that same attempt. */
 export function saveRollbackAttempt(rollback: HistoryRollback, attempt: RollbackAttempt): boolean {
   const reports = readReports();
   const existing = reports.find(({ id }) => id === rollback.id);
-  const outcomes = new Map(attempt.outcomes.map((row) => [fieldKey(row), row]));
-  const rows = documentFields(rollback.document).flatMap((field, index) => {
-    const outcome = outcomes.get(fieldKey(field));
+  const outcomes = new Map(
+    attempt.outcomes.map((row) => [rollbackFieldKey(row.sourceId, row.field), row]),
+  );
+  const rows = rollbackDocumentFields(rollback.document).flatMap(({ sourceId, field }, index) => {
+    const outcome = outcomes.get(rollbackFieldKey(sourceId, field));
     return outcome ? [[index, outcome.status, cleanErrorText(outcome.reason)] as const] : [];
   });
   if (!rows.length) return false;
-  const { id, kind, at, updatedAt } = attempt;
+  const { id, kind, at, updatedAt, pending } = attempt;
   const updated: StoredAttempt = {
     id,
     kind,
     at,
     updatedAt,
+    ...(pending ? { pending } : {}),
     rows,
     messages: attempt.messages.slice(0, maxMessages).map(cleanErrorText),
   };

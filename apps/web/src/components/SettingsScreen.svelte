@@ -104,10 +104,10 @@
 </script>
 
 <section class="settings-screen" aria-labelledby="settings-title">
-  <header class="page-heading">
+  <header class="settings-header">
     <div>
-      <h1 id="settings-title">Settings</h1>
-      <p>See what this app keeps in your browser and clear its loaded inventories when you’re done.</p>
+      <h1 class="page-heading" id="settings-title">Settings</h1>
+      <p class="page-description">See what this app keeps in your browser and clear its loaded inventories when you’re done.</p>
     </div>
   </header>
 
@@ -217,11 +217,10 @@
 </section>
 
 <style>
-  .settings-screen { color: var(--ink); margin-inline: auto; max-width: 900px; padding: clamp(1.25rem, 4vw, 3.5rem); }
-  .page-heading { margin-block-end: 2rem; }
-  h1, h2, h3, p { margin: 0; }
-  h1 { font-size: clamp(1.8rem, 3.2vw, 2.65rem); font-weight: 680; letter-spacing: -.045em; line-height: 1.08; }
-  .page-heading p, .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
+  .settings-screen { color: var(--ink); max-width: 900px; }
+  .settings-header { margin-block-end: 1.75rem; }
+  h2, h3, p { margin: 0; }
+  .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
   .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
   h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
   .storage-list { display: grid; gap: .85rem; margin: 1.25rem 0 0; }
@@ -255,7 +254,6 @@
   .activity-action { margin-block-start: 6px; }
   .section-intro a { text-decoration: underline; }
   @media (max-width: 600px) {
-    .settings-screen { padding: 1.2rem 1rem 2rem; }
     .storage-list > div { grid-template-columns: 1fr; gap: .15rem; }
     .confirm-panel { align-items: stretch; }
     .confirm-actions { flex-direction: column-reverse; }

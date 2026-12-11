@@ -1,14 +1,27 @@
-import { loadSpoolman, rollbackWeightConflict } from "@spoolsync/core/adapters/spoolman";
-import { changeParts, omitExcluded, type PlannedUpdate } from "@spoolsync/core/core/compare";
-import type { ComparableField } from "@spoolsync/core/core/model";
-import { planRollback } from "@spoolsync/core/workflow";
+import { loadSpoolman } from "@spoolsync/core/adapters/spoolman";
+import type { PlannedUpdate } from "@spoolsync/core/core/compare";
+import {
+  executeRollback,
+  planRollback,
+  type RollbackAttempt,
+  type RollbackDocument,
+  type RollbackOutcome,
+  type RollbackReview,
+  type RollbackWrite,
+} from "@spoolsync/core/workflow";
 
 import { loadSpoolmanConnection } from "~/lib/browser/storage";
+import type { WriteDetails } from "~/scripts/sync/apply-controller";
+import type { SyncSession } from "~/scripts/sync/session";
 
-import { matchesSpoolSearch, spoolFilterKey } from "./spool-filters";
-import type { readHistoryRollback } from "./write-history";
+import { createSyncSession } from "./sync-session";
+import { createWorkspaceApply } from "./workspace-apply";
 
-export type HistoryRollback = NonNullable<ReturnType<typeof readHistoryRollback>>;
+export interface HistoryRollback {
+  id: string;
+  identity: string;
+  document: RollbackDocument;
+}
 
 export async function loadHistoryRollbackPreview(rollback: HistoryRollback) {
   const connection = loadSpoolmanConnection();
@@ -28,52 +41,60 @@ export async function loadHistoryRollbackPreview(rollback: HistoryRollback) {
   return { inventory, plan };
 }
 
-export function selectedRollbackChanges(
-  changes: PlannedUpdate[],
-  selected: ReadonlySet<string>,
-): PlannedUpdate[] {
-  const excluded = new Set(
-    changes
-      .flatMap(changeParts)
-      .map(({ key }) => key)
-      .filter((key) => !selected.has(key)),
-  );
-  return (omitExcluded(new Map([["spoolman", changes]]), excluded).get("spoolman") ?? []).filter(
-    (change): change is PlannedUpdate => change.kind === "update",
-  );
+interface HistoryRestore {
+  session: SyncSession;
+  status: HTMLElement;
+  confirm(details: WriteDetails, changes: readonly PlannedUpdate[]): Promise<boolean>;
+  onApplied(): void;
+  isActive(): boolean;
+  record(attempt: RollbackAttempt): void;
 }
 
-export function rollbackChangesKey(changes: readonly PlannedUpdate[]): string {
-  return JSON.stringify(changes.map(({ spool, changes }) => [spool.sourceId, changes]));
-}
-
-export function filterRollbackChanges(
-  changes: readonly PlannedUpdate[],
-  search: string,
-  field: ComparableField | "",
-  selected?: ReadonlySet<string>,
+export function executeHistoryRollback(
+  rollback: HistoryRollback,
+  review: RollbackReview,
+  selection: ReadonlySet<string>,
+  options: HistoryRestore,
+  retry?: readonly RollbackOutcome[],
 ) {
-  const query = spoolFilterKey(search);
-  return changes.flatMap((change) => {
-    const { spool } = change;
-    if (!matchesSpoolSearch(spool, query) && `#${spoolFilterKey(spool.sourceId)}` !== query)
-      return [];
-    const items = changeParts(change).flatMap(({ field: partField, key }, index) => {
-      const item = change.changes[index];
-      return item &&
-        partField === item.field &&
-        (!field || item.field === field) &&
-        (!selected || selected.has(key))
-        ? [{ ...item, key }]
-        : [];
-    });
-    return items.length ? [{ groupId: change.groupId, spool, items }] : [];
-  });
+  return executeRollback(
+    rollback.document,
+    review,
+    selection,
+    {
+      load: () => loadHistoryRollbackPreview(rollback),
+      write: (request) => applyHistoryRollback(request, options),
+      now: () => new Date().toISOString(),
+      createId: () => crypto.randomUUID(),
+      isActive: options.isActive,
+      record: options.record,
+    },
+    retry,
+  );
 }
 
-export function rollbackSelectionConflicts(changes: readonly PlannedUpdate[]) {
-  return changes.flatMap((change) => {
-    const reason = rollbackWeightConflict(change);
-    return reason ? [{ sourceId: change.spool.sourceId, reason }] : [];
-  });
+async function applyHistoryRollback(
+  request: RollbackWrite,
+  { session, status, confirm, onApplied }: HistoryRestore,
+) {
+  const before = request.inventory;
+  const restoreSession = createSyncSession(new Map([["spoolman", before]]));
+  const controller = createWorkspaceApply(
+    restoreSession,
+    () => {
+      const inventory = restoreSession.loaded.get("spoolman");
+      if (inventory) session.loaded.set("spoolman", inventory);
+      else session.loaded.delete("spoolman");
+      session.recompute();
+      onApplied();
+    },
+    async (_, details) => (await confirm(details, request.changes)) && request.recheck(),
+    request.checkpoint,
+  );
+  await controller.run("spoolman", request.changes, status);
+  const after = restoreSession.loaded.get("spoolman");
+  return {
+    inventory: after !== before ? after : undefined,
+    log: controller.logs.get("spoolman"),
+  };
 }

@@ -85,7 +85,7 @@
         </form>
       {/if}
     {/each}
-    <p role="status">{status}</p>
+    <p class="edit-status" role="status">{status}</p>
   </section>
 {/if}
 
@@ -96,6 +96,9 @@
   form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:14px; }
   label { display:grid; gap:4px; flex:1 1 145px; font-size:13px; font-weight:650; }
   input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding:0 10px; }
+  input:user-invalid { border-color:#b23b32; }
   small { flex-basis:100%; }
   .edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
+  .edit-status { margin:0; color:var(--green); font-weight:600; }
+  .edit-status:not(:empty) { margin-block-start:8px; }
 </style>

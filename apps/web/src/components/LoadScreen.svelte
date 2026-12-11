@@ -340,7 +340,7 @@
       <div class="section-heading">
         <div>
           <h2 id="queue-title">Import activity</h2>
-          <p>{pendingCount ? `${pendingCount} file${pendingCount === 1 ? "" : "s"} to finish` : "Your selected files have been checked"}</p>
+          <p role="status" aria-live="polite">{pendingCount ? `${pendingCount} file${pendingCount === 1 ? "" : "s"} to finish` : "Your selected files have been checked"}</p>
         </div>
         {#if pendingCount === 0}
           <button class="text-action" type="button" onclick={clearImportHistory}>Clear activity</button>
@@ -426,9 +426,10 @@
   .choice-heading p { color: var(--muted); font-size: .82rem; line-height: 1.45; margin-block-start: .3rem; }
   .spoolman-choice :global(> *) { margin: 0; }
   .other-sources-note { color: var(--muted); font-size: .8rem; line-height: 1.45; margin-block-start: .75rem !important; }
-  .dropzone { align-items: center; background: var(--soft); border: 1px dashed #d4d0c9; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease; }
-  .dropzone.dragging { background: var(--accent-soft); border-color: var(--accent); }
-  .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; color: var(--accent); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
+  .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+  .dropzone:has(.secondary-action:hover), .dropzone:has(.secondary-action:focus-visible) { border-color: var(--accent); background: #f6f9fe; }
+  .dropzone.dragging { background: var(--accent-soft); border-color: var(--accent); transform: scale(1.01); }
+  .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; corner-shape: squircle; color: var(--accent); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
   .dropzone h3 { font-size: 1.25rem; margin: 0; }
   .dropzone p { color: var(--muted); font-size: .9rem; margin-block: .45rem 1.15rem; }
   .secondary-action { align-items: center; border-radius: 10px; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 620; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1rem; text-decoration: none; }
@@ -443,7 +444,11 @@
   .api-service-list li span:last-child { color:var(--muted); font-size:.69rem; font-weight:500; text-align:end; }
   .connection-mark { color:var(--accent); }
   .supported-services { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
-  .supported-services summary { color:var(--muted); cursor:pointer; font-size:.82rem; font-weight:620; }
+  .supported-services summary { border-radius:6px; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; min-height:36px; padding-inline:4px; font-size:.84rem; font-weight:620; }
+  .supported-services summary:hover { color:var(--ink); }
+  .supported-services summary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .supported-services::details-content { block-size:0; opacity:0; overflow:clip; transition:block-size .22s ease, opacity .18s ease, content-visibility .22s allow-discrete; }
+  .supported-services[open]::details-content { block-size:auto; opacity:1; }
   .supported-services ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); list-style:none; margin:0; padding:0; }
   .supported-services li { align-items:center; border-block-end:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; min-height:42px; padding-inline:.3rem; }
   .supported-services li strong { font-size:.76rem; font-weight:600; }

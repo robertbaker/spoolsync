@@ -190,7 +190,7 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
             {@const differences = compareGroup(group)}
             {@const conflicts = conflictCounts.get(group.id)}
             <button class="review-row" class:active={selected?.id === group.id} aria-pressed={selected?.id === group.id} type="button" onclick={() => { selectedId = group.id; }}>
-              <span class="group-mark" aria-hidden="true">{conflicts ? "!" : "✓"}</span>
+              <span class="group-mark" class:conflict={Boolean(conflicts)} aria-hidden="true">{conflicts ? "!" : "✓"}</span>
               <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? `${differences.length} differences` : Object.keys(group.members).length === 1 ? "Single source" : "Values agree"}</small></span>
             </button>
           {/each}
@@ -213,7 +213,7 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
           <div class="detail-title"><div><h2>{groupName(selected)}</h2><p>{memberSources.length > 1 ? `${memberSources.length} linked inventories` : SOURCE_LABELS[memberSources[0]!]}</p></div></div>
           {#if memberSources.length > 1}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need to scroll wide comparisons) -->
-          <div class="comparison-scroll" role="region" aria-label="Field comparison" tabindex="0"><table class="compare-table"><thead><tr><th>Field</th>{#each memberSources as source}<th>{SOURCE_LABELS[source]}</th>{/each}</tr></thead>
+          <div class="comparison-scroll" role="region" aria-label="Field comparison" tabindex="0"><table class="compare-table"><thead><tr><th scope="col">Field</th>{#each memberSources as source}<th scope="col">{SOURCE_LABELS[source]}</th>{/each}</tr></thead>
             <tbody>
               {#each compareGroup(selected) as comparison (comparison.field)}
                 <tr class:diff={comparison.kind === "conflict"}>
@@ -258,7 +258,12 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
       {/if}
     </div>
   {:else}
-    <p class="empty-state">No spool groups match this search.</p>
+    <div class="empty-state" role="status">
+      <p>No spool groups match this search.</p>
+      {#if search.trim() || filter !== "all"}
+        <button class="button secondary" type="button" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>Reset filters</button>
+      {/if}
+    </div>
   {/if}
 
 {/if}
@@ -273,7 +278,7 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
   .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-inline:8px; font-size:13px; }
   .notice a { text-decoration:underline; }
-  .search-label input { width:min(300px, 35vw); min-height:40px; border:1px solid var(--line); border-radius:8px; background:white; padding:0 12px; }
+  .search-label input { width:min(300px, 35vw); min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:white; padding:0 12px; }
   .section-intro { margin-bottom:10px; }
   .review-readiness { display:grid; gap:3px; border:1px solid #ead0bb; border-radius:10px; background:#fff9f4; margin-block:1rem; padding:.8rem 1rem; }
   .review-readiness strong { color:#79411f; font-size:13px; }
@@ -285,18 +290,19 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
   .list-reveal { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; }
   .reveal-actions { display:flex; align-items:center; gap:12px; }
   .reveal-actions .button { min-height:36px; padding:6px 10px; font-size:12px; }
-  .text-action { border:0; background:transparent; color:var(--orange-dark); cursor:pointer; font:inherit; font-size:12px; font-weight:650; padding:8px 4px; }
+  .text-action { border:0; background:transparent; color:var(--accent); cursor:pointer; font:inherit; font-size:12px; font-weight:650; padding:8px 4px; text-decoration:underline; text-underline-offset:3px; }
   .suggestion-names { display:grid; grid-template-columns:minmax(90px,1fr) 24px minmax(90px,1fr); align-items:center; gap:8px; font-size:13px; }
   .suggestion-names small { grid-column:1/-1; }
   .suggestion-names > span { color:var(--orange); text-align:center; }
   .group-list { min-width:0; }
   .review-row { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-align:left; }
-  .group-mark { display:grid; width:20px; height:20px; place-items:center; border:1px solid #d4d4d4; border-radius:50%; color:var(--green); font-size:12px; }
+  .group-mark { display:grid; width:22px; height:22px; place-items:center; border:1px solid #c8e0d1; border-radius:50%; background:#f4faf6; color:var(--green); font-size:12px; font-weight:700; }
+  .group-mark.conflict { border-color:#e6b896; background:var(--orange-soft); color:var(--orange-dark); }
   .review-row:has(.group-mark) { padding-inline:9px; }
-  .review-row.active .group-mark { border-color:var(--orange); color:var(--orange-dark); }
-  .group-label { min-width:0; display:grid; gap:4px; }
-  .group-label strong { overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
-  .group-label small { color:var(--muted); font-size:11px; }
+  .review-row.active .group-mark { border-color:var(--accent); }
+  .group-label { min-width:0; display:grid; gap:3px; }
+  .group-label strong { overflow:hidden; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+  .group-label small { color:var(--muted); font-size:12px; }
   .detail-title { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; }
   .detail-title h2 { margin:0; font-size:20px; letter-spacing:-.03em; }
   .compare-table { min-width:540px; }
@@ -305,7 +311,7 @@ import { compareGroup, FIELD_LABELS, formatValue, openConflicts } from "@spoolsy
   .review-list { max-block-size:32rem; overflow-y:auto; scrollbar-gutter:stable; }
   .compare-table td { min-width:100px; }
   .resolution-row th { color:var(--muted); font-size:12px; }
-  .resolution-row select { width:100%; min-height:36px; border:1px solid var(--line); border-radius:6px; background:white; padding:0 8px; font-size:12px; }
+  .resolution-row select { width:100%; min-height:38px; border:1px solid var(--line-strong); border-radius:6px; background:white; padding:0 8px; font-size:13px; }
   .create-targets { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
   .create-targets h3 { margin:0; font-size:14px; }
   .target-list { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }

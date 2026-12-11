@@ -1,8 +1,7 @@
 <script lang="ts">
   import { SOURCE_LABELS, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
-  import { HEALTH_LABELS, spoolIssues, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
+  import { HEALTH_LABELS, matchesSpoolSearch, spoolIssues, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { formatWeight } from "~/lib/units";
-  import { matchesSpoolSearch } from "../lib/spool-filters";
   import WorkspaceIcon from "./WorkspaceIcon.svelte";
 
   let { inventories, issue }: {
@@ -13,19 +12,42 @@
   const PAGE_SIZE = 25;
   let search = $state("");
   let source = $state<SourceId | "">("");
+  let material = $state("");
   let page = $state(0);
   const rows = $derived(inventories.flatMap((inventory) => inventory.spools));
+  const materials = $derived(
+    [...new Set(rows.map((spool) => spool.material?.trim()).filter((value): value is string => Boolean(value)))].toSorted((a, b) => a.localeCompare(b)),
+  );
   const filtered = $derived.by(() => {
     const query = search.trim().toLocaleLowerCase();
     return rows.filter((spool) =>
       (!source || spool.source === source) &&
+      (!material || spool.material?.trim() === material) &&
       (!issue || spoolIssues(spool).includes(issue)) &&
       matchesSpoolSearch(spool, query),
     );
   });
+  const hasActiveFilters = $derived(Boolean(search.trim() || source || material || issue));
   const lastPage = $derived(Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   const currentPage = $derived(Math.min(page, lastPage));
   const start = $derived(currentPage * PAGE_SIZE);
+
+  function swatchBackground(colors: readonly string[]): string | undefined {
+    const palette = colors.slice(0, 4).filter(Boolean);
+    if (!palette.length) return undefined;
+    if (palette.length === 1) return `#${palette[0]}`;
+    const step = 360 / palette.length;
+    const stops = palette.map((hex, index) => `#${hex} ${index * step}deg ${(index + 1) * step}deg`);
+    return `conic-gradient(${stops.join(", ")})`;
+  }
+
+  function clearFilters(): void {
+    search = "";
+    source = "";
+    material = "";
+    page = 0;
+    if (issue) location.hash = "#/inventory";
+  }
 </script>
 
 <header class="inventory-heading">
@@ -74,6 +96,17 @@
             {/each}
           </select>
         </label>
+        {#if materials.length > 1}
+          <label>
+            <span class="sr-only">Filter by material</span>
+            <select bind:value={material} onchange={() => page = 0}>
+              <option value="">All materials</option>
+              {#each materials as item (item)}
+                <option value={item}>{item}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
         {#if issue}
           <a class="issue-filter" href="#/inventory" aria-label={`Clear filter: ${HEALTH_LABELS[issue]}`}>{HEALTH_LABELS[issue]} <span aria-hidden="true">×</span></a>
         {/if}
@@ -84,11 +117,11 @@
             <thead><tr><th scope="col">Spool</th><th scope="col">Material</th><th scope="col">Source</th><th scope="col">Remaining</th></tr></thead>
             <tbody>
               {#each filtered.slice(start, start + PAGE_SIZE) as spool}
-                {@const color = spool.colors[0]}
+                {@const swatch = swatchBackground(spool.colors)}
                 <tr>
                   <td>
                     <div class="spool-name">
-                      <span class="swatch" style:background-color={color ? `#${color}` : undefined} aria-hidden="true"></span>
+                      <span class="swatch" style:background={swatch} aria-hidden="true"></span>
                       <div>
                         <a href={`#/review?spool=${encodeURIComponent(spoolKey(spool))}`}>{spool.name || "Unlabelled spool"}</a>
                         <small>{spool.vendor || "Unknown brand"}</small>
@@ -98,7 +131,7 @@
                   </td>
                   <td>{spool.material || "—"}</td>
                   <td>{SOURCE_LABELS[spool.source]}</td>
-                  <td>{formatWeight(spool.remainingWeight)}</td>
+                  <td class="remaining-cell">{formatWeight(spool.remainingWeight)}</td>
                 </tr>
               {/each}
             </tbody>
@@ -114,7 +147,12 @@
           {/if}
         </footer>
       {:else}
-        <p class="spool-empty" role="status">No spools match these filters.</p>
+        <div class="spool-empty" role="status">
+          <p>No spools match these filters.</p>
+          {#if hasActiveFilters}
+            <button class="button secondary" type="button" onclick={clearFilters}>Clear filters</button>
+          {/if}
+        </div>
       {/if}
     </div>
   {:else if inventories.length}
@@ -123,6 +161,7 @@
     <div class="spool-empty">
       <strong>No inventories loaded</strong>
       <p>Add an export file or connect a supported service to get started.</p>
+      <a class="button secondary" href="#/load">Load inventories</a>
     </div>
   {/if}
 </section>
@@ -132,7 +171,7 @@
   .inventory-heading :global(.button) { min-height:48px; padding-inline:24px; font-size:16px; }
   .inventory-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-block:34px 28px; }
   .inventory-action { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:21px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:24px; }
-  .action-icon { display:grid; place-items:center; inline-size:64px; block-size:60px; border-radius:13px; color:var(--accent); background:#dceeff; }
+  .action-icon { display:grid; place-items:center; inline-size:64px; block-size:60px; border-radius:13px; corner-shape:squircle; color:var(--accent); background:#dceeff; }
   .action-icon.health { color:#146d56; background:#d9f5eb; }
   .action-content { display:grid; justify-items:start; grid-template-rows:auto 1fr auto; min-width:0; height:100%; }
   .action-content h2, .spool-panel h2 { font-size:clamp(19px,1.65vw,25px); line-height:1.2; font-weight:750; letter-spacing:-.032em; }
@@ -158,10 +197,11 @@
   .spool-name a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
   .spool-name small { display:block; color:var(--muted); font-size:13px; }
   .spool-name .mobile-metadata { display:none; }
-  .spool-pagination { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 8px 4px; color:var(--muted); font-size:13px; }
-  .spool-empty { padding:24px 18px; color:var(--muted); }
+  .spool-pagination { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 8px 4px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+  .remaining-cell { font-variant-numeric:tabular-nums; }
+  .spool-empty { display:grid; justify-items:start; gap:10px; padding:24px 18px; color:var(--muted); }
   .spool-empty strong { color:var(--ink); }
-  .spool-empty p { margin-block-start:4px; }
+  .spool-empty p { margin:0; }
   @media(max-width:730px) {
     .inventory-actions { grid-template-columns:1fr; gap:12px; margin-block:20px; }
     .inventory-action { padding:16px; gap:14px; }

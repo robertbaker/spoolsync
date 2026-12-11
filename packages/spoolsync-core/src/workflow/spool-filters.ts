@@ -1,4 +1,4 @@
-import type { CommonSpool, SourceId } from "@spoolsync/core/core/model";
+import type { CommonSpool, SourceId } from "../core/model";
 
 export interface SpoolFilters {
   search: string;

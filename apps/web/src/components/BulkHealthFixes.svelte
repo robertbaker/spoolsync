@@ -11,9 +11,9 @@
     type HealthCorrection,
   } from "@spoolsync/core/workflow";
   import { spoolTitle } from "~/scripts/sync/spool-title";
-  import { healthHistoryLimit, stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "../lib/health-batch";
+  import { healthHistoryLimit, stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "@spoolsync/core/workflow";
   import { readHealthEditor, saveHealthEditor } from "../lib/health-drafts";
-  import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "../lib/spool-filters";
+  import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "@spoolsync/core/workflow";
   import HealthSpoolFilters from "./HealthSpoolFilters.svelte";
   import HealthBatchHistory from "./HealthBatchHistory.svelte";
 

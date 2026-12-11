@@ -12,6 +12,7 @@ export function createWorkspaceApply(
   session: SyncSession,
   onApplied: () => void,
   confirm?: (message: string, details: WriteDetails) => boolean | Promise<boolean>,
+  beforeWrite?: () => void,
 ): ApplyController {
   return new ApplyController(
     createApplyServices(),
@@ -35,5 +36,6 @@ export function createWorkspaceApply(
     confirm,
     recordSyncHistory,
     { ...rollbackHook, historyRecord: withWorkspaceRollback },
+    beforeWrite,
   );
 }

@@ -3,10 +3,10 @@ import { beforeEach, expect, test } from "bun:test";
 import {
   changeRollbackSelection,
   newRollbackSelection,
-  readRollbackSelection,
   restoreRollbackSelection,
-  saveRollbackSelection,
-} from "./rollback-selection-history";
+} from "@spoolsync/core/workflow";
+
+import { readRollbackSelection, saveRollbackSelection } from "./rollback-selection-history";
 
 const storageKey = "spoolsync:rollback-selections";
 

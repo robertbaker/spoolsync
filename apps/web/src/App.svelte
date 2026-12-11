@@ -12,7 +12,7 @@
   import SettingsScreen from "./components/SettingsScreen.svelte";
   import ToolsScreen from "./components/ToolsScreen.svelte";
   import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
-  import { HealthBatch, healthFixOptions, type HistoryDirection } from "./lib/health-batch";
+  import { HealthBatch, healthFixOptions, type HistoryDirection } from "@spoolsync/core/workflow";
   import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./lib/health-drafts";
   import { createSyncSession } from "./lib/sync-session";
 
@@ -39,6 +39,7 @@
     void inventoryRevision;
     return session ? [...session.loaded.values()] : [];
   });
+  const totalSpools = $derived(inventories.reduce((total, inventory) => total + inventory.spools.length, 0));
   const correctionOptions = $derived(healthFixOptions(inventories));
   const section = $derived(
     route === "load" ? "inventory" : route === "apply" ? (healthPreview ? "tools" : "review") : route,
@@ -46,8 +47,17 @@
   const title = $derived(
     route === "load" ? "Add sources" : destinations.find((item) => item.id === section)?.label,
   );
+  const pageTitle = $derived(
+    route === "apply"
+      ? (healthPreview ? "Preview health fixes" : "Apply changes")
+      : (title ?? "Inventory"),
+  );
   const issue = $derived(HEALTH_ISSUES.find((key) => key === params.get("issue")));
   const targetSpool = $derived(params.get("spool"));
+
+  $effect(() => {
+    document.title = `${pageTitle} · SpoolSync`;
+  });
 
   function setRoute(next: Route, spool: string | null = null): void {
     const query = spool ? `?${new URLSearchParams({ spool })}` : "";
@@ -157,13 +167,18 @@
   <nav class={mobile ? "mobile-nav" : "rail-nav"} aria-label="Main">
     {#each destinations as item (item.id)}
       <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}>
-        <WorkspaceIcon name={item.icon} size={mobile ? 18 : 22} /><span>{item.label}</span>
+        <WorkspaceIcon name={item.icon} size={mobile ? 18 : 22} />
+        <span>{item.label}</span>
+        {#if !mobile && item.id === "inventory" && totalSpools > 0}
+          <span class="nav-badge" aria-label={`${totalSpools} loaded`}>{totalSpools}</span>
+        {/if}
       </a>
     {/each}
   </nav>
 {/snippet}
 
 <div class="app-shell">
+  <a class="skip-link visually-hidden" href="#main-content">Skip to main content</a>
   <aside class="rail" aria-label="Application">
     <a class="brand" href="#/inventory" aria-label="SpoolSync inventory">
       <img src="./logo-mark.svg" alt="" width="32" height="32" />
@@ -176,11 +191,31 @@
   <main class="workspace">
     <header class="app-topbar">
       <a class="mobile-brand" href="#/inventory"><img src="./logo-mark.svg" alt="" width="25" height="25" />SpoolSync</a>
-      <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
+      <div class="breadcrumb">
+        <span>Workspace</span>
+        <span aria-hidden="true">/</span>
+        {#if route === "apply"}
+          <span>{title}</span>
+          <span aria-hidden="true">/</span>
+          <strong>{pageTitle}</strong>
+        {:else}
+          <strong>{title}</strong>
+        {/if}
+      </div>
+      <div class="topbar-status">
+        {#if inventories.length > 0}
+          <a class="topbar-pill" href="#/load">
+            <span class="topbar-dot" aria-hidden="true"></span>
+            {inventories.length} {inventories.length === 1 ? "source" : "sources"} · {totalSpools} {totalSpools === 1 ? "spool" : "spools"}
+          </a>
+        {:else}
+          <a class="topbar-pill muted" href="#/load">No sources loaded</a>
+        {/if}
+      </div>
       {@render navigation(true)}
     </header>
 
-    <div class="screen" bind:this={content}>
+    <div class="screen" id="main-content" bind:this={content}>
       {#if !draftSaved && (route === "tools" || (route === "apply" && healthPreview))}
         <p class="notice" role="status">The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.</p>
       {/if}

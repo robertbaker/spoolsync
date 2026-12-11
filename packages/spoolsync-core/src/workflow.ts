@@ -29,6 +29,8 @@ export {
   buildRollback,
   parseRollback,
   planRollback,
+  rollbackDocumentFields,
+  rollbackFieldKey,
   serializeRollback,
   type RollbackCreation,
   type RollbackDocument,
@@ -36,6 +38,46 @@ export {
   type RollbackSkip,
   type RollbackUpdate,
 } from "./workflow/rollback";
+export {
+  executeRollback,
+  verifyRollbackAttempt,
+  type RollbackReview,
+  type RollbackWrite,
+} from "./workflow/rollback-execution";
+export {
+  filterRollbackChanges,
+  rollbackSelectionConflicts,
+  selectedRollbackChanges,
+} from "./workflow/rollback-selection";
+export {
+  changeRollbackSelection,
+  newRollbackSelection,
+  restoreRollbackSelection,
+  rollbackSelectionHistoryLimit,
+  type RollbackSelectionState,
+  type SelectionDirection,
+  type SelectionStep,
+} from "./workflow/rollback-selection-state";
+export {
+  compareRollbackOutcomes,
+  latestRollbackFailures,
+  prepareRollbackRetry,
+  rollbackOutcomeStatuses,
+  type RollbackOutcome,
+} from "./workflow/rollback-outcomes";
+export {
+  serializeRollbackReport,
+  type RollbackAttempt,
+  type RollbackReport,
+} from "./workflow/rollback-report";
+export {
+  emptySpoolFilters,
+  filterSpools,
+  hasSpoolFilters,
+  matchesSpoolSearch,
+  spoolFilterOptions,
+  type SpoolFilters,
+} from "./workflow/spool-filters";
 export { applyCleanupToResults, duplicatesAfterCleanup } from "./workflow/cleanup";
 export {
   checkInventoryHealth,
@@ -54,6 +96,16 @@ export {
   type CorrectableHealthIssue,
   type HealthCorrection,
 } from "./workflow/health-corrections";
+export {
+  HealthBatch,
+  healthFixOptions,
+  healthHistoryLimit,
+  stagedAssignments,
+  type HealthBatchSnapshot,
+  type HealthBatchState,
+  type HistoryDirection,
+  type StagedHealthFix,
+} from "./workflow/health-batch";
 export {
   HEALTH_FACTOR_IDS,
   HEALTH_WEIGHTS,
