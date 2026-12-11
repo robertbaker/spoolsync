@@ -918,8 +918,24 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
     .getByRole("row")
     .filter({ hasText: /Midnight PLA.*700 → 640/ });
   await expect(midnightOutcome.getByRole("cell").nth(1)).toHaveText("Not included");
+  const filter = comparison.getByRole("group", { name: "Filter field outcomes" });
+  const fixed = filter.getByRole("button", { name: "Fixed by retry" });
+  const stillFailed = filter.getByRole("button", { name: "Still failed" });
+  await fixed.click();
+  await expect(fixed).toHaveAttribute("aria-pressed", "true");
+  await expect(brightOutcome).toBeVisible();
+  await expect(midnightOutcome).toHaveCount(0);
+  await stillFailed.click();
+  await expect(stillFailed).toHaveAttribute("aria-pressed", "true");
+  await expect(comparison.getByText("No fields failed in both attempts.")).toBeVisible();
+  await expect(brightOutcome).toHaveCount(0);
+  await fixed.click();
   await comparison.getByRole("combobox", { name: "Earlier attempt" }).selectOption({ index: 0 });
   await expect(comparison.getByText("0 restored after failure · 0 still failed")).toBeVisible();
+  await expect(
+    comparison.getByText("No earlier failures were restored in the later attempt."),
+  ).toBeVisible();
+  await filter.getByRole("button", { name: "All fields" }).click();
   await expect(brightOutcome.getByRole("cell").nth(0)).toContainText("Skipped");
   await compare.click();
   await expect(attempts.getByRole("option").first()).toContainText("Attempt 3 · Retry");

@@ -14,6 +14,12 @@
   });
   let firstId = $state(initial.first);
   let secondId = $state(initial.second);
+  const filters = [
+    { key: "rows", label: "All fields", empty: "No fields to compare." },
+    { key: "restoredAfterFailure", label: "Fixed by retry", empty: "No earlier failures were restored in the later attempt." },
+    { key: "stillFailed", label: "Still failed", empty: "No fields failed in both attempts." },
+  ] as const;
+  let filter = $state.raw<(typeof filters)[number]>(filters[0]);
   let heading = $state<HTMLHeadingElement>();
   const options = $derived(attempts.map((attempt, index) => ({
     attempt,
@@ -25,6 +31,7 @@
   const comparison = $derived(first && second
     ? compareRollbackOutcomes(first.attempt.outcomes, second.attempt.outcomes)
     : undefined);
+  const rows = $derived(comparison?.[filter.key] ?? []);
 
   onMount(() => heading?.focus());
 </script>
@@ -59,7 +66,13 @@
     </label>
   </div>
   {#if comparison && first && second}
-    <p class="muted" role="status">{comparison.restoredAfterFailure} restored after failure · {comparison.stillFailed} still failed</p>
+    <p class="muted" role="status">{comparison.restoredAfterFailure.length} restored after failure · {comparison.stillFailed.length} still failed</p>
+    <div class="button-row" role="group" aria-label="Filter field outcomes">
+      {#each filters as choice (choice.key)}
+        <button class="button secondary" type="button" aria-pressed={filter === choice} onclick={() => filter = choice}>{choice.label}</button>
+      {/each}
+    </div>
+    {#if rows.length}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need to scroll the comparison) -->
     <div class="comparison-scroll" role="region" aria-label="Field outcome comparison" tabindex="0">
       <table aria-label="Field outcomes by attempt">
@@ -71,7 +84,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each comparison.rows as row (row.key)}
+          {#each rows as row (row.key)}
             <tr>
               <th scope="row"><strong>{row.field.label} · #{row.field.sourceId}</strong><small>{describeRestoreField(row.field)}</small></th>
               <td>{@render outcomeCell(row.first)}</td>
@@ -81,6 +94,9 @@
         </tbody>
       </table>
     </div>
+    {:else}
+      <p class="muted" role="status">{filter.empty}</p>
+    {/if}
   {/if}
 </section>
 
@@ -97,4 +113,5 @@
   th:first-child { inline-size: 40%; }
   small { display: block; margin-block-start: 3px; color: var(--muted); font-weight: 400; }
   .muted { color: var(--muted); font-size: 13px; }
+  .button.secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 </style>

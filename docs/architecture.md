@@ -38,7 +38,7 @@ only the failed fields it considered, and older attempts remain available for re
 updates the same attempt, and retry actions are available on the latest attempt. Reports open
 without a server request, and clearing sync history also clears them.
 The attempt comparison aligns two saved reports by spool ID and field. It distinguishes fields
-absent from an attempt and counts earlier failures that were restored or still failed later.
+absent from an attempt and can filter to earlier failures that were restored or still failed later.
 Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.

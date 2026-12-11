@@ -23,8 +23,12 @@ test("distinguishes restored, still failed, and omitted fields across attempts",
     [weight, location, omitted],
     [{ ...weight, status: "restored", reason: "" }, location],
   );
-  expect(comparison.restoredAfterFailure).toBe(1);
-  expect(comparison.stillFailed).toBe(1);
+  expect(comparison.restoredAfterFailure.map(({ field }) => [field.sourceId, field.field])).toEqual(
+    [["41", "remainingWeight"]],
+  );
+  expect(comparison.stillFailed.map(({ field }) => [field.sourceId, field.field])).toEqual([
+    ["41", "location"],
+  ]);
   expect(comparison.rows.map(({ first, second }) => [first?.status, second?.status])).toEqual([
     ["failed", "restored"],
     ["failed", "failed"],

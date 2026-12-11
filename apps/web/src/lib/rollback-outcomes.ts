@@ -41,9 +41,8 @@ export function compareRollbackOutcomes(
   const firstFailures = rows.filter(({ first }) => first?.status === "failed");
   return {
     rows,
-    restoredAfterFailure: firstFailures.filter(({ second }) => second?.status === "restored")
-      .length,
-    stillFailed: firstFailures.filter(({ second }) => second?.status === "failed").length,
+    restoredAfterFailure: firstFailures.filter(({ second }) => second?.status === "restored"),
+    stillFailed: firstFailures.filter(({ second }) => second?.status === "failed"),
   };
 }
 
