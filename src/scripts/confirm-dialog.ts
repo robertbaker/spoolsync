@@ -6,6 +6,8 @@ export interface ConfirmOptions {
   title: string;
   /** Supporting text or elements shown under the title. */
   body?: Content | Content[];
+  /** Review content that can be explored separately from the dialog's description. */
+  details?: Node;
   confirmLabel: string;
   cancelLabel?: string;
   /** `danger` styles the confirm button as destructive. */
@@ -70,6 +72,7 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
         { id: `${id}-body`, class: "mt-2 space-y-2 text-sm text-muted-foreground" },
         ...body,
       ),
+      options.details,
       h("div", { class: "mt-5 flex flex-wrap justify-end gap-2" }, cancel, confirm),
     ),
   );

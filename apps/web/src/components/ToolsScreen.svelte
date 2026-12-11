@@ -20,9 +20,10 @@
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "../lib/health-batch";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
 
-  let { inventories, healthBatch, correctionOptions, onStage, onRemove, onRestore, onPreview }: {
+  let { inventories, healthBatch, draftScope, correctionOptions, onStage, onRemove, onRestore, onPreview }: {
     inventories: readonly LoadResult[];
     healthBatch: HealthBatchSnapshot;
+    draftScope: string;
     correctionOptions: ReadonlyMap<CorrectableHealthIssue, CommonSpool[]>;
     onStage: (correction: HealthCorrection, editingId: number | null) => boolean;
     onRemove: (id: number) => void;
@@ -79,7 +80,7 @@ Find missing details, weight issues, and spools that are running low.
     </section>
 
     {#if correctionOptions.size}
-      <BulkHealthFixes options={correctionOptions} batch={healthBatch} {onStage} {onRemove} {onRestore} {onPreview} />
+      <BulkHealthFixes options={correctionOptions} batch={healthBatch} {draftScope} {onStage} {onRemove} {onRestore} {onPreview} />
     {/if}
 
     <div class="tools-grid">

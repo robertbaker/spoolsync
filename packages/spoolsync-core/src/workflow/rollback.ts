@@ -225,6 +225,7 @@ export function parseRollback(content: string): RollbackDocument {
 }
 
 export interface RollbackSkip {
+  sourceId: string;
   label: string;
   /** The field that was left alone, or `null` for the whole spool. */
   field: ComparableField | null;
@@ -246,7 +247,11 @@ export interface RollbackPlan {
  * still holds the value SpoolSync wrote; one that has changed again, a spool that is gone, and a
  * field that already has its earlier value are reported and left alone.
  */
-export function planRollback(document: RollbackDocument, inventory: LoadResult): RollbackPlan {
+export function planRollback(
+  document: RollbackDocument,
+  inventory: LoadResult,
+  options: { exact?: boolean } = {},
+): RollbackPlan {
   if (inventory.source !== document.source)
     throw new Error(
       `The rollback file is for ${document.service}, not ${SOURCE_LABELS[inventory.source] ?? inventory.source}.`,
@@ -258,29 +263,49 @@ export function planRollback(document: RollbackDocument, inventory: LoadResult):
   for (const update of document.updates) {
     const spool = bySourceId.get(update.sourceId);
     if (!spool) {
-      skipped.push({ label: update.label, field: null, reason: "is no longer in the service" });
+      skipped.push({
+        sourceId: update.sourceId,
+        label: update.label,
+        field: null,
+        reason: "is no longer in the service",
+      });
       continue;
     }
     const restore = [];
     for (const change of update.changes) {
       const current = spool[change.field];
-      const exactOnly = valuesEqual(change.field, change.before, change.after, inventory.source);
+      const exactOnly =
+        options.exact || valuesEqual(change.field, change.before, change.after, inventory.source);
       const matchesAfter = exactOnly
         ? strictValuesEqual(current, change.after)
         : valuesEqual(change.field, current, change.after, inventory.source);
       const matchesBefore = exactOnly
         ? strictValuesEqual(current, change.before)
         : valuesEqual(change.field, current, change.before, inventory.source);
-      if (matchesAfter) {
+      if (
+        matchesAfter &&
+        inventory.source === "spoolman" &&
+        change.field === "remainingWeight" &&
+        (change.before === null || (typeof change.before === "number" && change.before < 0))
+      ) {
+        skipped.push({
+          sourceId: update.sourceId,
+          label: update.label,
+          field: change.field,
+          reason: "cannot be restored because Spoolman requires a nonnegative remaining weight",
+        });
+      } else if (matchesAfter) {
         restore.push({ field: change.field, from: current, to: change.before });
       } else if (matchesBefore) {
         skipped.push({
+          sourceId: update.sourceId,
           label: update.label,
           field: change.field,
           reason: "already has its earlier value",
         });
       } else {
         skipped.push({
+          sourceId: update.sourceId,
           label: update.label,
           field: change.field,
           reason: "was changed again after SpoolSync wrote it, so it is left as it is",

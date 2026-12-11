@@ -1,15 +1,33 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
 
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
   import { readLoadResult } from "~/lib/browser/storage";
   import { announceChange } from "~/scripts/load/state";
+  import type { SyncSession } from "~/scripts/sync/session";
+  import { describeHistoryEntry, formatHistoryTime, readSyncHistory } from "~/lib/browser/storage/sync-history";
+  import { clearHealthDrafts } from "../lib/health-drafts";
+  import { legacySyncUrl } from "../lib/legacy-links";
+  import { readHistoryRollback, savedRollbackIds } from "../lib/write-history";
+  import type { HistoryRollback } from "../lib/history-rollback";
+  import HistoryRollbackPreview from "./HistoryRollbackPreview.svelte";
+
+  let { session, onInventoryRefresh }: {
+    session: SyncSession | null;
+    onInventoryRefresh: (session: SyncSession) => void;
+  } = $props();
 
   let origin = $state("");
   let inventories = $state<LoadResult[]>([]);
   let storageAvailable = $state(true);
   let confirmingClear = $state(false);
   let status = $state("");
+  let history = $state.raw(readSyncHistory().toReversed());
+  let rollbacks = $state.raw(savedRollbackIds());
+  let selected = $state.raw<HistoryRollback | null>(null);
+  let rollbackMessage = $state("");
+  let rollbackTrigger: HTMLButtonElement | undefined;
+  const rollbackUrl = legacySyncUrl("#rollback");
 
   const spoolCount = $derived(
     inventories.reduce((total, inventory) => total + inventory.spools.length, 0),
@@ -30,12 +48,34 @@
     }
   }
 
+  function openRollback(id: string, trigger: HTMLButtonElement): void {
+    const saved = readHistoryRollback(id);
+    rollbackMessage = saved ? "" : "The saved rollback is unavailable. Use the rollback file if you downloaded one.";
+    if (!saved) return;
+    rollbackTrigger = trigger;
+    selected = saved;
+  }
+
+  async function closeRollback(): Promise<void> {
+    selected = null;
+    await tick();
+    rollbackTrigger?.focus();
+  }
+
+  function afterRestore(appliedSession: SyncSession): void {
+    onInventoryRefresh(appliedSession);
+    refresh();
+    history = readSyncHistory().toReversed();
+    rollbacks = savedRollbackIds();
+  }
+
   function clearLoadedInventories(): void {
     if (!confirmingClear) return;
 
     try {
       const storage = window.sessionStorage;
       for (const source of SOURCE_IDS) storage.removeItem(`spoolsync:load:${source}`);
+      clearHealthDrafts();
       announceChange();
       confirmingClear = false;
       refresh();
@@ -69,7 +109,7 @@
     <dl class="storage-list">
       <div>
         <dt>This tab · session storage</dt>
-        <dd>Loaded inventories and review changes are kept for this tab. They are cleared when the tab closes.</dd>
+        <dd>Loaded inventories, health drafts, and preview choices survive a refresh in this tab.</dd>
       </div>
       <div>
         <dt>This browser · local storage</dt>
@@ -97,7 +137,7 @@
       <button
         class="clear-button"
         type="button"
-        disabled={inventories.length === 0}
+        disabled={inventories.length === 0 || selected !== null}
         onclick={() => { confirmingClear = true; status = ""; }}
       >
         Clear loaded inventories
@@ -110,7 +150,7 @@
       <div class="confirm-panel" role="group" aria-labelledby="confirm-title">
         <div>
           <h3 id="confirm-title">Clear {inventories.length} {inventories.length === 1 ? "inventory" : "inventories"}?</h3>
-          <p>This removes only this app’s loaded inventory entries from this tab. You can load the exports again later.</p>
+          <p>This clears the inventory snapshots and their health drafts from this tab. You can load the exports again later.</p>
         </div>
         <div class="confirm-actions">
           <button class="secondary-button" type="button" onclick={() => { confirmingClear = false; }}>Keep inventories</button>
@@ -126,6 +166,34 @@
           <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{inventory.spools.length} {inventory.spools.length === 1 ? "spool" : "spools"}</span></li>
         {/each}
       </ul>
+    {/if}
+  </section>
+  <section class="settings-section" aria-labelledby="activity-title">
+    <div class="section-intro">
+      <h2 id="activity-title">Sync history</h2>
+      <p>Completed downloads and write attempts are saved in this browser. Recent Spoolman writes can retain their earlier field values for rollback.</p>
+      <p><a href={rollbackUrl}>Review a rollback file</a> to restore values from an earlier write.</p>
+    </div>
+    <p role="status">{rollbackMessage}</p>
+    {#if selected && session}
+      <HistoryRollbackPreview rollback={selected} {session} onApplied={() => session && afterRestore(session)} onClose={closeRollback} />
+    {/if}
+    {#if history.length}
+      <ol class="activity-list">
+        {#each history as entry}
+          <li>
+            <time datetime={entry.at}>{formatHistoryTime(entry.at)}</time>{describeHistoryEntry(entry)}
+            {#if session && entry.rollbackId && rollbacks.has(entry.rollbackId)}
+              {@const id = entry.rollbackId}
+              <div class="activity-action">
+                <button class="button secondary" type="button" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>Preview rollback</button>
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ol>
+    {:else}
+      <p class="status-message">No writes or downloads recorded.</p>
     {/if}
   </section>
 </section>
@@ -163,6 +231,11 @@
   .inventory-list { border-block-start: 1px solid var(--line); list-style: none; margin: 1rem 0 0; padding: 0; }
   .inventory-list li { align-items: center; border-block-end: 1px solid var(--line); display: flex; font-size: .82rem; justify-content: space-between; min-height: 42px; padding-inline: .25rem; }
   .inventory-list li span:last-child { color: var(--muted); }
+  .activity-list { list-style: none; padding: 0; margin-block-start: 12px; }
+  .activity-list li { border-block-start: 1px solid var(--line); padding-block: 8px; font-size: .85rem; overflow-wrap: anywhere; }
+  .activity-list time { display: block; color: var(--muted); font-size: .78rem; }
+  .activity-action { margin-block-start: 6px; }
+  .section-intro a { text-decoration: underline; }
   @media (max-width: 600px) {
     .settings-screen { padding: 1.2rem 1rem 2rem; }
     .storage-list > div { grid-template-columns: 1fr; gap: .15rem; }

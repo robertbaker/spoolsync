@@ -1,6 +1,7 @@
 import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
 import {
   HEALTH_CORRECTION_FIELDS,
+  HEALTH_LABELS,
   healthCorrectionCandidates,
   spoolKey,
   type CorrectableHealthIssue,
@@ -18,6 +19,8 @@ export interface HealthBatchSnapshot {
   canUndo: boolean;
   canRedo: boolean;
   announcement: string;
+  undoActions: readonly string[];
+  redoActions: readonly string[];
 }
 
 export function healthFixOptions(
@@ -32,10 +35,19 @@ export function healthFixOptions(
   );
 }
 
-type BatchStep = {
+export const healthHistoryLimit = 30;
+
+export type BatchStep = {
   fixes: readonly StagedHealthFix[];
   action: string;
 };
+
+export interface HealthBatchState {
+  fixes: readonly StagedHealthFix[];
+  undo: readonly BatchStep[];
+  redo: readonly BatchStep[];
+  nextId: number;
+}
 
 export class HealthBatch {
   #fixes: readonly StagedHealthFix[] = [];
@@ -44,12 +56,26 @@ export class HealthBatch {
   #nextId = 1;
   #announcement = "";
 
+  constructor(saved?: HealthBatchState) {
+    if (!saved) return;
+    this.#fixes = saved.fixes;
+    this.#undo = [...saved.undo];
+    this.#redo = [...saved.redo];
+    this.#nextId = saved.nextId;
+  }
+
+  get state(): HealthBatchState {
+    return { fixes: this.#fixes, undo: this.#undo, redo: this.#redo, nextId: this.#nextId };
+  }
+
   get snapshot(): HealthBatchSnapshot {
     return {
       fixes: this.#fixes,
       canUndo: this.#undo.length > 0,
       canRedo: this.#redo.length > 0,
       announcement: this.#announcement,
+      undoActions: this.#undo.map(({ action }) => action).reverse(),
+      redoActions: this.#redo.map(({ action }) => action),
     };
   }
 
@@ -60,7 +86,7 @@ export class HealthBatch {
     if (editingId === null) {
       this.#record(
         [...this.#fixes, { ...correction, spoolKeys, id: this.#nextId++ }],
-        "adding a fix",
+        `adding a fix for ${HEALTH_LABELS[correction.issue]}`,
       );
       return true;
     }
@@ -70,14 +96,18 @@ export class HealthBatch {
       this.#fixes.map((fix) =>
         fix.id === editingId ? { ...correction, spoolKeys, id: fix.id } : fix,
       ),
-      "editing a fix",
+      `editing a fix for ${HEALTH_LABELS[correction.issue]}`,
     );
     return true;
   }
 
   remove(id: number): void {
-    const remaining = this.#fixes.filter((fix) => fix.id !== id);
-    if (remaining.length < this.#fixes.length) this.#record(remaining, "removing a fix");
+    const fix = this.#fixes.find((item) => item.id === id);
+    if (!fix) return;
+    this.#record(
+      this.#fixes.filter((item) => item.id !== id),
+      `removing a fix for ${HEALTH_LABELS[fix.issue]}`,
+    );
   }
 
   restore(direction: HistoryDirection): void {
@@ -109,7 +139,7 @@ export class HealthBatch {
 
   #record(next: readonly StagedHealthFix[], action: string): void {
     this.#undo.push({ fixes: this.#fixes, action });
-    if (this.#undo.length > 30) this.#undo.shift();
+    if (this.#undo.length > healthHistoryLimit) this.#undo.shift();
     this.#redo = [];
     this.#fixes = next;
     this.#announcement = "";

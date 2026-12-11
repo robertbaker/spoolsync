@@ -11,14 +11,16 @@
     type HealthCorrection,
   } from "@spoolsync/core/workflow";
   import { spoolTitle } from "~/scripts/sync/spool-title";
-  import { stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "../lib/health-batch";
+  import { healthHistoryLimit, stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "../lib/health-batch";
+  import { readHealthEditor, saveHealthEditor } from "../lib/health-drafts";
   import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "../lib/spool-filters";
   import HealthSpoolFilters from "./HealthSpoolFilters.svelte";
   import HealthBatchHistory from "./HealthBatchHistory.svelte";
 
-  let { options, batch, onStage, onRemove, onRestore, onPreview, onEditingChange, disabled = false }: {
+  let { options, batch, draftScope, onStage, onRemove, onRestore, onPreview, onEditingChange, disabled = false }: {
     options: ReadonlyMap<CorrectableHealthIssue, CommonSpool[]>;
     batch: HealthBatchSnapshot;
+    draftScope: string;
     onStage: (correction: HealthCorrection, editingId: number | null) => boolean;
     onRemove: (id: number) => void;
     onRestore: (direction: HistoryDirection) => readonly StagedHealthFix[];
@@ -29,24 +31,28 @@
 
   type SelectionStep = { keys: ReadonlySet<string>; action: string };
   const pageSize = 20;
-  const selectionHistoryLimit = 30;
   const corrections = $derived(batch.fixes);
   const initial = untrack(() => batch);
-  let opened = $state(Boolean(initial.fixes.length || initial.canUndo || initial.canRedo));
+  const initialScope = untrack(() => draftScope);
+  const surface = untrack(() => onPreview ? "health" : "preview");
+  const draft = readHealthEditor(initialScope, surface);
+  const initialEdit = initial.fixes.find((fix) => fix.id === draft?.editingId && fix.issue === draft?.issue);
+  let opened = $state(draft?.opened ?? Boolean(initial.fixes.length || initial.canUndo || initial.canRedo));
   let issue = $state<CorrectableHealthIssue | undefined>(
-    initial.fixes.at(-1)?.issue ?? untrack(() => options.keys().next().value),
+    draft?.issue ?? initial.fixes.at(-1)?.issue ?? untrack(() => options.keys().next().value),
   );
-  let editingId = $state<number | null>(null);
-  let adding = $state(false);
-  let selected = $state.raw<ReadonlySet<string>>(new Set());
-  let undoSelection = $state.raw<readonly SelectionStep[]>([]);
-  let redoSelection = $state.raw<readonly SelectionStep[]>([]);
-  let selectedOnly = $state(false);
-  let grams = $state<number | undefined>(undefined);
-  let location = $state("");
+  let editingId = $state<number | null>(initialEdit?.id ?? null);
+  let adding = $state(draft?.adding ?? false);
+  let selected = $state.raw<ReadonlySet<string>>(new Set(draft?.selected));
+  let undoSelection = $state.raw<readonly SelectionStep[]>(draft?.undo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
+  let redoSelection = $state.raw<readonly SelectionStep[]>(draft?.redo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
+  let selectedOnly = $state(draft?.selectedOnly ?? false);
+  let grams = $state<number | undefined>(draft?.grams);
+  let location = $state(draft?.location ?? "");
+  let editorSaved = $state(true);
   let status = $state("");
   let visibleCount = $state(pageSize);
-  let filters = $state.raw<SpoolFilters>({ ...emptySpoolFilters });
+  let filters = $state.raw<SpoolFilters>(draft?.filters ?? { ...emptySpoolFilters });
   let issueSelect = $state<HTMLSelectElement>();
   let selectedViewButton = $state<HTMLButtonElement>();
   let selectionForm = $state<HTMLFormElement>();
@@ -80,6 +86,19 @@
     (value !== staged?.value || !selected.isSubsetOf(staged.spoolKeys) || selected.size !== staged.spoolKeys.size),
   );
 
+  $effect(() => {
+    onEditingChange?.(adding || editingId !== null);
+  });
+
+  $effect(() => {
+    if (draftScope !== initialScope) return;
+    editorSaved = saveHealthEditor(draftScope, surface, {
+      opened, adding, issue, editingId, selected: [...selected], selectedOnly, grams, location, filters,
+      undo: undoSelection.map(({ keys, action }) => ({ keys: [...keys], action })),
+      redo: redoSelection.map(({ keys, action }) => ({ keys: [...keys], action })),
+    });
+  });
+
   function updateFilters(next: SpoolFilters): void {
     filters = next;
     visibleCount = pageSize;
@@ -88,7 +107,6 @@
   function loadEditor(next: CorrectableHealthIssue, correction?: StagedHealthFix, keepFilters = false): void {
     issue = next;
     editingId = correction?.id ?? null;
-    onEditingChange?.(adding || editingId !== null);
     selected = new Set(correction?.spoolKeys);
     undoSelection = [];
     redoSelection = [];
@@ -110,6 +128,7 @@
   }
 
   async function editFix(fix: StagedHealthFix, trigger: HTMLButtonElement): Promise<void> {
+    if (editingId !== null || adding) return;
     editorTrigger = trigger;
     loadEditor(fix.issue, fix);
     await tick();
@@ -121,7 +140,7 @@
     adding = false;
     if (activeIssue) loadEditor(activeIssue);
     await tick();
-    editorTrigger?.focus();
+    (editorTrigger ?? batchHeading)?.focus();
   }
 
   function correctionValue(correction: HealthCorrection): string {
@@ -140,7 +159,7 @@
 
   function changeSelection(next: ReadonlySet<string>, action: string): void {
     if (next.size === selected.size && next.isSubsetOf(selected)) return;
-    undoSelection = [...undoSelection.slice(1 - selectionHistoryLimit), { keys: selected, action }];
+    undoSelection = [...undoSelection.slice(1 - healthHistoryLimit), { keys: selected, action }];
     redoSelection = [];
     selected = next;
     status = "";
@@ -203,7 +222,7 @@
     status = wasEditing ? "Staged fix updated." : "Fix added to the batch.";
     if (!onPreview) {
       await tick();
-      editorTrigger?.focus();
+      (editorTrigger ?? batchHeading)?.focus();
     }
   }
 
@@ -229,6 +248,10 @@
 </script>
 
 <svelte:window onkeydown={selectionShortcut} />
+
+{#if !editorSaved}
+  <p class="notice" role="status">The browser couldn’t save your fix editor. Keep this page open to preserve your draft.</p>
+{/if}
 
 {#snippet editor()}
   <form class="fix-form" class:preview-editor={!onPreview} aria-label={onPreview ? undefined : adding ? "Add staged fix" : `Edit ${activeIssue ? HEALTH_LABELS[activeIssue] : "staged fix"}`} bind:this={selectionForm} onsubmit={stage}>
@@ -382,8 +405,8 @@
                   </p>
                 </div>
                 <div class="button-row">
-                  <button class="button secondary" type="button" disabled={disabled || adding} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={`Edit ${description}`} onclick={(event) => editFix(correction, event.currentTarget)}>Edit</button>
-                  <button class="button secondary" type="button" disabled={disabled} aria-label={`Remove ${description}`} onclick={(event) => remove(correction, event.currentTarget)}>Remove</button>
+                  <button class="button secondary" type="button" disabled={disabled || adding} aria-disabled={editingId !== null} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={`Edit ${description}`} onclick={(event) => editFix(correction, event.currentTarget)}>Edit</button>
+                  <button class="button secondary" type="button" disabled={disabled || editingId === correction.id} aria-label={`Remove ${description}`} onclick={(event) => remove(correction, event.currentTarget)}>Remove</button>
                 </div>
               </div>
               {#if !onPreview && editingId === correction.id}

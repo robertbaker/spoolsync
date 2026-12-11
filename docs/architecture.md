@@ -14,9 +14,25 @@ value per field. Search, brand, material, and source filters let users select or
 result set while keeping selections outside the filters. The Selected only view shows the group
 before staging, and selection undo and redo treat filtered bulk actions as one step.
 Users can add, edit, or remove staged fixes from Health or the preview, with undo and redo for each action.
-The preview recalculates from the staged batch and retains its per-field inclusion choices while
-open. The batch history resets when the session reloads or the app reconciles the inventory after
-a remote write attempt.
+The tab saves both health editors, the staged batch, its undo and redo history, and per-field
+preview inclusion choices in session storage. Drafts survive refresh and route changes and only
+load against the same inventory snapshots. Clearing inventories also clears their drafts.
+After a remote write attempt the batch reconciles with the refreshed inventory and starts a new
+undo history. Settings shows completed downloads and write attempts from the browser's sync
+history. Recent successful Spoolman updates keep a bounded rollback record in browser storage.
+Sync history previews the exact values that can be restored from the original server. Spool search
+and field filters scope the bulk selection controls without changing selections outside the results.
+Selected only brings the full restore selection into view, with search and field filters restored
+when the user switches back. The app remembers the selection and its undo and redo history in the
+tab. Selecting or deselecting a filtered group counts as one step.
+If the undo history exceeds browser storage limits, the app tries to save the current selection
+on its own and keeps the undo stack available while the preview is open.
+The confirmation dialog lists the exact selected field changes by spool. The app rechecks those
+changes after confirmation and stops for a new review if they differ.
+The rollback results compare each attempted field with the refreshed Spoolman inventory. Failed
+fields can be retried after a fresh eligibility check and confirmation. Fields without a readback
+can be verified separately before they become eligible for retry.
+Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.
 Sync reviews possible matches, unresolved fields and missing records. Opening a spool there also lets

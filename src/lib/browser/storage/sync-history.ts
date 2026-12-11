@@ -3,6 +3,7 @@ import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/m
 import { local, read, write } from "./access";
 
 const KEY = "spoolsync:sync-history";
+export const SYNC_ROLLBACKS_KEY = "spoolsync:history-rollbacks";
 /** Entries kept; the oldest are dropped first, so the stored size stays bounded. */
 export const MAX_SYNC_HISTORY = 100;
 const MAX_ERROR_LENGTH = 200;
@@ -25,6 +26,7 @@ export interface SyncHistoryEntry {
   succeeded: number;
   failed: number;
   error?: string;
+  rollbackId?: string;
 }
 
 /** An entry before it is stamped with a time. */
@@ -66,6 +68,7 @@ export function sanitizeSyncHistoryEntry(raw: unknown): SyncHistoryEntry | null 
   )
     return null;
   const error = typeof item["error"] === "string" ? cleanErrorText(item["error"]) : "";
+  const rollbackId = item["rollbackId"];
   return {
     at: new Date(at).toISOString(),
     source,
@@ -75,6 +78,9 @@ export function sanitizeSyncHistoryEntry(raw: unknown): SyncHistoryEntry | null 
     succeeded,
     failed,
     ...(error ? { error } : {}),
+    ...(via === "api" && typeof rollbackId === "string" && /^[\da-f-]{36}$/i.test(rollbackId)
+      ? { rollbackId }
+      : {}),
   };
 }
 
@@ -117,6 +123,7 @@ export function recordSyncHistory(record: SyncHistoryRecord, now?: Date): SyncHi
 
 export function clearSyncHistory(): void {
   write(local, KEY, null);
+  write(local, SYNC_ROLLBACKS_KEY, null);
 }
 
 const plural = (count: number, one: string, many = `${one}s`) =>

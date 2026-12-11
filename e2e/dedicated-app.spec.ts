@@ -164,8 +164,12 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   await expect(weight).toBeFocused();
   await expect(downloadFile).toBeDisabled();
   await weight.fill("500");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Preview health fixes" })).toBeVisible();
+  await expect(weight).toHaveValue("500");
+  await expect(downloadFile).toBeDisabled();
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
   await page.getByRole("button", { name: "Cancel edit" }).click();
-  await expect(editWeight).toBeFocused();
   await expect(blueChange).toHaveAccessibleName(/→ 400/);
   await editWeight.click();
   await weight.fill("450");
@@ -175,6 +179,11 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   await expect(green.getByRole("checkbox")).not.toBeChecked();
   await green.getByRole("checkbox").check();
   await undo.click();
+  await expect(blueChange).toHaveAccessibleName(/→ 400/);
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Sync history" })).toBeVisible();
+  await page.goBack();
   await expect(blueChange).toHaveAccessibleName(/→ 400/);
   await expect(red.getByRole("checkbox")).not.toBeChecked();
   await redo.click();
@@ -213,7 +222,18 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   await expect(page.getByText("1 of 1 changes included")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Inventory health" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Preview health fixes" })).toBeVisible();
+  await expect(green.getByRole("checkbox")).toHaveAccessibleName(/1100 → 700/);
+  await page.getByText("Batch history", { exact: true }).click();
+  await expect(page.getByRole("list", { name: "Staged changes, newest first" })).toContainText(
+    "Adding a fix",
+  );
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByText(/Spoolio downloaded as a file/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review a rollback file" })).toHaveAttribute(
+    "href",
+    /\/sync#rollback$/,
+  );
 });
 
 test("health batches keep shelf assignments for separate groups of the same issue", async ({
@@ -507,7 +527,7 @@ test("the local app tests, fetches, and forgets a Spoolman inventory", async ({ 
   await expect(page.getByText("0 services · 0 spools")).toBeVisible();
 });
 
-test("the local app confirms Spoolman writes and downloads a rollback first", async ({ page }) => {
+test("Sync history restores only selected Spoolman fields after rechecking", async ({ page }) => {
   const vendor = { id: 7, name: "Example Filaments", empty_spool_weight: 193 };
   const filament = {
     id: 15,
@@ -519,10 +539,11 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
     color_hex: "1a1a1a",
     vendor,
   };
+  const otherFilament = { ...filament, id: 16, name: "Bright PLA", color_hex: "fafafa" };
   const fake = createFakeSpoolman({
     info: { version: "0.23.0" },
     vendors: [vendor],
-    filaments: [filament],
+    filaments: [filament, otherFilament],
     spools: [
       {
         id: 41,
@@ -531,6 +552,18 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
         initial_weight: 1000,
         remaining_weight: 640,
         used_weight: 360,
+        location: "Shelf A",
+        archived: false,
+        extra: {},
+      },
+      {
+        id: 42,
+        registered: "2026-01-01T00:00:00Z",
+        filament: otherFilament,
+        initial_weight: 1000,
+        remaining_weight: 800,
+        used_weight: 200,
+        location: "Shelf X",
         archived: false,
         extra: {},
       },
@@ -541,9 +574,21 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
     "access-control-allow-headers": "*",
     "access-control-allow-methods": "*",
   };
+  let failRestoreOnSecondSpool = false;
   await page.route("http://spoolman.test:7912/**", async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    if (
+      failRestoreOnSecondSpool &&
+      request.method() === "PATCH" &&
+      new URL(request.url()).pathname === "/api/v1/spool/42"
+    ) {
+      return route.fulfill({
+        status: 503,
+        json: { message: "Temporary spool write failure" },
+        headers: cors,
+      });
+    }
     if (new URL(request.url()).pathname === "/api/v1/info")
       return route.fulfill({ json: { version: "0.23.0" }, headers: cors });
     const response = await fake.fetchImpl(request.url(), {
@@ -562,7 +607,7 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
   await page.getByRole("button", { name: "Test and save connection" }).click();
   await expect(page.getByRole("heading", { name: "Connected to Spoolman 0.23.0" })).toBeVisible();
   await page.getByRole("button", { name: "Fetch spools" }).click();
-  await expect(page.getByText("Loaded 1 spool from Spoolman.")).toBeVisible();
+  await expect(page.getByText("Loaded 2 spools from Spoolman.")).toBeVisible();
   await page.getByLabel("Choose inventory export files").setInputFiles({
     name: "spoolio.json",
     mimeType: "application/json",
@@ -586,8 +631,10 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
       }),
     ),
   });
-  await expect(page.getByText("2 services · 2 spools")).toBeVisible();
+  await expect(page.getByText("2 services · 3 spools")).toBeVisible();
   await page.getByRole("link", { name: /Review differences/ }).click();
+  const groups = page.getByRole("navigation", { name: "Spool groups" });
+  await groups.getByRole("button", { name: /Midnight PLA/ }).click();
   await expect(page.getByText("2 linked inventories")).toBeVisible();
   const resolution = page.getByLabel("Use for all");
   await expect(resolution).toBeVisible();
@@ -599,26 +646,225 @@ test("the local app confirms Spoolman writes and downloads a rollback first", as
   await resolution.selectOption(spoolioOption!);
   await page.getByRole("textbox", { name: "Location", exact: true }).fill("Shelf B");
   await page.getByRole("button", { name: "Stage location" }).click();
+  await groups.getByRole("button", { name: /Bright PLA/ }).click();
+  await page.getByRole("textbox", { name: "Location", exact: true }).fill("Shelf Y");
+  await page.getByRole("button", { name: "Stage location" }).click();
   await page.getByRole("button", { name: /Preview plan/ }).click();
 
   await page.getByText("View changes for Spoolman", { exact: true }).click();
-  await page.getByRole("checkbox", { name: /Location:.*Shelf B/ }).uncheck();
   await expect(page.getByRole("button", { name: "Write to Spoolman" })).toBeVisible();
   await expect(page.getByLabel("Download a rollback file before writing")).toBeChecked();
   const rollbackDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Write to Spoolman" }).click();
-  await expect(page.getByRole("dialog")).toContainText("1 update will be sent to Spoolman");
+  await expect(page.getByRole("dialog")).toContainText("2 updates will be sent to Spoolman");
   await page.getByRole("dialog").getByRole("button", { name: "Write changes" }).click();
   const rollback = await rollbackDownload;
   expect(rollback.suggestedFilename()).toMatch(/^spoolsync-rollback-spoolman-.*\.json$/);
   await expect(page.getByText("Updated spool #41")).toBeVisible();
   await expect(page.locator(".apply-status")).toBeEmpty();
   expect(fake.spools.get(41)?.remaining_weight).toBe(700);
-  expect(fake.spools.get(41)?.location).not.toBe("Shelf B");
-  await expect(page.getByRole("button", { name: "Write to Spoolman" })).toBeDisabled();
+  expect(fake.spools.get(41)?.location).toBe("Shelf B");
+  await expect(page.getByRole("button", { name: "Write to Spoolman" })).toHaveCount(0);
   await page.getByRole("link", { name: "Inventory", exact: true }).click();
-  const spoolmanRow = page.getByRole("row").filter({ hasText: "Spoolman" });
+  const spoolmanRow = page
+    .getByRole("row")
+    .filter({ hasText: "Spoolman" })
+    .filter({ hasText: "Midnight PLA" });
   await expect(spoolmanRow).toContainText("700 g");
+
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.reload();
+  const history = page.getByRole("region", { name: "Sync history" });
+  await history.getByRole("button", { name: "Preview rollback", exact: true }).click();
+  const preview = page.getByRole("region", { name: "Rollback preview" });
+  await expect(preview.getByText(/700 → 640/)).toBeVisible();
+  const locationField = preview.getByRole("checkbox", { name: /Location.*Shelf B.*Shelf A/ });
+  const spoolFields = preview.getByRole("checkbox", { name: /Select all fields for .*#41/ });
+  const otherSpool = preview.getByRole("checkbox", { name: /Select all fields for .*#42/ });
+  await expect(locationField).toBeChecked();
+  expect(fake.spools.get(41)?.remaining_weight).toBe(700);
+  const confirm = preview.getByRole("button", { name: "Review and confirm restore" });
+  const selectedOnly = preview.getByRole("button", { name: "Selected only", exact: true });
+  const selectedChanges = preview.getByRole("list", { name: "Selected restore changes" });
+  const undoSelection = preview.getByRole("button", { name: "Undo selection", exact: true });
+  const redoSelection = preview.getByRole("button", { name: "Redo selection", exact: true });
+  await expect(undoSelection).toBeDisabled();
+  await expect(redoSelection).toBeDisabled();
+  await otherSpool.uncheck();
+  await spoolFields.uncheck();
+  await expect(confirm).toBeDisabled();
+  await expect(locationField).not.toBeChecked();
+  await selectedOnly.click();
+  await expect(
+    preview.getByText("No changes selected. Turn off Selected only to choose changes."),
+  ).toBeVisible();
+  await selectedOnly.click();
+  await spoolFields.check();
+  const search = preview.getByRole("searchbox", { name: "Search spools" });
+  const field = preview.getByRole("combobox", { name: "Field" });
+  const otherLocation = preview.getByRole("checkbox", { name: /Location.*Shelf Y.*Shelf X/ });
+  await field.selectOption("location");
+  await expect(preview.getByRole("checkbox", { name: /700 → 640/ })).toHaveCount(0);
+  const selectTwo = preview.getByRole("button", { name: "Select all matching (2)", exact: true });
+  await selectTwo.click();
+  await expect(otherLocation).toBeChecked();
+  await selectTwo.press("Control+z");
+  await expect(otherLocation).not.toBeChecked();
+  await expect(locationField).toBeChecked();
+  await expect(preview.getByText("2 of 3 fields selected across 1 spool.")).toBeVisible();
+  await selectTwo.press("Control+Shift+z");
+  await expect(otherLocation).toBeChecked();
+  await preview.getByRole("button", { name: "Deselect matching (2)", exact: true }).click();
+  await expect(preview.getByText("1 of 3 fields selected across 1 spool.")).toBeVisible();
+  await undoSelection.click();
+  await expect(locationField).toBeChecked();
+  await expect(otherLocation).toBeChecked();
+  await redoSelection.click();
+  await expect(otherLocation).not.toBeChecked();
+  await selectTwo.click();
+  await expect(redoSelection).toBeDisabled();
+  await search.fill("bRiGhT");
+  await expect(locationField).toHaveCount(0);
+  await expect(preview.getByText("1 matching change · 2 selected outside filters")).toBeVisible();
+  await selectedOnly.click();
+  await expect(selectedOnly).toHaveAttribute("aria-pressed", "true");
+  await expect(selectedChanges.getByRole("checkbox", { name: /700 → 640/ })).toBeChecked();
+  await expect(locationField).toBeChecked();
+  await expect(otherLocation).toBeChecked();
+  await otherLocation.click();
+  await expect(otherLocation).toHaveCount(0);
+  await expect(selectedChanges.locator("input:focus")).toHaveCount(1);
+  await undoSelection.click();
+  await expect(otherLocation).toBeChecked();
+  await redoSelection.click();
+  await expect(otherLocation).toHaveCount(0);
+  await expect(preview.getByText("2 of 3 fields selected across 1 spool.")).toBeVisible();
+  await selectedOnly.click();
+  await expect(search).toHaveValue("bRiGhT");
+  await expect(field).toHaveValue("location");
+  await expect(locationField).toHaveCount(0);
+  await preview.getByRole("button", { name: "Select all matching (1)", exact: true }).click();
+  await preview.getByRole("button", { name: "Deselect matching (1)", exact: true }).click();
+  await expect(otherLocation).not.toBeChecked();
+  await search.fill("#41");
+  await expect(locationField).toBeChecked();
+  await preview.getByRole("button", { name: "Deselect matching (1)", exact: true }).click();
+  await search.fill("no such spool");
+  await expect(preview.getByText("No restore changes match these filters.")).toBeVisible();
+  await expect(
+    preview.getByRole("button", { name: "Select all matching (0)", exact: true }),
+  ).toBeDisabled();
+  await expect(confirm).toBeEnabled();
+  await preview.getByRole("button", { name: "Clear filters", exact: true }).click();
+  await expect(search).toBeFocused();
+  await expect(locationField).not.toBeChecked();
+  await expect(otherLocation).not.toBeChecked();
+  await expect(spoolFields).toHaveJSProperty("indeterminate", true);
+  await expect(preview.getByText("1 of 3 fields selected across 1 spool.")).toBeVisible();
+  await selectedOnly.click();
+  await expect(selectedChanges.getByRole("checkbox", { name: /700 → 640/ })).toBeChecked();
+  await expect(locationField).toHaveCount(0);
+  await confirm.click();
+  const dialog = page.getByRole("dialog");
+  const confirmationDetails = dialog.getByRole("region", { name: "Selected changes" });
+  await expect(dialog).toContainText("1 field will be restored on 1 spool");
+  await expect(confirmationDetails).toContainText("Midnight PLA · #41");
+  await expect(confirmationDetails).toContainText("700 → 640");
+  await expect(confirmationDetails).not.toContainText("Location");
+  await expect(confirmationDetails).not.toContainText("Bright PLA");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(selectedChanges.getByRole("checkbox", { name: /700 → 640/ })).toBeChecked();
+  expect(fake.spools.get(41)?.remaining_weight).toBe(700);
+
+  await confirm.click();
+  const row = fake.spools.get(41)!;
+  row.remaining_weight = 699;
+  row.used_weight = 301;
+  await page.getByRole("dialog").getByRole("button", { name: "Restore values" }).click();
+  await expect(preview.getByText(/Spoolman changed while you were reviewing/)).toBeVisible();
+  await expect(preview.getByText(/was changed again/)).toBeVisible();
+  await expect(confirm).toBeDisabled();
+  expect(fake.spools.get(41)?.remaining_weight).toBe(699);
+
+  row.remaining_weight = 700;
+  row.used_weight = 300;
+  await preview.getByRole("button", { name: "Close preview" }).click();
+  await history.getByRole("button", { name: "Preview rollback", exact: true }).click();
+  await expect(preview.getByText(/700 → 640/)).toBeVisible();
+  await expect(locationField).not.toBeChecked();
+  await expect(otherSpool).not.toBeChecked();
+  await undoSelection.click();
+  await expect(locationField).toBeChecked();
+  await redoSelection.click();
+  await expect(locationField).not.toBeChecked();
+  const restoreBackup = page.waitForEvent("download");
+  await confirm.click();
+  row.location = "Shelf C";
+  await page.getByRole("dialog").getByRole("button", { name: "Restore values" }).click();
+  const restoreFile = JSON.parse(await readFile(await (await restoreBackup).path(), "utf8")) as {
+    updates: Array<{ sourceId: string; changes: Array<{ field: string }> }>;
+  };
+  expect(
+    restoreFile.updates.map(({ sourceId, changes }) => [
+      sourceId,
+      changes.map(({ field }) => field),
+    ]),
+  ).toEqual([["41", ["remainingWeight"]]]);
+  await expect(preview.getByRole("region", { name: "Restored · 1" })).toContainText("700 → 640");
+  expect(fake.spools.get(41)?.remaining_weight).toBe(640);
+  expect(fake.spools.get(41)?.location).toBe("Shelf C");
+  expect(fake.spools.get(42)?.location).toBe("Shelf Y");
+
+  // Reopen the original write, then exercise mixed outcomes and a failure-only retry.
+  const first = fake.spools.get(41)!;
+  first.remaining_weight = 700;
+  first.used_weight = 300;
+  await preview.getByRole("button", { name: "Close preview" }).click();
+  await history
+    .getByRole("listitem")
+    .filter({ hasText: /2 updates, 0 new/ })
+    .getByRole("button", { name: "Preview rollback", exact: true })
+    .click();
+  await expect(otherSpool).toBeVisible();
+  await otherSpool.check();
+  await confirm.click();
+  failRestoreOnSecondSpool = true;
+  const partialBackup = page.waitForEvent("download");
+  await page.getByRole("dialog").getByRole("button", { name: "Restore values" }).click();
+  await partialBackup;
+  await expect(preview.getByRole("region", { name: "Restored · 1" })).toContainText("700 → 640");
+  await expect(preview.getByRole("region", { name: "Skipped · 1" })).toContainText("Location");
+  await expect(preview.getByRole("region", { name: "Failed · 1" })).toContainText(
+    "Bright PLA · #42",
+  );
+  failRestoreOnSecondSpool = false;
+  const requestsBeforeRetry = fake.requests.length;
+  await preview.getByRole("button", { name: "Retry failed fields" }).click();
+  const retryDialog = page.getByRole("dialog");
+  await expect(retryDialog).toContainText("1 field will be restored on 1 spool");
+  await expect(retryDialog.getByRole("region", { name: "Selected changes" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await expect(retryDialog.getByRole("region", { name: "Selected changes" })).not.toContainText(
+    "Midnight PLA",
+  );
+  const retryBackup = page.waitForEvent("download");
+  await retryDialog.getByRole("button", { name: "Restore values" }).click();
+  await retryBackup;
+  await expect(preview.getByRole("region", { name: "Restored · 2" })).toContainText(
+    "Bright PLA · #42",
+  );
+  await expect(preview.getByRole("button", { name: "Retry failed fields" })).toHaveCount(0);
+  expect(
+    fake.requests
+      .slice(requestsBeforeRetry)
+      .filter(({ method }) => method === "PATCH")
+      .map(({ path }) => path),
+  ).toEqual(["/spool/42"]);
+  expect(fake.spools.get(42)?.location).toBe("Shelf X");
+  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  await expect(spoolmanRow).toContainText("640 g");
 });
 
 test("review lists expose every suggestion and group, with counts reset after searching", async ({

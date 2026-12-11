@@ -23,6 +23,7 @@ export interface WriteDetails {
   creations: number;
   /** Whether a rollback file will be saved first. */
   rollback: boolean;
+  historyRollback?: boolean;
 }
 
 const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;
@@ -38,7 +39,9 @@ function confirmWriteDialog(message: string, details: WriteDetails): Promise<boo
       `${parts.join(" and ")} will be sent to ${details.target}.`,
       details.rollback
         ? "A rollback file is saved first so you can put the old values back."
-        : "No rollback file will be saved, so this cannot be undone from SpoolSync.",
+        : details.historyRollback
+          ? "SpoolSync will try to keep a rollback for completed field updates in Sync history."
+          : "No rollback file will be saved, so this cannot be undone from SpoolSync.",
     ],
     confirmLabel: "Write changes",
     tone: "danger",
@@ -66,6 +69,7 @@ export interface RollbackHook {
   build(source: WritableSourceId, changes: PlannedChange[], target: string): RollbackDocument;
   /** Throws when the file could not be saved. */
   save(document: RollbackDocument): void;
+  historyRecord?(entry: SyncHistoryRecord, write: CompletedWrite): SyncHistoryRecord;
 }
 
 export interface ApplyContext {
@@ -76,6 +80,11 @@ export interface ApplyContext {
    * be trusted (the post-write reload failed). File snapshots are never passed here.
    */
   invalidate?(source: SourceId): void;
+}
+
+export interface CompletedWrite {
+  identity: string;
+  changes: readonly PlannedChange[];
 }
 
 export class ApplyController {
@@ -119,12 +128,13 @@ export class ApplyController {
     changes: PlannedChange[],
     log: ApplyLogEntry[],
     error?: string,
+    identity?: string,
   ): void {
     if (!this.record) return;
     const updates = changes.filter((change) => change.kind === "update").length;
     const failed = log.filter((entry) => !entry.ok).length;
     try {
-      this.record({
+      const entry: SyncHistoryRecord = {
         source,
         via: "api",
         updates,
@@ -132,7 +142,18 @@ export class ApplyController {
         succeeded: log.length - failed,
         failed,
         ...(error ? { error: cleanErrorText(error) } : {}),
-      });
+      };
+      let record = entry;
+      if (identity && this.rollback?.historyRecord) {
+        const successful = new Set(log.filter((item) => item.ok).map((item) => item.groupId));
+        const completed = changes.filter((change) => successful.has(change.groupId));
+        try {
+          record = this.rollback.historyRecord(entry, { identity, changes: completed });
+        } catch {
+          // The ordinary history entry is still available when the rollback could not be saved.
+        }
+      }
+      this.record(record);
     } catch {
       // A history failure must never hide the result of the write itself.
     }
@@ -157,6 +178,7 @@ export class ApplyController {
         updates,
         creations: changes.length - updates,
         rollback: Boolean(this.rollback?.enabled() && isWritableSource(source)),
+        ...(this.rollback?.historyRecord ? { historyRollback: true } : {}),
       },
     );
     if (!confirmed || this.applying) return;
@@ -181,23 +203,25 @@ export class ApplyController {
         }
       }
       status.replaceChildren(notice("info", "Applying…"));
+      let completedLog: ApplyLogEntry[] | undefined;
       try {
         const result = await target.apply(changes, (done, total) => {
           status.replaceChildren(notice("info", `Applying… ${done} of ${total}`));
         });
+        completedLog = result.log;
         this.logs.set(source, result.log);
-        this.remember(source, changes, result.log);
         this.context.loaded.set(source, result.inventory);
         this.saveInventory(result.inventory);
+        this.remember(source, changes, result.log, undefined, target.identity);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         const log = [
-          ...(error instanceof ApplyReloadError ? error.log : []),
+          ...(completedLog ?? (error instanceof ApplyReloadError ? error.log : [])),
           { groupId: "", ok: false, message },
         ];
         this.logs.set(source, log);
         // A refresh failure after writes keeps the writes' counts; the extra entry is the error.
-        this.remember(source, changes, log, message);
+        this.remember(source, changes, log, message, target.identity);
         if (
           error instanceof ApplyReloadError &&
           this.context.loaded.get(source)?.origin === "api"

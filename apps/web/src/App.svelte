@@ -13,6 +13,7 @@
   import ToolsScreen from "./components/ToolsScreen.svelte";
   import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
   import { HealthBatch, healthFixOptions, type HistoryDirection } from "./lib/health-batch";
+  import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./lib/health-drafts";
   import { createSyncSession } from "./lib/sync-session";
 
   const destinations = [
@@ -28,6 +29,9 @@
   let inventoryRevision = $state(0);
   let batch = new HealthBatch();
   let healthBatch = $state.raw(batch.snapshot);
+  let draftScope = $state("");
+  let healthExcluded = $state.raw<ReadonlySet<string>>(new Set());
+  let draftSaved = $state(true);
   let params = $state.raw(new URLSearchParams());
   let content = $state<HTMLElement>();
   const healthPreview = $derived(params.get("from") === "health");
@@ -70,33 +74,57 @@
 
   function refreshSession(): void {
     session = createSyncSession();
-    batch = new HealthBatch();
-    healthBatch = batch.snapshot;
+    const scope = healthDraftScope(session.loaded.values());
+    if (draftScope !== scope) {
+      const draft = readHealthDraft(scope);
+      draftScope = scope;
+      batch = new HealthBatch(draft?.batch);
+      healthBatch = batch.snapshot;
+      healthExcluded = new Set(draft?.excluded);
+      draftSaved = true;
+    }
     readRoute();
+  }
+
+  function persistHealthDraft(): void {
+    draftSaved = saveHealthDraft(draftScope, batch.state, healthExcluded);
+  }
+
+  function setHealthIncluded(key: string, include: boolean): void {
+    const next = new Set(healthExcluded);
+    if (include) next.delete(key);
+    else next.add(key);
+    healthExcluded = next;
+    persistHealthDraft();
   }
 
   function stageHealthCorrection(correction: HealthCorrection, editingId: number | null): boolean {
     if (!batch.stage(correction, editingId)) return false;
     healthBatch = batch.snapshot;
+    persistHealthDraft();
     return true;
   }
 
   function removeHealthCorrection(id: number): void {
     batch.remove(id);
     healthBatch = batch.snapshot;
+    persistHealthDraft();
   }
 
   function restoreHealthBatch(direction: HistoryDirection) {
     batch.restore(direction);
     healthBatch = batch.snapshot;
+    persistHealthDraft();
     return healthBatch.fixes;
   }
 
   function refreshInventory(appliedSession: SyncSession): void {
     if (session !== appliedSession) return;
     inventoryRevision++;
+    draftScope = healthDraftScope(appliedSession.loaded.values());
     batch.reconcile([...appliedSession.loaded.values()]);
     healthBatch = batch.snapshot;
+    persistHealthDraft();
   }
 
   function previewHealthBatch(): void {
@@ -153,6 +181,9 @@
     </header>
 
     <div class="screen" bind:this={content}>
+      {#if !draftSaved && (route === "tools" || (route === "apply" && healthPreview))}
+        <p class="notice" role="status">The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.</p>
+      {/if}
       {#if route === "inventory"}
         <InventoryScreen {inventories} {issue} />
       {:else if route === "load"}
@@ -172,6 +203,9 @@
             <ApplyScreen
               {session}
               healthBatch={healthPreview ? healthBatch : null}
+              {draftScope}
+              {healthExcluded}
+              onHealthInclusion={setHealthIncluded}
               correctionOptions={healthPreview ? correctionOptions : undefined}
               onStageHealthFix={stageHealthCorrection}
               onRemoveHealthFix={removeHealthCorrection}
@@ -186,6 +220,7 @@
           <ToolsScreen
             {inventories}
             {healthBatch}
+            {draftScope}
             {correctionOptions}
             onStage={stageHealthCorrection}
             onRemove={removeHealthCorrection}
@@ -194,7 +229,7 @@
           />
         {/key}
       {:else if route === "settings"}
-        <SettingsScreen />
+        <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
       {/if}
     </div>
   </main>

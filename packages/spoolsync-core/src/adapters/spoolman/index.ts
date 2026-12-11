@@ -7,6 +7,7 @@ export type { SpoolmanConnection } from "./client";
 export { browserEnvironment, diagnoseConnection } from "./diagnose";
 export type { Diagnosis } from "./diagnose";
 export { spoolmanToCommon, SPOOLMAN_SPOOL_EXTRAS } from "./map";
+export { rollbackWeightConflict } from "./rollback-selection";
 export { applyToSpoolman, defaultDensity } from "./apply";
 export { exportSpoolmanJson, loadSpoolmanFile, unflatten } from "./file";
 export type { ApplyLogEntry } from "./apply";

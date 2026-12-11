@@ -11,29 +11,28 @@
   import { planSync } from "@spoolsync/core/planner";
   import type { SyncSession } from "~/scripts/sync/session";
   import {
-    buildRollback,
     exportInventory,
     planHealthCorrections,
-    serializeRollback,
     type CorrectableHealthIssue,
     type HealthCorrection,
-    type RollbackDocument,
   } from "@spoolsync/core/workflow";
   import { onMount } from "svelte";
 
-  import { ApplyController, type RollbackHook } from "~/scripts/sync/apply-controller";
-  import { createApplyServices } from "~/scripts/sync/apply-services";
-  import { invalidateApiInventory } from "~/lib/browser/storage/invalidate";
-  import { clearLoadResult, saveLoadResult } from "~/lib/browser/storage";
+  import type { ApplyController } from "~/scripts/sync/apply-controller";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { recordSyncHistory } from "~/lib/browser/storage/sync-history";
   import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "../lib/health-batch";
+  import { createWorkspaceApply } from "../lib/workspace-apply";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
   import PlanDetails from "./PlanDetails.svelte";
 
-  let { session, healthBatch, correctionOptions, onStageHealthFix, onRemoveHealthFix, onRestoreHealthBatch, onBack, onInventoryRefresh }: {
+  let { session, healthBatch, draftScope, healthExcluded, onHealthInclusion, correctionOptions, onStageHealthFix, onRemoveHealthFix, onRestoreHealthBatch, onBack, onInventoryRefresh }: {
     session: SyncSession;
     healthBatch: HealthBatchSnapshot | null;
+    draftScope: string;
+    healthExcluded: ReadonlySet<string>;
+    onHealthInclusion: (key: string, include: boolean) => void;
     correctionOptions?: ReadonlyMap<CorrectableHealthIssue, CommonSpool[]>;
     onStageHealthFix: (correction: HealthCorrection, editingId: number | null) => boolean;
     onRemoveHealthFix: (id: number) => void;
@@ -52,7 +51,6 @@
   let rollbackBeforeWrite = $state(true);
   let controller = $state<ApplyController | null>(null);
   let writeLogs = $state<ApplyLogEntry[]>([]);
-  const healthExcluded = new Set<string>();
   const localApp = isLocalApp();
   const toolsUrl = legacyLoadUrl();
   const fullPlan = $derived.by(() => {
@@ -90,9 +88,7 @@
   function selectChange(key: string, include: boolean, description: string): void {
     if (busy) return;
     if (healthCorrections) {
-      if (include) healthExcluded.delete(key);
-      else healthExcluded.add(key);
-      selectionRevision++;
+      onHealthInclusion(key, include);
       return;
     }
     if (session.setExcluded(key, !include, `${include ? "including" : "excluding"} ${description}`)) {
@@ -100,31 +96,12 @@
     }
   }
 
-  function saveRollbackFile(rollback: RollbackDocument): void {
-    const stamp = rollback.createdAt.replace(/[:.]/g, "-").replace(/Z$/, "");
-    const url = URL.createObjectURL(
-      new Blob([serializeRollback(rollback)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `spoolsync-rollback-${rollback.source}-${stamp}.json`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  const rollbackHook: RollbackHook = {
-    enabled: () => readPreferences().rollbackBeforeApply !== false,
-    build: (source, changes, target) => buildRollback(source, changes, { target, now: new Date() }),
-    save: saveRollbackFile,
-  };
-
   async function download(source: WritableSourceId): Promise<void> {
     if (applyDisabled) return;
     const loaded = session.loaded.get(source);
     const changes = plan.get(source);
     if (!loaded || !changes?.length) return;
+    const updates = changes.filter((change) => change.kind === "update").length;
     busy = true;
     status = `Preparing ${SOURCE_LABELS[source]} export…`;
     try {
@@ -139,8 +116,10 @@
       link.click();
       URL.revokeObjectURL(href);
       status = `Downloaded ${SOURCE_LABELS[source]} export with ${result.updated} updates and ${result.created} new spools.${result.warnings.length ? ` ${result.warnings.join(" ")}` : ""}`;
+      recordSyncHistory({ source, via: "download", updates, creations: changes.length - updates, succeeded: result.updated + result.created, failed: 0 });
     } catch (error) {
       status = error instanceof Error ? error.message : "Could not prepare the export.";
+      recordSyncHistory({ source, via: "download", updates, creations: changes.length - updates, succeeded: 0, failed: changes.length, error: status });
     } finally {
       busy = false;
     }
@@ -170,28 +149,10 @@
 
   onMount(() => {
     rollbackBeforeWrite = readPreferences().rollbackBeforeApply !== false;
-    controller = new ApplyController(
-      createApplyServices(),
-      {
-        loaded: session.loaded,
-        onApplied() {
-          session.recompute();
-          revision++;
-          onInventoryRefresh(session);
-        },
-        invalidate: invalidateApiInventory,
-      },
-      (inventory) => {
-        if (!saveLoadResult(inventory)) {
-          clearLoadResult(inventory.source);
-          invalidateApiInventory(inventory.source);
-          throw new Error("Spoolman was updated, but its refreshed inventory could not be saved. Reload Spoolman before applying again.");
-        }
-      },
-      undefined,
-      undefined,
-      rollbackHook,
-    );
+    controller = createWorkspaceApply(session, () => {
+      revision++;
+      onInventoryRefresh(session);
+    });
     revision++;
   });
 </script>
@@ -211,6 +172,7 @@
     <BulkHealthFixes
       options={correctionOptions}
       batch={healthBatch}
+      {draftScope}
       disabled={busy}
       onStage={onStageHealthFix}
       onRemove={onRemoveHealthFix}

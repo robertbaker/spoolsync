@@ -144,6 +144,30 @@ describe("parseRollback", () => {
 });
 
 describe("planRollback", () => {
+  test("history preview skips weights changed again and values Spoolman cannot restore", () => {
+    const document = buildRollback(
+      "spoolman",
+      [
+        update("1", [{ field: "remainingWeight", from: 640, to: 700 }]),
+        update("2", [{ field: "remainingWeight", from: null, to: 700 }]),
+      ],
+      { target: "Spoolman", now },
+    );
+    const plan = planRollback(
+      document,
+      inventory([
+        makeSpool("spoolman", "1", { remainingWeight: 699.99 }),
+        makeSpool("spoolman", "2", { remainingWeight: 700 }),
+      ]),
+      { exact: true },
+    );
+    expect(plan.changes).toEqual([]);
+    expect(plan.skipped.map(({ reason }) => reason)).toEqual([
+      "was changed again after SpoolSync wrote it, so it is left as it is",
+      "cannot be restored because Spoolman requires a nonnegative remaining weight",
+    ]);
+  });
+
   const document = buildRollback(
     "spoolman",
     [
