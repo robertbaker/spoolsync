@@ -14,4 +14,6 @@ export interface SpoolmanWriteClient extends Pick<
   | "updateFilament"
   | "createSpool"
   | "updateSpool"
-> {}
+> {
+  getSpool?: SpoolmanClient["getSpool"];
+}

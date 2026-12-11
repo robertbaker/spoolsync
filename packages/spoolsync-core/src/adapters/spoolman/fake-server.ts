@@ -105,6 +105,10 @@ export function createFakeSpoolman(
     if (method === "GET" && path === "/vendor") return page([...vendors.values()], url);
     if (method === "GET" && path === "/filament") return page([...filaments.values()], url);
     if (method === "GET" && path === "/spool") return page([...spools.values()], url);
+    if (method === "GET" && entity === "spool" && id) {
+      const spool = spools.get(Number(id));
+      return spool ? json(spool) : json({ message: "Spool not found" }, 404);
+    }
     if (method === "POST" && path === "/vendor") {
       const vendor = { id: nextId++, ...body } as SpoolmanVendor;
       vendors.set(vendor.id, vendor);

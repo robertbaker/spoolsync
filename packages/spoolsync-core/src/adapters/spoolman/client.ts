@@ -160,6 +160,13 @@ export class SpoolmanClient {
     return this.listAll("/filament", FilamentSchema);
   }
 
+  getSpool(id: number): Promise<SpoolmanSpool> {
+    return this.transport.request("GET", `/spool/${id}`, {
+      schema: SpoolSchema,
+      cache: "no-store",
+    });
+  }
+
   listVendors(): Promise<SpoolmanVendor[]> {
     return this.listAll("/vendor", VendorSchema);
   }

@@ -177,7 +177,13 @@ const planned = (): PlannedUpdate => ({
   links: {},
 });
 
-async function withRollback(options: { enabled?: boolean; failSave?: boolean } = {}) {
+async function withRollback(
+  options: {
+    enabled?: boolean;
+    failSave?: boolean;
+    beforeWrite?: (saved: RollbackDocument[]) => void;
+  } = {},
+) {
   const f = await fixture();
   const saved: RollbackDocument[] = [];
   const hook: RollbackHook = {
@@ -199,20 +205,23 @@ async function withRollback(options: { enabled?: boolean; failSave?: boolean } =
     f.confirm,
     undefined,
     hook,
+    () => options.beforeWrite?.(saved),
   );
   return { ...f, controller, saved };
 }
 
 test("a rollback file is saved after the write is confirmed and before it is sent", async () => {
-  const f = await withRollback();
   const order: string[] = [];
+  const f = await withRollback({
+    beforeWrite: (saved) => order.push(`checkpoint (rollback saved: ${saved.length})`),
+  });
   f.apply.mockImplementation(async (_changes, progress) => {
     order.push(`apply (rollback saved: ${f.saved.length})`);
     progress(1, 1);
     return { log: f.log, inventory: { ...f.inventory } };
   });
   await f.controller.run("spoolman", [planned()], f.status);
-  expect(order).toEqual(["apply (rollback saved: 1)"]);
+  expect(order).toEqual(["checkpoint (rollback saved: 1)", "apply (rollback saved: 1)"]);
   expect(f.saved[0]).toMatchObject({ source: "spoolman", target: "Spoolman" });
   expect(f.saved[0]!.updates[0]).toMatchObject({
     sourceId: "1",
@@ -248,9 +257,11 @@ test("nothing is saved when the person declines, or turned the file off", async 
 });
 
 test("if the rollback file cannot be saved, nothing is written", async () => {
-  const f = await withRollback({ failSave: true });
+  const checkpoint = mock(() => {});
+  const f = await withRollback({ failSave: true, beforeWrite: checkpoint });
   await f.controller.run("spoolman", [planned()], f.status);
   expect(f.status.textContent).toContain("Nothing was written");
   expect(f.apply).not.toHaveBeenCalled();
+  expect(checkpoint).not.toHaveBeenCalled();
   expect(f.onApplied).not.toHaveBeenCalled();
 });

@@ -87,6 +87,30 @@ export interface CompletedWrite {
   changes: readonly PlannedChange[];
 }
 
+function completedWrites(
+  source: SourceId,
+  changes: PlannedChange[],
+  log: ApplyLogEntry[],
+): PlannedChange[] {
+  if (source !== "spoolman") {
+    const successful = new Set(log.filter((item) => item.ok).map((item) => item.groupId));
+    return changes.filter((change) => successful.has(change.groupId));
+  }
+  const writtenUpdates = new Map(
+    log.flatMap(({ writtenUpdate }) =>
+      writtenUpdate ? [[writtenUpdate.sourceId, writtenUpdate.changes] as const] : [],
+    ),
+  );
+  return changes.flatMap((change, index): PlannedChange[] => {
+    if (change.kind === "create") {
+      const entry = log[index];
+      return entry?.ok && entry.groupId === change.groupId ? [change] : [];
+    }
+    const fields = writtenUpdates.get(change.spool.sourceId);
+    return fields?.length ? [{ ...change, changes: fields }] : [];
+  });
+}
+
 export class ApplyController {
   readonly logs = new Map<SourceId, ApplyLogEntry[]>();
   /** API targets whose writes may have landed but whose follow-up inventory refresh failed. */
@@ -101,6 +125,7 @@ export class ApplyController {
   ) => boolean | Promise<boolean>;
   private readonly record?: (entry: SyncHistoryRecord) => void;
   private readonly rollback?: RollbackHook;
+  private readonly beforeWrite?: () => void;
 
   constructor(
     services: Partial<Record<SourceId, ApplyService>>,
@@ -114,6 +139,8 @@ export class ApplyController {
     record?: (entry: SyncHistoryRecord) => void,
     /** Called after the write is confirmed and before anything is sent. */
     rollback?: RollbackHook,
+    /** Checkpoints a confirmed operation after the rollback file is saved. */
+    beforeWrite?: () => void,
   ) {
     this.services = services;
     this.context = context;
@@ -121,6 +148,7 @@ export class ApplyController {
     this.confirmWrite = confirmWrite;
     this.record = record;
     this.rollback = rollback;
+    this.beforeWrite = beforeWrite;
   }
 
   private remember(
@@ -145,8 +173,7 @@ export class ApplyController {
       };
       let record = entry;
       if (identity && this.rollback?.historyRecord) {
-        const successful = new Set(log.filter((item) => item.ok).map((item) => item.groupId));
-        const completed = changes.filter((change) => successful.has(change.groupId));
+        const completed = completedWrites(source, changes, log);
         try {
           record = this.rollback.historyRecord(entry, { identity, changes: completed });
         } catch {
@@ -205,6 +232,7 @@ export class ApplyController {
       status.replaceChildren(notice("info", "Applying…"));
       let completedLog: ApplyLogEntry[] | undefined;
       try {
+        this.beforeWrite?.();
         const result = await target.apply(changes, (done, total) => {
           status.replaceChildren(notice("info", `Applying… ${done} of ${total}`));
         });

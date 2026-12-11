@@ -33,6 +33,7 @@ export interface RequestOptions<T> {
   schema: z.ZodType<T>;
   /** Cancels the request when aborted (in addition to the transport's own timeout). */
   signal?: AbortSignal;
+  cache?: RequestCache;
 }
 
 /** HTTP operations used by the endpoint client; implementations can replace the transport. */
@@ -125,6 +126,7 @@ export class HttpSpoolmanTransport implements SpoolmanTransport {
     const deadline = AbortSignal.timeout(this.timeoutMs);
     const signal = options.signal ? AbortSignal.any([deadline, options.signal]) : deadline;
     const init: RequestInit = { method, signal };
+    if (options.cache) init.cache = options.cache;
     if (options.body !== undefined) {
       init.body = JSON.stringify(options.body);
       init.headers = { "content-type": "application/json" };

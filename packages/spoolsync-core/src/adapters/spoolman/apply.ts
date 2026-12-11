@@ -5,10 +5,17 @@ import { applyEachChange, changedFieldNames } from "../shared/apply-loop";
 import { SpoolmanError } from "./connection";
 import { FilamentCatalog } from "./filament-catalog";
 import { applyFilamentChanges } from "./filament-update";
-import { SPOOLMAN_SPOOL_EXTRAS } from "./map";
-import { isSpoolmanNg } from "./schema";
+import { SPOOLMAN_SPOOL_EXTRAS, spoolmanToCommon } from "./map";
+import { loadGuardedRollbackSpool } from "./rollback-guard";
+import {
+  isSpoolmanNg,
+  type SpoolParameters,
+  type SpoolmanSpool,
+  type SpoolmanVendor,
+} from "./schema";
 import { buildSpoolPatch, createSpoolParameters, settleRemainingWeight } from "./spool-parameters";
 import type { SpoolmanWriteClient } from "./write-client";
+import { confirmedSpoolFields } from "./write-receipt";
 export { defaultDensity } from "./filament-policy";
 export type { ApplyLogEntry } from "../../core/model";
 
@@ -44,6 +51,8 @@ export async function applyToSpoolman(
 
   // What the current change has already written to Spoolman, for reporting a later failure.
   let written: string[] = [];
+  let writtenUpdate: ApplyLogEntry["writtenUpdate"];
+  const renamedVendors = new Map<number, SpoolmanVendor>();
   const client: SpoolmanWriteClient = Object.create(rawClient, {
     createVendor: {
       value: async (...args: Parameters<SpoolmanWriteClient["createVendor"]>) => {
@@ -70,6 +79,7 @@ export async function applyToSpoolman(
       value: async (...args: Parameters<SpoolmanWriteClient["updateVendor"]>) => {
         const vendor = await rawClient.updateVendor(...args);
         written.push(`updated vendor #${vendor.id}`);
+        renamedVendors.set(vendor.id, vendor);
         return vendor;
       },
     },
@@ -101,40 +111,80 @@ export async function applyToSpoolman(
     spoolsByFilament.set(spool.filament.id, (spoolsByFilament.get(spool.filament.id) ?? 0) + 1);
   const freshSpools = new Map(spools.map((spool) => [spool.id, spool]));
 
+  function effectiveSpool(spool: SpoolmanSpool): SpoolmanSpool {
+    const vendor = spool.filament.vendor;
+    const renamed = vendor && renamedVendors.get(vendor.id);
+    return renamed ? { ...spool, filament: { ...spool.filament, vendor: renamed } } : spool;
+  }
+
   async function applyUpdate(change: PlannedUpdate, note: (text: string) => void): Promise<string> {
     const id = Number(change.spool.sourceId);
-    const current = freshSpools.get(id);
-    if (!current)
+    const snapshot = freshSpools.get(id);
+    if (!snapshot)
       throw new Error(
         `Spool #${id} no longer exists. Reload the inventory before applying this change.`,
       );
+    const current = change.requireUnchanged
+      ? await loadGuardedRollbackSpool(rawClient, change.changes, snapshot)
+      : snapshot;
     const patch = buildSpoolPatch(change, current, note);
     const shared = (spoolsByFilament.get(current.filament.id) ?? 1) > 1;
-    const { note: filamentNote, movedTo } = await applyFilamentChanges(
-      change,
-      current,
-      patch,
-      shared,
-      client,
-      catalog,
-      note,
-    );
-    settleRemainingWeight(patch, current, (movedTo ?? current.filament).weight, note);
+    const before = spoolmanToCommon(effectiveSpool(current));
+    const originalFilament = current.filament;
+    let confirmed = current;
+    let appliedPatch: Partial<SpoolParameters> | undefined;
+    let filamentNote = "";
+    try {
+      const filament = await applyFilamentChanges(
+        change,
+        current,
+        patch,
+        shared,
+        client,
+        catalog,
+        note,
+      );
+      filamentNote = filament.note;
+      settleRemainingWeight(patch, current, (filament.movedTo ?? current.filament).weight, note);
 
-    if (Object.keys(patch).length) {
-      const updated = await client.updateSpool(id, patch);
-      // Only a successful move changes which filaments are safe to edit in place.
-      if (updated.filament.id !== current.filament.id) {
-        spoolsByFilament.set(
-          current.filament.id,
-          (spoolsByFilament.get(current.filament.id) ?? 1) - 1,
-        );
-        spoolsByFilament.set(
-          updated.filament.id,
-          (spoolsByFilament.get(updated.filament.id) ?? 0) + 1,
-        );
+      if (Object.keys(patch).length) {
+        if (change.requireUnchanged && written.length) {
+          // Filament or vendor writes can take another round trip. Recheck before the spool PATCH
+          // against the state we expect after those parts of the same restore.
+          const expected = spoolmanToCommon(effectiveSpool(current));
+          await loadGuardedRollbackSpool(
+            rawClient,
+            change.changes.map(({ field }) => ({ field, from: expected[field] })),
+            current,
+          );
+        }
+        const updated = await client.updateSpool(id, patch);
+        appliedPatch = patch;
+        confirmed = updated;
+        // Only a successful move changes which filaments are safe to edit in place.
+        if (updated.filament.id !== current.filament.id) {
+          spoolsByFilament.set(
+            current.filament.id,
+            (spoolsByFilament.get(current.filament.id) ?? 1) - 1,
+          );
+          spoolsByFilament.set(
+            updated.filament.id,
+            (spoolsByFilament.get(updated.filament.id) ?? 0) + 1,
+          );
+        }
+        freshSpools.set(id, updated);
       }
-      freshSpools.set(id, updated);
+    } finally {
+      const actual = effectiveSpool(confirmed);
+      const vendorId = actual.filament.vendor?.id;
+      const changes = confirmedSpoolFields(
+        before,
+        spoolmanToCommon(actual),
+        appliedPatch,
+        current.filament !== originalFilament || appliedPatch?.filament_id !== undefined,
+        vendorId !== undefined && renamedVendors.has(vendorId),
+      );
+      if (changes.length) writtenUpdate = { sourceId: before.sourceId, changes };
     }
     const fields = changedFieldNames(change);
     const linked = Object.keys(change.links).length ? "linked IDs" : "";
@@ -158,6 +208,7 @@ export async function applyToSpoolman(
     {
       write: async (change, note) => {
         written = [];
+        writtenUpdate = undefined;
         if (infoNote) {
           note(infoNote);
           infoNote = undefined;
@@ -170,6 +221,7 @@ export async function applyToSpoolman(
         written.length
           ? ` Already written to Spoolman: ${written.join(", ")}; the spool itself was not saved. Sync again to finish.`
           : "",
+      writtenUpdate: () => writtenUpdate,
     },
     onProgress,
   );

@@ -94,6 +94,11 @@ export interface InventoryReport extends ReportBase {
 
 export type CliReport = CompareReport | InventoryReport | RestoreReport;
 
+/** The CLI's versioned JSON report exposes status, while write receipts belong to Sync history. */
+export function publicApplyLog(entries: readonly ApplyLogEntry[] | undefined) {
+  return entries?.map(({ groupId, ok, message }) => ({ groupId, ok, message }));
+}
+
 /** Whether the arguments ask for JSON, for failures that happen before options are parsed. */
 export function requestsJson(args: readonly string[]): boolean {
   for (let index = 0; index < args.length; index++) {

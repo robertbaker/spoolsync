@@ -189,6 +189,14 @@ export const COMPARABLE_FIELDS = [
 ] as const satisfies readonly (keyof CommonSpool)[];
 export type ComparableField = (typeof COMPARABLE_FIELDS)[number];
 
+export type FieldValue = CommonSpool[ComparableField];
+
+export interface FieldChange {
+  field: ComparableField;
+  from: FieldValue;
+  to: FieldValue;
+}
+
 export interface LoadResult {
   source: SourceId;
   spools: CommonSpool[];
@@ -206,6 +214,8 @@ export interface ApplyLogEntry {
   groupId: string;
   ok: boolean;
   message: string;
+  /** An update reported by the service, including fields written before a later failure. */
+  writtenUpdate?: { sourceId: string; changes: FieldChange[] };
 }
 
 /** Every spool record of these loaded inventories, in the order given. */

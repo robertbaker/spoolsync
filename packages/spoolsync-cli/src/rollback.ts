@@ -19,6 +19,7 @@ import {
 } from "@spoolsync/core/workflow";
 
 import { ExecutionError } from "./execution";
+import { publicApplyLog } from "./json-report";
 import type { Options } from "./options";
 import { applyResults } from "./presentation";
 import type { CliDependencies, CliOutput } from "./runtime";
@@ -187,7 +188,7 @@ export async function runRestore(
       changes,
       skipped: plan.skipped,
       creations: plan.creations.map((creation) => creation.label),
-      ...(applied ? { applied } : {}),
+      ...(applied ? { applied: publicApplyLog(applied) } : {}),
       ...(rollbackFile ? { rollbackFile } : {}),
     };
     output.log(JSON.stringify(report, null, 2));

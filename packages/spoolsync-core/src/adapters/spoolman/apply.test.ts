@@ -42,6 +42,62 @@ function setup(spools: SpoolmanSpool[]) {
 }
 
 describe("applyToSpoolman", () => {
+  test("captures the actual before and normalized after of an acknowledged spool write", async () => {
+    const { server, client } = setup([spool(51, { location: "Live shelf" })]);
+    const location = "A".repeat(80);
+    const log = await applyToSpoolman(client, [
+      {
+        kind: "update",
+        source: "spoolman",
+        groupId: "location",
+        spool: spoolmanToCommon(spool(51, { location: "Previously loaded shelf" })),
+        links: {},
+        changes: [{ field: "location", from: "Previously loaded shelf", to: location }],
+      },
+    ]);
+    expect(server.spools.get(51)?.location).toBe(location.slice(0, 64));
+    expect(log[0]).toMatchObject({
+      ok: true,
+      writtenUpdate: {
+        sourceId: "51",
+        changes: [{ field: "location", from: "Live shelf", to: location.slice(0, 64) }],
+      },
+    });
+  });
+
+  test("captures landed filament changes when the following spool patch fails", async () => {
+    const { server, client } = setup([spool(51, { location: "Shelf A" })]);
+    const failing = Object.create(client, {
+      updateSpool: {
+        value: async () => {
+          throw new Error("Spool patch rejected");
+        },
+      },
+    });
+    const log = await applyToSpoolman(failing, [
+      {
+        kind: "update",
+        source: "spoolman",
+        groupId: "partial",
+        spool: spoolmanToCommon(server.spools.get(51)!),
+        links: {},
+        changes: [
+          { field: "density", from: 1.24, to: 1.3 },
+          { field: "location", from: "Shelf A", to: "Shelf B" },
+        ],
+      },
+    ]);
+    expect(server.spools.get(51)?.location).toBe("Shelf A");
+    expect(server.filaments.get(10)?.density).toBe(1.3);
+    expect(log[0]).toMatchObject({
+      ok: false,
+      writtenUpdate: {
+        sourceId: "51",
+        changes: [{ field: "density", from: 1.24, to: 1.3 }],
+      },
+    });
+  });
+
   test("a new initial weight alone leaves the remaining weight where it was", async () => {
     const { server, client } = setup([spool(51)]);
     const result = await applyToSpoolman(client, [
@@ -60,6 +116,25 @@ describe("applyToSpoolman", () => {
       remaining_weight: 640,
     });
   });
+
+  test("records the remaining weight lowered by an initial-weight correction", async () => {
+    const { server, client } = setup([spool(51)]);
+    const [entry] = await applyToSpoolman(client, [
+      {
+        kind: "update",
+        source: "spoolman",
+        groupId: "weight",
+        spool: spoolmanToCommon(server.spools.get(51)!),
+        links: {},
+        changes: [{ field: "initialWeight", from: 1000, to: 500 }],
+      },
+    ]);
+    expect(entry?.writtenUpdate?.changes).toEqual([
+      { field: "initialWeight", from: 1000, to: 500 },
+      { field: "remainingWeight", from: 640, to: 500 },
+    ]);
+  });
+
   test("filament reuse searches all matching identities for compatible metadata", async () => {
     const original = { ...filament, comment: "Keep these notes" };
     const compatible = { ...original, id: 20, material: "PETG" };
@@ -458,6 +533,13 @@ describe("applyToSpoolman", () => {
         groupId: group!.id,
         ok: true,
         message: "Updated spool #51: remaining (g), location, linked IDs",
+        writtenUpdate: {
+          sourceId: "51",
+          changes: [
+            { field: "remainingWeight", from: 640, to: 600 },
+            { field: "location", from: null, to: "Shelf B" },
+          ],
+        },
       },
     ]);
     const updated = server.spools.get(51)!;

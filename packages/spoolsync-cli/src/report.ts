@@ -24,6 +24,7 @@ import type { Options } from "./args";
 import { cleanupLines, cleanupSection, runCleanup } from "./cleanup";
 import { ExecutionError } from "./execution";
 import {
+  publicApplyLog,
   REPORT_SCHEMA_VERSION,
   type CompareReport,
   type InventoryReport,
@@ -96,7 +97,7 @@ export function reportWorkflow(
       pendingMatches: pendingMatches(matches.suggestions),
       ...(planning.cleanup ? { cleanup: cleanupSection(planning.cleanup, options) } : {}),
       ...(planning.reference ? { reference: referenceSection(planning.reference, options) } : {}),
-      applied,
+      applied: publicApplyLog(applied),
       written: inventoryFiles,
       ...(csvFile && written.includes(csvFile) ? { csvExport: csvFile } : {}),
       exportWarnings,
@@ -386,12 +387,12 @@ export function reportError(error: unknown, json: boolean, output: CliOutput): v
           error: { message },
           ...(error instanceof ExecutionError
             ? {
-                applied: error.applied,
+                applied: publicApplyLog(error.applied),
                 written: error.written,
                 ...(error.rollbackFiles.length ? { rollbackFiles: error.rollbackFiles } : {}),
               }
             : error instanceof ApplyReloadError
-              ? { applied: error.log }
+              ? { applied: publicApplyLog(error.log) }
               : {}),
         },
         null,

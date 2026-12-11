@@ -10,6 +10,8 @@ export interface ChangeWriter {
   subject(change: PlannedChange): string;
   /** Added to a failure message when part of the change had already been written. */
   partialWrite?(): string;
+  /** Captures confirmed field changes even when a later operation in the same write failed. */
+  writtenUpdate?(): ApplyLogEntry["writtenUpdate"];
 }
 
 /** The planned fields of an update, in lower case, for its log line. */
@@ -36,21 +38,24 @@ export async function applyEachChange(
     const note = (text: string) => {
       if (!notes.includes(text)) notes.push(text);
     };
+    let entry: ApplyLogEntry;
     try {
       const message = await writer.write(change, note);
-      log.push({
+      entry = {
         groupId: change.groupId,
         ok: true,
         message: notes.length ? `${message} (${notes.join("; ")})` : message,
-      });
+      };
     } catch (error) {
       const noted = notes.length ? ` (${notes.join("; ")})` : "";
-      log.push({
+      entry = {
         groupId: change.groupId,
         ok: false,
         message: `Failed on ${writer.subject(change)}: ${errorMessage(error)}${noted}${writer.partialWrite?.() ?? ""}`,
-      });
+      };
     }
+    const writtenUpdate = writer.writtenUpdate?.();
+    log.push(writtenUpdate ? { ...entry, writtenUpdate } : entry);
     onProgress?.(++done, changes.length);
   }
   return log;

@@ -1,6 +1,13 @@
-import type { CommonSpool, ComparableField, CrossIds, SourceId, WritableSourceId } from "../model";
-
-export type FieldValue = CommonSpool[ComparableField];
+import type {
+  CommonSpool,
+  ComparableField,
+  CrossIds,
+  FieldChange,
+  FieldValue,
+  SourceId,
+  WritableSourceId,
+} from "../model";
+export type { FieldChange, FieldValue } from "../model";
 
 export interface FieldOption {
   value: FieldValue;
@@ -31,18 +38,14 @@ export interface GroupResolution {
 
 export type SpoolValues = { [K in ComparableField]: CommonSpool[K] };
 
-export interface FieldChange {
-  field: ComparableField;
-  from: FieldValue;
-  to: FieldValue;
-}
-
 export interface PlannedUpdate {
   kind: "update";
   source: WritableSourceId;
   groupId: string;
   spool: CommonSpool;
   changes: FieldChange[];
+  /** Restore only while the service still holds the exact values in `changes[].from`. */
+  requireUnchanged?: true;
   /** Cross-ids from the rest of the group to stamp on this record ({@link LINKABLE_IDS}). */
   links: CrossIds;
 }

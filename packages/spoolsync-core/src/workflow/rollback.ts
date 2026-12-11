@@ -242,6 +242,22 @@ export interface RollbackPlan {
   creations: RollbackCreation[];
 }
 
+export function rollbackDocumentFields(document: RollbackDocument) {
+  return document.updates.flatMap(({ sourceId, label, changes }) =>
+    changes.map(({ field, before, after }) => ({
+      sourceId,
+      label,
+      field,
+      from: after,
+      to: before,
+    })),
+  );
+}
+
+export function rollbackFieldKey(sourceId: string, field: ComparableField | null): string {
+  return JSON.stringify([sourceId, field]);
+}
+
 /**
  * What can be restored now, against the service's current inventory. A field is put back only if it
  * still holds the value SpoolSync wrote; one that has changed again, a spool that is gone, and a
@@ -320,6 +336,7 @@ export function planRollback(
       groupId: `rollback:${update.sourceId}`,
       spool,
       changes: restore,
+      ...(document.source === "spoolman" ? { requireUnchanged: true } : {}),
       links: {},
     });
   }
