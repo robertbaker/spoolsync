@@ -19,6 +19,7 @@
 # so a short shared cache is enough to keep visitors off the origin.
 /reference/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Access-Control-Allow-Origin: *
 
 # Security headers for every response. Cloudflare applies EVERY rule that matches a path and joins
 # a header that appears in more than one with a comma, so this rule must not set Cache-Control: it

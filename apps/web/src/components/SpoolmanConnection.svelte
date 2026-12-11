@@ -21,10 +21,13 @@
   import { AlertDialog } from "./starwind-primitives/alert-dialog";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
+  import LoadSpoolmanSetupHelp from "./LoadSpoolmanSetupHelp.svelte";
 
-  let { onFetchStart, onLoaded }: {
+  let { onFetchStart, onLoaded, autoFetch = false }: {
     onFetchStart: () => number;
     onLoaded: (result: LoadResult, revision: number) => boolean;
+    /** Fetch once on mount when a connection is saved (the Load screen's opt-in auto-fetch). */
+    autoFetch?: boolean;
   } = $props();
 
   let baseUrl = $state("");
@@ -190,6 +193,7 @@
       baseUrl = saved.baseUrl;
       token = saved.token ?? "";
       rememberToken = saved.rememberToken;
+      if (autoFetch) void fetchSpools();
     }
   });
 
@@ -283,6 +287,8 @@
       {/if}
     </section>
   {/if}
+
+  <LoadSpoolmanSetupHelp envLine={diagnosis?.envLine} expanded={diagnosis?.code === "cors"} />
 
   {#if savedConnection}
     <section class="fetch-section" aria-labelledby="fetch-title">

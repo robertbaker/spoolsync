@@ -62,8 +62,12 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Theme: Settings sets data-theme="light" or "dark" on <html>; without it the system choice applies.
+ * The dark tokens are listed twice (system and chosen) so neither needs a script to resolve.
+ */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: oklch(0.17 0.012 55);
     --foreground: oklch(0.96 0.01 80);
     --card: oklch(0.22 0.014 55);
@@ -83,12 +87,80 @@
   }
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.17 0.012 55);
+  --foreground: oklch(0.96 0.01 80);
+  --card: oklch(0.22 0.014 55);
+  --primary: oklch(0.74 0.17 52);
+  --primary-hover: oklch(0.79 0.16 52);
+  --primary-text: oklch(0.8 0.15 55);
+  --primary-foreground: oklch(0.17 0.012 55);
+  --secondary: oklch(0.28 0.016 55);
+  --muted-bg: oklch(0.26 0.014 55);
+  --muted-foreground: oklch(0.74 0.024 70);
+  --border: oklch(1 0 0 / 12%);
+  --border-strong: oklch(1 0 0 / 24%);
+  --info: oklch(0.74 0.11 200);
+  --success: oklch(0.72 0.14 150);
+  --warning-color: oklch(0.82 0.14 82);
+  --danger: oklch(0.72 0.15 25);
+}
+
+/*
+ * Accent palettes (src/lib/palettes.ts): Settings sets data-palette on <html>; filament orange is the
+ * default and has no attribute. Each palette only names a hue; the steps match the website's.
+ */
+:root[data-palette="ocean"] {
+  --palette-hue: 250;
+}
+:root[data-palette="teal"] {
+  --palette-hue: 195;
+}
+:root[data-palette="forest"] {
+  --palette-hue: 150;
+}
+:root[data-palette="violet"] {
+  --palette-hue: 295;
+}
+:root[data-palette="rose"] {
+  --palette-hue: 355;
+}
+:root[data-palette="crimson"] {
+  --palette-hue: 25;
+}
+
+:root[data-palette] {
+  --primary: oklch(0.62 0.17 var(--palette-hue));
+  --primary-hover: oklch(0.55 0.17 var(--palette-hue));
+  --primary-text: oklch(0.47 0.15 var(--palette-hue));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-palette]:not([data-theme="light"]) {
+    --primary: oklch(0.74 0.15 var(--palette-hue));
+    --primary-hover: oklch(0.79 0.14 var(--palette-hue));
+    --primary-text: oklch(0.8 0.13 var(--palette-hue));
+  }
+}
+
+:root[data-palette][data-theme="dark"] {
+  --primary: oklch(0.74 0.15 var(--palette-hue));
+  --primary-hover: oklch(0.79 0.14 var(--palette-hue));
+  --primary-text: oklch(0.8 0.13 var(--palette-hue));
+}
+
 * {
   box-sizing: border-box;
 }
 
 html {
   accent-color: var(--primary);
+  overflow-x: clip;
   scrollbar-gutter: stable;
 }
 
@@ -133,7 +205,8 @@ a {
   outline-offset: 2px;
 }
 
-.visually-hidden:where(:not(:focus-within, :active)) {
+.visually-hidden:where(:not(:focus-within, :active)),
+.sr-only:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
@@ -398,7 +471,9 @@ dt {
 /* ---- Main Workspace ----------------------------------------------------------------------- */
 
 .workspace {
+  position: relative;
   min-height: 100dvh;
+  overflow-x: clip;
 }
 
 .screen {

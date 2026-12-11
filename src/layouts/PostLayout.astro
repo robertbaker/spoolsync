@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import { getImage } from "astro:assets";
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
+import { APP_URL } from "~/config/site";
 import { BlogPostCard, PostHero, PostTopics } from "~/components/starwind/blocks/blog";
 import ReadingProgress from "~/components/starwind/controls/ReadingProgress/ReadingProgress.astro";
 import Button from "~/components/starwind/controls/Button/Button.astro";
@@ -32,7 +33,7 @@ const {
   ctaDescription,
   ctaButtonText,
   ctaArchiveText,
-  ctaButtonHref = "/load",
+  ctaButtonHref = APP_URL,
   ctaSecondaryText = "Browse related topics",
   ctaSecondaryHref = "/resources#articles",
 } = Astro.props;

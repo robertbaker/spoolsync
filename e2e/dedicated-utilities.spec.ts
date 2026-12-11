@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { APP_URL } from "./app-url";
+
 const spoolio = {
   name: "spoolio-export.json",
   mimeType: "application/json",
@@ -13,7 +15,7 @@ const spoolio = {
 
 test("mobile app navigation keeps tools and storage settings local", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles([spoolio]);
   await expect(page.getByText("1 service · 1 spool")).toBeVisible();
 
@@ -25,8 +27,8 @@ test("mobile app navigation keeps tools and storage settings local", async ({ pa
 
   await mobileNavigation.getByRole("link", { name: "Settings" }).click();
   await expect(page.locator("#settings-title")).toBeVisible();
-  await expect(page.getByText("127.0.0.1:4324", { exact: false })).toBeVisible();
-  await expect(page.locator('a[href^="https://"]')).toHaveCount(0);
+  await expect(page.getByText(new URL(APP_URL).host, { exact: false })).toBeVisible();
+  await expect(page.locator('#main-content a[href^="https://"]')).toHaveCount(0);
 
   await page.getByRole("button", { name: "Clear loaded inventories" }).click();
   await expect(page.getByRole("heading", { name: "Clear 1 inventory?" })).toBeVisible();
@@ -45,7 +47,7 @@ test("mobile bottom navbar, tablet rail, and Starwind collapsible disclosure wor
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
 
   const bottomNav = page.locator("nav.mobile-bottom-nav");
   await expect(bottomNav).toBeVisible();
@@ -61,7 +63,9 @@ test("mobile bottom navbar, tablet rail, and Starwind collapsible disclosure wor
   await expect(formatsTrigger).toHaveAttribute("aria-expanded", "false");
   await formatsTrigger.click();
   await expect(formatsTrigger).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByText("3DFilamentProfiles")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Supported export formats" }).getByText("3DFilamentProfiles"),
+  ).toBeVisible();
 
   await page.setViewportSize({ width: 820, height: 1024 });
   await expect(bottomNav).toBeHidden();

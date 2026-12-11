@@ -19,10 +19,13 @@ or later for the built CLI and its integration tests. Dependency versions are re
 `bun.lock`; use `bun install --frozen-lockfile` to reproduce the locked installation.
 
 The development site runs at `http://localhost:4321`. For the built site, run `bun run build`
-followed by `bun run preview`, which serves through Wrangler at `http://127.0.0.1:4324`.
-Deployment targets the maintainer's Cloudflare domain (`wrangler.jsonc`) and needs
+followed by `bun run preview`, which serves through Wrangler at `http://127.0.0.1:4324`, and
+`bun run preview:app` for the inventory app at `http://127.0.0.1:4325`. Set `PUBLIC_APP_URL` when
+building the site to point its app links somewhere other than `https://app.spoolsync.com/`.
+Deployment targets the maintainer's Cloudflare domain (`wrangler.jsonc` for the site,
+`apps/web/wrangler.jsonc` for the app) and needs
 `CLOUDFLARE_ACCOUNT_ID` or a Wrangler login; contributors do not need to deploy to verify a change.
-The `Deploy site` workflow (`.github/workflows/deploy.yml`) builds and deploys automatically after
+The `Deploy site` workflow (`.github/workflows/deploy.yml`) builds and deploys both Workers after
 `Release CLI` succeeds on `main`; it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 ## Checks
@@ -49,7 +52,8 @@ bunx playwright install chromium
 bun run e2e
 ```
 
-The end-to-end suite builds the site and starts the Wrangler preview server automatically.
+The end-to-end suite builds the site and the app and starts both Wrangler preview servers
+automatically (`e2e/app-url.ts` names the app's address).
 `bun run build` first fetches the reference-data snapshots (`bun run snapshot:reference`, about a
 minute, written to the git-ignored `public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that
 when offline.

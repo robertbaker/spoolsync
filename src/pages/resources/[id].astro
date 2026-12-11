@@ -1,5 +1,6 @@
 ---
 import { newestFirst } from "~/lib/blog/order";
+import { APP_URL } from "~/config/site";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import PostLayout from "~/layouts/PostLayout.astro";
@@ -50,7 +51,7 @@ const { post, relatedPosts } = Astro.props as Props;
   ctaHeading="Compare your spool lists"
   ctaDescription="Compare your inventories in the browser or from the command line."
   ctaButtonText="Open the app"
-  ctaButtonHref="/load"
+  ctaButtonHref={APP_URL}
   ctaSecondaryText="Browse all articles"
   ctaSecondaryHref="/resources"
 />

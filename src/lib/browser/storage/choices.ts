@@ -132,7 +132,7 @@ export function loadResolutions(): Map<string, GroupResolution> {
 }
 
 export function saveResolutions(resolutions: ReadonlyMap<string, GroupResolution>): void {
-  write(session, RESOLUTIONS_KEY, JSON.stringify([...resolutions]));
+  write(session, RESOLUTIONS_KEY, resolutions.size ? JSON.stringify([...resolutions]) : null);
 }
 
 export function clearResolutions(): void {

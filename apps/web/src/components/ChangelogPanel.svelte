@@ -1,0 +1,173 @@
+<script lang="ts">
+  import { onDestroy } from "svelte";
+
+  import { CHANGELOG_PAGE_URL, countItems, filterReleases, shortHash } from "~/lib/changelog";
+  import {
+    APP_VERSION,
+    changelogView,
+    describeChangelogFailure,
+    fetchChangelogText,
+    markChangelogRead,
+    readChangelogCache,
+    type ChangelogView,
+  } from "../lib/settings-changelog";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
+
+  /** The newest releases start expanded. */
+  const OPEN_BY_DEFAULT = 2;
+
+  let open = $state(false);
+  let loading = $state(false);
+  let view = $state.raw<ChangelogView | null>(null);
+  let seen = $state<string | null>(null);
+  let notice = $state("");
+  let failed = $state(false);
+  let query = $state("");
+  /** Rejects a response that arrives after a newer request or after the panel closed. */
+  let revision = 0;
+
+  const shown = $derived(view ? filterReleases(view.releases, { query }) : []);
+
+  async function load(): Promise<void> {
+    const id = ++revision;
+    const cached = readChangelogCache();
+    if (cached) view = changelogView(cached.text, APP_VERSION, seen);
+    loading = true;
+    notice = "";
+    failed = false;
+    try {
+      const text = await fetchChangelogText();
+      if (id !== revision) return;
+      view = changelogView(text, APP_VERSION, seen);
+    } catch (error) {
+      if (id !== revision) return;
+      const reason = describeChangelogFailure(error);
+      failed = !cached;
+      notice = cached
+        ? `Could not reach GitHub (${reason}) Showing the copy saved on ${new Date(cached.fetchedAt).toLocaleDateString()}.`
+        : `Could not reach GitHub: ${reason}`;
+    } finally {
+      if (id === revision) loading = false;
+    }
+  }
+
+  function show(): void {
+    open = true;
+    seen = markChangelogRead(APP_VERSION);
+    void load();
+  }
+
+  function hide(): void {
+    revision++;
+    open = false;
+    loading = false;
+  }
+
+  onDestroy(() => {
+    revision++;
+  });
+</script>
+
+<section class="settings-section" aria-labelledby="changelog-title">
+  <div class="section-intro">
+    <h2 id="changelog-title">What’s new</h2>
+    <p>You are running SpoolSync <strong>v{APP_VERSION}</strong>. Release notes are read from SpoolSync’s changelog on GitHub, with a saved copy for when you are offline.</p>
+  </div>
+  <div class="changelog-actions">
+    {#if open}
+      <ButtonRoot class="secondary-button" onclick={hide} aria-expanded="true" aria-controls="changelog-body">Hide release notes</ButtonRoot>
+      <ButtonRoot class="secondary-button" disabled={loading} onclick={() => void load()}>Check again</ButtonRoot>
+    {:else}
+      <ButtonRoot class="secondary-button" onclick={show} aria-expanded="false" aria-controls="changelog-body">Show release notes</ButtonRoot>
+    {/if}
+  </div>
+
+  <div id="changelog-body" hidden={!open}>
+    {#if open}
+      <p class="changelog-note"><a class="changelog-link" href={CHANGELOG_PAGE_URL} target="_blank" rel="noopener noreferrer">Full changelog on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      <p class="changelog-status" class:error={failed} role="status">
+        {#if loading && !view}Loading release notes…{:else}{notice}{/if}
+      </p>
+      {#if view}
+        {#if view.note}<p class="changelog-note">{view.note}</p>{/if}
+        {#if view.newVersions.size}
+          <p class="changelog-note">{view.newVersions.size} {view.newVersions.size === 1 ? "release" : "releases"} new since v{seen}.</p>
+        {/if}
+        <label class="field-label" for="changelog-search">Search release notes</label>
+        <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query} />
+        {#if shown.length}
+          <ol class="release-list" aria-label="Releases">
+            {#each shown as release, index (release.version)}
+              <li>
+                <Collapsible.Root open={index < OPEN_BY_DEFAULT || query.trim() !== ""}>
+                  <Collapsible.Trigger class="release-trigger">
+                    <span class="release-version">v{release.version}</span>
+                    {#if release.date}<time datetime={release.date}>{release.date}</time>{/if}
+                    {#if release.version === APP_VERSION}<span class="pill current">You are here</span>{/if}
+                    {#if view.newVersions.has(release.version)}<span class="pill new">New</span>{/if}
+                    <span class="release-count">{countItems(release)} {countItems(release) === 1 ? "change" : "changes"}</span>
+                  </Collapsible.Trigger>
+                  <Collapsible.Panel>
+                    {#each release.sections as section (section.title)}
+                      <h3>{section.title}</h3>
+                      <ul class="release-items">
+                        {#each section.items as item, itemIndex (itemIndex)}
+                          <li>
+                            {#if item.scope}<strong>{item.scope}:</strong>{/if}
+                            {item.text}
+                            {#each item.commits as commit (commit.hash)}
+                              {#if commit.url}
+                                <a class="commit" href={commit.url} target="_blank" rel="noopener noreferrer">{shortHash(commit.hash)}</a>
+                              {:else}
+                                <code class="commit">{shortHash(commit.hash)}</code>
+                              {/if}
+                            {/each}
+                          </li>
+                        {/each}
+                      </ul>
+                    {/each}
+                  </Collapsible.Panel>
+                </Collapsible.Root>
+              </li>
+            {/each}
+          </ol>
+          {#if view.truncated && !query.trim()}
+            <p class="changelog-note">Older releases are in the full changelog on GitHub.</p>
+          {/if}
+        {:else}
+          <p class="changelog-note">No release notes match “{query}”.</p>
+        {/if}
+      {/if}
+    {/if}
+  </div>
+</section>
+
+<style>
+  h2, p { margin: 0; }
+  h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
+  h3 { color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: .85rem 0 .3rem; text-transform: uppercase; }
+  .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
+  .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
+  .section-intro strong { color: var(--ink); }
+  .changelog-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-block-start: 1rem; }
+  .changelog-link { color: var(--accent-text); font-size: .84rem; font-weight: 600; }
+  .changelog-status { color: var(--muted); font-size: .8rem; margin-block-start: .75rem; min-height: 1.2em; }
+  .changelog-status.error { color: var(--danger); }
+  .changelog-note { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .5rem; }
+  .field-label { display: block; font-size: .84rem; font-weight: 650; margin-block: 1rem .35rem; }
+  .changelog-search { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; inline-size: min(100%, 24rem); min-height: 42px; padding-inline: .75rem; }
+  .release-list { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .release-list > li { border-block-start: 1px solid var(--line); }
+  :global(.release-trigger) { align-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-wrap: wrap; font: inherit; gap: .35rem .65rem; min-height: 44px; padding-block: .5rem; text-align: start; width: 100%; }
+  :global(.release-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+  .release-version { font-weight: 700; }
+  time, .release-count { color: var(--muted); font-size: .8rem; }
+  .release-count { margin-inline-start: auto; }
+  .pill { border-radius: 999px; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; }
+  .pill.current { background: var(--accent-soft); color: var(--accent-text); }
+  .pill.new { background: color-mix(in oklab, var(--success) 16%, var(--paper)); color: var(--success); }
+  .release-items { font-size: .84rem; line-height: 1.5; margin: 0 0 .75rem; padding-inline-start: 1.2rem; }
+  .release-items li + li { margin-block-start: .25rem; }
+  .commit { color: var(--muted); font-family: ui-monospace, monospace; font-size: .74rem; margin-inline-start: .35rem; }
+</style>

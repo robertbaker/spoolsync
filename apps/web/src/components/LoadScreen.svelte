@@ -1,27 +1,46 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import {
+    hasServiceCapability,
     SOURCE_IDS,
     SOURCE_LABELS,
+    WRITABLE_SOURCE_IDS,
     type LoadResult,
     type SourceId,
+    type WritableSourceId,
   } from "@spoolsync/core/core/model";
   import {
+    createEmptyInventory,
     detectInventorySources,
     loadInventoryFile,
     type DetectedInventory,
   } from "@spoolsync/core/workflow";
   import {
     clearLoadResult,
+    forgetFile,
+    readFileHistory,
     readLoadResult,
+    recordFile,
     saveLoadResult,
   } from "~/lib/browser/storage";
+  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "~/lib/sample-data";
   import { SERVICE_VIEWS } from "~/lib/services";
   import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
-  import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
+  import { isMappableFile } from "../lib/load-import-mapper";
+  import { markSourceUsed, orderByRecent, readRecentSources, shouldAutoFetch } from "../lib/load-sources";
+  import { BROWSER_API_SOURCES, SERVER_CONNECTIONS, type ServerConnectionService } from "../lib/server-connections";
+  import FileHistoryReminder from "./FileHistoryReminder.svelte";
+  import ImportMapper from "./ImportMapper.svelte";
+  import LoadFilePreview from "./LoadFilePreview.svelte";
+  import LoadServiceFiles from "./LoadServiceFiles.svelte";
+  import ServerConnection from "./ServerConnection.svelte";
   import SpoolmanConnection from "./SpoolmanConnection.svelte";
+  import TigertagConnection from "./TigertagConnection.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
+  import { browserHistoryStorage } from "../lib/insights-browser";
+  import { reconcileHistory } from "../lib/insights-history";
   import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "~/scripts/load/state";
 
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -36,22 +55,58 @@
     candidates?: DetectedInventory[];
     spoolCount?: number;
     warningCount?: number;
+    /** Chosen from one service's own picker, so detection is skipped. */
+    forcedSource?: SourceId;
+    /** No format was detected, but the column mapper can read the file. */
+    mappable?: boolean;
+    /** What was loaded, for the collapsed preview and import report. Not proxied. */
+    result?: LoadResult;
   };
 
   let inventories = $state<LoadResult[]>([]);
-  let imports = $state<ImportTask[]>([]);
+  // Tasks are replaced, never mutated, so a raw array keeps files and results out of deep proxies.
+  let imports = $state.raw<ImportTask[]>([]);
   let isDragging = $state(false);
   let isProcessing = $state(false);
   let fileInput = $state<HTMLInputElement>();
   let nextTaskId = 1;
-  const apiServices = SERVICE_VIEWS.filter((service) => service.apiInBrowser);
-  const fileServices = SERVICE_VIEWS.filter((service) => service.formats.length > 0);
-  const toolsLink = legacyLoadUrl();
-  const localApp = isLocalApp();
+  let mapperTask = $state.raw<ImportTask | null>(null);
+  let fileHistory = $state(readFileHistory());
+  // Recently used services go first. Ordered once here so the lists never shift under the cursor.
+  const recentSources = readRecentSources();
+  const fileServices = orderByRecent(
+    SERVICE_VIEWS.filter((service) => service.formats.length > 0),
+    recentSources,
+    (service) => service.id,
+  );
+  /** Connections beside Spoolman; `server` is null for TigerTag, which has its own sign-in form. */
+  const otherConnections = orderByRecent<{ source: SourceId; server: ServerConnectionService | null }>(
+    [
+      ...Object.values(SERVER_CONNECTIONS).map((server) => ({ source: server.source, server })),
+      { source: "tigertag", server: null },
+    ],
+    recentSources,
+    (entry) => entry.source,
+  );
+  // Auto-fetch runs once per visit to this screen, for connected services that were not loaded.
+  const autoFetchAtOpen = readPreferences().autoFetch === true;
+  const loadedAtOpen = new Set(SOURCE_IDS.filter((source) => readLoadResult(source) !== null));
+  let autoFetch = $state(autoFetchAtOpen);
+  const loadedSources = $derived(new Set(inventories.map((inventory) => inventory.source)));
   const loads = new LoadState({ clearLoadResult, readLoadResult, saveLoadResult });
   let mounted = false;
   // Keep binary input out of Svelte's reactive graph while an ambiguous format awaits a choice.
   const pendingInput = new Map<number, Uint8Array>();
+
+  /** Writable services that can start from nothing, so missing spools can be added to them. */
+  const emptyTargets = WRITABLE_SOURCE_IDS.filter((source) => hasServiceCapability(source, "file-import"));
+  let emptySource = $state<WritableSourceId | "">("");
+  let emptyStatus = $state("");
+  let sampleStatus = $state("");
+  const availableEmptyTargets = $derived(
+    emptyTargets.filter((source) => !inventories.some((inventory) => inventory.source === source)),
+  );
+  const showingSamples = $derived(isSampleInventory(inventories));
 
   let totalSpools = $derived(inventories.reduce((total, inventory) => total + inventory.spools.length, 0));
   let pendingCount = $derived(
@@ -68,9 +123,10 @@
   onMount(() => {
     mounted = true;
     refreshInventories();
+    void applySampleLink();
     function invalidateConnection(event: Event): void {
       const source = changedConnectionSource(event);
-      if (!source || source === "spoolman") loads.invalidateApi("spoolman");
+      for (const api of BROWSER_API_SOURCES) if (!source || source === api) loads.invalidateApi(api);
       refreshInventories();
     }
     document.addEventListener(INVENTORIES_CHANGED_EVENT, refreshInventories);
@@ -95,14 +151,19 @@
     return `Loaded ${task.spoolCount ?? 0} ${task.spoolCount === 1 ? "spool" : "spools"}`;
   }
 
-  async function loadAs(task: ImportTask, source: SourceId, started = loads.foreignRevision(source)): Promise<void> {
+  async function loadAs(
+    task: ImportTask,
+    source: SourceId,
+    started = loads.foreignRevision(source),
+    mapped = false,
+  ): Promise<void> {
     const input = pendingInput.get(task.id);
     if (!input) {
       updateTask(task.id, { status: "error", message: "The file could not be read again. Choose it once more." });
       return;
     }
 
-    updateTask(task.id, { status: "reading", source, message: undefined });
+    updateTask(task.id, { status: "reading", source, message: undefined, mappable: false, result: undefined });
     const ticket = loads.startFileRead(source);
     try {
       const result = await loadInventoryFile(source, input);
@@ -115,14 +176,25 @@
         throw new Error(`${SOURCE_LABELS[source]} changed while this file was being read. Add the file again to replace it.`);
       }
       storeInventory(result);
+      // A reminder for next time: name, size, and count only, never the contents.
+      recordFile(source, {
+        name: task.file.name,
+        size: task.file.size,
+        spools: result.spools.length,
+        loadedAt: new Date().toISOString(),
+      });
+      fileHistory = readFileHistory();
+      markSourceUsed(source);
+      const notes = result.warnings.length
+        ? `${result.warnings.length} import ${result.warnings.length === 1 ? "note" : "notes"}; review them before syncing.`
+        : "";
       updateTask(task.id, {
         status: "loaded",
         source,
         spoolCount: result.spools.length,
         warningCount: result.warnings.length,
-        message: result.warnings.length
-          ? `${result.warnings.length} import ${result.warnings.length === 1 ? "note" : "notes"}; review them before syncing.`
-          : undefined,
+        result,
+        message: [mapped ? "Columns mapped and loaded as a Spoolman file." : "", notes].filter(Boolean).join(" ") || undefined,
       });
     } catch (error) {
       if (!mounted) return;
@@ -139,14 +211,18 @@
   function storeInventory(result: LoadResult): void {
     const saved = saveLoadResult(result);
     announceChange();
+    // Record the stock trend and "since your last visit" snapshot at load time, as the Astro page did.
+    refreshInventories();
+    reconcileHistory(inventories, browserHistoryStorage);
     if (!saved) {
       throw new Error("The browser could not save this inventory for Review. Free some browser storage and try again.");
     }
   }
 
-  function loadSpoolmanResult(result: LoadResult, revision: number): boolean {
+  function loadApiResult(result: LoadResult, revision: number): boolean {
     if (!mounted || !loads.isCurrent(result.source, revision, "api")) return false;
     storeInventory(result);
+    markSourceUsed(result.source);
     return true;
   }
 
@@ -169,12 +245,22 @@
         const revisions = new Map(SOURCE_IDS.map((source) => [source, loads.foreignRevision(source)]));
         try {
           const input = new Uint8Array(await task.file.arrayBuffer());
+          if (!mounted) return;
+          if (task.forcedSource) {
+            pendingInput.set(task.id, input);
+            await loadAs(task, task.forcedSource, revisions.get(task.forcedSource));
+            continue;
+          }
           const candidates = await detectInventorySources(task.file.name, input);
           if (!mounted) return;
           if (candidates.length === 0) {
+            const mappable = isMappableFile(task.file.name);
             updateTask(task.id, {
               status: "error",
-              message: "No supported inventory format was detected. Check the file and try again.",
+              mappable,
+              message: mappable
+                ? "No supported inventory format was detected. Check the file, or map its columns to load it as a Spoolman file."
+                : "No supported inventory format was detected. Check the file and try again.",
             });
             continue;
           }
@@ -206,7 +292,7 @@
     }
   }
 
-  function addFiles(fileList: FileList | readonly File[] | null | undefined): void {
+  function addFiles(fileList: FileList | readonly File[] | null | undefined, forcedSource?: SourceId): void {
     if (!fileList?.length) return;
     const incoming = [...fileList];
     const active = imports.filter((task) => task.status === "queued" || task.status === "reading" || task.status === "choice").length;
@@ -217,6 +303,7 @@
     const tasks: ImportTask[] = accepted.map((file) => ({
       id: nextTaskId++,
       file,
+      ...(forcedSource ? { forcedSource, source: forcedSource } : {}),
       status: file.size > MAX_FILE_BYTES ? "error" : "queued",
       message: file.size > MAX_FILE_BYTES
         ? "Exports must be 20 MB or smaller. Check that you chose an inventory export."
@@ -255,6 +342,75 @@
     loads.unload(source);
   }
 
+  async function startEmpty(): Promise<void> {
+    const source = emptySource;
+    if (!source) return;
+    const revision = loads.nextRevision(source);
+    try {
+      const result = await createEmptyInventory(source);
+      if (!mounted || !loads.isCurrent(source, revision)) return;
+      storeInventory(result);
+      emptySource = "";
+      emptyStatus = `Empty ${SOURCE_LABELS[source]} inventory ready. Choose missing spools to add to it in Sync.`;
+    } catch (error) {
+      if (!mounted || !loads.isCurrent(source, revision)) return;
+      emptyStatus = error instanceof Error ? error.message : "The empty inventory could not be created.";
+    }
+  }
+
+  /** Loads the sample inventories, only when nothing is loaded so real data is never replaced. */
+  async function loadSamples(): Promise<boolean> {
+    if (inventories.length) {
+      sampleStatus = "Sample data is only offered when nothing is loaded.";
+      return false;
+    }
+    const results = await sampleInventories();
+    if (!mounted || inventories.length) return false;
+    for (const result of results) loads.nextRevision(result.source);
+    if (!saveSampleInventories(results)) {
+      sampleStatus = "The browser could not save the sample inventories. Free some browser storage and try again.";
+      return false;
+    }
+    announceChange();
+    sampleStatus = "Loaded two sample inventories. Open Sync to try matching and resolving them.";
+    return true;
+  }
+
+  /** `#/load?sample=1` (the site's "Try sample data" link) loads the samples once, then drops the flag. */
+  async function applySampleLink(): Promise<void> {
+    const [route, query = ""] = location.hash.slice(2).split("?");
+    const params = new URLSearchParams(query);
+    if (params.get("sample") !== "1") return;
+    params.delete("sample");
+    const rest = params.toString();
+    history.replaceState(null, "", `${location.pathname}${location.search}#/${route}${rest ? `?${rest}` : ""}`);
+    await loadSamples();
+  }
+
+  function removeSamples(): void {
+    const sources = inventories.map((inventory) => inventory.source);
+    for (const source of sources) loads.nextRevision(source);
+    clearSampleData(sources);
+    announceChange();
+    sampleStatus = "Sample data cleared.";
+  }
+
+  /** Loads the column mapper's Spoolman CSV through the same revisioned path as any other file. */
+  async function loadMapped(task: ImportTask, csv: string): Promise<void> {
+    pendingInput.set(task.id, new TextEncoder().encode(csv));
+    await loadAs(task, "spoolman", loads.foreignRevision("spoolman"), true);
+  }
+
+  function forgetLastFile(source: SourceId): void {
+    forgetFile(source);
+    fileHistory = readFileHistory();
+  }
+
+  function setAutoFetch(enabled: boolean): void {
+    autoFetch = enabled;
+    updatePreferences({ autoFetch: enabled || undefined });
+  }
+
   function clearImportHistory(): void {
     imports = imports.filter((task) => task.status === "queued" || task.status === "reading" || task.status === "choice");
   }
@@ -264,7 +420,7 @@
   <header class="page-heading">
     <div>
       <h1 id="load-title">Load inventories</h1>
-      <p>Drop export files or connect Spoolman. Everything stays in this tab.</p>
+      <p>Drop export files or connect a service. Everything stays in this browser.</p>
     </div>
     <div class="button-row">
       <a class="button secondary" href="#/inventory">Back to inventory</a>
@@ -305,28 +461,89 @@
           aria-label="Choose inventory export files"
         />
       </div>
+      <FileHistoryReminder history={fileHistory} loaded={loadedSources} onForget={forgetLastFile} />
     </section>
 
-    {#if localApp}
-      <section class="intake-card spoolman-choice" aria-label="Direct Spoolman connection">
-        <SpoolmanConnection onFetchStart={() => loads.nextRevision("spoolman")} onLoaded={loadSpoolmanResult} />
-        <p class="other-sources-note">For other supported services, use the export file importer.</p>
-      </section>
-    {:else}
-      <aside class="connection-overview" aria-labelledby="connections-title">
-        <div>
-          <h2 id="connections-title">Connected services</h2>
-          <p>Connect to a local server or cloud account when an export file is not the right fit.</p>
-        </div>
-        <ul class="api-service-list">
-          {#each apiServices as service (service.id)}
-            <li><span class="connection-mark" aria-hidden="true">↗</span><span>{service.name}</span><span>{service.kind}</span></li>
-          {/each}
-        </ul>
-        <a class="text-action" href={`${toolsLink}#tour-load`}>Connect a service <span aria-hidden="true">→</span></a>
-      </aside>
-    {/if}
+    <section class="intake-card spoolman-choice" aria-label="Direct Spoolman connection">
+      <SpoolmanConnection
+        autoFetch={shouldAutoFetch("spoolman", autoFetchAtOpen, loadedAtOpen)}
+        onFetchStart={() => loads.nextRevision("spoolman")}
+        onLoaded={loadApiResult}
+      />
+    </section>
   </div>
+
+  <div class="auto-fetch">
+    <label>
+      <input
+        type="checkbox"
+        checked={autoFetch}
+        aria-describedby="auto-fetch-hint"
+        onchange={(event) => setAutoFetch(event.currentTarget.checked)}
+      />
+      <span>Fetch connected services when this page opens</span>
+    </label>
+    <p id="auto-fetch-hint">
+      Contacts the servers you have connected (including ones on your local network) each time you open Load, using the saved address and key. Services already loaded are skipped.
+    </p>
+  </div>
+
+  <section class="start-options" aria-labelledby="start-options-title">
+    <h2 id="start-options-title">Other ways to start</h2>
+    {#if availableEmptyTargets.length}
+      <form class="start-empty" onsubmit={(event) => { event.preventDefault(); void startEmpty(); }}>
+        <label>
+          <span>Start an empty inventory</span>
+          <select bind:value={emptySource}>
+            <option value="">Choose a service</option>
+            {#each availableEmptyTargets as source (source)}
+              <option value={source}>{SOURCE_LABELS[source]}</option>
+            {/each}
+          </select>
+        </label>
+        <ButtonRoot class="secondary-action" type="submit" disabled={!emptySource}>Start empty</ButtonRoot>
+      </form>
+      <p class="start-hint">Use an empty inventory as a target, then add missing spools to it in Sync and download its file.</p>
+    {/if}
+    <p class="start-status" role="status">{emptyStatus}</p>
+    {#if showingSamples}
+      <p class="start-hint">You are looking at sample data.</p>
+      <ButtonRoot class="secondary-action" onclick={removeSamples}>Clear sample data</ButtonRoot>
+    {:else if inventories.length === 0}
+      <ButtonRoot class="secondary-action" onclick={() => void loadSamples()}>Try sample inventories</ButtonRoot>
+      <p class="start-hint">Two invented inventories that show matching, conflicts, and apply. Nothing leaves your browser.</p>
+    {/if}
+    <p class="start-status" role="status">{sampleStatus}</p>
+  </section>
+
+  <section class="other-connections" aria-labelledby="other-connections-title">
+    <h2 id="other-connections-title">Other services</h2>
+    {#each otherConnections as entry (entry.source)}
+      <Collapsible.Root class="supported-services connection-disclosure">
+        <Collapsible.Trigger class="supported-services-trigger">
+          <span>{SOURCE_LABELS[entry.source]}</span>
+          <span class="disclosure-chevron" aria-hidden="true">▾</span>
+        </Collapsible.Trigger>
+        <Collapsible.Panel class="supported-services-panel">
+          {#if entry.server}
+            {@const service = entry.server}
+            <ServerConnection
+              {service}
+              autoFetch={shouldAutoFetch(service.source, autoFetchAtOpen, loadedAtOpen)}
+              onFetchStart={() => loads.nextRevision(service.source)}
+              onLoaded={loadApiResult}
+            />
+          {:else}
+            <TigertagConnection
+              autoFetch={shouldAutoFetch("tigertag", autoFetchAtOpen, loadedAtOpen)}
+              onFetchStart={() => loads.nextRevision("tigertag")}
+              onLoaded={loadApiResult}
+            />
+          {/if}
+        </Collapsible.Panel>
+      </Collapsible.Root>
+    {/each}
+  </section>
 
   <Collapsible.Root class="supported-services">
     <Collapsible.Trigger class="supported-services-trigger">
@@ -334,11 +551,7 @@
       <span class="disclosure-chevron" aria-hidden="true">▾</span>
     </Collapsible.Trigger>
     <Collapsible.Panel class="supported-services-panel">
-      <ul>
-        {#each fileServices as service (service.id)}
-          <li><strong>{service.name}</strong><span>{service.formats.join(", ").toUpperCase()}</span></li>
-        {/each}
-      </ul>
+      <LoadServiceFiles services={fileServices} loaded={loadedSources} onFiles={(source, files) => addFiles(files, source)} />
     </Collapsible.Panel>
   </Collapsible.Root>
 
@@ -361,6 +574,14 @@
               <strong>{task.file.name}</strong>
               <span>{task.source ? SOURCE_LABELS[task.source] : statusText(task)}</span>
               {#if task.message}<p>{task.message}</p>{/if}
+              {#if task.status === "error" && task.mappable}
+                <div class="map-action">
+                  <ButtonRoot class="choice-button" onclick={() => mapperTask = task}>Map columns…</ButtonRoot>
+                </div>
+              {/if}
+              {#if task.status === "loaded" && task.result}
+                <LoadFilePreview result={task.result} fileName={task.file.name} />
+              {/if}
               {#if task.status === "choice" && task.candidates}
                 <fieldset class="source-choice">
                   <legend>Which service exported this file?</legend>
@@ -417,6 +638,16 @@
   </section>
 </section>
 
+{#if mapperTask}
+  {@const task = mapperTask}
+  <ImportMapper
+    file={task.file}
+    replacesSpoolman={loadedSources.has("spoolman")}
+    onLoad={(csv) => void loadMapped(task, csv)}
+    onClose={() => mapperTask = null}
+  />
+{/if}
+
 <style>
   .load-screen { --soft: var(--canvas); color: var(--ink); }
   .page-heading, .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
@@ -431,7 +662,6 @@
   .choice-heading p { color: var(--muted); font-size: .82rem; line-height: 1.45; margin-block-start: .3rem; }
   .spoolman-choice { justify-content: space-between; }
   .spoolman-choice :global(> *) { margin: 0; }
-  .other-sources-note { color: var(--muted); font-size: .8rem; line-height: 1.45; margin-block-start: .75rem !important; }
   .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
   .dropzone:has(:global(.secondary-action:hover)), .dropzone:has(:global(.secondary-action:focus-visible)) { border-color: var(--primary); background: var(--accent-soft); }
   .dropzone.dragging { background: var(--accent-soft); border-color: var(--primary); transform: scale(1.01); }
@@ -441,13 +671,18 @@
   :global(.secondary-action) { align-items: center; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 650; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1.1rem; text-decoration: none; background: var(--ink); border: 1px solid var(--ink); color: var(--paper); transition: opacity 120ms ease; }
   :global(.secondary-action:hover) { opacity: .88; }
   :global(.secondary-action:focus-visible), :global(.text-action:focus-visible), :global(.unload-action:focus-visible), :global(.choice-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .connection-overview { align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .7rem; padding: 1rem 1.1rem; }
-  .connection-overview h2 { font-size: .98rem; }
-  .connection-overview > div p { color: var(--muted); font-size: .79rem; line-height: 1.5; margin-block-start: .4rem; }
-  .api-service-list { list-style:none; margin:0; padding:0; }
-  .api-service-list li { align-items:center; border-block-start:1px solid var(--line); display:grid; gap:.45rem; grid-template-columns:20px minmax(0,1fr) auto; min-height:36px; font-size:.78rem; font-weight:600; }
-  .api-service-list li span:last-child { color:var(--muted); font-size:.69rem; font-weight:500; text-align:end; }
-  .connection-mark { color:var(--accent); }
+  .other-connections, .start-options { margin-block-start: 1.6rem; }
+  .start-options { display: grid; gap: .5rem; justify-items: start; }
+  .start-options h2 { font-size: .98rem; margin: 0; }
+  .start-empty { align-items: end; display: flex; flex-wrap: wrap; gap: .6rem; }
+  .start-empty label { display: grid; font-size: .82rem; font-weight: 640; gap: .35rem; }
+  .start-empty select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 42px; padding: .5rem .7rem; }
+  .start-hint { color: var(--muted); font-size: .79rem; line-height: 1.45; margin: 0; }
+  .start-status { color: var(--muted); font-size: .8rem; margin: 0; }
+  .start-status:empty { display: none; }
+  .other-connections h2 { font-size: .98rem; margin: 0 0 .25rem; }
+  .other-connections :global(.connection-disclosure) { border: 0; margin-block-start: .6rem; padding: 0; }
+  .other-connections :global(.supported-services-panel) { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-block-start: .6rem; padding: 1rem 1.1rem; }
   :global(.supported-services) { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
   :global(.supported-services-trigger) { border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; min-height:38px; padding:.35rem .85rem; font-size:.84rem; font-weight:620; transition:border-color .15s ease, background .15s ease; }
   :global(.supported-services-trigger:hover) { border-color:var(--line-strong); background:var(--accent-soft); }
@@ -455,10 +690,12 @@
   .disclosure-chevron { color:var(--muted); font-size:.85rem; transition:transform .18s ease; }
   :global(.supported-services[data-state="open"]) .disclosure-chevron { transform:rotate(180deg); }
   :global(.supported-services-panel[hidden]) { display:none; }
-  :global(.supported-services) ul { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:0 24px; list-style:none; margin:.75rem 0 0; padding:0; }
-  :global(.supported-services) li { align-items:center; border-block-end:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; min-height:42px; padding-inline:.3rem; }
-  :global(.supported-services) li strong { font-size:.8rem; font-weight:620; }
-  :global(.supported-services) li span { color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
+  .auto-fetch { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .3rem; margin-block-start: 1rem; padding: .85rem 1rem; }
+  .auto-fetch label { align-items: start; cursor: pointer; display: flex; font-size: .86rem; font-weight: 640; gap: .6rem; }
+  .auto-fetch input { accent-color: var(--primary); block-size: 1rem; flex: 0 0 1rem; margin-block-start: .15rem; }
+  .auto-fetch input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .auto-fetch p { color: var(--muted); font-size: .77rem; line-height: 1.45; padding-inline-start: 1.6rem; }
+  .map-action { margin-block-start: .5rem; }
   .loaded-section, .import-queue { border-block-start: 1px solid var(--line); margin-block-start: 2.4rem; padding-block-start: 1.45rem; }
   .activity-list, .inventory-list { list-style: none; margin: 1rem 0 0; padding: 0; }
   .activity-row, .inventory-row { align-items: center; border-block-start: 1px solid var(--line); display: flex; gap: .85rem; min-height: 68px; padding: .8rem .25rem; }

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
 import { SYNC_ROLLBACK_RESULTS_KEY } from "../src/lib/browser/storage/sync-history";
+import { APP_URL } from "./app-url";
 
 const spoolio = {
   name: "spoolio-export.json",
@@ -39,7 +40,7 @@ const spoolApp = {
 test("a health finding opens a spool and stages a single-source correction for export", async ({
   page,
 }) => {
-  await page.goto("/app/");
+  await page.goto(APP_URL);
   await page.getByRole("link", { name: "Add sources" }).click();
   await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);
   await expect(page.getByText("1 service · 1 spool")).toBeVisible();
@@ -80,7 +81,7 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles({
     name: "bulk-spoolio.json",
     mimeType: "application/json",
@@ -231,17 +232,14 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   );
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page.getByText(/Spoolio downloaded as a file/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review a rollback file" })).toHaveAttribute(
-    "href",
-    /\/sync#rollback$/,
-  );
+  await expect(page.getByRole("button", { name: "Choose rollback file" })).toBeVisible();
 });
 
 test("health batches keep shelf assignments for separate groups of the same issue", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles({
     name: "spoolman.json",
     mimeType: "application/json",
@@ -317,7 +315,7 @@ test("health undoes and redoes selection changes across all pages", async ({ pag
     { id: "brand", colorName: "Batch Other brand", brand: "Prusament", type: "PLA" },
     { id: "search", colorName: "Spot Check", brand: "Polymaker", type: "PLA" },
   ];
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   const picker = page.getByLabel("Choose inventory export files");
   await picker.setInputFiles({
     name: "filter-spoolio.json",
@@ -439,7 +437,7 @@ test("health undoes and redoes selection changes across all pages", async ({ pag
 });
 
 test("an empty apply route opens sources and one source can enter review", async ({ page }) => {
-  await page.goto("/app/#/apply");
+  await page.goto(`${APP_URL}#/apply`);
   await expect(page).toHaveURL(/#\/load$/);
   await expect(page.getByRole("heading", { name: "Load inventories" })).toBeVisible();
 
@@ -453,7 +451,7 @@ test("an empty apply route opens sources and one source can enter review", async
 test("the dedicated app loads two sources and requires approval before merging a suggested match", async ({
   page,
 }) => {
-  await page.goto("/app/");
+  await page.goto(APP_URL);
   await expect(page.getByRole("heading", { name: "Inventory", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Add sources" }).click();
   await expect(page).toHaveTitle("Inventory · SpoolSync");
@@ -537,12 +535,12 @@ test("the local app tests, fetches, and forgets a Spoolman inventory", async ({ 
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      headers: { "access-control-allow-origin": "http://127.0.0.1:4324" },
+      headers: { "access-control-allow-origin": new URL(APP_URL).origin },
       body: JSON.stringify(body),
     });
   });
 
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Spoolman server address").fill("http://spoolman.test:7912");
   await page.getByRole("button", { name: "Test and save connection" }).click();
   await expect(page.getByRole("heading", { name: "Connected to Spoolman 0.23.0" })).toBeVisible();
@@ -556,7 +554,10 @@ test("the local app tests, fetches, and forgets a Spoolman inventory", async ({ 
   await expect(
     page.getByRole("heading", { name: "Forget this Spoolman connection?" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Forget connection" }).click();
+  await page
+    .getByRole("alertdialog", { name: "Forget this Spoolman connection?" })
+    .getByRole("button", { name: "Forget connection" })
+    .click();
   await expect(page.getByText("0 services · 0 spools")).toBeVisible();
 });
 
@@ -647,7 +648,7 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
     });
   });
 
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Spoolman server address").fill("http://spoolman.test:7912");
   await page.getByRole("button", { name: "Test and save connection" }).click();
   await expect(page.getByRole("heading", { name: "Connected to Spoolman 0.23.0" })).toBeVisible();
@@ -786,9 +787,9 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   const inventoryLink = page.getByRole("link", { name: "Inventory", exact: true });
   await expect(inventoryLink).toHaveAccessibleDescription("3 loaded");
   await inventoryLink.click();
+  // Rows start with their own service; other services' rows may mention Spoolman in "Linked to".
   const spoolmanRow = page
-    .getByRole("row")
-    .filter({ hasText: "Spoolman" })
+    .getByRole("row", { name: /^Spoolman / })
     .filter({ hasText: "Midnight PLA" });
   await expect(spoolmanRow).toContainText("700 g");
 
@@ -1148,7 +1149,7 @@ test("review lists expose every suggestion and group, with counts reset after se
     ),
   };
 
-  await page.goto("/app/#/load");
+  await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles([spoolio, spoolApp]);
   await expect(page.getByText("2 services · 99 spools")).toBeVisible();
   await page.getByRole("link", { name: /Review differences/ }).click();

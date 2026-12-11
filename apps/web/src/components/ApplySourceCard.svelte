@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { PlannedChange } from "@spoolsync/core/core/compare";
+  import type { WritableSourceId } from "@spoolsync/core/core/model";
   import PlanDetails from "./PlanDetails.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
 
-  let { label, changes, excluded, updates, creations, action, remote, disabled, selectionDisabled,
+  let { source, label, changes, excluded, updates, creations, action, remote, disabled, selectionDisabled,
     corrections, options, onAction, onSelection }: {
+    source: WritableSourceId;
     label: string;
     changes: readonly PlannedChange[];
     excluded: ReadonlySet<string>;
@@ -16,7 +18,7 @@
     disabled: boolean;
     selectionDisabled: boolean;
     corrections: boolean;
-    options?: Snippet;
+    options?: Snippet<[WritableSourceId]>;
     onAction: () => void;
     onSelection: (keys: readonly string[], include: boolean) => void;
   } = $props();
@@ -28,7 +30,7 @@
     <p>{updates} {updates === 1 ? "update" : "updates"}{#if !corrections} · {creations} {creations === 1 ? "new spool" : "new spools"}{/if}</p>
   </header>
   <PlanDetails sourceLabel={label} {changes} {excluded} disabled={selectionDisabled} {onSelection} startOpen={corrections} />
-  {#if options}{@render options()}{/if}
+  {#if options}{@render options(source)}{/if}
   <footer>
     <ButtonRoot class={`button${remote ? " write" : ""}`} {disabled} onclick={onAction}>{action}</ButtonRoot>
   </footer>
@@ -45,5 +47,9 @@
   :global(.button.write:hover:not(:disabled)) { opacity: .9; }
   @media (max-width: 600px) {
     footer :global(.button) { inline-size: 100%; }
+  }
+  @media print {
+    article { break-inside: avoid-page; background: none; }
+    footer { display: none; }
   }
 </style>

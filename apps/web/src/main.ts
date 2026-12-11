@@ -1,3 +1,4 @@
+import "./lib/theme-init";
 import { mount } from "svelte";
 
 import App from "./App.svelte";

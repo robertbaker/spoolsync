@@ -111,4 +111,11 @@
   label:hover { background:var(--accent-soft); }
   input { flex:none; block-size:16px; inline-size:16px; margin-block-start:2px; accent-color:var(--accent); }
   @media (max-width: 360px) { .plan-tools { grid-template-columns: minmax(0, 1fr); } }
+  /* On paper every source's changes show, without the search and selection controls. */
+  @media print {
+    :global(.plan-details [data-sw-collapsible-panel][hidden]) { display:block !important; }
+    :global(.plan-trigger), .plan-tools, .plan-bulk-actions { display:none !important; }
+    label { min-block-size:0; padding:2px 0; }
+    fieldset { break-inside:avoid; }
+  }
 </style>

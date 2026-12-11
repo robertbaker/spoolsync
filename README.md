@@ -1,7 +1,7 @@
 # SpoolSync
 
 Compare filament spool inventories across <!-- services:list-inline:start -->**Spoolman / Spoolman-NG**, **Spoolstock**, **Spoolio**, **TigerTag**, **3DFilamentProfiles**, **Bambuddy**, **FilaMeter**, **Filadex**, **FilamentDB**, **Filament DB (hyiger/filament-db)**, **SpoolMaster**, **Spool Hoarder**, **Spool (Mac and iOS app)**, **SpoolKeep**, and **PrintStudio**<!-- services:list-inline:end -->, then sync changes to the services that accept them. The inventory app at
-<https://www.spoolsync.com/app/> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser communicates with that service directly.
+<https://app.spoolsync.com/> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser communicates with that service directly.
 
 > ☕ **Enjoying SpoolSync?** It's free and open source. [Support development on Ko-fi](https://ko-fi.com/spool_sync).
 
@@ -200,17 +200,18 @@ bun run e2e          # Playwright end-to-end tests
 # or run all checks with: bun run ci
 bun run build
 bun run preview      # built site at http://127.0.0.1:4324
-bun run deploy       # build and deploy to Cloudflare Workers
+bun run preview:app  # built app at http://127.0.0.1:4325
+bun run deploy       # build and deploy the site and the app to Cloudflare Workers
 ```
 
 The CLI npm package also includes the static app. Run `spoolsync web` to serve it on loopback and
-open the URL printed in the terminal. Add sources from export files or a direct Spoolman
-connection, then browse loaded spools, follow health findings to the affected records, or review
+open the URL printed in the terminal. Add sources from export files or a direct Spoolman, Bambuddy,
+FilamentDB, or TigerTag cloud connection, then browse loaded spools, follow health findings to the affected records, or review
 matches across inventories. You can stage weight and location corrections for supported sources and
-preview the changes before exporting or confirming a write. Spoolman writes save a rollback file
-first by default. Spoolman must allow the app's exact origin through CORS. The connection form shows the required
-origin. Other direct service connections and the full analysis, cleanup, and recovery tools remain at
-`/load` and `/sync` on the hosted site while the Svelte migration continues.
+preview the changes before exporting or confirming a write. Writes to a connected service save a
+rollback file first by default. Spoolman must allow the app's exact origin through CORS. The connection
+form shows the required origin. The analysis, cleanup, and reference tools listed as missing in
+`docs/web-app-parity.md` remain at `/load` and `/sync` on the website while the migration continues.
 
 ### MCP server
 
@@ -256,7 +257,9 @@ npm release credentials and a clean working tree; running the CLI or its build d
 - `tools/tigertag/spoolman-to-ttag.ts`: standalone converter that turns a Spoolman inventory into a `.ttag`.
 - `docs/architecture.md`: current code organization and inventory lifecycle.
 
-Deployed as static assets on Workers (`wrangler.jsonc`) at `www.spoolsync.com`.
+Deployed as static assets on two Workers: the website (`wrangler.jsonc`) at `www.spoolsync.com` and
+the inventory app (`apps/web/wrangler.jsonc`) at `app.spoolsync.com`. The website redirects its old
+`/app/` address to the app.
 
 ## Support the project
 

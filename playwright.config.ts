@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { APP_URL } from "./e2e/app-url";
+
 const baseURL = "http://127.0.0.1:4324";
 
 export default defineConfig({
@@ -41,18 +43,31 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: process.env.CI ? "bun run preview" : "bun run build && bun run preview",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI || !!process.env.PLAYWRIGHT_REUSE_SERVER,
-    timeout: process.env.CI ? 120_000 : 180_000,
-    stdout: "pipe",
-    stderr: "pipe",
-    env: {
-      DISABLE_ASTRO_TOOLBAR: "true",
-      NODE_ENV: "production",
-      ASTRO_TELEMETRY_DISABLED: "1",
-      PUBLIC_ACCOUNT_URL: baseURL,
+  // The site and the dedicated app are separate Workers (`wrangler.jsonc`, `apps/web/wrangler.jsonc`).
+  webServer: [
+    {
+      command: process.env.CI ? "bun run preview" : "bun run build:site && bun run preview",
+      url: baseURL,
+      reuseExistingServer: !process.env.CI || !!process.env.PLAYWRIGHT_REUSE_SERVER,
+      timeout: process.env.CI ? 120_000 : 180_000,
+      stdout: "pipe",
+      stderr: "pipe",
+      env: {
+        DISABLE_ASTRO_TOOLBAR: "true",
+        NODE_ENV: "production",
+        ASTRO_TELEMETRY_DISABLED: "1",
+        PUBLIC_ACCOUNT_URL: baseURL,
+        PUBLIC_APP_URL: APP_URL,
+      },
     },
-  },
+    {
+      // Builds separate outputs (`dist/`, `apps/web/dist/`), so the two servers can start together.
+      command: process.env.CI ? "bun run preview:app" : "bun run build:web && bun run preview:app",
+      url: APP_URL,
+      reuseExistingServer: !process.env.CI || !!process.env.PLAYWRIGHT_REUSE_SERVER,
+      timeout: process.env.CI ? 120_000 : 240_000,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  ],
 });

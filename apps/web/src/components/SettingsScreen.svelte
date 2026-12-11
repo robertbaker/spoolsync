@@ -9,11 +9,18 @@
   import { clearHealthDrafts } from "../lib/health-drafts";
   import { clearApplySelections } from "../lib/apply-selection";
   import { clearSyncHistoryDraft } from "../lib/sync-history-draft";
-  import { legacySyncUrl } from "../lib/legacy-links";
   import { readHistoryRollback, savedRollbackIds } from "../lib/write-history";
   import type { HistoryRollback } from "../lib/history-rollback";
   import { readRollbackReport, savedRollbackReportIds, type RollbackReport } from "../lib/rollback-report-storage";
   import HistoryRollbackPreview from "./HistoryRollbackPreview.svelte";
+  import RollbackFileReview from "./RollbackFileReview.svelte";
+  import SettingsTransfer from "./SettingsTransfer.svelte";
+  import BackupPanel from "./BackupPanel.svelte";
+  import ChangelogPanel from "./ChangelogPanel.svelte";
+  import SavedDataPanel from "./SavedDataPanel.svelte";
+  import SettingsPreferences from "./SettingsPreferences.svelte";
+  import ThemeSettings from "./ThemeSettings.svelte";
+  import { applySavedAppearance } from "../lib/theme-settings";
   import { AlertDialog } from "./starwind-primitives/alert-dialog";
   import { ButtonRoot } from "./starwind-primitives/button";
 
@@ -34,7 +41,17 @@
   let selectedReport = $state.raw<RollbackReport>();
   let rollbackMessage = $state("");
   let rollbackTrigger: HTMLButtonElement | undefined;
-  const rollbackUrl = legacySyncUrl("#rollback");
+  /** Bumped when saved settings change underneath the panels, so they read storage again. */
+  let storageRevision = $state(0);
+
+  function afterStoredSettingsChanged(): void {
+    applySavedAppearance();
+    storageRevision++;
+    refresh();
+    history = readSyncHistory().toReversed();
+    rollbacks = savedRollbackIds();
+    reports = savedRollbackReportIds();
+  }
 
   const spoolCount = $derived(
     inventories.reduce((total, inventory) => total + inventory.spools.length, 0),
@@ -112,9 +129,14 @@
   <header class="settings-header">
     <div>
       <h1 class="page-heading" id="settings-title">Settings</h1>
-      <p class="page-description">Manage browser storage, loaded snapshots, and sync history.</p>
+      <p class="page-description">Appearance, preferences, saved browser data, backups, and sync history.</p>
     </div>
   </header>
+
+  {#key storageRevision}
+    <ThemeSettings />
+    <SettingsPreferences />
+  {/key}
 
   <section class="settings-section" aria-labelledby="storage-title">
     <div class="section-intro">
@@ -137,6 +159,10 @@
       This app’s browser data belongs to <code>{origin || "this app’s local address"}</code>. It is separate from the hosted site and from other local app addresses.
     </p>
   </section>
+
+  <SavedDataPanel revision={storageRevision} onForgotten={afterStoredSettingsChanged} />
+  <SettingsTransfer onImported={afterStoredSettingsChanged} />
+  <BackupPanel onRestored={afterStoredSettingsChanged} />
 
   <section class="settings-section inventory-settings" aria-labelledby="inventory-title">
     <div class="section-intro">
@@ -191,8 +217,8 @@
     <div class="section-intro">
       <h2 id="activity-title">Sync history</h2>
       <p>Completed downloads and write attempts are saved in this browser. Recent Spoolman writes can retain their earlier field values for rollback.</p>
-      <p><a href={rollbackUrl}>Review a rollback file</a> to restore values from an earlier write.</p>
     </div>
+    <RollbackFileReview {session} onApplied={afterRestore} />
     <p role="status">{rollbackMessage}</p>
     {#if selected && session}
       <HistoryRollbackPreview rollback={selected} {session} initialReport={selectedReport} onApplied={() => session && afterRestore(session)} onReportSaved={refreshReports} onClose={closeRollback} />
@@ -222,6 +248,8 @@
       <p class="status-message">No writes or downloads recorded.</p>
     {/if}
   </section>
+
+  <ChangelogPanel />
 </section>
 
 <style>
@@ -256,7 +284,6 @@
   .activity-list li { border-block-start: 1px solid var(--line); padding-block: 8px; font-size: .85rem; overflow-wrap: anywhere; }
   .activity-list time { display: block; color: var(--muted); font-size: .78rem; }
   .activity-action { margin-block-start: 6px; }
-  .section-intro a { text-decoration: underline; }
   @media (max-width: 600px) {
     .storage-list > div { grid-template-columns: 1fr; gap: .15rem; }
   }

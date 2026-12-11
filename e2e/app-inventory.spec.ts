@@ -1,0 +1,203 @@
+import { readFile } from "node:fs/promises";
+
+import { expect, test, type Page } from "@playwright/test";
+
+import { APP_URL } from "./app-url";
+
+/** Three synthetic Spoolio spools: one well stocked, one nearly empty, one half used. */
+const spoolio = {
+  name: "spoolio-export.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(
+    JSON.stringify({
+      version: 1,
+      filaments: [
+        {
+          id: "spoolio-1",
+          type: "PLA",
+          brand: "Example",
+          colorName: "Blue",
+          colorHex: "#1769AA",
+          weightTotal: 1000,
+          weightRemaining: 900,
+        },
+        {
+          id: "spoolio-2",
+          type: "PETG",
+          brand: "Example",
+          colorName: "Orange",
+          colorHex: "#FF8800",
+          weightTotal: 1000,
+          weightRemaining: 50,
+        },
+        {
+          id: "spoolio-3",
+          type: "PLA",
+          brand: "Other",
+          colorName: "Grey",
+          colorHex: "#888888",
+          weightTotal: 1000,
+          weightRemaining: 400,
+        },
+      ],
+    }),
+  ),
+};
+
+async function loadInventory(page: Page): Promise<void> {
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);
+  await expect(page.getByText("1 service · 3 spools")).toBeVisible();
+  await page.goto(`${APP_URL}#/inventory`);
+  await expect(page.getByRole("table").getByRole("link", { name: "Blue" })).toBeVisible();
+}
+
+const bodyRows = (page: Page) => page.getByRole("table").locator("tbody tr");
+
+test("the inventory table sorts, filters low stock, switches units and chooses columns", async ({
+  page,
+}) => {
+  await loadInventory(page);
+
+  const remaining = page.getByRole("columnheader", { name: /Remaining/ });
+  await remaining.getByRole("button").click();
+  await expect(remaining).toHaveAttribute("aria-sort", "ascending");
+  await expect(bodyRows(page).first()).toContainText("Orange");
+  await remaining.getByRole("button").click();
+  await expect(remaining).toHaveAttribute("aria-sort", "descending");
+  await expect(bodyRows(page).first()).toContainText("Blue");
+
+  const lowOnly = page.getByRole("button", { name: "Running low (1)" });
+  await lowOnly.click();
+  await expect(lowOnly).toHaveAttribute("aria-pressed", "true");
+  await expect(bodyRows(page)).toHaveCount(1);
+  await expect(bodyRows(page).first()).toContainText("Low");
+
+  await page.getByRole("combobox", { name: "Low-stock threshold" }).selectOption("50");
+  await expect(page.getByRole("button", { name: "Running low (2)" })).toBeVisible();
+  await expect(bodyRows(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Running low (2)" }).click();
+  await expect(bodyRows(page)).toHaveCount(3);
+
+  await page.getByRole("radio", { name: "Ounces" }).check();
+  await expect(bodyRows(page).first()).toContainText("oz");
+  await page.getByRole("radio", { name: "Grams" }).check();
+  await expect(bodyRows(page).first()).toContainText("900 g");
+
+  await page.getByText("Columns", { exact: true }).click();
+  const chooser = page.getByRole("group", { name: "Table columns" });
+  await chooser.getByRole("checkbox", { name: "Linked to" }).uncheck();
+  await expect(page.getByRole("columnheader", { name: "Linked to" })).toHaveCount(0);
+  await expect(chooser.getByRole("checkbox", { name: "Name" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(chooser).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByRole("columnheader", { name: "Linked to" })).toHaveCount(0);
+  await expect(page.getByRole("columnheader", { name: /Remaining/ })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
+});
+
+test("a spool's details open in a dialog that links to Sync and returns focus", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  const details = page.getByRole("button", { name: /^Details for Orange/ });
+  await details.click();
+  const dialog = page.getByRole("dialog", { name: "Example PETG Orange" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Fields by service" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Review in Sync" })).toHaveAttribute(
+    "href",
+    "#/review?spool=spoolio%3Aspoolio-2",
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(details).toBeFocused();
+
+  await details.click();
+  await page.getByRole("button", { name: "Close spool details" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("the current view and every spool download as CSV with a byte-order mark", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  await page.getByRole("searchbox", { name: "Search spools" }).fill("orange");
+  await expect(bodyRows(page)).toHaveCount(1);
+
+  const viewDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export view (CSV)" }).click();
+  const view = await viewDownload;
+  expect(view.suggestedFilename()).toMatch(/^spoolsync-view-\d{4}-\d{2}-\d{2}\.csv$/);
+  const viewText = await readFile((await view.path())!, "utf8");
+  expect(viewText.startsWith("\uFEFF")).toBe(true);
+  expect(viewText.trim().split(/\r\n/)).toHaveLength(2);
+
+  const allDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download all as CSV" }).click();
+  const all = await allDownload;
+  expect(all.suggestedFilename()).toMatch(/^spoolsync-inventory-\d{4}-\d{2}-\d{2}\.csv$/);
+  const allText = await readFile((await all.path())!, "utf8");
+  expect(allText.startsWith("\uFEFF")).toBe(true);
+  expect(allText.trim().split(/\r\n/)).toHaveLength(4);
+});
+
+test("saved views, custom low-stock rules and the reorder list", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: new URL(APP_URL).origin,
+  });
+  await loadInventory(page);
+
+  await page.getByRole("combobox", { name: "Filter by material" }).selectOption("PLA");
+  await expect(bodyRows(page)).toHaveCount(2);
+  await page.getByText("Saved views and more filters", { exact: true }).click();
+  await page.getByRole("textbox", { name: "View name" }).fill("PLA only");
+  await page.getByRole("button", { name: "Save as new view" }).click();
+  await expect(page.getByText('Saved "PLA only".')).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(bodyRows(page)).toHaveCount(3);
+  await page
+    .getByRole("combobox", { name: "View", exact: true })
+    .selectOption({ label: "PLA only" });
+  await expect(bodyRows(page)).toHaveCount(2);
+
+  await page.getByRole("combobox", { name: "Group spools" }).selectOption("vendor");
+  await expect(page.locator("tr.group-row").first()).toHaveText("Example (1)");
+  await expect(page.getByText('"PLA only" has unsaved changes.')).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete view" }).click();
+  await expect(page.getByText('Deleted "PLA only".')).toBeVisible();
+
+  await page.getByRole("button", { name: "Custom rules" }).click();
+  const rules = page.getByRole("region", { name: "Custom thresholds" });
+  await rules.getByRole("combobox", { name: "Rule scope" }).selectOption("materials");
+  await rules.getByRole("combobox", { name: "Material" }).selectOption({ label: "PLA" });
+  await rules.getByRole("combobox", { name: "Low-stock percentage" }).selectOption("50");
+  await rules.getByRole("button", { name: "Add rule" }).click();
+  await expect(rules.getByText("Threshold rule saved.")).toBeVisible();
+  await expect(rules.getByRole("combobox", { name: "Threshold for PLA" })).toHaveValue("50");
+  await expect(page.getByRole("button", { name: "Running low (2)" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Copy reorder list" }).click();
+  await expect(page.getByText("Copied 2 spools to reorder.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Running low (2):");
+});
+
+test("the inventory tools fit a narrow phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadInventory(page);
+  await expect(page.getByRole("button", { name: "Export view (CSV)" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: /^Details for Blue/ }).click();
+  await expect(page.getByRole("dialog", { name: "Example PLA Blue" })).toBeVisible();
+});

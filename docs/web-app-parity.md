@@ -1,0 +1,119 @@
+# Web app parity audit
+
+The dedicated Svelte app (`apps/web`) replaces the Astro inventory workflow (`/load`, `/sync`,
+`/inventory`). This file lists what the Astro workflow offers and where the Svelte app stands, so
+the remaining work is tracked in one place. Update a row when its feature lands.
+
+Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the app).
+
+## Loading inventories
+
+| Feature                                                          | Astro source                                        | Status |
+| ---------------------------------------------------------------- | --------------------------------------------------- | ------ |
+| Multi-file drop with service detection and ambiguous-file choice | `load/smart-drop.ts`                                | Done   |
+| Per-service file picker (`accept` from read formats)             | `load/file-source.ts`, `SourcePanel.astro`          | Done   |
+| Spoolman connection, fetch, CORS help                            | `connections/spoolman.ts`, `SpoolmanSetupHelp`      | Done   |
+| Bambuddy direct fetch (address, API key, forget)                 | `load/api-sources.ts`                               | Done   |
+| FilamentDB direct fetch (address, session token, forget)         | `load/api-sources.ts`                               | Done   |
+| TigerTag cloud fetch and connection form                         | `connections/tigertag.ts`, `TigertagConnectionForm` | Done   |
+| Unload one service                                               | `load/state.ts` (`unload`)                          | Done   |
+| Unload all                                                       | `load.astro#unload-all`                             | Done   |
+| Start an empty inventory for a writable service                  | `load.astro` (`-empty` buttons)                     | Done   |
+| Sample inventories and `?sample=1` demo link                     | `lib/sample-data.ts`                                | Done   |
+| Opt-in auto-fetch of connected services                          | `load.astro#auto-fetch`                             | Done   |
+| File history reminder (name, size, count, date)                  | `load/file-history-view.ts`                         | Done   |
+| First-five-spools preview of each dropped file                   | `load/import-report-view.ts`                        | Done   |
+| Import mapper for unknown CSV/JSON                               | `load/import-mapper.ts`, `lib/import-mapper/`       | Done   |
+
+## Inventory view
+
+| Feature                                               | Astro source                                      | Status |
+| ----------------------------------------------------- | ------------------------------------------------- | ------ |
+| Searchable, filterable spool table                    | `load/inventory-table.ts`                         | Done   |
+| Column choice, sort, windowed rendering               | `load/table-tools.ts`, `lib/table-columns.ts`     | Done   |
+| Table export (CSV)                                    | `lib/table-export.ts`                             | Done   |
+| Combined CSV of every loaded spool                    | core `workflow/combined.ts`                       | Done   |
+| Saved views                                           | `load/views-panel.ts`, `lib/saved-views.ts`       | Done   |
+| Spool detail drawer                                   | `load/spool-drawer*.ts`                           | Done   |
+| Per-service stat cards                                | `load/loaded-stats.ts`                            | Done   |
+| Remaining-filament chart (service, material, brand)   | `load/loaded-chart.ts`                            | Done   |
+| Stock trend and cost charts                           | `load/trend-chart.ts`, `load/cost-chart.ts`       | Done   |
+| Insights (duplicates, changes since visit, watchlist) | `load/insights*.ts`, `load/since-visit-panel.ts`  | Done   |
+| Low-stock threshold and per-material rules            | `load/low-stock-rules.ts`                         | Done   |
+| Grams/ounces toggle                                   | `lib/units.ts`, sidebar                           | Done   |
+| Camera QR scan to find a spool                        | `load/camera-scanner.ts`, `lib/labels/scan.ts`    | Done   |
+| Printable labels with QR codes                        | `load/label-sheet.ts`, `lib/labels/`              | Done   |
+| Drying guide panel                                    | `load/drying-panel.ts`                            | Done   |
+| Weigh-in                                              | `load/weigh-in-panel.ts`, `lib/weigh-in.ts`       | Done   |
+| Inventory report (view, download, print)              | `load/report-panel.ts`, `lib/inventory-report.ts` | Done   |
+
+## Health and cleanup
+
+| Feature                                                    | Astro source               | Status |
+| ---------------------------------------------------------- | -------------------------- | ------ |
+| Health findings linked to spools                           | `load/health-dashboard.ts` | Done   |
+| Bulk remaining-weight and location fixes                   | Svelte only                | Done   |
+| Reorder list (copy, download)                              | `load/reorder-panel.ts`    | Done   |
+| Cleanup rules (normalize brands, materials, notes, values) | `load/cleanup-*.ts`        | Done   |
+| Reference data lookup (colors, temps, densities)           | `load/reference-*.ts`      | Done   |
+
+## Sync and apply
+
+| Feature                                                   | Astro source                                      | Status |
+| --------------------------------------------------------- | ------------------------------------------------- | ------ |
+| Possible matches with confirm and reject                  | `sync/suggestions-view.ts`                        | Done   |
+| Bulk answer for pending matches; reset match answers      | `SyncSession.decideAll`, `resetDecisions`         | Done   |
+| Differences with per-field resolution, undo and redo      | `sync/groups-view.ts`                             | Done   |
+| Bulk edit form                                            | `sync/bulk-edit-*.ts`                             | Done   |
+| Review queue, jump bar, swipe review mode                 | `sync/review-queue.ts`, `jump-bar.ts`, `swipe.ts` | Done   |
+| Plan preview, per-field inclusion                         | `sync/plan-preview.ts`                            | Done   |
+| File export per service and "download every changed file" | `sync/download-controller.ts`                     | Done   |
+| Spoolman write with rollback file                         | `sync/apply-controller.ts`                        | Done   |
+| Writes to Bambuddy, FilamentDB, TigerTag                  | `sync/apply-services.ts`                          | Done   |
+| Rollback from a downloaded rollback file                  | `sync/rollback-view.ts` (`/sync#rollback`)        | Done   |
+| Copy plan summary; copy equivalent CLI command            | `sync/clipboard.ts`, `sync/cli-command.ts`        | Done   |
+| Print-friendly Sync page                                  | `styles/print.css`                                | Done   |
+
+## Settings and app shell
+
+| Feature                                                | Astro source                                    | Status |
+| ------------------------------------------------------ | ----------------------------------------------- | ------ |
+| Sync history with saved rollbacks                      | Svelte only                                     | Done   |
+| Saved settings: list, forget per group                 | `saved-data-dialog.ts`, `lib/saved-data.ts`     | Done   |
+| Settings export and import (`spoolsync-settings` JSON) | `lib/saved-data/settings-transfer.ts`           | Done   |
+| Backups                                                | `backup-section.ts`, `lib/saved-data/backup.ts` | Done   |
+| Theme and palette picker                               | `display-settings.ts`, `palette-picker.ts`      | Done   |
+| Command palette and keyboard shortcuts help            | `scripts/palette/`, `shortcuts*.ts`             | Done   |
+| Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`               | Done   |
+| Installable PWA and offline page                       | `scripts/pwa/`, `pages/offline.astro`           | Done   |
+
+## Where the app differs from the Astro pages
+
+- Screens: Inventory, Insights (charts, health, report), Sync, Health (cleanup, reference), Workshop
+  (labels, camera scan, weigh-in, drying) and Settings. Stock history is recorded when an inventory
+  loads.
+- The detail drawer opens from a "Details" button; the spool name links to Sync. "Mark as different",
+  Watch, Print label and weigh-in are in Sync, Insights and Workshop, not the drawer.
+- The import mapper converts to a Spoolman file (the core converter's only target). Other targets are
+  reached by starting an empty inventory in Sync.
+- Saved-view filters that need Insights data (duplicates, watched, missing price) apply without that
+  part in Inventory; Insights lists those spools.
+- Drying dates are remembered per spool in the app (the Astro panel did not store them).
+- Reference catalogs are read from the website (`/reference/*`, CORS enabled) because the app's own
+  origin serves its HTML for unknown paths. If that is blocked, providers fetch live.
+- The service worker registers only on production HTTPS hosts, never on loopback, where the CLI serves
+  the app.
+
+## Cutover notes
+
+- The app is served from its own Worker at `https://app.spoolsync.com` (see `apps/web/wrangler.jsonc`).
+  Browser storage is per origin, so connections, preferences, and saved history from
+  `www.spoolsync.com` do not carry over. Settings → Move to another browser exports and imports
+  preferences and match answers; connections are entered again.
+- Spoolman must allow `https://app.spoolsync.com` through CORS.
+- Every row above is Done, so the website's `/load`, `/sync` and `/inventory` pages can be removed
+  and redirected to the app. They read the website's own storage and do not see inventories loaded
+  in the app.
+- Camera scanning needs `camera=(self)`, which `apps/web/public/_headers` sets.
+- The site's `/reference/*` rule sends `Access-Control-Allow-Origin: *` so the app can read the
+  catalog snapshots; deploy the site to enable it.

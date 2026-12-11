@@ -4,6 +4,7 @@
  */
 import { Icon } from "astro-icon/components";
 import Button from "~/components/starwind/controls/Button/Button.astro";
+import { APP_URL } from "~/config/site";
 
 interface PolymerDensity {
   id: string;
@@ -195,7 +196,7 @@ const polymers: readonly PolymerDensity[] = [
 
         <div class="mt-6 border-t border-border/60 pt-4">
           <Button
-            href="/load"
+            href={APP_URL}
             color="primary"
             size="md"
             icon="material-symbols:arrow-forward"

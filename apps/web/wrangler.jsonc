@@ -1,0 +1,25 @@
+{
+  // The dedicated inventory app, served as static assets on its own origin. The marketing site
+  // (`../../wrangler.jsonc`) links here and redirects its old `/app/` path to this host.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "spoolsync-app",
+  "account_id": "1e577dc124a5e5df1751c0aca5a4e856",
+  "compatibility_date": "2026-11-16",
+  "assets": {
+    "directory": "dist",
+    // Routes are hash-based (`#/load`), so every path the server sees is the shell or a hashed asset.
+    "not_found_handling": "single-page-application"
+  },
+  "dev": {
+    "inspector_port": 9235,
+    "port": 4325
+  },
+  "preview_urls": false,
+  "routes": [
+    {
+      "custom_domain": true,
+      "pattern": "app.spoolsync.com"
+    }
+  ],
+  "workers_dev": false
+}

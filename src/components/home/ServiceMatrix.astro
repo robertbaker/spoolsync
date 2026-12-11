@@ -7,6 +7,7 @@
 import { Icon } from "astro-icon/components";
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import ServiceMark from "~/components/ServiceMark.astro";
+import { APP_URL } from "~/config/site";
 import { MATRIX_FILTERS, SERVICE_COUNT, SERVICE_COUNT_WORD, SERVICE_VIEWS } from "~/lib/services";
 
 const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
@@ -132,7 +133,7 @@ const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
               </div>
             </dl>
             <a
-              href={`/load?panel=${service.id}`}
+              href={`${APP_URL}#/load`}
               class="service-matrix__action group/link inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Load {service.name}

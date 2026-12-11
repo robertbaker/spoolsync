@@ -4,6 +4,7 @@ import Button from "~/components/starwind/controls/Button/Button.astro";
 import Container from "~/components/starwind/controls/Container/Container.astro";
 import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionHeader.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import { APP_URL } from "~/config/site";
 import ServiceMatrix from "~/components/home/ServiceMatrix.astro";
 import HeroShowcase from "~/components/home/HeroShowcase.astro";
 import SyncVisualizer from "~/components/home/SyncVisualizer.astro";
@@ -33,7 +34,7 @@ import { SERVICE_COUNT_WORD } from "~/lib/services";
 
           <div class="mt-8 flex flex-wrap items-center gap-3">
             <Button
-              href="/app/"
+              href={APP_URL}
               color="primary"
               size="lg"
               icon="material-symbols:upload-file-outline-rounded"
@@ -43,7 +44,7 @@ import { SERVICE_COUNT_WORD } from "~/lib/services";
               Load inventories
             </Button>
             <Button
-              href="/load?sample=1"
+              href={`${APP_URL}#/load?sample=1`}
               variant="outline"
               size="lg"
               icon="material-symbols:play-circle-outline-rounded"
@@ -107,7 +108,7 @@ import { SERVICE_COUNT_WORD } from "~/lib/services";
         </div>
         <div class="mt-6 flex shrink-0 flex-wrap justify-center gap-3 sm:mt-0 sm:justify-start">
           <Button
-            href="/load?sample=1"
+            href={`${APP_URL}#/load?sample=1`}
             color="primary"
             size="lg"
             icon="material-symbols:arrow-forward"

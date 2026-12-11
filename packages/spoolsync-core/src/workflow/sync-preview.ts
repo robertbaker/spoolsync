@@ -6,6 +6,7 @@ import {
   omitExcluded,
   openConflicts,
   strictValuesEqual,
+  type RecordEdits,
 } from "../core/compare";
 import type { GroupResolution, PlannedChange } from "../core/comparison/types";
 import type { SpoolGroup } from "../core/match";
@@ -83,6 +84,7 @@ export function spoolEditSources(group: SpoolGroup, field: ComparableField) {
 export function buildWorkspacePlan(
   session: Pick<SyncSession, "loaded" | "match" | "resolutions" | "bulkEdits">,
   health: readonly HealthCorrection[] | null,
+  recordEdits: RecordEdits = new Map(),
 ) {
   return health
     ? planHealthCorrections([...session.loaded.values()], health)
@@ -91,6 +93,7 @@ export function buildWorkspacePlan(
         session.resolutions,
         session.match.suggestions,
         session.bulkEdits(),
+        recordEdits,
       );
 }
 

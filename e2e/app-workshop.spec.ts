@@ -1,0 +1,108 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { APP_URL } from "./app-url";
+
+async function loadSamples(page: Page): Promise<void> {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByText("2 services ·")).toBeVisible();
+  await page.goto(`${APP_URL}#/workshop`);
+  await expect(page.getByRole("heading", { name: "Workshop", level: 1 })).toBeVisible();
+}
+
+test("the Workshop points to loading sources when nothing is loaded", async ({ page }) => {
+  await page.goto(`${APP_URL}#/workshop`);
+  await expect(page.getByText("No spools loaded")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add sources" }).last()).toHaveAttribute(
+    "href",
+    "#/load",
+  );
+});
+
+test("a typed label code finds a spool that opens in Sync and can be weighed in", async ({
+  page,
+}) => {
+  await loadSamples(page);
+
+  await page.getByLabel("Label code or barcode").fill("spoolio:nope");
+  await page.getByRole("button", { name: "Find spool" }).click();
+  await expect(page.getByText("No loaded spool has the code spoolio:nope.")).toBeVisible();
+
+  await page.getByLabel("Label code or barcode").fill("spoolio:sample-spoolio-2");
+  await page.getByRole("button", { name: "Find spool" }).click();
+  await expect(page.locator('[data-spool="spoolio:sample-spoolio-2"]').first()).toContainText(
+    "Prusament PETG Orange",
+  );
+  await expect(page.getByRole("link", { name: "Open in Sync" })).toHaveAttribute(
+    "href",
+    "#/review?spool=spoolio%3Asample-spoolio-2",
+  );
+
+  await page.getByLabel("Scale reading").fill("1000");
+  await page.getByLabel("Empty spool").fill("200");
+  await expect(page.locator("#weigh-in-result")).toContainText("800 g of filament left");
+  await page.getByRole("button", { name: "Stage as edit for Sync" }).click();
+  await expect(page.getByText("Staged 800 g as the remaining weight.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review it in Sync" })).toHaveAttribute(
+    "href",
+    "#/review?spool=spoolio%3Asample-spoolio-2",
+  );
+});
+
+test("searching chooses a spool, and the drying guide remembers a drying day", async ({ page }) => {
+  await loadSamples(page);
+
+  await page.getByLabel("Search loaded spools").fill("Orange");
+  await page.getByRole("list", { name: "Matching spools" }).getByRole("button").first().click();
+  await expect(page.getByRole("link", { name: "Open in Sync" })).toBeVisible();
+
+  const petg = page.getByRole("region", { name: "PETG", exact: true });
+  await expect(petg).toContainText("No drying recorded");
+  await petg
+    .getByRole("button", { name: /^Mark .* as dried today$/ })
+    .first()
+    .click();
+  await expect(petg.getByText(/left · Dried today/).first()).toBeVisible();
+  await expect(petg.getByRole("button", { name: /^Forget drying date for / })).toHaveCount(1);
+
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "PETG", exact: true }).getByText(/left · Dried today/),
+  ).toHaveCount(1);
+});
+
+test("labels print as a sheet on their own", async ({ page }) => {
+  await loadSamples(page);
+  await page.evaluate(() => {
+    window.print = () => {
+      const sheet = document.querySelector("body > .workshop-label-sheet");
+      document.body.dataset.printedLabels = sheet?.getAttribute("data-labels") ?? "none";
+      dispatchEvent(new Event("afterprint"));
+    };
+  });
+
+  await expect(page.getByRole("article", { name: /^Label for / }).first()).toBeVisible();
+  await page.getByLabel("Label size").selectOption("small");
+  await page.getByRole("button", { name: "Print labels" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-printed-labels", /^[1-9]\d*$/);
+  await expect(page.locator(".workshop-label-sheet")).toHaveCount(0);
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: "Workshop", level: 1 })).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+});
+
+test("the camera scanner opens and closes, and the Workshop fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadSamples(page);
+
+  await page.getByRole("button", { name: "Scan with camera" }).click();
+  const dialog = page.getByRole("dialog", { name: "Scan a spool" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close scanner" }).click();
+  await expect(dialog).toBeHidden();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

@@ -2,12 +2,21 @@
 
 SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, a compatibility Astro
 inventory workflow, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
-TypeScript workspace package. Astro builds the marketing site into `dist/`; Vite builds the Svelte
-app into `dist/app/`, and Cloudflare Workers serves both as static assets. The CLI npm package stages
-only the Svelte app files and serves them from loopback with `spoolsync web`.
+TypeScript workspace package. Astro builds the marketing site into `dist/` and Vite builds the Svelte
+app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static assets: the site
+(`wrangler.jsonc`) at `www.spoolsync.com` and the app (`apps/web/wrangler.jsonc`) at
+`app.spoolsync.com`. The site links to the app through `APP_URL` (`src/config/site.ts`,
+overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/` path there. The two
+origins have separate browser storage; Settings export and import moves preferences and match
+answers between them. The CLI npm package stages only the Svelte app files and serves them from
+loopback with `spoolsync web`. `docs/web-app-parity.md` tracks which compatibility-workflow features
+the app still lacks.
 
-The Svelte app opens on a filterable inventory workspace. Add Sources handles file imports and direct
-Spoolman reads. Health links findings to the affected spool records and includes the reorder list.
+The Svelte app opens on a filterable inventory workspace. Add Sources handles file imports, direct
+Spoolman, Bambuddy, FilamentDB, and TigerTag cloud reads, empty target inventories, and the sample
+inventories (also opened by `#/load?sample=1`). The Bambuddy and FilamentDB forms share one component
+driven by the `SERVER_CONNECTIONS` registry (`apps/web/src/lib/server-connections.ts`); the source
+lists there derive from the shared service registry. Health links findings to the affected spool records and includes the reorder list.
 Bulk health fixes queue remaining-weight and location corrections for selected eligible records.
 An issue can have several staged fixes for separate groups. A source record can have one staged
 value per field. Search, brand, material, and source filters let users select or deselect the full
@@ -65,13 +74,16 @@ On phones, Sync stacks source values under each field and moves focus to the sel
 Apply can search each source's preview and select or deselect matching changes without altering
 choices outside the search. Included only shows the full selection and restores the search when
 switched off.
-Spoolman writes use the shared apply controller, require explicit confirmation, and save a
-downloadable rollback file first by default. Connections are saved in browser storage and requests
+Writes to any service loaded from its server use the shared apply controller, require explicit
+confirmation, and save a downloadable rollback file first by default. Settings reviews a rollback
+file against the loaded inventory and restores it through the same controller. Connections are saved in browser storage and requests
 go directly from the browser; Spoolman must allow the app's exact origin through CORS. The CLI serves
-on `http://127.0.0.1:4317` by default for a stable origin. Other direct service connections, the full
-analysis suite, cleanup, and recovery tools remain available on the Astro `/load` and `/sync` routes
-while they are migrated. Keep those routes reachable until feature parity is established; do not
-copy inventory rules into Svelte components.
+on `http://127.0.0.1:4317` by default for a stable origin. The app has
+every feature of the Astro `/load` and `/sync` pages (see `docs/web-app-parity.md`): Insights charts and
+report, Health cleanup and reference data, Workshop labels, scanning, weigh-in and drying, and the
+shell's command palette, tour, setup guide and offline support. Screens import the same modules as the
+Astro pages; they never copy inventory rules into Svelte components. Insights, Workshop and Settings
+load on demand. Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
 
 The core package owns health batch transitions, spool filtering, rollback selection and retries,
 outcome comparison, and report serialization. Its rollback execution coordinates a post-confirmation

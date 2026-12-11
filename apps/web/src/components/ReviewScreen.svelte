@@ -3,9 +3,15 @@
   import { compareGroup, FIELD_LABELS } from "@spoolsync/core/core/compare";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
   import type { MatchSuggestion } from "@spoolsync/core/core/match";
-  import { reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
+  import { acceptedRecordEdits } from "../lib/cleanup-record-edits";
+  import { buildWorkspacePlan, reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
   import PreviewPager from "./PreviewPager.svelte";
   import PreviewSearch from "./PreviewSearch.svelte";
+  import ReviewBulkActions from "./ReviewBulkActions.svelte";
+  import ReviewBulkEdit from "./ReviewBulkEdit.svelte";
+  import ReviewJumpBar from "./ReviewJumpBar.svelte";
+  import ReviewMatches from "./ReviewMatches.svelte";
+  import SyncSampleNotice from "./SyncSampleNotice.svelte";
   import SyncFieldComparison from "./SyncFieldComparison.svelte";
   import SpoolEdits from "./SpoolEdits.svelte";
   import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
@@ -28,8 +34,10 @@
   let search = $state("");
   let selectedId = $state("");
   let filter = $state<SyncSession["filter"]>("all");
-  let visibleSuggestionCount = $state(8);
   let visibleGroupCount = $state(80);
+  let selectionRevision = $state(0);
+  let bulkEditOpen = $state(false);
+  let matches = $state<ReturnType<typeof ReviewMatches>>();
 
   let detailsHeading = $state<HTMLHeadingElement>();
   let groupsHeading = $state<HTMLHeadingElement>();
@@ -62,6 +70,58 @@
     void revision;
     return { undo: session.undoLabel(), redo: session.redoLabel(), saved: session.historySave, steps: session.historyTimeline() };
   });
+  const answers = $derived.by(() => {
+    void revision;
+    return session.decisionCounts();
+  });
+  const problems = $derived.by(() => {
+    void revision;
+    return session.match.problems;
+  });
+  const sourceSummary = $derived.by(() => {
+    void revision;
+    return session.loadedSources().map((source) => `${SOURCE_LABELS[source]} ${session.loaded.get(source)?.spools.length ?? 0}`).join(" · ");
+  });
+  /** Planned changes before any are left out on the Apply screen, for the jump bar. */
+  const planned = $derived.by(() => {
+    void revision;
+    const withChanges = [...buildWorkspacePlan(session, null, acceptedRecordEdits(session.loaded.values()).edits).values()].filter((changes) => changes.length);
+    return { changes: withChanges.reduce((sum, changes) => sum + changes.length, 0), services: withChanges.length };
+  });
+  const shownIds = $derived(groups.slice(0, visibleGroupCount).map((group) => group.id));
+  const matchingIds = $derived(groups.map((group) => group.id));
+  const selectedGroups = $derived.by(() => {
+    void revision;
+    void selectionRevision;
+    return new Set(session.selected());
+  });
+
+  function decideAll(same: boolean): number {
+    const count = session.decideAll(same);
+    session.recompute();
+    selectedId = "";
+    changed();
+    return count;
+  }
+
+  function resetAnswers(): number {
+    const count = session.resetDecisions();
+    session.recompute();
+    selectedId = "";
+    changed();
+    return count;
+  }
+
+  /** A bulk edit can change values the per-spool form shows, so that form is drawn again. */
+  function editsChanged(): void {
+    restoredEdits++;
+    changed();
+  }
+
+  function toggleSelected(id: string, on: boolean): void {
+    session.setSelected([id], on);
+    selectionRevision++;
+  }
 
   async function closeTimeline(): Promise<void> {
     historyOpen = false;
@@ -188,6 +248,17 @@
     {/if}
   </div>
 
+  {#if !linkedGroup}
+    <SyncSampleNotice loaded={session.loaded} />
+  {/if}
+
+  {#if problems.length}
+    <div class="notice" role="status">
+      <strong>Conflicting IDs</strong>
+      {#each problems as problem, index (index)}<p class="problem">{problem}</p>{/each}
+    </div>
+  {/if}
+
   {#if !linkedGroup && unresolvedCount}
     <div class="review-readiness" role="status">
       <strong>{unresolvedCount} item{unresolvedCount === 1 ? "" : "s"} need attention</strong>
@@ -208,7 +279,7 @@
 
   {#if !linkedGroup}
   <div class="review-toolbar section-block">
-    <div class="review-count"><strong>{groups.length}</strong><span>spool groups</span><span aria-hidden="true">·</span><span>{suggestions.length} possible matches to review</span></div>
+    <div class="review-count"><strong>{groups.length}</strong><span>spool groups</span><span aria-hidden="true">·</span><span>{suggestions.length} possible matches to review</span><small class="source-summary">{sourceSummary}</small></div>
     <div class="review-filters">
       <label>
         <span class="sr-only">Filter spool groups</span>
@@ -223,20 +294,14 @@
   </div>
   {/if}
 
-  {#if !linkedGroup && suggestions.length}
-    <section class="suggestions section-block" aria-labelledby="possible-matches-heading">
-      <div class="section-intro"><div><h2 class="section-heading" id="possible-matches-heading">Possible matches</h2><p>These groups stay separate until you confirm they are the same spool.</p></div></div>
-      {#each suggestions.slice(0, visibleSuggestionCount) as suggestion (suggestion.pair.join("|"))}
-        {@const left = groupsById.get(suggestion.groupIds[0])}
-        {@const right = groupsById.get(suggestion.groupIds[1])}
-        <article class="suggestion-row">
-          <div class="suggestion-names"><strong>{left ? groupName(left) : "Spool"}</strong><span aria-hidden="true">↔</span><strong>{right ? groupName(right) : "Spool"}</strong><small>{suggestion.reasons.slice(0, 3).join(" · ")}</small></div>
-          <div class="button-row"><ButtonRoot class="button" onclick={() => decide(suggestion, true)}>Confirm match</ButtonRoot><ButtonRoot class="button secondary" onclick={() => decide(suggestion, false)}>Keep separate</ButtonRoot></div>
-        </article>
-      {/each}
-      <PreviewPager count={visibleSuggestionCount} total={suggestions.length} label="possible matches" more="Show 8 more"
-        onMore={() => visibleSuggestionCount += 8} onAll={() => visibleSuggestionCount = suggestions.length} />
-    </section>
+  {#if !linkedGroup}
+    <ReviewMatches bind:this={matches} {suggestions} {groupsById} {answers} canUndo={Boolean(historyState.undo)}
+      onDecide={decide} onDecideAll={decideAll} onResetAnswers={resetAnswers} onUndo={() => restoreHistory("undo")} />
+    {#if session.match.groups.length}
+      <ReviewBulkActions {session} {revision} onChange={changed} />
+      <ReviewBulkEdit {session} revision={revision + selectionRevision} bind:open={bulkEditOpen} {shownIds} {matchingIds}
+        onSelection={() => selectionRevision++} onChange={editsChanged} />
+    {/if}
   {/if}
 
   {#if groups.length}
@@ -248,10 +313,16 @@
           {#each groups.slice(0, visibleGroupCount) as group (group.id)}
             {@const differences = compareGroup(group)}
             {@const conflicts = counts.conflicts.get(group.id)}
-            <ToggleRoot class={`review-row${selected?.id === group.id ? " active" : ""}`} pressed={selected?.id === group.id} onPressedChange={() => selectGroup(group.id)}>
-              <span class="group-mark" class:conflict={Boolean(conflicts)} aria-hidden="true">{conflicts ? "!" : "✓"}</span>
-              <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? `${differences.length} differences` : Object.keys(group.members).length === 1 ? "Single source" : "Values agree"}</small></span>
-            </ToggleRoot>
+            <div class="review-item">
+              {#if bulkEditOpen}
+                <label class="bulk-select"><input type="checkbox" checked={selectedGroups.has(group.id)}
+                  onchange={(event) => toggleSelected(group.id, event.currentTarget.checked)} /><span class="visually-hidden">Select {groupName(group)} for bulk edit</span></label>
+              {/if}
+              <ToggleRoot class={`review-row${selected?.id === group.id ? " active" : ""}`} pressed={selected?.id === group.id} onPressedChange={() => selectGroup(group.id)}>
+                <span class="group-mark" class:conflict={Boolean(conflicts)} aria-hidden="true">{conflicts ? "!" : "✓"}</span>
+                <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? `${differences.length} differences` : Object.keys(group.members).length === 1 ? "Single source" : "Values agree"}</small></span>
+              </ToggleRoot>
+            </div>
           {/each}
         </div>
         <PreviewPager count={visibleGroupCount} total={groups.length} label="spool groups" more="Show 80 more"
@@ -298,6 +369,11 @@
     </div>
   {/if}
 
+  {#if !linkedGroup}
+    <ReviewJumpBar pending={suggestions.length} changes={planned.changes} services={planned.services}
+      onReviewMatches={() => void matches?.startReview()} onReviewPlan={onContinue} />
+  {/if}
+
   </div>
 {/if}
 
@@ -315,18 +391,20 @@
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
   .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-inline:8px; font-size:13px; }
   .notice a { text-decoration:underline; }
-  .section-intro { margin-bottom:10px; }
   .review-readiness { display:grid; gap:3px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); margin-block:1rem; padding:.85rem 1rem; }
   .review-readiness strong { color:var(--orange-dark); font-size:13px; }
   .review-readiness span, .review-readiness small { color:var(--muted); font-size:12px; line-height:1.45; }
   .review-readiness.ready { background:color-mix(in oklab, var(--green) 10%, var(--paper)); border-color:color-mix(in oklab, var(--green) 35%, var(--line)); }
   .review-readiness.ready strong { color:var(--green); }
-  .section-intro p, .suggestion-names small, .detail-title p, .create-targets p { margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
-  .suggestion-row { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--line); padding:14px 0; }
-  .suggestion-names { display:grid; grid-template-columns:minmax(90px,1fr) 24px minmax(90px,1fr); align-items:center; gap:8px; font-size:13px; }
-  .suggestion-names small { grid-column:1/-1; }
-  .suggestion-names > span { color:var(--orange); text-align:center; }
+  .detail-title p, .create-targets p { margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+  .problem { margin:4px 0 0; }
+  .source-summary { flex-basis:100%; color:var(--muted); font-size:12px; }
+  .review-count { flex-wrap:wrap; }
   .group-list { min-width:0; }
+  .review-item { display:flex; align-items:stretch; }
+  .review-item > :global(.review-row) { flex:1 1 auto; min-inline-size:0; }
+  .bulk-select { display:flex; align-items:center; justify-content:center; min-inline-size:36px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .bulk-select input { inline-size:18px; block-size:18px; accent-color:var(--orange); }
   :global(.back-to-groups) { display:none; }
   @media(max-width:900px) { :global(.back-to-groups) { display:inline-flex; } .review-layout { grid-template-columns:minmax(0, 1fr); } }
   :global(.review-row) { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-align:left; }
@@ -345,5 +423,12 @@
   .create-targets h3 { margin:0; font-size:14px; }
   .target-list { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .target-list label { display:flex; min-height:36px; align-items:center; gap:7px; font-size:13px; }
-  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar, .suggestion-row { align-items:stretch; flex-direction:column; } .review-count { flex-wrap:wrap; } .suggestion-names { grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); } .suggestion-row .button-row :global(.button) { flex:1; } }
+  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar { align-items:stretch; flex-direction:column; } }
+  /* Printing gives a clean record of the review: no controls, and the whole spool list. */
+  @media print {
+    .review-heading .button-row, .review-history, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
+    .review-list { max-block-size:none; overflow:visible; }
+    .review-readiness, .create-targets { break-inside:avoid; }
+    .create-targets input { print-color-adjust:exact; }
+  }
 </style>

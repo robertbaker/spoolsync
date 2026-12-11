@@ -1,0 +1,78 @@
+<script lang="ts">
+  import type { GroupResolution } from "@spoolsync/core/core/compare";
+  import type { SpoolGroup } from "@spoolsync/core/core/match";
+  import { SOURCE_LABELS } from "@spoolsync/core/core/model";
+  import type { SyncSession } from "~/scripts/sync/session";
+  import { addMissingTo, takeLowestRemaining, takeSourceValues } from "../lib/review-extras";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
+
+  let { session, revision, onChange }: {
+    session: SyncSession;
+    /** Bumped by the parent after every change, so the source lists stay current. */
+    revision: number;
+    onChange: () => void;
+  } = $props();
+  let status = $state("");
+  const sources = $derived.by(() => {
+    void revision;
+    return { all: session.loadedSources(), writable: session.writableLoadedSources() };
+  });
+
+  /** One undo step that edits every group's resolution the same way. */
+  function bulk(label: string, message: string, edit: (group: SpoolGroup, draft: GroupResolution) => void): void {
+    session.checkpoint(label);
+    for (const group of session.match.groups) session.updateResolution(group, (draft) => edit(group, draft));
+    session.persist();
+    status = message;
+    onChange();
+  }
+
+  function resetChoices(): void {
+    session.checkpoint("resetting all choices");
+    session.resolutions.clear();
+    session.clearExclusions();
+    session.persist();
+    status = "Reset all resolution choices.";
+    onChange();
+  }
+</script>
+
+{#if sources.all.length > 1}
+  <Collapsible.Root class="bulk-actions" data-print="hide">
+    <Collapsible.Trigger class="bulk-actions-trigger">Resolve in bulk</Collapsible.Trigger>
+    <Collapsible.Panel class="bulk-actions-panel">
+      <p>Each action is one step you can undo with Undo Sync change.</p>
+      <div class="button-row">
+        {#each sources.all as source (source)}
+          <ButtonRoot class="button secondary" onclick={() => bulk(`taking ${SOURCE_LABELS[source]}'s values`,
+            `Applied ${SOURCE_LABELS[source]}'s values across conflicts.`, (group, draft) => takeSourceValues(group, source, draft))}>
+            Take {SOURCE_LABELS[source]}'s values
+          </ButtonRoot>
+        {/each}
+        <ButtonRoot class="button secondary" onclick={() => bulk("taking the lowest remaining weights",
+          "Selected the lowest remaining weights across conflicts.", takeLowestRemaining)}>Take lowest remaining weight</ButtonRoot>
+        {#each sources.writable as source (source)}
+          <ButtonRoot class="button secondary" onclick={() => {
+            const pending = session.pendingGroupIds();
+            bulk(`adding all missing spools to ${SOURCE_LABELS[source]}`, `Marked all missing spools to add in ${SOURCE_LABELS[source]}.`,
+              (group, draft) => addMissingTo(group, source, draft, pending));
+          }}>Add all missing to {SOURCE_LABELS[source]}</ButtonRoot>
+        {/each}
+        <ButtonRoot class="button secondary" onclick={resetChoices}>Reset choices</ButtonRoot>
+      </div>
+      <p class="bulk-status" role="status">{status}</p>
+    </Collapsible.Panel>
+  </Collapsible.Root>
+{/if}
+
+<style>
+  :global(.bulk-actions) { margin-block-start:14px; border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--paper); }
+  :global(.bulk-actions-trigger) { width:100%; border:0; border-radius:12px; background:transparent; color:inherit; min-block-size:44px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; text-align:start; }
+  :global(.bulk-actions-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
+  :global(.bulk-actions-panel) { padding:0 14px 10px; }
+  p { margin-block:0 10px; color:var(--muted); font-size:12px; line-height:1.5; }
+  .button-row { margin-block-end:10px; }
+  .bulk-status:empty { display:none; }
+  @media (max-width:600px) { .button-row :global(.button) { flex:1 1 100%; } }
+</style>

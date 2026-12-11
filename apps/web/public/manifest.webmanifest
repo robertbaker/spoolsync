@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "SpoolSync",
+  "short_name": "SpoolSync",
+  "description": "Browse, check, correct, and sync your filament inventories.",
+  "start_url": "./#/inventory",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf9f5",
+  "theme_color": "#fbf9f5",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Add sources", "url": "./#/load" },
+    { "name": "Sync", "url": "./#/review" },
+    { "name": "Health", "url": "./#/tools" }
+  ]
+}

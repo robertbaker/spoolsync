@@ -37,6 +37,8 @@ jobs:
               - 'e2e/**'
               - 'tools/**'
               - 'packages/**'
+              - 'apps/**'
+              - 'worker/**'
               - 'astro.config.mjs'
               - 'wrangler.jsonc'
               - 'tsconfig.json'
@@ -56,6 +58,8 @@ jobs:
               - 'src/**'
               - 'public/**'
               - 'packages/spoolsync-core/**'
+              - 'apps/**'
+              - 'worker/**'
               - 'astro.config.mjs'
               - 'wrangler.jsonc'
               - 'tsconfig.json'
@@ -155,6 +159,9 @@ jobs:
         timeout-minutes: 3
       - run: bun run build
         timeout-minutes: 3
+        env:
+          # Site links point at the app's local test server (e2e/app-url.ts), not production.
+          PUBLIC_APP_URL: http://127.0.0.1:4325/
       - run: bun run bundle:check
       # Full suite when app code changed; otherwise only the spec files that changed.
       - name: Run E2E tests

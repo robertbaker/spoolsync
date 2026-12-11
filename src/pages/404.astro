@@ -2,6 +2,7 @@
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import IconAvatar from "~/components/starwind/controls/IconAvatar/IconAvatar.astro";
 import Button from "~/components/starwind/controls/Button/Button.astro";
+import { APP_URL } from "~/config/site";
 import Container from "~/components/starwind/controls/Container/Container.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { SITE_TITLE } from "~/config";
@@ -23,7 +24,7 @@ import { SITE_TITLE } from "~/config";
         <p class="mt-4 text-lg text-muted-foreground">This page does not exist or has moved. Try one of these instead:</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <Button href="/" color="primary" size="lg" icon="material-symbols:home-outline" iconPosition="left" class="shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:-translate-y-0.5 transition-all">Return home</Button>
-          <Button href="/load" variant="outline" size="lg" class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5">Inventory</Button>
+          <Button href={APP_URL} variant="outline" size="lg" class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5">Inventory</Button>
           <Button href="/cli" variant="outline" size="lg" class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5">CLI</Button>
         </div>
       </div>

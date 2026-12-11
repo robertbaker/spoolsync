@@ -1,4 +1,5 @@
 import type { SiteFooterConfig } from "~/components/starwind/types";
+import { APP_URL } from "~/config/site";
 
 export const FOOTER_UI_CONFIG: SiteFooterConfig = {
   copyrightText: "Robert Baker and the contributors of SpoolSync · Open source under AGPL-3.0",
@@ -8,8 +9,8 @@ export const FOOTER_UI_CONFIG: SiteFooterConfig = {
       id: "app",
       title: "App",
       links: [
-        { href: "/load", label: "Load inventories" },
-        { href: "/sync", label: "Review and apply" },
+        { href: `${APP_URL}#/load`, label: "Load inventories" },
+        { href: `${APP_URL}#/review`, label: "Review and apply" },
         { href: "/cli", label: "CLI" },
       ],
     },

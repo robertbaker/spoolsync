@@ -17,8 +17,11 @@
   } from "@spoolsync/core/workflow";
 
   import { loadMatchDecisions } from "~/lib/browser/storage";
+  import { loadLowStockPolicy } from "~/lib/low-stock";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
+  import CleanupPanel from "./CleanupPanel.svelte";
+  import ReferencePanel from "./ReferencePanel.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { inventories, healthBatch, draftScope, correctionOptions, onStage, onRemove, onRestore, onPreview }: {
@@ -43,7 +46,7 @@
       health.counts[issue] ? [{ issue, count: health.counts[issue] }] : [],
     ),
   );
-  const reorder = $derived(reorderItems(inventories, loadMatchDecisions()));
+  const reorder = $derived(reorderItems(inventories, loadMatchDecisions(), loadLowStockPolicy()));
   const reorderText = $derived(formatReorderList(reorder));
   const summaries = $derived(inventories.map((inventory) => summarizeInventory(inventory)));
 
@@ -114,7 +117,7 @@
           <span class="count-pill">{reorder.length}</span>
         </div>
         <p class="tool-description">
-          Spools at or below 20% remaining, grouped by confirmed matches and ordered from emptiest
+          Spools at or below your low-stock rules, grouped by confirmed matches and ordered from emptiest
           first.
         </p>
         {#if reorder.length}
@@ -140,6 +143,9 @@
         {/if}
       </section>
     </div>
+
+    <CleanupPanel {inventories} />
+    <ReferencePanel {inventories} />
 
     <section class="inventory-breakdown section-block" aria-labelledby="inventory-breakdown-title">
       <div class="section-intro"><h2 class="section-heading" id="inventory-breakdown-title">Inventories in this tab</h2><p>Each loaded export is analyzed separately, even when a spool is also present in another service.</p></div>

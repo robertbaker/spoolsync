@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "assets": {
     "directory": "dist",
-    "run_worker_first": ["/go/*"],
+    "run_worker_first": ["/go/*", "/app", "/app/*"],
     "not_found_handling": "404-page"
   },
   "account_id": "1e577dc124a5e5df1751c0aca5a4e856",

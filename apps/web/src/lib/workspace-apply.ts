@@ -49,8 +49,9 @@ export function createWorkspaceApply(
       if (!saveLoadResult(inventory)) {
         clearLoadResult(inventory.source);
         invalidateApiInventory(inventory.source);
+        const label = SOURCE_LABELS[inventory.source];
         throw new Error(
-          "Spoolman was updated, but its refreshed inventory could not be saved. Reload Spoolman before applying again.",
+          `${label} was updated, but its refreshed inventory could not be saved. Reload ${label} before applying again.`,
         );
       }
     },

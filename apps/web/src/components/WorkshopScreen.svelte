@@ -1,0 +1,226 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
+  import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
+  import { formatWeight } from "~/lib/units";
+  import type { SyncSession } from "~/scripts/sync/session";
+  import { weighInTarget } from "../lib/workshop-weigh-in";
+  import { spoolLabel } from "../lib/workshop-scan";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import DryingPanel from "./DryingPanel.svelte";
+  import LabelPanel from "./LabelPanel.svelte";
+  import ScanPanel from "./ScanPanel.svelte";
+  import WeighInPanel from "./WeighInPanel.svelte";
+
+  let { inventories, session }: { inventories: readonly LoadResult[]; session: SyncSession | null } = $props();
+
+  const RESULT_LIMIT = 8;
+  let chosenKey = $state<string | null>(null);
+  let search = $state("");
+  let chosenHeading = $state<HTMLElement>();
+
+  const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
+  const chosen = $derived(chosenKey ? (spools.find((spool) => spoolKey(spool) === chosenKey) ?? null) : null);
+  const target = $derived(session && chosenKey ? weighInTarget(session, chosenKey) : null);
+  const results = $derived.by(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : [];
+  });
+
+  async function choose(spool: CommonSpool): Promise<void> {
+    chosenKey = spoolKey(spool);
+    search = "";
+    await tick();
+    chosenHeading?.focus();
+    chosenHeading?.scrollIntoView({ block: "start" });
+  }
+</script>
+
+<header class="workshop-heading">
+  <h1 class="page-heading" id="workshop-title">Workshop</h1>
+  <p class="page-description">Find spools by their labels, print new ones, weigh spools in, and plan drying.</p>
+</header>
+
+{#if !spools.length}
+  <div class="empty-state">
+    <strong>No spools loaded</strong>
+    <p>Add an inventory first. The Workshop works on the spools you have loaded in this browser.</p>
+    <a class="button" href="#/load">Add sources</a>
+  </div>
+{:else}
+  <div class="workshop-grid">
+    <ScanPanel {spools} onFind={choose} />
+
+    <section class="workshop-card" aria-labelledby="chosen-title">
+      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>Chosen spool</h2>
+      <div class="picker">
+        <label for="workshop-spool-search">Search loaded spools</label>
+        <input
+          id="workshop-spool-search"
+          type="search"
+          placeholder="Brand, material, color, or id"
+          autocomplete="off"
+          bind:value={search}
+        />
+      </div>
+      {#if search.trim()}
+        {#if results.length}
+          <ul class="results" aria-label="Matching spools">
+            {#each results.slice(0, RESULT_LIMIT) as spool (spoolKey(spool))}
+              <li>
+                <ButtonRoot class="result" onclick={() => choose(spool)}>
+                  <span>{spoolLabel(spool)}</span>
+                  <small>{SOURCE_LABELS[spool.source]} · {spool.sourceId} · {formatWeight(spool.remainingWeight)}</small>
+                </ButtonRoot>
+              </li>
+            {/each}
+          </ul>
+          {#if results.length > RESULT_LIMIT}
+            <p class="hint">{results.length - RESULT_LIMIT} more match. Type more to narrow the list.</p>
+          {/if}
+        {:else}
+          <p class="hint">No loaded spool matches this search.</p>
+        {/if}
+      {/if}
+
+      {#if chosen}
+        <div class="chosen" data-spool={chosenKey}>
+          <div>
+            <p class="chosen-name">{spoolLabel(chosen)}</p>
+            <p class="hint">
+              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} · {formatWeight(chosen.remainingWeight)} left
+            </p>
+          </div>
+          <div class="button-row">
+            <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>Open in Sync</a>
+            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>Clear</ButtonRoot>
+          </div>
+        </div>
+      {:else if !search.trim()}
+        <p class="hint">Scan a label or search to choose a spool to weigh, label, or open in Sync.</p>
+      {/if}
+    </section>
+
+    {#if session && target}
+      {#key target.key}
+        <WeighInPanel {session} {target} />
+      {/key}
+    {/if}
+
+    <LabelPanel {inventories} {chosen} />
+    <DryingPanel {inventories} onChoose={choose} />
+  </div>
+{/if}
+
+<style>
+  .workshop-heading {
+    margin-block-end: 20px;
+  }
+
+  .workshop-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .workshop-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 20px;
+  }
+
+  .picker {
+    display: grid;
+    gap: 6px;
+    margin-block-start: 12px;
+  }
+
+  .picker label {
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+
+  .picker input {
+    min-block-size: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--paper);
+    padding: 0 12px;
+    color: var(--ink);
+  }
+
+  .results {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.result) {
+    display: grid;
+    inline-size: 100%;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    padding: 9px 12px;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 650;
+    text-align: start;
+  }
+
+  :global(.result:hover) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+
+  :global(.result small),
+  .hint {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    line-height: 1.5;
+  }
+
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 14px;
+    border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--line));
+    border-radius: 12px;
+    background: var(--accent-soft);
+    padding: 12px 14px;
+  }
+
+  .chosen-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .chosen .hint {
+    margin-block-start: 2px;
+  }
+
+  #chosen-title:focus {
+    outline: none;
+  }
+
+  @media (min-width: 1100px) {
+    .workshop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>

@@ -366,8 +366,8 @@ export class SyncSession {
   }
 
   previewHistory(position: number) {
-    if (position !== this.undoStack.length)
-      return this.compareHistory(this.undoStack.length, position);
+    if (position === this.undoStack.length) return undefined;
+    return this.compareHistory(this.undoStack.length, position);
   }
 
   /** Compares the selected snapshots without moving the history cursor. */

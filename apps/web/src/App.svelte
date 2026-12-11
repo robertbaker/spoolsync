@@ -9,20 +9,28 @@
   import InventoryScreen from "./components/InventoryScreen.svelte";
   import LoadScreen from "./components/LoadScreen.svelte";
   import ReviewScreen from "./components/ReviewScreen.svelte";
-  import SettingsScreen from "./components/SettingsScreen.svelte";
   import ToolsScreen from "./components/ToolsScreen.svelte";
   import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
   import { HealthBatch, healthFixOptions, type HistoryDirection } from "@spoolsync/core/workflow";
   import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./lib/health-drafts";
   import { createSyncSession } from "./lib/sync-session";
+  import ShellMoreMenu from "./components/ShellMoreMenu.svelte";
+  import ShellOverlays from "./components/ShellOverlays.svelte";
+  import ShellRailActions from "./components/ShellRailActions.svelte";
+  import { autoOpenSetup } from "./lib/shell-state.svelte";
 
   const destinations = [
     { id: "inventory", label: "Inventory", icon: "inventory" },
+    { id: "insights", label: "Insights", icon: "insights" },
     { id: "review", label: "Sync", icon: "sync" },
     { id: "tools", label: "Health", icon: "health" },
+    { id: "workshop", label: "Workshop", icon: "workshop" },
     { id: "settings", label: "Settings", icon: "settings" },
   ] as const;
   type Route = (typeof destinations)[number]["id"] | "load" | "apply";
+  /** The phone bar holds four destinations and "More"; six would not fit at 360px. */
+  const mobilePrimary = new Set<Route>(["inventory", "review", "tools", "settings"]);
+  const mobileOverflow = destinations.filter((item) => !mobilePrimary.has(item.id));
 
   let route = $state<Route>("inventory");
   let session = $state.raw<SyncSession | null>(null);
@@ -144,6 +152,7 @@
 
   onMount(() => {
     refreshSession();
+    autoOpenSetup(inventories.length);
     addEventListener("hashchange", navigate);
     document.addEventListener(INVENTORIES_CHANGED_EVENT, refreshSession);
     document.addEventListener(CONNECTION_CHANGED, refreshSession);
@@ -159,10 +168,10 @@
   <nav class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label="Main">
     {#if mobile}
       <ul>
-        {#each destinations as item (item.id)}
+        {#each destinations.filter((item) => mobilePrimary.has(item.id)) as item (item.id)}
           {@const showsCount = item.id === "inventory" && totalSpools > 0}
           <li>
-            <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}
+            <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
               aria-label={showsCount ? item.label : undefined}
               aria-describedby={showsCount ? "mobile-inventory-count" : undefined}>
               <WorkspaceIcon name={item.icon} size={22} />
@@ -173,11 +182,12 @@
             </a>
           </li>
         {/each}
+        <li><ShellMoreMenu items={mobileOverflow} {section} /></li>
       </ul>
     {:else}
       {#each destinations as item (item.id)}
         {@const showsCount = item.id === "inventory" && totalSpools > 0}
-        <a href={`#/${item.id}`} aria-current={section === item.id ? "page" : undefined}
+        <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
           aria-label={showsCount ? item.label : undefined}
           aria-describedby={showsCount ? "desktop-inventory-count" : undefined}
           title={item.label}>
@@ -200,7 +210,10 @@
       <span class="brand-text">Spool<span class="brand-accent">Sync</span></span>
     </a>
     {@render navigation(false)}
-    <div class="rail-footer">Local-only · stays in this tab</div>
+    <div class="rail-footer">
+      <ShellRailActions />
+      Local-only · stays in this tab
+    </div>
   </aside>
 
   <main class="workspace">
@@ -219,12 +232,12 @@
       </div>
       <div class="topbar-status">
         {#if inventories.length > 0}
-          <a class="topbar-pill" href="#/load">
+          <a class="topbar-pill" href="#/load" data-tour="sources">
             <span class="topbar-dot" aria-hidden="true"></span>
             {inventories.length} {inventories.length === 1 ? "source" : "sources"} · {totalSpools} {totalSpools === 1 ? "spool" : "spools"}
           </a>
         {:else}
-          <a class="topbar-pill muted" href="#/load">No sources loaded</a>
+          <a class="topbar-pill muted" href="#/load" data-tour="sources">No sources loaded</a>
         {/if}
       </div>
     </header>
@@ -276,10 +289,21 @@
             onPreview={previewHealthBatch}
           />
         {/key}
+      {:else if route === "insights"}
+        {#await import("./components/InsightsScreen.svelte") then { default: InsightsScreen }}
+          <InsightsScreen {inventories} />
+        {/await}
+      {:else if route === "workshop"}
+        {#await import("./components/WorkshopScreen.svelte") then { default: WorkshopScreen }}
+          <WorkshopScreen {inventories} {session} />
+        {/await}
       {:else if route === "settings"}
-        <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
+        {#await import("./components/SettingsScreen.svelte") then { default: SettingsScreen }}
+          <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
+        {/await}
       {/if}
     </div>
   </main>
   {@render navigation(true)}
+  <ShellOverlays {destinations} current={route === "load" ? "load" : section} {inventories} />
 </div>

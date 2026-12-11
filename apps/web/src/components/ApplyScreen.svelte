@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { acceptedRecordEdits } from "../lib/cleanup-record-edits";
   import {
     SOURCE_LABELS,
     type ApplyLogEntry,
@@ -22,13 +23,16 @@
 
   import type { ApplyController } from "~/scripts/sync/apply-controller";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
-  import { isLocalApp, legacyLoadUrl } from "../lib/legacy-links";
+  import { WRITABLE_API_SOURCES } from "../lib/server-connections";
   import { applySelectionId, readApplySelection, saveApplySelection } from "../lib/apply-selection";
   import { describeSelectionRestore } from "../lib/selection-presentation";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import { createWorkspaceApply, createWorkspaceDownload } from "../lib/workspace-apply";
+  import { fileDownloadSources, planCliCommand, planSummaryText } from "../lib/review-extras";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
+  import ApplyPlanTools from "./ApplyPlanTools.svelte";
   import ApplySourceCard from "./ApplySourceCard.svelte";
+  import SyncSampleNotice from "./SyncSampleNotice.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import SelectionHistoryControls from "./SelectionHistoryControls.svelte";
 
@@ -55,11 +59,15 @@
   let rollbackBeforeWrite = $state(true);
   let controller = $state<ApplyController | null>(null);
   let writeLogs = $state<ApplyLogEntry[]>([]);
-  const localApp = isLocalApp();
-  const toolsUrl = legacyLoadUrl();
+  let writeLogSource = $state<WritableSourceId | null>(null);
+  // Accepted cleanups and reference values join the plan, as on the website's Sync page.
+  const recordEdits = $derived.by(() => {
+    void revision;
+    return acceptedRecordEdits(session.loaded.values());
+  });
   const fullPlan = $derived.by(() => {
     void revision;
-    return buildWorkspacePlan(session, healthCorrections);
+    return buildWorkspacePlan(session, healthCorrections, healthCorrections ? undefined : recordEdits.edits);
   });
   const noExclusions = new Set<string>();
   const selectionId = $derived(applySelectionId(draftScope, Boolean(healthCorrections)));
@@ -73,19 +81,57 @@
   const outputs = $derived(summarizeApplyPlan(fullPlan, excluded));
   const includedOutputs = $derived(outputs.filter(({ included }) => included.length));
   const changeCount = $derived(includedOutputs.reduce((total, { included }) => total + included.length, 0));
-  const spoolmanViaApi = $derived.by(() => {
+  /** Sources loaded from a server that this app can write back to. */
+  const remoteSources = $derived.by((): ReadonlySet<WritableSourceId> => {
     void revision;
-    return localApp && session.loaded.get("spoolman")?.origin === "api";
+    return new Set(WRITABLE_API_SOURCES.filter((source) => session.loaded.get(source)?.origin === "api"));
   });
-  const apiSpoolmanChanges = $derived(spoolmanViaApi
-    ? outputs.find(({ source }) => source === "spoolman")?.included ?? []
-    : []);
   const counts = $derived.by(() => {
     void revision;
     return healthCorrections ? null : reviewCounts(session);
   });
   const unresolvedSuggestions = $derived(counts?.suggestionCount ?? 0);
   const unresolvedConflicts = $derived(counts?.conflictCount ?? 0);
+  const fileSources = $derived(fileDownloadSources(outputs, remoteSources));
+
+  function planSummary(): string {
+    return planSummaryText({
+      outputs,
+      unresolved: counts ? [...counts.conflicts.values()].filter(Boolean).length : 0,
+      pending: unresolvedSuggestions,
+    });
+  }
+
+  function cliCommand() {
+    return planCliCommand({
+      loaded: session.loaded,
+      match: session.match,
+      resolutions: session.resolutions,
+      decisions: session.matchDecisions(),
+      fullPlan,
+      excluded,
+    });
+  }
+
+  /** Downloads each changed file in turn; browsers may ask before allowing several downloads. */
+  async function downloadAll(): Promise<void> {
+    if (applyDisabled || !exportStatus) return;
+    busy = true;
+    exportStatus.replaceChildren();
+    try {
+      for (const source of fileSources) {
+        const loaded = session.loaded.get(source);
+        const changes = outputs.find((entry) => entry.source === source)?.included;
+        if (!loaded || !changes?.length) continue;
+        const result = document.createElement("div");
+        exportStatus.append(result);
+        await downloads.run(source, () => loaded, changes, result);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    } finally {
+      busy = false;
+    }
+  }
 
   function rememberSelection(state: SelectionHistory): void {
     draft = { id: selectionId, state, saved: saveApplySelection(selectionId, state) };
@@ -131,15 +177,17 @@
     }
   }
 
-  async function applyToSpoolman(): Promise<void> {
-    if (!controller || !applyStatus || !apiSpoolmanChanges.length || applyDisabled) return;
-    const previousLogs = controller.logs.get("spoolman");
+  async function applyToServer(source: WritableSourceId): Promise<void> {
+    const changes = outputs.find((entry) => entry.source === source)?.included ?? [];
+    if (!controller || !applyStatus || !remoteSources.has(source) || !changes.length || applyDisabled) return;
+    const previousLogs = controller.logs.get(source);
     busy = true;
     try {
-      await controller.run("spoolman", apiSpoolmanChanges, applyStatus);
-      const result = controller.logs.get("spoolman");
+      await controller.run(source, changes, applyStatus);
+      const result = controller.logs.get(source);
       if (result && result !== previousLogs) {
         writeLogs = result;
+        writeLogSource = source;
         applyStatus?.replaceChildren();
       }
     } finally {
@@ -165,12 +213,12 @@
 
 <svelte:window onkeydown={selectionShortcut} />
 
-{#snippet spoolmanSafety()}
-  <section class="remote-apply" aria-labelledby="spoolman-apply-heading">
-    <h3 id="spoolman-apply-heading">Spoolman safety</h3>
+{#snippet writeSafety(source: WritableSourceId)}
+  <section class="remote-apply" aria-labelledby={`${source}-apply-heading`}>
+    <h3 id={`${source}-apply-heading`}>{SOURCE_LABELS[source]} safety</h3>
     <label class="rollback-option">
       <input type="checkbox" checked={rollbackBeforeWrite} disabled={busy} onchange={(event) => setRollbackBeforeWrite(event.currentTarget.checked)} />
-      <span><strong>Download a rollback file before writing</strong><small>Recommended. If the download cannot start, Spoolman will not be changed.</small></span>
+      <span><strong>Download a rollback file before writing</strong><small>Recommended. If the download cannot start, {SOURCE_LABELS[source]} will not be changed.</small></span>
     </label>
   </section>
 {/snippet}
@@ -183,9 +231,12 @@
     {#if healthCorrections}
       <p class="page-description">Check the old and new values before downloading or writing changes.</p>
     {:else}
-      <p class="page-description">Review the changes for each source before downloading an updated export or confirming a Spoolman write.</p>
+      <p class="page-description">Review the changes for each source before downloading an updated export or confirming a write to a connected service.</p>
     {/if}
   </header>
+  {#if !healthCorrections}
+    <SyncSampleNotice loaded={session.loaded} />
+  {/if}
   {#if healthBatch && correctionOptions}
     <BulkHealthFixes
       options={correctionOptions}
@@ -233,22 +284,27 @@
       {:else if savedSelection?.saved === "unavailable"}
         <p role="status">The browser couldn’t save your choices. Keep this preview open to retain them.</p>
       {/if}
+      {#if changeCount}
+        <ApplyPlanTools summary={planSummary} cliCommand={healthCorrections ? undefined : cliCommand} {fileSources}
+          {busy} disabled={applyDisabled} onDownloadAll={downloadAll} />
+      {/if}
       <div class="service-actions">
         {#each outputs as { source, changes, included, updates, creations } (source)}
-          {@const remote = source === "spoolman" && spoolmanViaApi}
+          {@const remote = remoteSources.has(source)}
           <ApplySourceCard
+            {source}
             label={SOURCE_LABELS[source]}
             {changes}
             {excluded}
             {updates}
             {creations}
-            action={remote ? (busy ? "Applying…" : "Write to Spoolman") : (busy ? "Preparing…" : "Download file")}
+            action={remote ? (busy ? "Applying…" : `Write to ${SOURCE_LABELS[source]}`) : (busy ? "Preparing…" : "Download file")}
             {remote}
             disabled={applyDisabled || !included.length}
             selectionDisabled={busy}
             corrections={Boolean(healthCorrections)}
-            options={remote && included.length ? spoolmanSafety : undefined}
-            onAction={() => remote ? void applyToSpoolman() : void download(source)}
+            options={remote && included.length ? writeSafety : undefined}
+            onAction={() => remote ? void applyToServer(source) : void download(source)}
             onSelection={selectChange}
           />
         {/each}
@@ -258,7 +314,7 @@
   <div bind:this={applyStatus} class="apply-status" aria-live="polite"></div>
   {#if writeLogs.length}
     <section class="apply-results" aria-labelledby="apply-results-heading">
-      <h2 id="apply-results-heading">Spoolman write results</h2>
+      <h2 id="apply-results-heading">{writeLogSource ? SOURCE_LABELS[writeLogSource] : "Service"} write results</h2>
       <ul>
         {#each writeLogs as entry, index (`${entry.groupId}-${index}`)}
           <li class:failed={ !entry.ok }><span aria-hidden="true">{entry.ok ? "✓" : "!"}</span><span>{entry.message}</span></li>
@@ -270,7 +326,7 @@
   <div class="bottom-actions">
     <ButtonRoot class="button secondary" disabled={busy} onclick={onBack}>{healthCorrections ? "Back to health" : "Back to review"}</ButtonRoot>
     {#if !healthCorrections}
-      {#if localApp}<a class="button secondary" href="#/tools">Open local inventory tools</a>{:else}<a class="button secondary" href={toolsUrl}>Open full service tools</a>{/if}
+      <a class="button secondary" href="#/tools">Open inventory health</a>
     {/if}
   </div>
 {/if}
@@ -292,4 +348,9 @@
   .apply-results ul { display:grid; gap:.45rem; list-style:none; margin:.8rem 0 0; padding:0; }
   .apply-results li { align-items:start; color:var(--green); display:flex; font-size:13px; gap:.55rem; }
   .apply-results li.failed { color:var(--danger); }
+  /* Printing gives the plan on paper: the changes stay, the controls and write options go. */
+  @media print {
+    .remote-apply, .bottom-actions, .selection-status, :global([role="group"][aria-label="Apply selection history"]) { display:none !important; }
+    .apply-results li { color:#000; }
+  }
 </style>
