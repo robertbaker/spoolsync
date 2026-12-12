@@ -4,12 +4,11 @@
  * Prices are included only when asked, already formatted in the sharer's currency.
  */
 
-import { z } from "zod";
-
 import { colorFamily } from "../core/color";
 import type { MatchDecisions } from "../core/match";
 import type { CommonSpool, LoadResult } from "../core/model";
 import { DEFAULT_LOW_STOCK, isRunningLow, type LowStockThreshold } from "../core/stock";
+import { z } from "../zod";
 import { remainingBy, uniqueSpools } from "./breakdown";
 
 const MAX_TEXT = 60;

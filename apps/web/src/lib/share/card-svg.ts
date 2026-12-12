@@ -123,6 +123,13 @@ const subheading = (card: FilamentShare): string =>
 
 const hexList = (card: FilamentShare): string => card.colors.map((color) => `#${color}`).join(" ");
 
+const shortHexList = (card: FilamentShare): string => {
+  const hidden = card.colors.length - 4;
+  return hidden > 0
+    ? `${hexList({ ...card, colors: card.colors.slice(0, 4) })} +${hidden}`
+    : hexList(card);
+};
+
 const remainingText = (card: FilamentShare, weight: FormatWeight): string | null => {
   if (card.remaining === null) return null;
   const level = fraction(card);
@@ -164,7 +171,8 @@ function swatchCard(card: FilamentShare, weight: FormatWeight): string {
     }),
     text(580, 180, fit(heading(card), 20), { size: 56, weight: 800 }),
     text(580, 232, fit(subheading(card), 40), { size: 28, fill: MUTED }),
-    hexList(card) ? text(580, 286, fit(hexList(card), 36), { size: 26, mono: true }) : "",
+    // Whole codes only: a cut one would name a different color.
+    hexList(card) ? text(580, 286, shortHexList(card), { size: 26, mono: true }) : "",
     ...temps.map((line, index) => text(580, 346 + index * 42, line, { size: 28 })),
     left ? text(580, 470, left, { size: 34, weight: 700 }) : "",
     level === null
@@ -277,7 +285,11 @@ const FILAMENT_STYLES = {
 
 const tile = (x: number, y: number, width: number, value: string, label: string): string =>
   rect(x, y, width, 150, "#ffffff", 20, ` stroke="${LINE}" stroke-width="2"`) +
-  text(x + 24, y + 80, fit(value, Math.floor(width / 30)), { size: 48, weight: 800 }) +
+  // A shortened total would read as a different number, so long ones get smaller type instead.
+  text(x + 24, y + 80, value, {
+    size: Math.min(48, Math.floor((width - 48) / (value.length * 0.62))),
+    weight: 800,
+  }) +
   text(x + 24, y + 122, label, { size: 22, fill: MUTED });
 
 const statTiles = (stats: InventoryShare, weight: FormatWeight): [string, string][] => [
@@ -285,7 +297,7 @@ const statTiles = (stats: InventoryShare, weight: FormatWeight): [string, string
   [weight(stats.remaining), "filament remaining"],
   [stats.materials.toLocaleString(), stats.materials === 1 ? "material" : "materials"],
   [stats.brands.toLocaleString(), stats.brands === 1 ? "brand" : "brands"],
-  [stats.colors.toLocaleString(), "color families"],
+  [stats.colors.toLocaleString(), stats.colors === 1 ? "color family" : "color families"],
   [stats.runningLow.toLocaleString(), "running low"],
   ...(stats.spend ? ([[stats.spend, "recorded spend"]] as [string, string][]) : []),
 ];

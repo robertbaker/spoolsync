@@ -71,6 +71,15 @@ describe("share card SVG", () => {
     expect(detailed.description).toContain("By material: PLA 950 g");
   });
 
+  test("long totals and color lists are never cut mid-value", () => {
+    const totals = renderCard({ ...stats, spend: "CA$1,234,567.89" }, "swatch", weight);
+    expect(totals.svg).toContain(">CA$1,234,567.89</text>");
+
+    const colors = ["111111", "222222", "333333", "444444", "555555"];
+    const { svg } = renderCard({ ...card, colors }, "swatch", weight);
+    expect(svg).toContain(">#111111 #222222 #333333 #444444 +1</text>");
+  });
+
   test("sparklines need two points and stay flat for a flat series", () => {
     expect(sparklinePath([5], 0, 0, 10, 10)).toBeNull();
     expect(sparklinePath([5, 5], 0, 0, 10, 10)?.path).toBe("M0.0 5.0 L10.0 5.0");
