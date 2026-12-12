@@ -1,0 +1,136 @@
+import { describe, expect, test } from "bun:test";
+
+import type { CommonSpool } from "../core/model";
+import {
+  clearOrganizeDecision,
+  decideOrganizeCard,
+  emptyOrganizeState,
+  findOrganizeCards,
+  organizeCards,
+  organizeSummary,
+  parseOrganizePlan,
+  parseOrganizeState,
+  serializeOrganizeState,
+} from "./organize";
+import {
+  addStorage,
+  applyStorageTemplate,
+  STORAGE_TEMPLATES,
+  defaultOrganizeState,
+  moveOrganizeSpool,
+  organizeShelves,
+  removeStorage,
+  saveStorageType,
+  storageTypes,
+} from "./organize-shelves";
+
+function spool(sourceId: string, over: Partial<CommonSpool> = {}): CommonSpool {
+  return {
+    source: "spoolman",
+    sourceId,
+    vendor: "Acme",
+    material: "PLA",
+    name: "Red",
+    colors: ["FF0000"],
+    location: null,
+    archived: false,
+    ...over,
+  } as CommonSpool;
+}
+
+describe("organize", () => {
+  test("orders by target shelf, with unplaced spools last and archived left out", () => {
+    const state = {
+      ...emptyOrganizeState(),
+      plan: { "2": "Shelf - Tier 2", "3": "Shelf - Tier 10" },
+    };
+    const cards = organizeCards(
+      [spool("1"), spool("3"), spool("2"), spool("4", { archived: true })],
+      state,
+    );
+    expect(cards.map((card) => card.spool.sourceId)).toEqual(["2", "3", "1"]);
+  });
+
+  test("remembers answers, and asks again when the target moves", () => {
+    let state = emptyOrganizeState();
+    const spools = [spool("1", { location: "A" })];
+    const [card] = organizeCards(spools, state);
+    state = decideOrganizeCard(state, card!, "missing", new Date("2026-01-01T00:00:00Z"));
+    const saved = parseOrganizeState(serializeOrganizeState(state));
+    expect(organizeSummary(organizeCards(spools, saved)).missing).toBe(1);
+    expect(organizeCards(spools, { ...saved, plan: { "spoolman:1": "B" } })[0]!.status).toBe(
+      "pending",
+    );
+    expect(organizeCards(spools, clearOrganizeDecision(saved, card!.key))[0]!.status).toBe(
+      "pending",
+    );
+  });
+
+  test("reads plan CSVs and rejects ones without the columns", () => {
+    expect(parseOrganizePlan('ID,Suggested Spoolman Location\n7,"Wall, Tier 1"\n8,\n')).toEqual({
+      "7": "Wall, Tier 1",
+    });
+    expect(parseOrganizePlan("service,id,location\nSpoolman,7,A\n")).toEqual({ "spoolman:7": "A" });
+    expect(() => parseOrganizePlan("name\nx\n")).toThrow("ID column");
+    expect(() => parseOrganizeState("{}")).toThrow("organize progress");
+  });
+
+  test("finds spools by every word", () => {
+    const cards = organizeCards([spool("1"), spool("2", { name: "Blue" })], emptyOrganizeState());
+    expect(findOrganizeCards(cards, "pla blue").map((card) => card.spool.sourceId)).toEqual(["2"]);
+  });
+});
+
+test("draws shelves and moves a spool without losing its old slot", () => {
+  let state = addStorage(emptyOrganizeState(), "Cart", {
+    name: "Cart",
+    arrangement: "shelf",
+    tiers: 1,
+    rows: 2,
+    slots: 2,
+  });
+  state = { ...state, plan: { "1": "Wall - Tier 1, Slot 2", "2": "Dry - Box Set - Box 1" } };
+  const spools = [spool("1"), spool("2")];
+  const cards = organizeCards(spools, state);
+  const names = (next: typeof state) =>
+    organizeShelves(organizeCards(spools, next), next.layout).flatMap((shelf) =>
+      shelf.tiers.flatMap(({ slots }) =>
+        slots.map((slot) => `${slot.location}:${slot.cards.length}`),
+      ),
+    );
+  expect(names(state)).toContain("Cart - Tier 1, Row B, Slot 2:0");
+  const moved = moveOrganizeSpool(state, cards, "spoolman:1", "Cart - Tier 1, Row A, Slot 1");
+  expect(names(moved)).toContain("Cart - Tier 1, Row A, Slot 1:1");
+  expect(names(moved)).toContain("Wall - Tier 1, Slot 2:0");
+  expect(names(moved)).toContain("Dry - Box Set - Box 1:1");
+  expect(() => addStorage(state, " ", storageTypes(state)[0]!)).toThrow("name");
+});
+
+test("keeps user storage types and removes only empty storage", () => {
+  const rack = { name: "Wine rack", arrangement: "boxes", tiers: 1, rows: 1, slots: 6 } as const;
+  let state = saveStorageType(emptyOrganizeState(), rack);
+  state = addStorage(state, "Closet", storageTypes(state).at(-1)!);
+  state = parseOrganizeState(serializeOrganizeState(state));
+  expect(organizeShelves([], state.layout)[0]!.tiers[0]!.slots).toHaveLength(6);
+  expect(() => saveStorageType(state, { ...rack, name: "shelf" })).toThrow("built in");
+  const full = organizeCards([spool("1", { location: "Closet - Box 2" })], state);
+  expect(() => removeStorage(state, full, "Closet")).toThrow("Move the spools");
+  expect(removeStorage(state, [], "Closet").layout).toEqual({});
+});
+
+test("starts a new session with the example room", () => {
+  const shelves = organizeShelves([], defaultOrganizeState().layout);
+  const slots = shelves.flatMap((shelf) => shelf.tiers.flatMap((tier) => tier.slots));
+  expect(shelves).toHaveLength(18);
+  expect(slots.filter((slot) => slot.location.startsWith("White Rolling Shelf"))).toHaveLength(60);
+});
+
+test("swaps in each template, and the blank slate forgets assigned places", () => {
+  const planned = { ...defaultOrganizeState(), plan: { "1": "Somewhere" } };
+  for (const template of STORAGE_TEMPLATES) {
+    const next = applyStorageTemplate(planned, template.id);
+    expect(Object.keys(next.layout)).toHaveLength(template.units.length);
+    expect(next.plan).toEqual(template.id === "blank" ? {} : planned.plan);
+  }
+  expect(() => applyStorageTemplate(planned, "nope")).toThrow("Unknown template");
+});

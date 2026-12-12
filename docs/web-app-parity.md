@@ -92,6 +92,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 - Screens: Inventory, Insights (charts, health, report), Sync, Health (cleanup, reference), Workshop
   (labels, camera scan, weigh-in, drying) and Settings. Stock history is recorded when an inventory
   loads.
+- Share (filament cards and inventory stats as images or links) exists only in the app.
 - The detail drawer opens from a "Details" button; the spool name links to Sync. "Mark as different",
   Watch, Print label and weigh-in are in Sync, Insights and Workshop, not the drawer.
 - The import mapper converts to a Spoolman file (the core converter's only target). Other targets are

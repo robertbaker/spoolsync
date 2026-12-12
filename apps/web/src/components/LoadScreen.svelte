@@ -611,8 +611,8 @@
         <h2 id="loaded-title">Loaded inventories</h2>
         <p>{inventories.length} {inventories.length === 1 ? "service" : "services"} · {totalSpools} {totalSpools === 1 ? "spool" : "spools"}</p>
       </div>
-      {#if inventories.length >= 2}
-        <a class="text-action" href="#/review">Continue to review <span aria-hidden="true">→</span></a>
+      {#if totalSpools}
+        <a class="text-action" href="#/tools">Check inventory <span aria-hidden="true">→</span></a>
       {/if}
     </div>
 

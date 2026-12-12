@@ -7,6 +7,7 @@ import { parseArgs } from "./args";
 import { checkConfig, expandConfig } from "./config";
 import { help } from "./help";
 import { requestsJson } from "./json-report";
+import { runOrganize } from "./organize";
 import { validateOutputPaths } from "./output";
 import { createPalette } from "./presentation";
 import { reportError } from "./report";
@@ -83,6 +84,8 @@ let jsonMode = requestsJson(args);
 try {
   if (args[0] === "web") {
     await runWebServer(parseWebPort(args.slice(1)));
+  } else if (args[0] === "organize") {
+    await runOrganize(args.slice(1), output);
   } else if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
     // Help must remain available even when saved settings cannot be read.
     help();

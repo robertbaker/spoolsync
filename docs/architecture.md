@@ -12,7 +12,10 @@ answers between them. The CLI npm package stages only the Svelte app files and s
 loopback with `spoolsync web`. `docs/web-app-parity.md` tracks which compatibility-workflow features
 the app still lacks.
 
-The Svelte app opens on a filterable inventory workspace. Add Sources handles file imports, direct
+The Svelte app opens on a filterable inventory workspace. Inventory shows how many spool records
+need attention and links directly to staged health fixes. Sync opens the comparison when at least
+two sources are loaded and points to Add Sources when a second one is needed.
+Add Sources handles file imports, direct
 Spoolman, Bambuddy, FilamentDB, and TigerTag cloud reads, empty target inventories, and the sample
 inventories (also opened by `#/load?sample=1`). The Bambuddy and FilamentDB forms share one component
 driven by the `SERVER_CONNECTIONS` registry (`apps/web/src/lib/server-connections.ts`); the source
@@ -59,7 +62,7 @@ need review after being skipped, unverified, or left out. Each filter shows its 
 Earlier writes can still use the shared rollback-file review.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.
-Sync reviews possible matches, unresolved fields and missing records. Opening a spool there also lets
+Sync offers shortcuts to the match review queue and the spool groups with unresolved fields. Opening a spool there also lets
 you stage remaining-weight and location corrections where supported, including with a single source.
 Sync keeps a tab-local undo and redo history for match decisions and review choices while the same
 inventory snapshots are loaded. The history survives refresh and navigation to Apply.
@@ -1535,3 +1538,30 @@ The loaded-spools table gained three things, all in the browser and none changin
   The window resets when the search, filters, sort or grouping change. Label printing, saved views
   and exports use the full list. The "loaded summary" line is now `aria-live`, so filter changes
   announce the new count.
+
+## Organize (storage check)
+
+`packages/spoolsync-core/src/workflow/organize.ts` holds the flashcard rules shared by the web
+app's Organize screen and `spoolsync organize`: card order (by target location), answers
+(in place or not available), search, and the progress file both read and write. A target comes from
+an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. An answer is
+asked again when the target changes. `organize-shelves.ts` draws the room by reading target names
+("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
+web app's shelf map; the progress file keeps slot counts so empty slots stay, along with the
+user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
+`defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate. Swiping never writes. `planOrganizeLocations` plans only the
+location of in-place spools that differ: the web app writes it for server inventories through the
+apply controller (rollback file always saved), and the CLI with `--write-locations --apply`.
+
+## Share cards
+
+`packages/spoolsync-core/src/workflow/share.ts` defines everything that can be shared: a filament
+card, or inventory totals with optional detail (materials, brands, colors, fill levels and the stock
+trend). It lists its fields explicitly, so ids, locations, notes, lot numbers and raw records never
+leave; price and total spend are opt-in and formatted in the sharer's currency. Archived spools are
+left out and linked spools count once. A link is the same data as base64url JSON in the URL fragment
+(`#/share?c=…&s=…`), validated with a zod schema and length limit when read, so there is no server
+and nothing to store. `apps/web/src/lib/share/card-svg.ts` draws each card (three filament styles,
+one stats layout) as a self-contained SVG with all text escaped; the screen shows it only through
+`<img>` with a text description, and `card-export.ts` turns it into a PNG to download, copy or pass
+to the system share sheet.

@@ -44,7 +44,16 @@ test("a health finding opens a spool and stages a single-source correction for e
   await page.getByRole("link", { name: "Add sources" }).click();
   await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);
   await expect(page.getByText("1 service · 1 spool")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check inventory" })).toHaveAttribute(
+    "href",
+    "#/tools",
+  );
   await page.getByRole("link", { name: "Back to inventory" }).click();
+  await expect(page.getByText("1 spool with issues")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add another source" })).toHaveAttribute(
+    "href",
+    "#/load",
+  );
   const spools = page.getByRole("table");
   await expect(spools.getByRole("link", { name: "Blue" })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search spools" }).fill("orange");
@@ -114,7 +123,11 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   await weight.fill("750");
   await page.getByRole("button", { name: "Stage fix", exact: true }).click();
   await expect(page.getByText("2 fixes staged")).toBeVisible();
-  await page.getByRole("button", { name: "Preview batch" }).click();
+  await page.getByRole("link", { name: "Inventory", exact: true }).click();
+  await page.reload();
+  const staged = page.getByRole("region", { name: "Staged fixes" });
+  await expect(staged.getByText("2 fixes staged")).toBeVisible();
+  await staged.getByRole("link", { name: "Preview fixes" }).click();
   await expect(page.getByRole("heading", { name: "Preview health fixes" })).toBeVisible();
   await expect(page.getByText("3 of 3 changes included")).toBeVisible();
   const green = page.getByRole("group", { name: /Example PLA Green/ });
@@ -454,11 +467,12 @@ test("the dedicated app loads two sources and requires approval before merging a
   await page.goto(APP_URL);
   await expect(page.getByRole("heading", { name: "Inventory", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Add sources" }).click();
-  await expect(page).toHaveTitle("Inventory · SpoolSync");
+  await expect(page).toHaveTitle("Add sources · SpoolSync");
 
   await page.getByLabel("Choose inventory export files").setInputFiles([spoolio, spoolApp]);
   await expect(page.getByText("2 services · 2 spools")).toBeVisible();
-  await page.getByRole("link", { name: /Review differences/ }).click();
+  await page.getByRole("link", { name: "Back to inventory" }).click();
+  await page.getByRole("link", { name: "Review differences", exact: true }).click();
 
   await expect(page).toHaveURL(/#\/review$/);
   await expect(page.getByRole("heading", { name: "Possible matches" })).toBeVisible();
@@ -468,7 +482,8 @@ test("the dedicated app loads two sources and requires approval before merging a
     .getByRole("button");
   await expect(groups).toHaveCount(2);
 
-  await page.getByRole("button", { name: "Confirm match" }).click();
+  await page.getByRole("button", { name: "Start match review" }).click();
+  await page.getByRole("button", { name: "Same spool" }).click();
   await expect(groups).toHaveCount(1);
   await expect(page.getByText("0 possible matches to review")).toBeVisible();
   const undo = page.getByRole("button", { name: "Undo Sync change" });
@@ -682,6 +697,12 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   const syncDesktopViewport = page.viewportSize()!;
   await page.setViewportSize({ width: 390, height: 844 });
   const groups = page.getByRole("navigation", { name: "Spool groups" });
+  const groupFilter = page.getByRole("combobox", { name: "Filter spool groups" });
+  await page.getByRole("button", { name: "Review unresolved fields" }).click();
+  await expect(groupFilter).toHaveValue("open");
+  await expect(groups.getByRole("heading", { name: "Spools" })).toBeFocused();
+  await expect(groups.getByRole("button", { name: /Bright PLA/ })).toHaveCount(0);
+  await groupFilter.selectOption("all");
   await groups.getByRole("button", { name: /Midnight PLA/ }).click();
   await expect(page.getByRole("heading", { name: /Midnight PLA/ })).toBeFocused();
   await expect(page.getByText("2 linked inventories")).toBeVisible();

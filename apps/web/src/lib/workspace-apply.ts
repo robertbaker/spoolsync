@@ -34,6 +34,8 @@ export function createWorkspaceApply(
   onApplied: () => void,
   confirm?: (message: string, details: WriteDetails) => boolean | Promise<boolean>,
   beforeWrite?: () => void,
+  /** Saves a rollback file even when the preference is off. */
+  alwaysRollback = false,
 ): ApplyController {
   return new ApplyController(
     createApplyServices(),
@@ -57,7 +59,11 @@ export function createWorkspaceApply(
     },
     confirm,
     recordSyncHistory,
-    { ...rollbackHook, historyRecord: withWorkspaceRollback },
+    {
+      ...rollbackHook,
+      ...(alwaysRollback ? { enabled: () => true } : {}),
+      historyRecord: withWorkspaceRollback,
+    },
     beforeWrite,
   );
 }

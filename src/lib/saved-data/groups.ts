@@ -16,6 +16,13 @@ export interface SavedGroup {
 
 export const SAVED_GROUPS: readonly SavedGroup[] = [
   {
+    id: "organize",
+    label: "Storage check",
+    description: "Your Organize answers and the storage plan you loaded.",
+    keys: ["spoolsync:organize", "spoolsync:organize-view"],
+    storage: "local",
+  },
+  {
     id: "connections",
     label: "Connections",
     description:

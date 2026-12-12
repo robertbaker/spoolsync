@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
-  import { HEALTH_LABELS, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
+  import { HEALTH_LABELS, checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { loadMatchDecisions } from "~/lib/browser/storage";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences, type SortKey } from "~/lib/preferences";
@@ -31,9 +31,10 @@
   import { ToggleRoot } from "./starwind-primitives/toggle";
   import WorkspaceIcon from "./WorkspaceIcon.svelte";
 
-  let { inventories, issue }: {
+  let { inventories, issue, stagedFixCount }: {
     inventories: readonly LoadResult[];
     issue: HealthIssue | undefined;
+    stagedFixCount: number;
   } = $props();
 
   const saved = readPreferences();
@@ -60,6 +61,7 @@
   let pendingShared = $state<ViewSettings | null>(null);
 
   const rows = $derived(inventories.flatMap((inventory) => inventory.spools));
+  const affectedSpools = $derived(checkInventoryHealth(inventories).affected);
   const materials = $derived(
     [...new Set(rows.map((spool) => spool.material?.trim()).filter((value): value is string => Boolean(value)))].toSorted((a, b) => a.localeCompare(b)),
   );
@@ -218,32 +220,51 @@
 <header class="inventory-heading">
   <div>
     <h1 class="page-heading">Inventory</h1>
-    <p class="page-description">Browse your spools, spot data issues, and sync across services.</p>
+    {#if inventories.length}
+      <p class="page-description">{rows.length} {rows.length === 1 ? "spool" : "spools"} across {inventories.length} {inventories.length === 1 ? "source" : "sources"}</p>
+    {/if}
   </div>
-  <a class="button" href="#/load">Add sources</a>
+  {#if inventories.length}<a class="button" href="#/load">Add sources</a>{/if}
 </header>
 
-<div class="inventory-actions">
-  <section class="inventory-action">
-    <div class="action-icon"><WorkspaceIcon name="compare" size={27} /></div>
-    <div class="action-content">
-      <h2>Sync inventories</h2>
-      <p>Compare records across sources and review changes before applying.</p>
-      <a class="button outline" href="#/review">Review differences</a>
+{#if inventories.length}
+  <section class="inventory-actions" aria-label="Inventory tasks">
+    {#if rows.length}
+      <div class="inventory-action">
+        <div class="action-icon health"><WorkspaceIcon name="health" size={22} /></div>
+        <div class="action-content">
+          <h2>Fix inventory</h2>
+          <p>{affectedSpools ? affectedSpools + (affectedSpools === 1 ? " spool with issues" : " spools with issues") : "No spool issues found"}</p>
+        </div>
+        <a class="button outline" href="#/tools">Check inventory</a>
+      </div>
+    {/if}
+    <div class="inventory-action">
+      <div class="action-icon"><WorkspaceIcon name="compare" size={22} /></div>
+      <div class="action-content">
+        <h2>Sync sources</h2>
+        <p>{inventories.length > 1 ? "Compare spools and resolve differences." : "Add a second source to compare spool records."}</p>
+      </div>
+      {#if inventories.length > 1}
+        <a class="button outline" href="#/review">Review differences</a>
+      {:else}
+        <a class="button outline" href="#/load">Add another source</a>
+      {/if}
     </div>
   </section>
-  <section class="inventory-action">
-    <div class="action-icon health"><WorkspaceIcon name="health" size={27} /></div>
-    <div class="action-content">
-      <h2>Check inventory health</h2>
-      <p>Find missing details, invalid weights, and low stock.</p>
-      <a class="button outline" href="#/tools">Check inventory</a>
-    </div>
-  </section>
-</div>
+  {#if stagedFixCount}
+    <section class="staged-fixes" aria-label="Staged fixes">
+      <div>
+        <strong>{stagedFixCount} {stagedFixCount === 1 ? "fix" : "fixes"} staged</strong>
+        <p>Review the changes before downloading or writing them.</p>
+      </div>
+      <a class="button" href="#/apply?from=health">Preview fixes</a>
+    </section>
+  {/if}
+{/if}
 
-<section class="spool-panel" aria-labelledby="spools-title">
-  <header><h2 id="spools-title">Spools</h2></header>
+<section class="spool-panel" aria-labelledby={inventories.length ? "spools-title" : "empty-inventory-title"}>
+  {#if inventories.length}<header><h2 id="spools-title">Spools</h2></header>{/if}
   {#if rows.length}
     <div class="spool-content">
       <div class="spool-toolbar">
@@ -435,9 +456,9 @@
     <p class="spool-empty">The loaded sources contain no spools.</p>
   {:else}
     <div class="spool-empty">
-      <strong>No inventories loaded</strong>
-      <p>Add an export file or connect a supported service to get started.</p>
-      <a class="button secondary" href="#/load">Load inventories</a>
+      <h2 id="empty-inventory-title">Add your first inventory</h2>
+      <p>Import an export file or connect a service to see your spools here.</p>
+      <a class="button" href="#/load">Add sources</a>
     </div>
   {/if}
 </section>
@@ -447,14 +468,18 @@
 <style>
   .inventory-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
   .inventory-heading :global(.button) { min-height:46px; padding-inline:22px; font-size:15px; }
-  .inventory-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-block:26px 24px; }
-  .inventory-action { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:18px; background:var(--paper); border:1px solid var(--line); border-radius:14px; corner-shape:squircle; padding:20px; }
-  .action-icon { display:grid; place-items:center; inline-size:56px; block-size:54px; border-radius:13px; corner-shape:squircle; color:var(--accent-text); background:var(--orange-soft); }
-  .action-icon.health { color:var(--info); background:color-mix(in oklab, var(--info) 15%, var(--paper)); }
-  .action-content { display:grid; justify-items:start; grid-template-rows:auto 1fr auto; min-width:0; height:100%; }
-  .action-content h2, .spool-panel h2 { font-size:clamp(18px,1.55vw,22px); line-height:1.2; font-weight:750; letter-spacing:-.03em; margin:0; }
-  .action-content p { color:var(--muted); font-size:14.5px; line-height:1.5; margin-block:6px 14px; }
-  .action-content :global(.button) { font-size:14px; font-weight:640; }
+  .inventory-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); margin-block:20px 16px; overflow:clip; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+  .inventory-action { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px; }
+  .inventory-action + .inventory-action { box-shadow:-1px -1px 0 var(--line); }
+  .action-icon { display:grid; place-items:center; flex:none; inline-size:38px; block-size:38px; border-radius:8px; color:var(--accent-text); background:var(--accent-soft); }
+  .action-icon.health { color:var(--info); background:color-mix(in oklab, var(--info) 12%, var(--paper)); }
+  .action-content { flex:1 1 10rem; min-inline-size:0; }
+  .action-content h2 { margin:0; font-size:15px; font-weight:700; }
+  .spool-panel h2 { font-size:clamp(18px,1.55vw,22px); line-height:1.2; font-weight:750; letter-spacing:-.03em; margin:0; }
+  .action-content p, .staged-fixes p { margin:3px 0 0; color:var(--muted); font-size:13.5px; line-height:1.45; }
+  .inventory-action :global(.button), .staged-fixes :global(.button) { min-height:40px; padding-inline:14px; font-size:13.5px; }
+  .staged-fixes { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-block-end:16px; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--accent-soft); }
+  .inventory-heading + .spool-panel { margin-block-start:20px; }
   .spool-panel { min-inline-size:0; max-inline-size:100%; border:1px solid var(--line); border-radius:14px; corner-shape:squircle; background:var(--paper); }
   .spool-panel > header { padding:15px 18px; border-block-end:1px solid var(--line); }
   .spool-content { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; padding:14px 18px 10px; min-inline-size:0; }
@@ -517,17 +542,10 @@
   .low-pill { display:inline-block; margin-block-start:4px; padding:1px 8px; border-radius:999px; background:color-mix(in oklab, var(--warning) 16%, var(--paper)); color:var(--warning); font-size:12px; font-weight:650; }
   .spool-window { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:4px 8px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
   .spool-empty { display:grid; justify-items:start; gap:10px; padding:24px 18px; color:var(--muted); }
-  .spool-empty strong { color:var(--ink); }
+  .spool-empty h2 { color:var(--ink); }
   .spool-empty p { margin:0; }
-  @media(max-width:820px) {
-    .inventory-actions { grid-template-columns:1fr; gap:12px; margin-block:20px; }
-    .inventory-action { padding:16px; gap:14px; }
-    .action-icon { inline-size:46px; block-size:46px; }
-  }
   @media(max-width:540px) {
     .inventory-heading :global(.button) { min-height:42px; padding-inline:16px; font-size:14px; }
-    .action-content p { font-size:13.5px; margin-block:4px 10px; }
-    .action-content :global(.button) { min-height:38px; padding-inline:14px; font-size:13px; }
     .spool-content { padding-inline:12px; }
     .spool-toolbar, .tools-row { gap:8px; }
     .spool-toolbar .search { min-width:100%; width:100%; }

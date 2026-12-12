@@ -61,7 +61,7 @@
     return reviewCounts(session);
   });
   const unresolvedConflictCount = $derived(counts.conflictCount);
-  const unresolvedCount = $derived(counts.suggestionCount + unresolvedConflictCount);
+  const needsReview = $derived(counts.suggestionCount > 0 || unresolvedConflictCount > 0);
   const groupsById = $derived.by(() => {
     void revision;
     return new Map(session.match.groups.map((group) => [group.id, group]));
@@ -185,6 +185,13 @@
     selectedId = "";
   }
 
+  async function reviewUnresolvedFields(): Promise<void> {
+    filter = "open";
+    searchGroups("");
+    await tick();
+    groupsHeading?.focus();
+  }
+
   function resolve(field: ComparableField, index: number): void {
     if (!selected) return;
     const action = index === -1 ? `leaving ${FIELD_LABELS[field]} unresolved` : `choosing ${FIELD_LABELS[field]}`;
@@ -259,16 +266,25 @@
     </div>
   {/if}
 
-  {#if !linkedGroup && unresolvedCount}
-    <div class="review-readiness" role="status">
-      <strong>{unresolvedCount} item{unresolvedCount === 1 ? "" : "s"} need attention</strong>
-      <span>
-        {#if suggestions.length}{suggestions.length} possible {suggestions.length === 1 ? "match remains" : "matches remain"}{/if}
-        {#if suggestions.length && unresolvedConflictCount} · {/if}
-        {#if unresolvedConflictCount}{unresolvedConflictCount} conflicting {unresolvedConflictCount === 1 ? "field remains" : "fields remain"}{/if}
-      </span>
-      <small>Confirm matches to link spools. Choose values for the field differences you want to sync.</small>
-    </div>
+  {#if !linkedGroup && needsReview}
+    <section class="review-readiness" aria-label="Remaining review">
+      <div class="review-progress-status" role="status">
+        <strong>Needs review</strong>
+        <span>
+          {#if suggestions.length}{suggestions.length} possible {suggestions.length === 1 ? "match" : "matches"}{/if}
+          {#if suggestions.length && unresolvedConflictCount} · {/if}
+          {#if unresolvedConflictCount}{unresolvedConflictCount} unresolved {unresolvedConflictCount === 1 ? "field" : "fields"}{/if}
+        </span>
+      </div>
+      <div class="button-row review-progress-actions">
+        {#if suggestions.length}
+          <ButtonRoot class="button secondary" onclick={() => void matches?.startReview()}>Start match review</ButtonRoot>
+        {/if}
+        {#if unresolvedConflictCount}
+          <ButtonRoot class="button secondary" onclick={reviewUnresolvedFields}>Review unresolved fields</ButtonRoot>
+        {/if}
+      </div>
+    </section>
   {:else if !linkedGroup && session.loaded.size > 1}
     <div class="review-readiness ready" role="status"><strong>Review complete</strong><span>All possible matches have an answer and conflicting fields are resolved.</span></div>
   {/if}
@@ -393,7 +409,9 @@
   .notice a { text-decoration:underline; }
   .review-readiness { display:grid; gap:3px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); margin-block:1rem; padding:.85rem 1rem; }
   .review-readiness strong { color:var(--orange-dark); font-size:13px; }
-  .review-readiness span, .review-readiness small { color:var(--muted); font-size:12px; line-height:1.45; }
+  .review-progress-status { display:grid; gap:3px; }
+  .review-progress-actions { margin-block-start:8px; }
+  .review-readiness span { color:var(--muted); font-size:12px; line-height:1.45; }
   .review-readiness.ready { background:color-mix(in oklab, var(--green) 10%, var(--paper)); border-color:color-mix(in oklab, var(--green) 35%, var(--line)); }
   .review-readiness.ready strong { color:var(--green); }
   .detail-title p, .create-targets p { margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }

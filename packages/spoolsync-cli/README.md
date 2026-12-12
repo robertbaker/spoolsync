@@ -474,3 +474,38 @@ renamed, or changes meaning; new optional fields can be added, so ignore fields 
 ## License
 
 [AGPL-3.0](LICENSE)
+
+## Organize your storage
+
+Go through spools as flashcards and record whether each is where it belongs. The inventory is only
+read unless you ask to write locations.
+
+```sh
+spoolsync organize --spoolman-url http://localhost:7912 --plan storage-plan.csv
+spoolsync organize --spoolman-url http://localhost:7912 --find "red pla"
+spoolsync organize --spoolman-url http://localhost:7912 --missing
+spoolsync organize --spoolman-url http://localhost:7912 --map
+```
+
+A new session starts with an example room of shelves, carts, printer stands, dryboxes and tubs.
+Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`), or
+define storage to match your own, then see it with `--map`:
+
+```sh
+spoolsync organize --spoolman-url http://localhost:7912 --add-type "Wine rack,boxes,1,1,6"
+spoolsync organize --spoolman-url http://localhost:7912 --add-storage "Closet rack,Wine rack"
+spoolsync organize --spoolman-url http://localhost:7912 --types
+```
+
+Right or `y` marks a spool in place, left or `n` not available, down or `s` skips, `u` undoes and
+`q` quits.
+
+To save the locations of in-place spools, preview first, then add `--apply`. A rollback file is
+saved before writing; restore it with `spoolsync --restore-rollback <file> --spoolman-url <url>`.
+
+```sh
+spoolsync organize --spoolman-url http://localhost:7912 --write-locations
+spoolsync organize --spoolman-url http://localhost:7912 --write-locations --apply
+```
+
+The web app's Organize screen can load the same plan and progress files.

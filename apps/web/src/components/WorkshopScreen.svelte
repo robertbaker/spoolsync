@@ -93,6 +93,7 @@
           </div>
           <div class="button-row">
             <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>Open in Sync</a>
+            <a class="button outline" href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}>Share card</a>
             <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>Clear</ButtonRoot>
           </div>
         </div>

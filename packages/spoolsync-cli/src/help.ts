@@ -27,6 +27,7 @@ Compare inventory exports and plan safe updates across supported services.
 Usage:
   spoolsync [options]
   spoolsync web [--port <port>]
+  spoolsync organize <inventory input> [--plan <file>]   (flashcard storage check)
 
 Quick start:
   Start the local web app:

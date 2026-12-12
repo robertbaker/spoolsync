@@ -25,10 +25,12 @@
     { id: "review", label: "Sync", icon: "sync" },
     { id: "tools", label: "Health", icon: "health" },
     { id: "workshop", label: "Workshop", icon: "workshop" },
+    { id: "organize", label: "Organize", icon: "organize" },
+    { id: "share", label: "Share", icon: "share" },
     { id: "settings", label: "Settings", icon: "settings" },
   ] as const;
   type Route = (typeof destinations)[number]["id"] | "load" | "apply";
-  /** The phone bar holds four destinations and "More"; six would not fit at 360px. */
+  /** The phone bar holds four destinations and "More"; eight would not fit at 360px. */
   const mobilePrimary = new Set<Route>(["inventory", "review", "tools", "settings"]);
   const mobileOverflow = destinations.filter((item) => !mobilePrimary.has(item.id));
 
@@ -247,7 +249,7 @@
         <p class="notice" role="status">The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.</p>
       {/if}
       {#if route === "inventory"}
-        <InventoryScreen {inventories} {issue} />
+        <InventoryScreen {inventories} {issue} stagedFixCount={healthBatch.fixes.length} />
       {:else if route === "load"}
         <LoadScreen />
       {:else if route === "review" && session}
@@ -296,6 +298,14 @@
       {:else if route === "workshop"}
         {#await import("./components/WorkshopScreen.svelte") then { default: WorkshopScreen }}
           <WorkshopScreen {inventories} {session} />
+        {/await}
+      {:else if route === "organize"}
+        {#await import("./components/OrganizeScreen.svelte") then { default: OrganizeScreen }}
+          <OrganizeScreen {inventories} {session} onInventoryRefresh={refreshInventory} />
+        {/await}
+      {:else if route === "share"}
+        {#await import("./components/ShareScreen.svelte") then { default: ShareScreen }}
+          <ShareScreen {inventories} {params} />
         {/await}
       {:else if route === "settings"}
         {#await import("./components/SettingsScreen.svelte") then { default: SettingsScreen }}

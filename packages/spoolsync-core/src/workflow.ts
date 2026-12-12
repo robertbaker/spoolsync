@@ -155,6 +155,41 @@ export {
 } from "./workflow/inventory-changes";
 export { spoolKey } from "./workflow/spool-key";
 export {
+  clearOrganizeDecision,
+  decideOrganizeCard,
+  emptyOrganizeState,
+  findOrganizeCards,
+  organizeCards,
+  organizeSummary,
+  parseOrganizePlan,
+  parseOrganizeState,
+  planOrganizeLocations,
+  serializeOrganizeState,
+} from "./workflow/organize";
+export {
+  addStorage,
+  applyStorageTemplate,
+  STORAGE_TEMPLATES,
+  BUILTIN_STORAGE_TYPES,
+  defaultOrganizeState,
+  removeStorage,
+  removeStorageType,
+  saveStorageType,
+  storageTypes,
+  formatShelfPosition,
+  moveOrganizeSpool,
+  organizeShelves,
+  parseShelfPosition,
+} from "./workflow/organize-shelves";
+export type { Shelf, ShelfPosition, ShelfSlot } from "./workflow/organize-shelves";
+export type {
+  OrganizeCard,
+  OrganizeDecision,
+  OrganizeState,
+  OrganizeStatus,
+  StorageType,
+} from "./workflow/organize";
+export {
   SyncSession,
   syncHistoryLimit,
   type SyncPersistence,
@@ -207,6 +242,17 @@ export {
   visitTotals,
   type VisitSummary,
 } from "./workflow/since-visit";
+export {
+  decodeShare,
+  encodeShare,
+  filamentShare,
+  inventoryShare,
+  MAX_SHARE_LENGTH,
+  type FilamentShare,
+  type InventoryShare,
+  type InventoryShareOptions,
+  type ShareData,
+} from "./workflow/share";
 export {
   combinedTrend,
   trendChange,
