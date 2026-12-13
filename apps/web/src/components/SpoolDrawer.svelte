@@ -1,8 +1,9 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { tr, trDate } from "../lib/i18n";
   import { pairKey } from "@spoolsync/core/core/match";
   import { ButtonRoot } from "./starwind-primitives/button";
-  import { SOURCE_LABELS, allSpools, type LoadResult } from "@spoolsync/core/core/model";
+  import { SOURCE_LABELS, allSpools, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import {
     detailRows,
     findDuplicateSpools,
@@ -18,11 +19,12 @@
   import { readStockHistory } from "~/lib/browser/storage/stock-history";
   import { formatMoney, formatWeight, type WeightUnit } from "~/lib/units";
 
-  let { inventories, openKey, unit, onClose }: {
+  let { inventories, openKey, unit, recordFixes, onClose }: {
     inventories: readonly LoadResult[];
     /** The spool to show; `null` keeps the drawer closed. */
     openKey: string | null;
     unit: WeightUnit;
+    recordFixes: Snippet<[CommonSpool]>;
     onClose: () => void;
   } = $props();
 
@@ -115,6 +117,10 @@
       <div class="button-row">
         <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>{tr("app.drawer.review")}</a>
       </div>
+
+      {#key detail.key}
+        {@render recordFixes(detail.spool)}
+      {/key}
 
       <section aria-labelledby="drawer-fields-heading">
         <h3 id="drawer-fields-heading">{tr("drawer.fields")}</h3>
@@ -224,8 +230,17 @@
 </dialog>
 
 <style>
-  .spool-drawer { margin:0 0 0 auto; padding:0; inline-size:min(100%, 48rem); max-inline-size:100%; block-size:100dvh; max-block-size:none; overflow-y:auto; overscroll-behavior:contain; border:0; border-inline-start:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:0 0 48px rgb(0 0 0 / .2); }
-  .spool-drawer::backdrop { background:rgb(0 0 0 / .28); backdrop-filter:blur(2px); }
+  .spool-drawer { margin:0 0 0 auto; padding:0; inline-size:min(100%, 38rem); max-inline-size:100%; block-size:100dvh; max-block-size:none; overflow-x:clip; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; border:0; border-inline-start:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:0 0 48px rgb(0 0 0 / .2); opacity:0; transition-property:opacity, transform, display, overlay; transition-duration:.22s; transition-timing-function:var(--ease-out, ease-out); transition-behavior:allow-discrete; }
+  .spool-drawer[open] { opacity:1; }
+  @starting-style { .spool-drawer[open] { opacity:0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .spool-drawer { transform:translateX(1.5rem); }
+    .spool-drawer[open] { transform:translateX(0); }
+    @starting-style { .spool-drawer[open] { transform:translateX(1.5rem); } }
+  }
+  .spool-drawer::backdrop { background:rgb(0 0 0 / 0); backdrop-filter:blur(2px); transition-property:background-color, display, overlay; transition-duration:.22s; transition-timing-function:ease-out; transition-behavior:allow-discrete; }
+  .spool-drawer[open]::backdrop { background:rgb(0 0 0 / .28); }
+  @starting-style { .spool-drawer[open]::backdrop { background:rgb(0 0 0 / 0); } }
   .drawer-body { display:grid; gap:22px; padding:22px; }
   .drawer-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .drawer-header h2 { margin:0; font-size:clamp(19px, 2vw, 23px); font-weight:750; letter-spacing:-.02em; overflow-wrap:anywhere; }
@@ -243,7 +258,7 @@
   .differs-note { margin-inline-start:8px; color:var(--warning); font-size:12px; font-weight:600; }
   .colors { display:flex; flex-wrap:wrap; gap:6px; }
   .color { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; }
-  .dot { inline-size:14px; block-size:14px; border:1px solid rgb(0 0 0 / .15); border-radius:50%; }
+  .dot { inline-size:14px; block-size:14px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap:8px; margin:0; padding:0; list-style:none; }
   .cards.single { grid-template-columns:1fr; }
   .cards > li { padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }

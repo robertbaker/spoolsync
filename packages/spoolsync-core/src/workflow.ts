@@ -266,6 +266,7 @@ export {
   detailRows,
   findSpoolDetail,
   linkedIds,
+  linkedSummary,
   markDifferent,
   recordTitle,
   spoolHistory,

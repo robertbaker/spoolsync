@@ -1,5 +1,5 @@
-import { SOURCE_LABELS, type CommonSpool, type SourceId } from "@spoolsync/core/core/model";
-import { spoolKey } from "@spoolsync/core/workflow";
+import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
+import { linkedSummary, spoolKey } from "@spoolsync/core/workflow";
 
 import { t, type MessageKey } from "~/lib/i18n";
 import { OPEN_SPOOL_EVENT } from "~/lib/spool-detail";
@@ -7,50 +7,6 @@ import type { TableColumn } from "~/lib/table-columns";
 
 import { h } from "../dom";
 import type { LoadInsights } from "./insights";
-
-/** The other services a spool is already linked to, in display order. */
-const LINKS: ReadonlyArray<{
-  source: SourceId;
-  label: string;
-  id: (ids: CommonSpool["crossIds"]) => string | undefined;
-}> = [
-  {
-    source: "spoolman",
-    label: "Spoolman",
-    id: (ids) => (ids.spoolmanId !== undefined ? `#${ids.spoolmanId}` : undefined),
-  },
-  { source: "spoolstock", label: "Spoolstock", id: (ids) => ids.spoolstockShortId },
-  { source: "spoolio", label: "Spoolio", id: (ids) => ids.spoolioId?.slice(0, 8) },
-  { source: "tigertag", label: "TigerTag", id: (ids) => ids.tigertagUid?.slice(0, 14) },
-  { source: "threeDfp", label: "3DFP", id: (ids) => ids.threeDfpId?.slice(0, 8) },
-  {
-    source: "bambuddy",
-    label: "Bambuddy",
-    id: (ids) => (ids.bambuddyId !== undefined ? `#${ids.bambuddyId}` : undefined),
-  },
-  { source: "filameter", label: "FilaMeter", id: (ids) => ids.filameterId?.slice(0, 8) },
-  { source: "filadex", label: "Filadex", id: (ids) => ids.filadexId?.slice(0, 8) },
-  { source: "filamentdb", label: "FilamentDB", id: (ids) => ids.filamentdbSerial?.slice(0, 8) },
-  {
-    source: "filamentDbApp",
-    label: "Filament DB",
-    id: (ids) => ids.filamentDbAppId?.slice(0, 8),
-  },
-  { source: "spoolmaster", label: "SpoolMaster", id: (ids) => ids.spoolmasterId },
-  { source: "spoolhoarder", label: "Spool Hoarder", id: (ids) => ids.spoolhoarderId?.slice(0, 8) },
-  { source: "spoolapp", label: "Spool", id: (ids) => ids.spoolappId?.slice(0, 8) },
-  { source: "spoolkeep", label: "SpoolKeep", id: (ids) => ids.spoolkeepId?.slice(0, 8) },
-];
-
-function links(spool: CommonSpool): string {
-  const parts: string[] = [];
-  for (const link of LINKS) {
-    if (link.source === spool.source) continue;
-    const id = link.id(spool.crossIds);
-    if (id) parts.push(`${link.label} ${id}`);
-  }
-  return parts.join(", ") || "—";
-}
 
 function swatches(colors: string[]): HTMLElement {
   if (!colors.length) return h("span", { class: "text-muted-foreground" }, "—");
@@ -165,7 +121,7 @@ export function spoolRow(spool: CommonSpool, options: RowOptions): HTMLElement {
       drop ? h("span", { class: WARNING_PILL }, `Dropped ${Math.round(-drop.delta)} g`) : null,
     ),
     location: h("td", {}, spool.location ?? "—"),
-    linked: h("td", { class: "text-xs" }, links(spool)),
+    linked: h("td", { class: "text-xs" }, linkedSummary(spool)),
   };
   const row = h(
     "tr",

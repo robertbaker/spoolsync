@@ -1,6 +1,6 @@
 <script lang="ts">
   import { healthIssueLabel, tr } from "../lib/i18n";
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, type Snippet } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
   import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
@@ -32,10 +32,11 @@
   import { ToggleRoot } from "./starwind-primitives/toggle";
   import WorkspaceIcon from "./WorkspaceIcon.svelte";
 
-  let { inventories, issue, stagedFixCount }: {
+  let { inventories, issue, stagedFixCount, recordFixes }: {
     inventories: readonly LoadResult[];
     issue: HealthIssue | undefined;
     stagedFixCount: number;
+    recordFixes: Snippet<[CommonSpool]>;
   } = $props();
 
   const saved = readPreferences();
@@ -464,7 +465,7 @@
   {/if}
 </section>
 
-<SpoolDrawer {inventories} openKey={drawerKey} {unit} onClose={closeDrawer} />
+<SpoolDrawer {inventories} openKey={drawerKey} {unit} {recordFixes} onClose={closeDrawer} />
 
 <style>
   .inventory-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
@@ -484,7 +485,7 @@
   .spool-panel { min-inline-size:0; max-inline-size:100%; border:1px solid var(--line); border-radius:14px; corner-shape:squircle; background:var(--paper); }
   .spool-panel > header { padding:15px 18px; border-block-end:1px solid var(--line); }
   .spool-content { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; padding:14px 18px 10px; min-inline-size:0; }
-  .spool-toolbar, .tools-row { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; }
+  .spool-toolbar, .tools-row { display:flex; flex-wrap:wrap; gap:6px 7px; align-items:center; }
   .spool-toolbar input, .spool-toolbar select, .inline-field select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0 12px; font-size:14px; }
   .spool-toolbar select { min-width:156px; max-width:100%; }
   .spool-toolbar input:focus-visible, .spool-toolbar select:focus-visible, .inline-field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
@@ -495,7 +496,7 @@
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
   .inline-field select { min-height:36px; padding:0 8px; }
-  :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:36px; padding:0 12px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:13px; font-weight:600; cursor:pointer; }
+  :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:34px; padding:0 9px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
   :global(.tool-button:hover) { background:var(--secondary); }
   :global(.tool-button:focus-visible), :global(.sort-button:focus-visible), :global(.details-button:focus-visible), :global(.views-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.tool-button[aria-expanded="true"]), :global(.tool-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); }
@@ -504,7 +505,7 @@
   .unit-toggle { display:inline-flex; margin:0; padding:2px; border:1px solid var(--line-strong); border-radius:9px; background:var(--canvas); }
   .unit-toggle label { position:relative; }
   .unit-toggle input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
-  .unit-toggle span { display:inline-flex; align-items:center; min-block-size:30px; padding:0 10px; border-radius:7px; font-size:13px; font-weight:600; color:var(--muted); }
+  .unit-toggle span { display:inline-flex; align-items:center; min-block-size:28px; padding:0 8px; border-radius:7px; font-size:12px; font-weight:600; color:var(--muted); }
   .unit-toggle input:checked + span { background:var(--paper); color:var(--ink); box-shadow:0 0 0 1px var(--line-strong); }
   .unit-toggle input:focus-visible + span { outline:2px solid var(--primary); outline-offset:1px; }
   :global(.views-details) { border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--canvas); }
@@ -518,9 +519,10 @@
   .spool-table { position:relative; min-inline-size:0; overflow-x:auto; max-inline-size:100%; scrollbar-gutter:stable; }
   .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
   .spool-table table { width:100%; border-collapse:collapse; text-align:start; }
-  th, td { padding:11px 8px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:break-word; hyphens:manual; font-size:14.5px; vertical-align:middle; }
+  th, td { padding:10px 7px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:break-word; hyphens:manual; font-size:14.5px; vertical-align:middle; }
+  th:last-child, td:last-child { padding-inline-end:14px; }
   th { color:var(--muted); font-size:13px; font-weight:650; white-space:nowrap; }
-  th.col-name { min-inline-size:13rem; }
+  th.col-name { min-inline-size:11rem; }
   tbody tr:hover { background:var(--secondary); }
   tr.archived td { color:var(--muted); }
   .group-row th { padding-block:8px; background:var(--secondary); color:var(--ink); font-size:13px; font-weight:700; }
@@ -529,7 +531,7 @@
   :global(.sort-button:hover) { color:var(--ink); }
   :global(.sort-button span) { font-size:10px; opacity:.7; }
   .spool-name { display:flex; align-items:center; gap:14px; }
-  .swatch { flex:none; width:34px; height:34px; border:1px solid rgb(0 0 0 / 0.14); border-radius:50%; background:var(--canvas); }
+  .swatch { flex:none; width:34px; height:34px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; background:var(--canvas); }
   .spool-name a { font-weight:700; text-decoration:none; }
   .spool-name a:hover { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
   .spool-name small, .remaining-cell small { display:block; color:var(--muted); font-size:12.5px; }
@@ -537,7 +539,7 @@
   :global(.details-button:hover) { border-color:var(--primary); background:var(--accent-soft); }
   .mono { font-family:ui-monospace, monospace; font-size:12.5px; max-inline-size:10rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .swatches { display:inline-flex; gap:4px; }
-  .dot { inline-size:16px; block-size:16px; border:1px solid rgb(0 0 0 / .15); border-radius:50%; }
+  .dot { inline-size:16px; block-size:16px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
   .linked { font-size:12.5px; color:var(--muted); }
   .remaining-cell { font-variant-numeric:tabular-nums; white-space:nowrap; }
   .low-pill { display:inline-block; margin-block-start:4px; padding:1px 8px; border-radius:999px; background:color-mix(in oklab, var(--warning) 16%, var(--paper)); color:var(--warning); font-size:12px; font-weight:650; }

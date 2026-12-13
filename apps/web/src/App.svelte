@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import type { CommonSpool } from "@spoolsync/core/core/model";
   import { HEALTH_ISSUES, type HealthCorrection } from "@spoolsync/core/workflow";
   import { CONNECTION_CHANGED } from "~/scripts/connections/events";
   import { INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state";
@@ -9,6 +10,7 @@
   import InventoryScreen from "./components/InventoryScreen.svelte";
   import LoadScreen from "./components/LoadScreen.svelte";
   import ReviewScreen from "./components/ReviewScreen.svelte";
+  import SpoolHealthFixes from "./components/SpoolHealthFixes.svelte";
   import ToolsScreen from "./components/ToolsScreen.svelte";
   import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
   import { HealthBatch, healthFixOptions, type HistoryDirection } from "@spoolsync/core/workflow";
@@ -248,11 +250,20 @@
     </header>
 
     <div class="screen" id="main-content" bind:this={content}>
-      {#if !draftSaved && (route === "tools" || (route === "apply" && healthPreview))}
+      {#if !draftSaved && (route === "inventory" || route === "tools" || (route === "apply" && healthPreview))}
         <p class="notice" role="status">{tr("app.shell.draftUnsaved")}</p>
       {/if}
       {#if route === "inventory"}
-        <InventoryScreen {inventories} {issue} stagedFixCount={healthBatch.fixes.length} />
+        <InventoryScreen {inventories} {issue} stagedFixCount={healthBatch.fixes.length}>
+          {#snippet recordFixes(spool: CommonSpool)}
+            <SpoolHealthFixes
+              {spool}
+              {correctionOptions}
+              fixes={healthBatch.fixes}
+              onStage={(correction) => stageHealthCorrection(correction, null)}
+            />
+          {/snippet}
+        </InventoryScreen>
       {:else if route === "load"}
         <LoadScreen />
       {:else if route === "review" && session}

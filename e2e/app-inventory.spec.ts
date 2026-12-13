@@ -85,7 +85,7 @@ test("the inventory table sorts, filters low stock, switches units and chooses c
   await expect(bodyRows(page).first()).toContainText("900 g");
 
   await page.getByText("Columns", { exact: true }).click();
-  const chooser = page.getByRole("group", { name: "Table columns" });
+  const chooser = page.getByRole("region", { name: "Columns" });
   await chooser.getByRole("checkbox", { name: "Linked to" }).uncheck();
   await expect(page.getByRole("columnheader", { name: "Linked to" })).toHaveCount(0);
   await expect(chooser.getByRole("checkbox", { name: "Name" })).toBeDisabled();
@@ -120,6 +120,85 @@ test("a spool's details open in a dialog that links to Sync and returns focus", 
   await details.click();
   await page.getByRole("button", { name: "Close spool details" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("the inventory drawer stages one eligible record in the Health preview", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(APP_URL + "#/load");
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: ["Blue", "Orange"].map((colorName) => ({
+          id: colorName.toLowerCase(),
+          brand: "Example",
+          type: "PLA",
+          colorName,
+          weightTotal: 1000,
+        })),
+      }),
+    ),
+  });
+  await expect(page.getByText("1 service · 2 spools")).toBeVisible();
+  await page.getByRole("link", { name: "Back to inventory" }).click();
+  const details = page.getByRole("button", { name: /^Details for Blue/ });
+  const dialog = page.getByRole("dialog", { name: "Example PLA Blue" });
+  await details.click();
+  const weight = dialog.getByRole("spinbutton", { name: "Remaining weight (g)" });
+  await expect(dialog.getByRole("textbox", { name: "Location" })).toHaveCount(0);
+  await weight.fill("1001");
+  await dialog.getByRole("button", { name: "Stage weight" }).click();
+  await expect(dialog.getByRole("link", { name: "Preview fixes" })).toHaveCount(0);
+  await weight.fill("0");
+  await dialog.getByRole("button", { name: "Stage weight" }).click();
+  await expect(dialog.getByRole("link", { name: "Preview fixes" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(details).toBeFocused();
+  await page.reload();
+  await details.click();
+  await expect(dialog.getByText(/0 g staged/)).toBeVisible();
+  await dialog.getByRole("link", { name: "Preview fixes" }).click();
+  await expect(page.getByRole("heading", { name: "Preview health fixes" })).toBeVisible();
+  await expect(page.getByText("1 of 1 changes included")).toBeVisible();
+  await expect(page.getByRole("group", { name: /Example PLA Blue/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /Example PLA Orange/ })).toHaveCount(0);
+});
+
+test("the drawer shares staged shelf corrections with Health", async ({ page }) => {
+  await page.goto(APP_URL + "#/load");
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolman.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify([
+        {
+          id: 1,
+          location: null,
+          initial_weight: 1000,
+          remaining_weight: 450,
+          filament: { id: 1, name: "Blue", material: "PLA", vendor: { id: 1, name: "Example" } },
+        },
+      ]),
+    ),
+  });
+  await page.getByRole("button", { name: /^Spoolman 1 spool/ }).click();
+  await expect(page.getByText("1 service · 1 spool")).toBeVisible();
+  await page.getByRole("link", { name: "Back to inventory" }).click();
+  await page.getByRole("button", { name: /^Details for Blue/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Example PLA Blue" });
+  const shelf = dialog.getByRole("textbox", { name: "Location" });
+  await shelf.fill("   ");
+  await dialog.getByRole("button", { name: "Stage location" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Enter a value to stage this fix.");
+  await shelf.fill("  Shelf B  ");
+  await dialog.getByRole("button", { name: "Stage location" }).click();
+  await expect(dialog.getByText("Location · Shelf B staged")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Health", exact: true }).click();
+  await page.getByRole("button", { name: "Preview batch" }).click();
+  await expect(page.getByRole("checkbox", { name: /Location: .* → Shelf B/ })).toBeChecked();
 });
 
 test("the current view and every spool download as CSV with a byte-order mark", async ({

@@ -203,6 +203,29 @@ export function linkedIds(spool: CommonSpool): Array<{ label: string; value: str
   });
 }
 
+/** Characters of a text id a table shows; 8 when not listed. Short ids are shown whole. */
+const SUMMARY_ID_LENGTH: Partial<Record<keyof CrossIds, number>> = {
+  tigertagUid: 14,
+  spoolstockShortId: Infinity,
+  spoolmasterId: Infinity,
+};
+
+/**
+ * `Spoolman #4, TigerTag 0A1B…` for a table cell: the other services a record is linked to, or an
+ * em dash when there are none. Built from the services registry, like {@link linkedIds}.
+ */
+export function linkedSummary(spool: Pick<CommonSpool, "source" | "crossIds">): string {
+  const own = NATIVE_CROSS_ID[spool.source];
+  const parts = (Object.keys(CROSS_ID_LABELS) as Array<keyof CrossIds>).flatMap((field) => {
+    const value = spool.crossIds[field];
+    if (field === own || value === undefined || value === "") return [];
+    const shown =
+      typeof value === "number" ? `#${value}` : value.slice(0, SUMMARY_ID_LENGTH[field] ?? 8);
+    return [`${CROSS_ID_LABELS[field]} ${shown}`];
+  });
+  return parts.join(", ") || "—";
+}
+
 export interface SpoolHistory {
   /** Weight change since the previous load of this service's file, when there was one. */
   change: WeightChange | null;

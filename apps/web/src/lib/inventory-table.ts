@@ -1,5 +1,10 @@
 import { SOURCE_LABELS, type CommonSpool, type SourceId } from "@spoolsync/core/core/model";
-import { matchesSpoolSearch, spoolIssues, type HealthIssue } from "@spoolsync/core/workflow";
+import {
+  linkedSummary,
+  matchesSpoolSearch,
+  spoolIssues,
+  type HealthIssue,
+} from "@spoolsync/core/workflow";
 
 import type { SortKey } from "~/lib/preferences";
 import {
@@ -58,7 +63,6 @@ export function sortSpools(spools: readonly CommonSpool[], sort: TableSort): Com
   });
 }
 
-/** Column headings, and the sort key of each sortable column. */
 /** A column's heading in the current language. */
 export const columnLabel = (column: TableColumn): string => tr(`col.${column}`);
 
@@ -71,94 +75,8 @@ export const COLUMN_SORT: Partial<Record<TableColumn, SortKey>> = {
   location: "location",
 };
 
-/** The other services a spool is already linked to, in display order. */
-const LINKS: ReadonlyArray<{
-  source: SourceId;
-  label: string;
-  id: (ids: CommonSpool["crossIds"]) => string | undefined;
-}> = [
-  {
-    source: "spoolman",
-    label: "Spoolman",
-    id: (ids) => (ids.spoolmanId !== undefined ? `#${ids.spoolmanId}` : undefined),
-  },
-  {
-    source: "spoolstock",
-    label: "Spoolstock",
-    id: (ids) => ids.spoolstockShortId,
-  },
-  {
-    source: "spoolio",
-    label: "Spoolio",
-    id: (ids) => ids.spoolioId?.slice(0, 8),
-  },
-  {
-    source: "tigertag",
-    label: "TigerTag",
-    id: (ids) => ids.tigertagUid?.slice(0, 14),
-  },
-  {
-    source: "threeDfp",
-    label: "3DFP",
-    id: (ids) => ids.threeDfpId?.slice(0, 8),
-  },
-  {
-    source: "bambuddy",
-    label: "Bambuddy",
-    id: (ids) => (ids.bambuddyId !== undefined ? `#${ids.bambuddyId}` : undefined),
-  },
-  {
-    source: "filameter",
-    label: "FilaMeter",
-    id: (ids) => ids.filameterId?.slice(0, 8),
-  },
-  {
-    source: "filadex",
-    label: "Filadex",
-    id: (ids) => ids.filadexId?.slice(0, 8),
-  },
-  {
-    source: "filamentdb",
-    label: "FilamentDB",
-    id: (ids) => ids.filamentdbSerial?.slice(0, 8),
-  },
-  {
-    source: "filamentDbApp",
-    label: "Filament DB",
-    id: (ids) => ids.filamentDbAppId?.slice(0, 8),
-  },
-  {
-    source: "spoolmaster",
-    label: "SpoolMaster",
-    id: (ids) => ids.spoolmasterId,
-  },
-  {
-    source: "spoolhoarder",
-    label: "Spool Hoarder",
-    id: (ids) => ids.spoolhoarderId?.slice(0, 8),
-  },
-  {
-    source: "spoolapp",
-    label: "Spool",
-    id: (ids) => ids.spoolappId?.slice(0, 8),
-  },
-  {
-    source: "spoolkeep",
-    label: "SpoolKeep",
-    id: (ids) => ids.spoolkeepId?.slice(0, 8),
-  },
-];
-
 /** `Spoolman #4, TigerTag 0A1B…`, or an em dash when the spool is linked to nothing else. */
-export function linkedSummary(spool: CommonSpool): string {
-  const parts: string[] = [];
-  for (const link of LINKS) {
-    if (link.source === spool.source) continue;
-    const id = link.id(spool.crossIds);
-    if (id) parts.push(`${link.label} ${id}`);
-  }
-  return parts.join(", ") || "—";
-}
+export { linkedSummary };
 
 export interface InventoryFilters {
   /** Free text; matched case-insensitively. */
