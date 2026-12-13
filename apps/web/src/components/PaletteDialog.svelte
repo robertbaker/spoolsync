@@ -19,6 +19,7 @@
     startTour,
   } from "../lib/shell-state.svelte";
   import ShellDialog from "./ShellDialog.svelte";
+  import { tr } from "../lib/i18n";
 
   let { destinations, current, inventories }: {
     destinations: readonly PaletteDestination[];
@@ -28,12 +29,8 @@
 
   const RECENT_KEY = "spoolsync:app-palette-recent";
   const MAX_RECENTS = 8;
-  const GROUP_LABELS: Record<PaletteItem["group"], string> = {
-    Pages: "Screens",
-    Panels: "Panels",
-    Actions: "Actions",
-    Spools: "Spools",
-  };
+  const groupLabel = (group: PaletteItem["group"]): string =>
+    group === "Pages" ? tr("app.palette.group.Pages") : tr(`palette.group.${group}`);
 
   let query = $state("");
   let active = $state(0);
@@ -55,7 +52,7 @@
     const recentIds = new Set(recents);
     let group = "";
     return shown.map((item, index) => {
-      const heading = browsing && recentIds.has(item.id) ? "Recent" : GROUP_LABELS[item.group];
+      const heading = browsing && recentIds.has(item.id) ? tr("palette.recent") : groupLabel(item.group);
       const showHeading = heading !== group;
       group = heading;
       return { item, index, heading: showHeading ? heading : null };
@@ -161,21 +158,21 @@
         onkeydown={keydown}
         type="text"
         role="combobox"
-        placeholder="Search screens, actions, and spools…"
+        placeholder={tr("app.palette.placeholder")}
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
         enterkeyhint="go"
-        aria-label="Command palette"
+        aria-label={tr("palette.label")}
         aria-expanded={shown.length > 0}
         aria-controls="palette-list"
         aria-autocomplete="list"
         aria-activedescendant={shown.length ? `palette-option-${active}` : undefined}
       />
-      <ButtonRoot class="palette-close" aria-label="Close" title="Close"
+      <ButtonRoot class="palette-close" aria-label={tr("app.common.close")} title={tr("app.common.close")}
         onclick={() => (shell.paletteOpen = false)}>×</ButtonRoot>
     </div>
-    <ul id="palette-list" role="listbox" aria-label="Results" bind:this={listbox}>
+    <ul id="palette-list" role="listbox" aria-label={tr("palette.results")} bind:this={listbox}>
       {#each rows as row (row.item.id)}
         {#if row.heading}
           <li role="presentation" class="palette-group">{row.heading}</li>
@@ -192,16 +189,16 @@
           {#if row.item.subtitle}<span class="palette-subtitle">{row.item.subtitle}</span>{/if}
         </li>
       {:else}
-        <li role="presentation" class="palette-empty">Nothing matches. Try a screen name, an action, or a spool’s brand, material, or color.</li>
+        <li role="presentation" class="palette-empty">{tr("app.palette.nothing")}</li>
       {/each}
     </ul>
     <p class="visually-hidden" role="status">
-      {shown.length ? `${shown.length} ${shown.length === 1 ? "result" : "results"}` : "No results"}
+      {shown.length ? tr("palette.resultCount", { count: shown.length }) : tr("palette.noResults")}
     </p>
     <p class="palette-hints" aria-hidden="true">
-      <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-      <span><kbd>Enter</kbd> choose</span>
-      <span><kbd>Esc</kbd> close</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> {tr("app.palette.move")}</span>
+      <span><kbd>Enter</kbd> {tr("app.palette.choose")}</span>
+      <span><kbd>Esc</kbd> {tr("app.palette.dismiss")}</span>
     </p>
   </div>
 </ShellDialog>

@@ -2,11 +2,10 @@
   import { DEFAULT_LOW_STOCK_PERCENT, LOW_STOCK_CHOICES, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import { readDisplaySettings, updateDisplaySettings, type WeightUnit } from "~/lib/units";
+  import { LOCALE_NAMES, LOCALES, setLocale, type Locale } from "~/lib/i18n";
+  import { currentLocale, tr } from "../lib/i18n";
 
-  const UNITS: readonly { value: WeightUnit; label: string }[] = [
-    { value: "g", label: "Grams (g)" },
-    { value: "oz", label: "Ounces (oz)" },
-  ];
+  const UNITS = ["g", "oz"] as const satisfies readonly WeightUnit[];
 
   let weightUnit = $state<WeightUnit>(readDisplaySettings().weightUnit);
   let autoFetch = $state(readPreferences().autoFetch === true);
@@ -14,6 +13,10 @@
   const lowStockChoices = $derived(
     (LOW_STOCK_CHOICES as readonly number[]).includes(lowStock) ? LOW_STOCK_CHOICES : [...LOW_STOCK_CHOICES, lowStock].toSorted((a, b) => a - b),
   );
+
+  function chooseLanguage(event: Event): void {
+    setLocale((event.currentTarget as HTMLSelectElement).value as Locale);
+  }
 
   function chooseUnit(unit: WeightUnit): void {
     weightUnit = updateDisplaySettings({ weightUnit: unit }).weightUnit;
@@ -33,39 +36,49 @@
 
 <section class="settings-section" aria-labelledby="preferences-title">
   <div class="section-intro">
-    <h2 id="preferences-title">Preferences</h2>
-    <p>Saved in this browser and included in settings exports and backups.</p>
+    <h2 id="preferences-title">{tr("app.prefs.title")}</h2>
+    <p>{tr("app.prefs.intro")}</p>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="pref-language">{tr("lang.label")}</label>
+    <select id="pref-language" value={currentLocale()} aria-describedby="pref-language-hint" onchange={chooseLanguage}>
+      {#each LOCALES as locale (locale)}
+        <option value={locale} lang={locale}>{LOCALE_NAMES[locale]}</option>
+      {/each}
+    </select>
+    <p class="hint" id="pref-language-hint">{tr("app.prefs.languageHint")}</p>
   </div>
 
   <fieldset class="choice-group">
-    <legend>Show weights in</legend>
+    <legend>{tr("app.prefs.weights")}</legend>
     <div class="unit-options">
-      {#each UNITS as unit (unit.value)}
+      {#each UNITS as unit (unit)}
         <label class="option">
-          <input type="radio" name="weight-unit" value={unit.value} checked={weightUnit === unit.value} onchange={() => chooseUnit(unit.value)} />
-          {unit.label}
+          <input type="radio" name="weight-unit" value={unit} checked={weightUnit === unit} onchange={() => chooseUnit(unit)} />
+          {tr(`display.unit.${unit}`)}
         </label>
       {/each}
     </div>
-    <p class="hint">Stored weights stay in grams; only the display changes.</p>
+    <p class="hint">{tr("app.prefs.weightsHint")}</p>
   </fieldset>
 
   <div class="field">
     <label class="option" for="pref-auto-fetch">
       <input id="pref-auto-fetch" type="checkbox" checked={autoFetch} aria-describedby="pref-auto-fetch-hint" onchange={toggleAutoFetch} />
-      Fetch connected services when Load opens
+      {tr("app.prefs.autoFetch")}
     </label>
-    <p class="hint" id="pref-auto-fetch-hint">Spoolman, TigerTag, and other saved connections are read automatically. Files still need to be chosen by hand.</p>
+    <p class="hint" id="pref-auto-fetch-hint">{tr("app.prefs.autoFetchHint")}</p>
   </div>
 
   <div class="field">
-    <label class="field-label" for="pref-low-stock">Low-stock threshold</label>
+    <label class="field-label" for="pref-low-stock">{tr("app.prefs.lowStock")}</label>
     <select id="pref-low-stock" value={String(lowStock)} aria-describedby="pref-low-stock-hint" onchange={chooseLowStock}>
       {#each lowStockChoices as percent (percent)}
-        <option value={String(percent)}>{percent}% remaining{percent === DEFAULT_LOW_STOCK_PERCENT ? " (default)" : ""}</option>
+        <option value={String(percent)}>{tr(percent === DEFAULT_LOW_STOCK_PERCENT ? "app.prefs.lowStockDefault" : "app.prefs.lowStockChoice", { percent })}</option>
       {/each}
     </select>
-    <p class="hint" id="pref-low-stock-hint">A spool counts as low once its remaining weight falls to this share of its net weight. Per-material rules can override it.</p>
+    <p class="hint" id="pref-low-stock-hint">{tr("app.prefs.lowStockHint")}</p>
   </div>
 </section>
 

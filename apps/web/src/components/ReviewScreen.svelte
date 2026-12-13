@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { tick } from "svelte";
   import { compareGroup, FIELD_LABELS } from "@spoolsync/core/core/compare";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
@@ -209,7 +210,7 @@
 
 {#if session.loaded.size < 1}
   <header>
-    <h1 class="page-heading">Sync inventories</h1>
+    <h1 class="page-heading">{tr("app.page.sync")}</h1>
     <p class="page-description">Compare matched spools, resolve conflicts, and stage edits.</p>
   </header>
   <section class="empty-state" aria-labelledby="sync-empty-title">
@@ -221,7 +222,7 @@
   <div class="sync-review">
   <header class="review-heading">
     <div>
-      <h1 class="page-heading">{linkedGroup ? "Correct spool" : "Review changes"}</h1>
+      <h1 class="page-heading">{linkedGroup ? tr("app.page.correctSpool") : tr("app.page.reviewChanges")}</h1>
       {#if !linkedGroup}
         <p class="page-description">Review matches and differences, or select a spool to correct its details.</p>
       {/if}

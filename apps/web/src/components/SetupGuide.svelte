@@ -7,6 +7,7 @@
   import { shell } from "../lib/shell-state.svelte";
   import ShellDialog from "./ShellDialog.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { tr } from "../lib/i18n";
 
   let selected = $state(new Set<SourceId>());
   let index = $state(0);
@@ -65,12 +66,12 @@
 </script>
 
 <ShellDialog bind:open={shell.setupOpen} labelledby="setup-title" width="34rem" onopen={reset} onclose={dismissSetup}>
-  <p class="setup-progress" role="status">Step {position + 1} of {steps.length}</p>
+  <p class="setup-progress" role="status">{tr("wizard.progress", { current: position + 1, total: steps.length })}</p>
   {#if step.kind === "choose"}
-    <h2 id="setup-title" tabindex="-1" bind:this={heading}>Which apps do you use?</h2>
-    <p class="setup-hint">Pick each app that holds part of your filament inventory, and the guide shows where to find its export.</p>
+    <h2 id="setup-title" tabindex="-1" bind:this={heading}>{tr("wizard.choose.title")}</h2>
+    <p class="setup-hint">{tr("app.setup.chooseHint")}</p>
     <fieldset>
-      <legend class="visually-hidden">Apps you use</legend>
+      <legend class="visually-hidden">{tr("wizard.choose.legend")}</legend>
       <div class="setup-apps">
         {#each SOURCE_IDS as source (source)}
           <label class="setup-app">
@@ -85,36 +86,36 @@
       </div>
     </fieldset>
   {:else if step.kind === "guide"}
-    <h2 id="setup-title" tabindex="-1" bind:this={heading}>Export from {SOURCE_LABELS[step.source]}</h2>
-    <p class="setup-hint">File type: {SOURCE_GUIDES[step.source].kind}</p>
+    <h2 id="setup-title" tabindex="-1" bind:this={heading}>{tr("wizard.guide.title", { app: SOURCE_LABELS[step.source] })}</h2>
+    <p class="setup-hint">{tr("wizard.guide.fileType", { kind: SOURCE_GUIDES[step.source].kind })}</p>
     <p class="setup-how">{SOURCE_GUIDES[step.source].how}</p>
     {#if step.source === "spoolman"}
-      <p class="setup-hint">You can also connect to your Spoolman server directly from Add sources.</p>
+      <p class="setup-hint">{tr("app.setup.spoolmanHint")}</p>
     {/if}
   {:else}
-    <h2 id="setup-title" tabindex="-1" bind:this={heading}>Load your inventory</h2>
+    <h2 id="setup-title" tabindex="-1" bind:this={heading}>{tr("app.setup.loadTitle")}</h2>
     <p class="setup-hint">
       {chosen.length
-        ? `Choose the export files from ${chosen.map((id) => SOURCE_LABELS[id]).join(", ")}, several at once if you like.`
-        : "Choose export files from any supported app, or connect to a service directly."}
+        ? tr("app.setup.loadSome", { apps: chosen.map((id) => SOURCE_LABELS[id]).join(", ") })
+        : tr("app.setup.loadNone")}
     </p>
     <div class="button-row setup-load">
-      <ButtonRoot class="button" onclick={chooseFiles}>Choose export files</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={openSources}>See connection options</ButtonRoot>
+      <ButtonRoot class="button" onclick={chooseFiles}>{tr("wizard.load.choose")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={openSources}>{tr("app.setup.connections")}</ButtonRoot>
     </div>
-    <p class="setup-hint">Files are read in this browser tab and are never uploaded.</p>
+    <p class="setup-hint">{tr("app.setup.privacy")}</p>
   {/if}
 
   <div class="setup-actions">
-    <ButtonRoot class="setup-skip" onclick={close}>Don’t show again</ButtonRoot>
+    <ButtonRoot class="setup-skip" onclick={close}>{tr("app.setup.dontShow")}</ButtonRoot>
     <div class="button-row">
-      <ButtonRoot class="button secondary" disabled={position === 0} onclick={() => move(position - 1)}>Back</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={position === 0} onclick={() => move(position - 1)}>{tr("wizard.back")}</ButtonRoot>
       {#if last}
-        <ButtonRoot class="button secondary" onclick={close}>Done</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={close}>{tr("wizard.done")}</ButtonRoot>
       {:else if step.kind === "choose" && selected.size === 0}
-        <ButtonRoot class="button" onclick={() => move(steps.length - 1)}>Skip to loading</ButtonRoot>
+        <ButtonRoot class="button" onclick={() => move(steps.length - 1)}>{tr("app.setup.skip")}</ButtonRoot>
       {:else}
-        <ButtonRoot class="button" onclick={() => move(position + 1)}>Next</ButtonRoot>
+        <ButtonRoot class="button" onclick={() => move(position + 1)}>{tr("wizard.next")}</ButtonRoot>
       {/if}
     </div>
   </div>

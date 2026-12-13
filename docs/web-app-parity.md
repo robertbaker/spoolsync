@@ -83,6 +83,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 | Settings export and import (`spoolsync-settings` JSON) | `lib/saved-data/settings-transfer.ts`           | Done   |
 | Backups                                                | `backup-section.ts`, `lib/saved-data/backup.ts` | Done   |
 | Theme and palette picker                               | `display-settings.ts`, `palette-picker.ts`      | Done   |
+| Language picker (en, de, es, fr, nl)                   | `display-settings.ts`, `lib/i18n/`              | Done   |
 | Command palette and keyboard shortcuts help            | `scripts/palette/`, `shortcuts*.ts`             | Done   |
 | Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`               | Done   |
 | Installable PWA and offline page                       | `scripts/pwa/`, `pages/offline.astro`           | Done   |
@@ -100,6 +101,11 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 - Saved-view filters that need Insights data (duplicates, watched, missing price) apply without that
   part in Inventory; Insights lists those spools.
 - Drying dates are remembered per spool in the app (the Astro panel did not store them).
+- Language: the picker is in Settings → Preferences. Like the Astro pages, only part of the text is
+  translated: navigation and screen headings, preferences, the command palette, the setup guide,
+  spool details, data health, table columns, the column mapper and the reference data review. App
+  text lives under `app.*` keys in `src/lib/i18n/`; components read it through `tr()` in
+  `apps/web/src/lib/i18n.ts`, which redraws them when the language changes.
 - Reference catalogs are read from the website (`/reference/*`, CORS enabled) because the app's own
   origin serves its HTML for unknown paths. If that is blocked, providers fetch live.
 - The service worker registers only on production HTTPS hosts, never on loopback, where the CLI serves

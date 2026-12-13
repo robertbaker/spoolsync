@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     SOURCE_LABELS,
     type CommonSpool,
@@ -64,7 +65,7 @@
 
 <section aria-labelledby="tools-title">
   <header>
-    <h1 class="page-heading" id="tools-title">Inventory health</h1>
+    <h1 class="page-heading" id="tools-title">{tr("app.page.inventoryHealth")}</h1>
     <p class="page-description">
       Audit missing fields, invalid weights, and low-stock spools.
     </p>

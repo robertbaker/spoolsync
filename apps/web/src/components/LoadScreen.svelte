@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount } from "svelte";
   import {
     hasServiceCapability,
@@ -419,7 +420,7 @@
 <section class="load-screen" aria-labelledby="load-title">
   <header class="page-heading">
     <div>
-      <h1 id="load-title">Load inventories</h1>
+      <h1 id="load-title">{tr("app.page.loadInventories")}</h1>
       <p>Drop export files or connect a service. Everything stays in this browser.</p>
     </div>
     <div class="button-row">

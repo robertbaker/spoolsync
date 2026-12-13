@@ -316,6 +316,141 @@ export const en = {
   "reference.colors.close": "close",
   "reference.colors.different": "a different color",
   "reference.colors.view": "View record",
+
+  // App shell (app.spoolsync.com)
+  "app.nav.label": "Main",
+  "app.nav.inventory": "Inventory",
+  "app.nav.insights": "Insights",
+  "app.nav.review": "Sync",
+  "app.nav.tools": "Health",
+  "app.nav.workshop": "Workshop",
+  "app.nav.organize": "Organize",
+  "app.nav.share": "Share",
+  "app.nav.settings": "Settings",
+  "app.nav.loaded": "loaded",
+  "app.page.load": "Add sources",
+  "app.page.apply": "Apply changes",
+  "app.page.healthPreview": "Preview health fixes",
+  "app.page.loadInventories": "Load inventories",
+  "app.page.sync": "Sync inventories",
+  "app.page.reviewChanges": "Review changes",
+  "app.page.correctSpool": "Correct spool",
+  "app.page.inventoryHealth": "Inventory health",
+  "app.page.sharedCard": "Shared card",
+  "app.shell.skip": "Skip to main content",
+  "app.shell.application": "Application",
+  "app.shell.brand": "SpoolSync inventory",
+  "app.shell.localOnly": "Local-only · stays in this tab",
+  "app.shell.workspace": "Workspace",
+  "app.shell.sources":
+    "{sources, plural, one {# source} other {# sources}} · {spools, plural, one {# spool} other {# spools}}",
+  "app.shell.noSources": "No sources loaded",
+  "app.shell.draftUnsaved":
+    "The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.",
+  "app.shell.search": "Search & commands",
+  "app.shell.install": "Install app",
+  "app.shell.update": "Reload to update",
+  "app.shell.tour": "Take a tour",
+  "app.shell.setup": "Setup guide",
+  "app.shell.shortcuts": "Keyboard shortcuts",
+  "app.shell.website": "SpoolSync website",
+  "app.shell.cli": "CLI docs",
+  "app.shell.newTab": "(opens in a new tab)",
+  "app.shell.more": "More",
+  "app.shell.moreOpen": "{screen} is open",
+  "app.shell.moreScreens": "More screens",
+
+  // App command palette
+  "app.palette.placeholder": "Search screens, actions, and spools…",
+  "app.common.close": "Close",
+  "app.common.yes": "Yes",
+  "app.common.no": "No",
+  "app.palette.group.Pages": "Screens",
+  "app.palette.nothing":
+    "Nothing matches. Try a screen name, an action, or a spool’s brand, material, or color.",
+  "app.palette.move": "move",
+  "app.palette.choose": "choose",
+  "app.palette.dismiss": "close",
+  "app.palette.apply.sub": "Preview and write the plan",
+  "app.palette.install": "Install SpoolSync as an app",
+  "app.palette.update": "Reload to update SpoolSync",
+  "app.palette.website": "Open the SpoolSync website",
+  "app.palette.cli": "Read the CLI documentation",
+  "app.palette.newTab": "Opens in a new tab",
+
+  // App preferences
+  "app.prefs.title": "Preferences",
+  "app.prefs.intro": "Saved in this browser and included in settings exports and backups.",
+  "app.prefs.languageHint":
+    "Translated so far: navigation, preferences, the command palette, the setup guide, spool details, data health, table columns, the column mapper, and the reference data review. Other text stays in English until it is translated.",
+  "app.prefs.weights": "Show weights in",
+  "app.prefs.weightsHint": "Stored weights stay in grams; only the display changes.",
+  "app.prefs.autoFetch": "Fetch connected services when Load opens",
+  "app.prefs.autoFetchHint":
+    "Spoolman, TigerTag, and other saved connections are read automatically. Files still need to be chosen by hand.",
+  "app.prefs.lowStock": "Low-stock threshold",
+  "app.prefs.lowStockChoice": "{percent}% remaining",
+  "app.prefs.lowStockDefault": "{percent}% remaining (default)",
+  "app.prefs.lowStockHint":
+    "A spool counts as low once its remaining weight falls to this share of its net weight. Per-material rules can override it.",
+
+  // App setup guide
+  "app.setup.chooseHint":
+    "Pick each app that holds part of your filament inventory, and the guide shows where to find its export.",
+  "app.setup.spoolmanHint":
+    "You can also connect to your Spoolman server directly from Add sources.",
+  "app.setup.loadTitle": "Load your inventory",
+  "app.setup.loadSome": "Choose the export files from {apps}, several at once if you like.",
+  "app.setup.loadNone":
+    "Choose export files from any supported app, or connect to a service directly.",
+  "app.setup.connections": "See connection options",
+  "app.setup.privacy": "Files are read in this browser tab and are never uploaded.",
+  "app.setup.dontShow": "Don’t show again",
+  "app.setup.skip": "Skip to loading",
+
+  // App table columns
+  "app.table.columnsHint": "Choose the columns to show. The name column always stays.",
+
+  // App data health
+  "app.health.checked":
+    "{count, plural, one {# spool} other {# spools}} checked. Nothing is changed.",
+  "app.health.trendAria":
+    "Health score went from {first} to {last} over {count, plural, one {# load} other {# loads}}",
+  "app.health.same": "No change since {date}.",
+  "app.health.up": "Up {points, plural, one {# point} other {# points}} since {date}.",
+  "app.health.down": "Down {points, plural, one {# point} other {# points}} since {date}.",
+  "app.health.first": "First score recorded {date}. Load again later to see a trend.",
+
+  // App spool details
+  "app.drawer.listedMany": "Listed in {count} services: {services}.",
+  "app.drawer.listedOne": "Listed in {service} only.",
+  "app.drawer.archived": "Archived.",
+  "app.drawer.closeLabel": "Close spool details",
+  "app.drawer.review": "Review in Sync",
+  "app.drawer.fieldsRegion": "Fields by service (scrollable)",
+  "app.drawer.fieldsCaption": "Every field of this spool in each loaded service",
+  "app.drawer.field": "Field",
+  "app.drawer.differs": "differs",
+  "app.drawer.noIds": "No ids from other services.",
+  "app.drawer.trail":
+    "{service} totals at recent loads (SpoolSync keeps totals per service, not per spool):",
+  "app.drawer.trailPoint":
+    "{date}: {weight} across {count, plural, one {# spool} other {# spools}}",
+  "app.drawer.noTrail": "No loads of this service recorded yet.",
+  "app.drawer.reason.suggestion": "Looks like the same spool",
+  "app.drawer.reason.duplicate": "Possible duplicate in the same service",
+  "app.drawer.reason.confirmed": "Linked by your answer",
+  "app.drawer.confirmInSync": "Confirm or reject these matches on the Sync screen.",
+
+  // App column mapper
+  "app.map.intro":
+    "Match each column in your file to a SpoolSync field. The converted file loads as a Spoolman file inventory, or you can download it as a Spoolman CSV. Nothing is loaded until you choose.",
+  "app.map.reading": "Reading {file}…",
+  "app.map.suggested": "Suggested from the column names. Check each one before you continue.",
+  "app.map.checking": "Checking the converted file…",
+  "app.map.replaces": "Loading replaces the Spoolman inventory that is loaded now.",
+  "app.map.load": "Load as Spoolman file",
+  "app.map.tooLarge": "The file is larger than 20 MB.",
 } as const;
 
 export type MessageKey = keyof typeof en;

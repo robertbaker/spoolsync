@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { combinedTrend, type StockPoint } from "@spoolsync/core/workflow";
 
@@ -102,7 +103,7 @@
 
 <section class="insights" aria-labelledby="insights-title">
   <header>
-    <h1 class="page-heading" id="insights-title">Insights</h1>
+    <h1 class="page-heading" id="insights-title">{tr("app.nav.insights")}</h1>
     <p class="page-description">
       What is loaded, how it is changing, and what needs a look. Everything is worked out in this browser.
     </p>

@@ -19,8 +19,9 @@ import {
 } from "@spoolsync/core/workflow";
 
 import type { InventorySnapshot } from "~/lib/browser/storage";
-import { en, type MessageKey } from "~/lib/i18n/en";
 import { LoadInsights, type InsightFilter } from "~/scripts/load/insights";
+
+import { tr } from "./i18n";
 
 export type { InsightFilter };
 
@@ -80,11 +81,10 @@ export function healthScore(insights: LoadInsights, cleanupSpools: number): Heal
   });
 }
 
-export const factorLabel = (id: HealthFactorId): string =>
-  en[`health.factor.${id}` as MessageKey] ?? id;
+export const factorLabel = (id: HealthFactorId): string => tr(`health.factor.${id}`);
 
 export const gradeLabel = (grade: NonNullable<HealthScore["grade"]>): string =>
-  en[`health.grade.${grade}` as MessageKey] ?? grade;
+  tr(`health.grade.${grade}`);
 
 /**
  * Where a factor's spools can be seen. Health checks open the Inventory screen, which filters by

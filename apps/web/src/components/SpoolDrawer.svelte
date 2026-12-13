@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trDate } from "../lib/i18n";
   import { pairKey } from "@spoolsync/core/core/match";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { SOURCE_LABELS, allSpools, type LoadResult } from "@spoolsync/core/core/model";
@@ -28,11 +29,7 @@
   let dialog = $state<HTMLDialogElement>();
   let title = $state<HTMLElement>();
 
-  const REASON_TEXT: Record<Candidate["reason"], string> = {
-    suggestion: "Looks like the same spool",
-    duplicate: "Possible duplicate in the same service",
-    confirmed: "Linked by your answer",
-  };
+  const reasonText = (reason: Candidate["reason"]): string => tr(`app.drawer.reason.${reason}`);
 
   const detail = $derived.by(() => {
     if (!openKey) return null;
@@ -77,15 +74,14 @@
       case "money":
         return typeof value === "number" ? formatMoney(value) : String(value);
       case "flag":
-        return value === true ? "Yes" : "No";
+        return value === true ? tr("app.common.yes") : tr("app.common.no");
       default:
         return String(value);
     }
   }
 
   function formatDate(iso: string): string {
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString();
+    return trDate(iso) || iso;
   }
 
   function closeOnBackdrop(event: MouseEvent): void {
@@ -108,27 +104,27 @@
           <h2 id="spool-drawer-title" tabindex="-1" bind:this={title}>{heading}</h2>
           <p>
             {detail.columns.length > 1
-              ? `Listed in ${detail.columns.length} services: ${detail.columns.map((column) => SOURCE_LABELS[column.source]).join(", ")}.`
-              : `Listed in ${SOURCE_LABELS[detail.spool.source]} only.`}
-            {detail.spool.archived ? " Archived." : ""}
+              ? tr("app.drawer.listedMany", { count: detail.columns.length, services: detail.columns.map((column) => SOURCE_LABELS[column.source]).join(", ") })
+              : tr("app.drawer.listedOne", { service: SOURCE_LABELS[detail.spool.source] })}
+            {detail.spool.archived ? ` ${tr("app.drawer.archived")}` : ""}
           </p>
         </div>
-        <ButtonRoot class="button secondary" aria-label="Close spool details" onclick={() => dialog?.close()}>Close</ButtonRoot>
+        <ButtonRoot class="button secondary" aria-label={tr("app.drawer.closeLabel")} onclick={() => dialog?.close()}>{tr("app.common.close")}</ButtonRoot>
       </header>
 
       <div class="button-row">
-        <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>Review in Sync</a>
+        <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>{tr("app.drawer.review")}</a>
       </div>
 
       <section aria-labelledby="drawer-fields-heading">
-        <h3 id="drawer-fields-heading">Fields by service</h3>
+        <h3 id="drawer-fields-heading">{tr("drawer.fields")}</h3>
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <div class="field-table" tabindex="0" role="region" aria-label="Fields by service (scrollable)">
+        <div class="field-table" tabindex="0" role="region" aria-label={tr("app.drawer.fieldsRegion")}>
           <table>
-            <caption class="sr-only">Every field of this spool in each loaded service</caption>
+            <caption class="sr-only">{tr("app.drawer.fieldsCaption")}</caption>
             <thead>
               <tr>
-                <th scope="col">Field</th>
+                <th scope="col">{tr("app.drawer.field")}</th>
                 {#each detail.columns as column, index (index)}
                   <th scope="col">{SOURCE_LABELS[column.source]}</th>
                 {/each}
@@ -137,7 +133,7 @@
             <tbody>
               {#each rows as row (row.id)}
                 <tr class:differs={row.differs}>
-                  <th scope="row">{row.label}{#if row.differs}<span class="differs-note">differs</span>{/if}</th>
+                  <th scope="row">{row.label}{#if row.differs}<span class="differs-note">{tr("app.drawer.differs")}</span>{/if}</th>
                   {#each row.values as value, valueIndex (valueIndex)}
                     <td>
                       {#if row.kind === "colors" && Array.isArray(value) && value.length}
@@ -159,7 +155,7 @@
       </section>
 
       <section aria-labelledby="drawer-ids-heading">
-        <h3 id="drawer-ids-heading">Linked ids</h3>
+        <h3 id="drawer-ids-heading">{tr("drawer.ids")}</h3>
         <ul class="cards">
           {#each detail.columns as column, index (index)}
             {@const ids = linkedIds(column)}
@@ -172,7 +168,7 @@
                   {/each}
                 </ul>
               {:else}
-                <p class="muted">No ids from other services.</p>
+                <p class="muted">{tr("app.drawer.noIds")}</p>
               {/if}
             </li>
           {/each}
@@ -180,21 +176,21 @@
       </section>
 
       <section aria-labelledby="drawer-history-heading">
-        <h3 id="drawer-history-heading">History</h3>
+        <h3 id="drawer-history-heading">{tr("drawer.history")}</h3>
         <ul class="cards single">
           {#each detail.columns as column, index (index)}
             {@const trail = spoolHistory(column, new Map(), stockHistory).serviceTrail}
             <li>
               <p class="card-title">{recordTitle(column)}</p>
               {#if trail.length}
-                <p class="muted">{SOURCE_LABELS[column.source]} totals at recent loads (SpoolSync keeps totals per service, not per spool):</p>
+                <p class="muted">{tr("app.drawer.trail", { service: SOURCE_LABELS[column.source] })}</p>
                 <ul class="ids">
                   {#each trail as point, pointIndex (pointIndex)}
-                    <li>{formatDate(point.at)}: {formatWeight(point.totalGrams, unit)} across {point.spoolCount} {point.spoolCount === 1 ? "spool" : "spools"}</li>
+                    <li>{tr("app.drawer.trailPoint", { date: formatDate(point.at), weight: formatWeight(point.totalGrams, unit), count: point.spoolCount })}</li>
                   {/each}
                 </ul>
               {:else}
-                <p class="muted">No loads of this service recorded yet.</p>
+                <p class="muted">{tr("app.drawer.noTrail")}</p>
               {/if}
             </li>
           {/each}
@@ -202,7 +198,7 @@
       </section>
 
       <section aria-labelledby="drawer-different-heading">
-        <h3 id="drawer-different-heading">Same spool or not</h3>
+        <h3 id="drawer-different-heading">{tr("drawer.different")}</h3>
         {#if detail.candidates.length}
           <ul class="cards single">
             {#each detail.candidates as candidate, index (index)}
@@ -210,7 +206,7 @@
                 <p class="card-title">{recordTitle(candidate.spool)}</p>
                 <p class="muted">
                   {[
-                    REASON_TEXT[candidate.reason],
+                    reasonText(candidate.reason),
                     [candidate.spool.vendor, candidate.spool.material, candidate.spool.name].filter(Boolean).join(" "),
                     ...candidate.because,
                   ].filter(Boolean).join(" · ")}
@@ -218,9 +214,9 @@
               </li>
             {/each}
           </ul>
-          <p class="muted">Confirm or reject these matches on the Sync screen.</p>
+          <p class="muted">{tr("app.drawer.confirmInSync")}</p>
         {:else}
-          <p class="muted">No other records look like this spool.</p>
+          <p class="muted">{tr("drawer.noOthers")}</p>
         {/if}
       </section>
     </div>

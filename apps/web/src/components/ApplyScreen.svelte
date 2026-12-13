@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { acceptedRecordEdits } from "../lib/cleanup-record-edits";
   import {
     SOURCE_LABELS,
@@ -227,7 +228,7 @@
   <p role="status">Preparing your plan…</p>
 {:else}
   <header>
-    <h1 class="page-heading">{healthCorrections ? "Preview health fixes" : "Apply changes"}</h1>
+    <h1 class="page-heading">{healthCorrections ? tr("app.page.healthPreview") : tr("app.page.apply")}</h1>
     {#if healthCorrections}
       <p class="page-description">Check the old and new values before downloading or writing changes.</p>
     {:else}

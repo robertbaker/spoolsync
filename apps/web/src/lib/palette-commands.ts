@@ -2,6 +2,8 @@ import type { LoadResult } from "@spoolsync/core/core/model";
 
 import { spoolItems, type PaletteItem } from "~/scripts/palette/items";
 
+import { tr } from "./i18n";
+
 export type { PaletteItem };
 
 export interface PaletteDestination {
@@ -47,16 +49,16 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
   const pages: PaletteItem[] = context.destinations.map((destination) => ({
     id: `page:${destination.id}`,
     group: "Pages",
-    title: `Go to ${destination.label}`,
-    subtitle: destination.id === context.current ? "You are here" : undefined,
+    title: tr("palette.go", { page: destination.label }),
+    subtitle: destination.id === context.current ? tr("palette.here") : undefined,
     keywords: `page open screen ${KEYWORDS[destination.id] ?? ""}`,
     run: () => context.navigate(`#/${destination.id}`),
   }));
   pages.push({
     id: "page:load",
     group: "Pages",
-    title: "Add sources",
-    subtitle: context.current === "load" ? "You are here" : undefined,
+    title: tr("app.page.load"),
+    subtitle: context.current === "load" ? tr("palette.here") : undefined,
     keywords: "load import export file drop connect spoolman bambuddy filamentdb tigertag",
     aliases: ["Load inventories"],
     run: () => context.navigate("#/load"),
@@ -65,8 +67,8 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     pages.push({
       id: "page:apply",
       group: "Pages",
-      title: "Apply changes",
-      subtitle: "Preview and write the plan",
+      title: tr("app.page.apply"),
+      subtitle: tr("app.palette.apply.sub"),
       keywords: "apply write download export plan",
       run: () => context.navigate("#/apply"),
     });
@@ -75,7 +77,7 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     {
       id: "action:shortcuts",
       group: "Actions",
-      title: "Show keyboard shortcuts",
+      title: tr("palette.shortcuts"),
       subtitle: "?",
       keywords: "keys hotkeys help",
       run: context.showShortcuts,
@@ -83,15 +85,15 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     {
       id: "action:tour",
       group: "Actions",
-      title: "Take a tour",
+      title: tr("app.shell.tour"),
       keywords: "guide walkthrough help introduction",
       run: context.startTour,
     },
     {
       id: "action:setup",
       group: "Actions",
-      title: "Open the setup guide",
-      subtitle: "Where to find each app's export",
+      title: tr("palette.setup"),
+      subtitle: tr("palette.setup.sub"),
       keywords: "first run wizard getting started help export",
       run: context.openSetup,
     },
@@ -100,7 +102,7 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     actions.push({
       id: "action:install",
       group: "Actions",
-      title: "Install SpoolSync as an app",
+      title: tr("app.palette.install"),
       keywords: "pwa offline home screen desktop",
       run: context.install,
     });
@@ -108,7 +110,7 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     actions.push({
       id: "action:update",
       group: "Actions",
-      title: "Reload to update SpoolSync",
+      title: tr("app.palette.update"),
       keywords: "new version refresh",
       run: context.update,
     });
@@ -116,16 +118,16 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     {
       id: "action:website",
       group: "Actions",
-      title: "Open the SpoolSync website",
-      subtitle: "Opens in a new tab",
+      title: tr("app.palette.website"),
+      subtitle: tr("app.palette.newTab"),
       keywords: "resources guides help docs",
       run: () => context.openLink(WEBSITE_URL),
     },
     {
       id: "action:cli",
       group: "Actions",
-      title: "Read the CLI documentation",
-      subtitle: "Opens in a new tab",
+      title: tr("app.palette.cli"),
+      subtitle: tr("app.palette.newTab"),
       keywords: "command line terminal automation docs",
       run: () => context.openLink(CLI_DOCS_URL),
     },

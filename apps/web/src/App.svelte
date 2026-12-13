@@ -18,21 +18,24 @@
   import ShellOverlays from "./components/ShellOverlays.svelte";
   import ShellRailActions from "./components/ShellRailActions.svelte";
   import { autoOpenSetup } from "./lib/shell-state.svelte";
+  import { tr } from "./lib/i18n";
 
   const destinations = [
-    { id: "inventory", label: "Inventory", icon: "inventory" },
-    { id: "insights", label: "Insights", icon: "insights" },
-    { id: "review", label: "Sync", icon: "sync" },
-    { id: "tools", label: "Health", icon: "health" },
-    { id: "workshop", label: "Workshop", icon: "workshop" },
-    { id: "organize", label: "Organize", icon: "organize" },
-    { id: "share", label: "Share", icon: "share" },
-    { id: "settings", label: "Settings", icon: "settings" },
+    { id: "inventory", icon: "inventory" },
+    { id: "insights", icon: "insights" },
+    { id: "review", icon: "sync" },
+    { id: "tools", icon: "health" },
+    { id: "workshop", icon: "workshop" },
+    { id: "organize", icon: "organize" },
+    { id: "share", icon: "share" },
+    { id: "settings", icon: "settings" },
   ] as const;
   type Route = (typeof destinations)[number]["id"] | "load" | "apply";
   /** The phone bar holds four destinations and "More"; eight would not fit at 360px. */
   const mobilePrimary = new Set<Route>(["inventory", "review", "tools", "settings"]);
-  const mobileOverflow = destinations.filter((item) => !mobilePrimary.has(item.id));
+  /** Labels follow the chosen language. */
+  const navItems = $derived(destinations.map((item) => ({ ...item, label: tr(`app.nav.${item.id}`) })));
+  const mobileOverflow = $derived(navItems.filter((item) => !mobilePrimary.has(item.id)));
 
   let route = $state<Route>("inventory");
   let session = $state.raw<SyncSession | null>(null);
@@ -55,12 +58,12 @@
     route === "load" ? "inventory" : route === "apply" ? (healthPreview ? "tools" : "review") : route,
   );
   const title = $derived(
-    route === "load" ? "Add sources" : destinations.find((item) => item.id === section)?.label,
+    route === "load" ? tr("app.page.load") : navItems.find((item) => item.id === section)?.label,
   );
   const pageTitle = $derived(
     route === "apply"
-      ? (healthPreview ? "Preview health fixes" : "Apply changes")
-      : (title ?? "Inventory"),
+      ? (healthPreview ? tr("app.page.healthPreview") : tr("app.page.apply"))
+      : (title ?? tr("app.nav.inventory")),
   );
   const issue = $derived(HEALTH_ISSUES.find((key) => key === params.get("issue")));
   const targetSpool = $derived(params.get("spool"));
@@ -167,10 +170,10 @@
 </script>
 
 {#snippet navigation(mobile: boolean)}
-  <nav class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label="Main">
+  <nav class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label={tr("app.nav.label")}>
     {#if mobile}
       <ul>
-        {#each destinations.filter((item) => mobilePrimary.has(item.id)) as item (item.id)}
+        {#each navItems.filter((item) => mobilePrimary.has(item.id)) as item (item.id)}
           {@const showsCount = item.id === "inventory" && totalSpools > 0}
           <li>
             <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
@@ -179,7 +182,7 @@
               <WorkspaceIcon name={item.icon} size={22} />
               <span>{item.label}</span>
               {#if showsCount}
-                <span class="mobile-nav-badge" id="mobile-inventory-count">{totalSpools}<span class="visually-hidden"> loaded</span></span>
+                <span class="mobile-nav-badge" id="mobile-inventory-count">{totalSpools}<span class="visually-hidden"> {tr("app.nav.loaded")}</span></span>
               {/if}
             </a>
           </li>
@@ -187,7 +190,7 @@
         <li><ShellMoreMenu items={mobileOverflow} {section} /></li>
       </ul>
     {:else}
-      {#each destinations as item (item.id)}
+      {#each navItems as item (item.id)}
         {@const showsCount = item.id === "inventory" && totalSpools > 0}
         <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
           aria-label={showsCount ? item.label : undefined}
@@ -196,7 +199,7 @@
           <WorkspaceIcon name={item.icon} size={22} />
           <span class="nav-label">{item.label}</span>
           {#if showsCount}
-            <span class="nav-badge" id="desktop-inventory-count">{totalSpools}<span class="visually-hidden"> loaded</span></span>
+            <span class="nav-badge" id="desktop-inventory-count">{totalSpools}<span class="visually-hidden"> {tr("app.nav.loaded")}</span></span>
           {/if}
         </a>
       {/each}
@@ -205,16 +208,16 @@
 {/snippet}
 
 <div class="app-shell">
-  <a class="skip-link visually-hidden" href="#main-content">Skip to main content</a>
-  <aside class="rail" aria-label="Application">
-    <a class="brand" href="#/inventory" aria-label="SpoolSync inventory">
+  <a class="skip-link visually-hidden" href="#main-content">{tr("app.shell.skip")}</a>
+  <aside class="rail" aria-label={tr("app.shell.application")}>
+    <a class="brand" href="#/inventory" aria-label={tr("app.shell.brand")}>
       <img src="./logo-mark.svg" alt="" width="30" height="30" />
       <span class="brand-text">Spool<span class="brand-accent">Sync</span></span>
     </a>
     {@render navigation(false)}
     <div class="rail-footer">
       <ShellRailActions />
-      Local-only · stays in this tab
+      {tr("app.shell.localOnly")}
     </div>
   </aside>
 
@@ -222,7 +225,7 @@
     <header class="app-topbar">
       <a class="mobile-brand" href="#/inventory"><img src="./logo-mark.svg" alt="" width="24" height="24" /><span>Spool<span class="brand-accent">Sync</span></span></a>
       <div class="breadcrumb">
-        <span>Workspace</span>
+        <span>{tr("app.shell.workspace")}</span>
         <span aria-hidden="true">/</span>
         {#if route === "apply"}
           <span>{title}</span>
@@ -236,17 +239,17 @@
         {#if inventories.length > 0}
           <a class="topbar-pill" href="#/load" data-tour="sources">
             <span class="topbar-dot" aria-hidden="true"></span>
-            {inventories.length} {inventories.length === 1 ? "source" : "sources"} · {totalSpools} {totalSpools === 1 ? "spool" : "spools"}
+            {tr("app.shell.sources", { sources: inventories.length, spools: totalSpools })}
           </a>
         {:else}
-          <a class="topbar-pill muted" href="#/load" data-tour="sources">No sources loaded</a>
+          <a class="topbar-pill muted" href="#/load" data-tour="sources">{tr("app.shell.noSources")}</a>
         {/if}
       </div>
     </header>
 
     <div class="screen" id="main-content" bind:this={content}>
       {#if !draftSaved && (route === "tools" || (route === "apply" && healthPreview))}
-        <p class="notice" role="status">The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.</p>
+        <p class="notice" role="status">{tr("app.shell.draftUnsaved")}</p>
       {/if}
       {#if route === "inventory"}
         <InventoryScreen {inventories} {issue} stagedFixCount={healthBatch.fixes.length} />
@@ -315,5 +318,5 @@
     </div>
   </main>
   {@render navigation(true)}
-  <ShellOverlays {destinations} current={route === "load" ? "load" : section} {inventories} />
+  <ShellOverlays destinations={navItems} current={route === "load" ? "load" : section} {inventories} />
 </div>

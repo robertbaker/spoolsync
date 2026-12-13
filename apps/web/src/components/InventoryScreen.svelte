@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount, tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
@@ -13,7 +14,7 @@
   import { combinedCsvFile, downloadTextFile, viewCsvFile, viewJsonFile } from "../lib/inventory-export";
   import { percentChoices } from "../lib/inventory-low-stock";
   import {
-    COLUMN_LABELS,
+    columnLabel,
     COLUMN_SORT,
     inventoryView,
     linkedSummary,
@@ -219,7 +220,7 @@
 
 <header class="inventory-heading">
   <div>
-    <h1 class="page-heading">Inventory</h1>
+    <h1 class="page-heading">{tr("app.nav.inventory")}</h1>
     {#if inventories.length}
       <p class="page-description">{rows.length} {rows.length === 1 ? "spool" : "spools"} across {inventories.length} {inventories.length === 1 ? "source" : "sources"}</p>
     {/if}
@@ -355,12 +356,12 @@
                   {@const key = COLUMN_SORT[column]}
                   <th scope="col" class={`col-${column}`} aria-sort={ariaSort(key)}>
                     {#if key}
-                      <ButtonRoot class="sort-button" onclick={() => toggleSort(key, COLUMN_LABELS[column])}>
-                        {COLUMN_LABELS[column]}
+                      <ButtonRoot class="sort-button" onclick={() => toggleSort(key, columnLabel(column))}>
+                        {columnLabel(column)}
                         <span aria-hidden="true">{sort?.key === key ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}</span>
                       </ButtonRoot>
                     {:else}
-                      {COLUMN_LABELS[column]}
+                      {columnLabel(column)}
                     {/if}
                   </th>
                 {/each}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { REQUIRED_COLUMNS, TABLE_COLUMNS, type TableColumn } from "~/lib/table-columns";
-  import { COLUMN_LABELS } from "../lib/inventory-table";
+  import { columnLabel } from "../lib/inventory-table";
+  import { tr } from "../lib/i18n";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { columns, onChange }: {
@@ -33,9 +34,9 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <details class="column-chooser" bind:this={details} onkeydown={closeOnEscape}>
-  <summary class="tool-button" bind:this={summary}>Columns</summary>
-  <div class="column-panel" role="group" aria-label="Table columns">
-    <p>Choose the columns to show. The name column always stays.</p>
+  <summary class="tool-button" bind:this={summary}>{tr("table.columns")}</summary>
+  <div class="column-panel" role="group" aria-label={tr("table.columns.aria")}>
+    <p>{tr("app.table.columnsHint")}</p>
     {#each TABLE_COLUMNS as column (column)}
       {@const required = REQUIRED_COLUMNS.includes(column)}
       <label class="column-option">
@@ -45,10 +46,10 @@
           disabled={required}
           onchange={(event) => toggle(column, event.currentTarget.checked)}
         />
-        {COLUMN_LABELS[column]}
+        {columnLabel(column)}
       </label>
     {/each}
-    <ButtonRoot class="tool-button" disabled={columns.length === TABLE_COLUMNS.length} onclick={() => onChange(TABLE_COLUMNS)}>Show all columns</ButtonRoot>
+    <ButtonRoot class="tool-button" disabled={columns.length === TABLE_COLUMNS.length} onclick={() => onChange(TABLE_COLUMNS)}>{tr("table.columns.reset")}</ButtonRoot>
   </div>
 </details>
 

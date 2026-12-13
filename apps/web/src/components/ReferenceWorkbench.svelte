@@ -24,7 +24,8 @@
     saveReferenceSettings,
     touchReferenceCache,
   } from "~/lib/browser/storage/reference";
-  import { t, type MessageKey } from "~/lib/i18n";
+  import type { MessageKey } from "~/lib/i18n";
+  import { tr as t } from "../lib/i18n";
   import {
     FILTERS,
     ReferenceController,

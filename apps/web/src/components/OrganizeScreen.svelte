@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     SOURCE_LABELS,
     type LoadResult,
@@ -29,6 +30,7 @@
   } from "@spoolsync/core/workflow";
 
   import { local, read, write } from "~/lib/browser/storage/access";
+  import { download } from "~/scripts/sync/presentation";
   import type { SyncSession } from "~/scripts/sync/session";
 
   import { WRITABLE_API_SOURCES } from "../lib/server-connections";
@@ -239,15 +241,9 @@
     }
   }
 
-  function download(): void {
-    const blob = new Blob([serializeOrganizeState(progress)], { type: "application/json" });
-    const href = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = href;
-    link.download = "spoolsync-organize.json";
-    link.click();
-    URL.revokeObjectURL(href);
-  }
+  // The shared helper attaches the link and revokes the URL later, so the download is not cut off.
+  const downloadProgress = (): void =>
+    download("spoolsync-organize.json", serializeOrganizeState(progress), "application/json");
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -286,7 +282,7 @@
 
 <section aria-labelledby="organize-title">
   <header>
-    <h1 class="page-heading" id="organize-title">Organize</h1>
+    <h1 class="page-heading" id="organize-title">{tr("app.nav.organize")}</h1>
     <p class="page-description">
       Swipe right when the spool is where it belongs, left when it isn’t available. Arrow keys work
       too. Swiping never changes your inventory; you choose when to write locations.
@@ -422,7 +418,7 @@
     <div class="actions">
       <label class="file">Storage plan (CSV)<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
       <label class="file">Saved progress (JSON)<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
-      <button type="button" class="button secondary" onclick={download}>Download progress</button>
+      <button type="button" class="button secondary" onclick={downloadProgress}>Download progress</button>
     </div>
   </section>
 </section>

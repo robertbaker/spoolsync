@@ -2,7 +2,7 @@
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { ColorIndex, type ReferenceCatalog, type ReferenceItem } from "@spoolsync/core/core/reference";
 
-  import { t } from "~/lib/i18n";
+  import { tr as t } from "../lib/i18n";
 
   import { referenceName, safeLink } from "../lib/reference-presentation";
   import ReferenceSwatch from "./ReferenceSwatch.svelte";

@@ -10,6 +10,8 @@ import {
 } from "~/lib/saved-views";
 import type { TableColumn } from "~/lib/table-columns";
 
+import { tr } from "./i18n";
+
 /**
  * Pure table rules for the app's Inventory screen: sort cycling, filtering, grouping and the
  * "linked to" summary. They mirror the Astro Load table (`src/scripts/load/inventory-table.ts` and
@@ -57,17 +59,8 @@ export function sortSpools(spools: readonly CommonSpool[], sort: TableSort): Com
 }
 
 /** Column headings, and the sort key of each sortable column. */
-export const COLUMN_LABELS: Record<TableColumn, string> = {
-  source: "Source",
-  id: "ID",
-  vendor: "Brand",
-  material: "Material",
-  name: "Name",
-  color: "Color",
-  remaining: "Remaining",
-  location: "Location",
-  linked: "Linked to",
-};
+/** A column's heading in the current language. */
+export const columnLabel = (column: TableColumn): string => tr(`col.${column}`);
 
 export const COLUMN_SORT: Partial<Record<TableColumn, SortKey>> = {
   source: "source",

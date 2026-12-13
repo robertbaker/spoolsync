@@ -5,56 +5,40 @@ import type {
   MapWeightUnit,
 } from "@spoolsync/core/import-mapper/fields";
 
+import { tr } from "./i18n";
+
 /**
  * Files the column mapper can read: delimited text and JSON. Spreadsheets and archives are not
  * offered.
  */
 export const isMappableFile = (name: string): boolean => /\.(csv|tsv|txt|json)$/i.test(name.trim());
 
-export const MAP_FIELD_LABELS: Record<MapField, string> = {
-  vendor: "Brand",
-  material: "Material",
-  name: "Color name",
-  color: "Color (hex)",
-  remainingWeight: "Remaining weight",
-  usedWeight: "Used weight",
-  initialWeight: "Full spool weight (net)",
-  emptySpoolWeight: "Empty spool weight",
-  price: "Price",
-  location: "Location",
-  lotNr: "Lot or batch",
-  comment: "Notes",
-  archived: "Archived or finished",
-  diameter: "Diameter (mm)",
-  density: "Density (g/cm3)",
-  articleNumber: "Article number or barcode",
-};
+/** A SpoolSync field's name in the current language. */
+export const mapFieldLabel = (field: MapField): string => tr(`map.field.${field}`);
 
-export const WEIGHT_UNIT_LABELS: Record<MapWeightUnit, string> = {
-  g: "grams (g)",
-  kg: "kilograms (kg)",
-  oz: "ounces (oz)",
-  lb: "pounds (lb)",
-};
+/** A weight unit's name in the current language. */
+export const weightUnitLabel = (unit: MapWeightUnit): string => tr(`map.unit.${unit}`);
 
 /** The problem text for one validation result. */
 export function describeMappingProblem(problem: MappingProblem): string {
   switch (problem.kind) {
     case "identity":
-      return "Map at least a brand, material, or name column.";
+      return tr("map.err.identity");
     case "missing":
-      return `The column "${problem.header ?? ""}" is not in this file.`;
+      return tr("map.err.missing", { header: problem.header ?? "" });
     case "duplicate": {
       const [first, second] = problem.fields ?? [];
-      return `The column "${problem.header ?? ""}" is used for both ${first ? MAP_FIELD_LABELS[first] : "one field"} and ${second ? MAP_FIELD_LABELS[second] : "another"}.`;
+      return tr("map.err.duplicate", {
+        header: problem.header ?? "",
+        first: first ? mapFieldLabel(first) : "",
+        second: second ? mapFieldLabel(second) : "",
+      });
     }
   }
 }
 
 export function describeMappingNote(note: MappingCheck["notes"][number]): string {
-  return note === "no-weight"
-    ? "No weight column is mapped, so every spool will load with an unknown remaining weight."
-    : "Both remaining and used weight are mapped. Remaining weight is used when a row has both.";
+  return note === "no-weight" ? tr("map.warn.noWeight") : tr("map.warn.bothWeights");
 }
 
 /** `my sheet.csv` becomes `my_sheet-spoolman.csv`; anything unsafe in a filename is replaced. */

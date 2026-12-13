@@ -3,7 +3,8 @@
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { NO_REFERENCE, type ReferenceItem, type ReferenceProposal } from "@spoolsync/core/core/reference";
 
-  import { t, type MessageKey } from "~/lib/i18n";
+  import type { MessageKey } from "~/lib/i18n";
+  import { tr as t } from "../lib/i18n";
   import { displayValue } from "~/scripts/load/cleanup-values";
   import type { ProposalStatus, ReferenceController } from "~/scripts/load/reference-controller";
 

@@ -7,7 +7,7 @@ import {
   describeMappingNote,
   describeMappingProblem,
   isMappableFile,
-  MAP_FIELD_LABELS,
+  mapFieldLabel,
 } from "./load-import-mapper";
 
 test("only text and JSON files are offered to the column mapper", () => {
@@ -19,7 +19,7 @@ test("only text and JSON files are offered to the column mapper", () => {
 });
 
 test("every mapper field has a label and problems read as sentences", () => {
-  for (const field of MAP_FIELDS) expect(MAP_FIELD_LABELS[field]).toBeTruthy();
+  for (const field of MAP_FIELDS) expect(mapFieldLabel(field)).toBeTruthy();
   expect(describeMappingProblem({ kind: "identity" })).toBe(
     "Map at least a brand, material, or name column.",
   );

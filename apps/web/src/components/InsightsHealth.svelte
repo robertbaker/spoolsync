@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HealthScore } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { tr, trDate } from "../lib/i18n";
 
   import { healthTrend, type HealthPoint } from "~/lib/browser/storage/health-history";
   import { factorLabel, factorTarget, gradeLabel, type InsightFilter } from "../lib/insights-panels";
@@ -18,12 +19,10 @@
       return [x, 3 + 34 * (1 - Math.min(100, Math.max(0, point.score)) / 100)] as const;
     }),
   );
-  const dateText = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
-
-  const plural = (count: number, noun: string) => `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
+  const dateText = (iso: string) => trDate(iso, { dateStyle: "medium" });
 </script>
 
-<h2 class="section-heading" id="insights-health-title">Data health</h2>
+<h2 class="section-heading" id="insights-health-title">{tr("health.title")}</h2>
 {#if score.score !== null && score.grade !== null}
   <div class="score">
     <strong class="value">{score.score}<span>/100</span></strong>
@@ -32,49 +31,48 @@
   <div
     class="meter"
     role="meter"
-    aria-label="Data health score"
+    aria-label={tr("health.meterLabel")}
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow={score.score}
-    aria-valuetext={`${score.score} out of 100, ${gradeLabel(score.grade)}`}
+    aria-valuetext={tr("health.valueText", { score: score.score, grade: gradeLabel(score.grade) })}
   >
     <span style:inline-size={`${score.score}%`}></span>
   </div>
-  <p class="note">{plural(score.spools, "spool")} checked. Nothing is changed.</p>
+  <p class="note">{tr("app.health.checked", { count: score.spools })}</p>
   <div class="trend">
-    <h3 class="sub">Score over time</h3>
+    <h3 class="sub">{tr("health.trend.title")}</h3>
     {#if trend}
       {@const end = points.at(-1)}
-      <svg viewBox="0 0 200 40" role="img" aria-label={`Health score went from ${trend.first.score} to ${trend.last.score} over ${trend.count} loads`}>
+      <svg viewBox="0 0 200 40" role="img" aria-label={tr("app.health.trendAria", { first: trend.first.score, last: trend.last.score, count: trend.count })}>
         <polyline points={points.map(([x, y]) => `${x},${y}`).join(" ")} />
         {#if end}<circle cx={end[0]} cy={end[1]} r="3" />{/if}
       </svg>
       <p class="note">
-        {trend.delta === 0 ? "No change" : `${trend.delta > 0 ? "Up" : "Down"} ${Math.abs(trend.delta)} ${Math.abs(trend.delta) === 1 ? "point" : "points"}`}
-        since {dateText(trend.first.at)}.
+        {tr(trend.delta === 0 ? "app.health.same" : trend.delta > 0 ? "app.health.up" : "app.health.down", { points: Math.abs(trend.delta), date: dateText(trend.first.at) })}
       </p>
     {:else if history[0]}
-      <p class="note">First score recorded {dateText(history[0].at)}. Load again later to see a trend.</p>
+      <p class="note">{tr("app.health.first", { date: dateText(history[0].at) })}</p>
     {/if}
   </div>
   {#if score.factors.length}
-    <h3 class="sub">To do, biggest improvement first</h3>
+    <h3 class="sub">{tr("health.todo.title")}</h3>
     <ul class="factors">
       {#each score.factors as factor (factor.id)}
         {@const target = factorTarget(factor.id)}
         <li>
           <span class="label">{factorLabel(factor.id)}</span>
-          <span class="detail">{plural(factor.count, "spool")} · worth up to {plural(factor.points, "point")}</span>
+          <span class="detail">{tr("health.todo.count", { count: factor.count })} · {tr("health.todo.worth", { points: factor.points })}</span>
           {#if "href" in target}
-            <a href={target.href} aria-label={`Show spools with: ${factorLabel(factor.id)}`}>Show</a>
+            <a href={target.href} aria-label={tr("health.todo.showAria", { label: factorLabel(factor.id) })}>{tr("health.todo.show")}</a>
           {:else}
-            <ButtonRoot aria-label={`Show spools with: ${factorLabel(factor.id)}`} onclick={() => onFilter(target.filter)}>Show</ButtonRoot>
+            <ButtonRoot aria-label={tr("health.todo.showAria", { label: factorLabel(factor.id) })} onclick={() => onFilter(target.filter)}>{tr("health.todo.show")}</ButtonRoot>
           {/if}
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="good">Nothing to fix. Every spool has the data these checks look for.</p>
+    <p class="good">{tr("health.todo.none")}</p>
   {/if}
 {/if}
 

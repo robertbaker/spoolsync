@@ -21,10 +21,10 @@
     convertedFilename,
     describeMappingNote,
     describeMappingProblem,
-    MAP_FIELD_LABELS,
-    WEIGHT_UNIT_LABELS,
+    mapFieldLabel,
+    weightUnitLabel,
   } from "../lib/load-import-mapper";
-  import { plural } from "../lib/load-sources";
+  import { tr } from "../lib/i18n";
   import ImportReport from "./ImportReport.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
 
@@ -92,7 +92,7 @@
       const { report } = dryRun.dryRunConversion(conversion, file.name);
       dry = { conversion, report };
     } catch (error) {
-      convertError = `Could not read this file: ${error instanceof Error ? error.message : String(error)}`;
+      convertError = tr("map.readError", { message: error instanceof Error ? error.message : String(error) });
     }
   }
 
@@ -136,7 +136,7 @@
           import("@spoolsync/core/import-mapper/convert"),
           import("@spoolsync/core/import-mapper/report"),
         ]);
-        if (file.size > MAX_FILE_BYTES) throw new Error("The file is larger than 20 MB.");
+        if (file.size > MAX_FILE_BYTES) throw new Error(tr("app.map.tooLarge"));
         const parsed = convert.parseSourceTable(await file.text());
         signature = headerSignature(parsed.headers);
         const saved = readSavedMapping(signature);
@@ -146,7 +146,7 @@
         unit = saved?.unit ?? "g";
         table = parsed;
       } catch (error) {
-        readError = `Could not read this file: ${error instanceof Error ? error.message : String(error)}`;
+        readError = tr("map.readError", { message: error instanceof Error ? error.message : String(error) });
       }
     })();
   });
@@ -165,27 +165,24 @@
   onclick={(event) => { if (event.target === dialog) dialog?.close(); }}
 >
   <div class="mapper-body">
-    <h2 id="mapper-title" bind:this={title} tabindex="-1">Map columns</h2>
-    <p class="muted">
-      Match each column in your file to a SpoolSync field. The converted file loads as a Spoolman file
-      inventory, or you can download it as a Spoolman CSV. Nothing is loaded until you choose.
-    </p>
+    <h2 id="mapper-title" bind:this={title} tabindex="-1">{tr("map.title")}</h2>
+    <p class="muted">{tr("app.map.intro")}</p>
 
     {#if readError}
       <p class="problem" role="alert">{readError}</p>
     {:else if !table}
-      <p class="muted" role="status">Reading {file.name}…</p>
+      <p class="muted" role="status">{tr("app.map.reading", { file: file.name })}</p>
     {:else}
-      <p class="file-info">{file.name}: {plural(table.rows.length, "row")}, {plural(table.headers.length, "column")}</p>
+      <p class="file-info">{tr("map.fileInfo", { file: file.name, rows: table.rows.length, columns: table.headers.length })}</p>
       <p class="muted small">
-        {restored ? "Using the mapping you saved for this column layout." : "Suggested from the column names. Check each one before you continue."}
+        {restored ? tr("map.restored") : tr("app.map.suggested")}
       </p>
 
       <div class="mapping-table">
         <table>
-          <caption class="visually-hidden">Map columns</caption>
+          <caption class="visually-hidden">{tr("map.title")}</caption>
           <thead>
-            <tr><th scope="col">Column in your file</th><th scope="col">Example values</th><th scope="col">SpoolSync field</th></tr>
+            <tr><th scope="col">{tr("map.column")}</th><th scope="col">{tr("map.sample")}</th><th scope="col">{tr("map.field")}</th></tr>
           </thead>
           <tbody>
             {#each rows as row (row.id)}
@@ -194,9 +191,9 @@
                 <td class="samples">{row.samples.length ? row.samples.join(" · ") : "—"}</td>
                 <td>
                   <select id={row.id} value={fieldFor(row.header)} onchange={(event) => assign(row.header, event.currentTarget.value)}>
-                    <option value="">Ignore this column</option>
+                    <option value="">{tr("map.ignore")}</option>
                     {#each MAP_FIELDS as field (field)}
-                      <option value={field}>{MAP_FIELD_LABELS[field]}</option>
+                      <option value={field}>{mapFieldLabel(field)}</option>
                     {/each}
                   </select>
                 </td>
@@ -208,32 +205,32 @@
 
       <div class="options">
         <label>
-          Weights in this file are in
+          {tr("map.unit")}
           <select value={unit} onchange={(event) => { if (isWeightUnit(event.currentTarget.value)) unit = event.currentTarget.value; }}>
-            {#each WEIGHT_UNITS as value (value)}<option {value}>{WEIGHT_UNIT_LABELS[value]}</option>{/each}
+            {#each WEIGHT_UNITS as value (value)}<option {value}>{weightUnitLabel(value)}</option>{/each}
           </select>
         </label>
         <label class="check">
           <input type="checkbox" bind:checked={remember} />
-          Remember this mapping for files with the same columns
+          {tr("map.remember")}
         </label>
       </div>
 
       <div aria-live="polite">
         {#if check?.problems.length}
-          <p class="problem">Fix these first</p>
+          <p class="problem">{tr("map.problems")}</p>
           <ul class="problem">
             {#each check.problems as problem, index (index)}<li>{describeMappingProblem(problem)}</li>{/each}
           </ul>
         {/if}
         {#if check?.notes.length}
-          <p class="notes-title">Worth knowing</p>
+          <p class="notes-title">{tr("map.warnings")}</p>
           <ul class="muted">
             {#each check.notes as note (note)}<li>{describeMappingNote(note)}</li>{/each}
           </ul>
         {/if}
         {#if checking && !check?.problems.length}
-          <p class="muted small">Checking the converted file…</p>
+          <p class="muted small">{tr("app.map.checking")}</p>
         {:else if convertError}
           <p class="problem">{convertError}</p>
         {:else if dry}
@@ -241,20 +238,20 @@
             report={dry.report}
             fileName={file.name}
             open
-            summaryLabel="Dry run"
-            lead={`Nothing was loaded. ${dry.report.spoolsLoaded} of ${plural(dry.report.rowsRead, "row")} would load from the converted file.`}
+            summaryLabel={tr("map.dry.title")}
+            lead={tr("map.dry.lead", { loaded: dry.report.spoolsLoaded, rows: dry.report.rowsRead })}
           />
         {/if}
       </div>
       {#if replacesSpoolman}
-        <p class="muted small">Loading replaces the Spoolman inventory that is loaded now.</p>
+        <p class="muted small">{tr("app.map.replaces")}</p>
       {/if}
     {/if}
 
     <div class="actions">
-      <ButtonRoot class="mapper-button" onclick={() => dialog?.close()}>Cancel</ButtonRoot>
-      <ButtonRoot class="mapper-button" disabled={!ready} onclick={downloadConverted}>Download Spoolman CSV</ButtonRoot>
-      <ButtonRoot class="mapper-button primary" disabled={!ready} onclick={loadConverted}>Load as Spoolman file</ButtonRoot>
+      <ButtonRoot class="mapper-button" onclick={() => dialog?.close()}>{tr("map.cancel")}</ButtonRoot>
+      <ButtonRoot class="mapper-button" disabled={!ready} onclick={downloadConverted}>{tr("map.download")}</ButtonRoot>
+      <ButtonRoot class="mapper-button primary" disabled={!ready} onclick={loadConverted}>{tr("app.map.load")}</ButtonRoot>
     </div>
   </div>
 </dialog>

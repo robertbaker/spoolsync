@@ -66,6 +66,31 @@ test("weight unit, auto-fetch, and low-stock preferences are saved", async ({ pa
   await expect(preferences.getByLabel("Low-stock threshold")).toHaveValue("30");
 });
 
+test("the language changes the app at once and survives a reload", async ({ page }) => {
+  await openSettings(page);
+  const html = page.locator("html");
+  const nav = page.locator(".rail-nav");
+  await expect(html).toHaveAttribute("lang", "en");
+
+  await page.getByLabel("Language").selectOption("de");
+  await expect(html).toHaveAttribute("lang", "de");
+  await expect(nav.getByRole("link", { name: "Einstellungen" })).toBeVisible();
+  await expect(page.getByLabel("Sprache")).toHaveValue("de");
+  await expect(page.locator("#settings-title")).toHaveText("Einstellungen");
+  expect(await storageValue(page, "spoolsync:language")).toBe("de");
+
+  await page.reload();
+  await expect(html).toHaveAttribute("lang", "de");
+  await expect(nav.getByRole("link", { name: "Inventar" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("combobox", { name: "Befehlspalette" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByLabel("Sprache").selectOption("en");
+  await expect(nav.getByRole("link", { name: "Settings" })).toBeVisible();
+  expect(await storageValue(page, "spoolsync:language")).toBeNull();
+});
+
 test("saved data lists groups and forgets one group or everything", async ({ page }) => {
   await openSettings(page);
   await page.evaluate(() => {

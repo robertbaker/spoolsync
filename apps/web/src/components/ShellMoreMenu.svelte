@@ -2,6 +2,7 @@
   import { CLI_DOCS_URL, WEBSITE_URL } from "../lib/palette-commands";
   import { openPalette, openSetup, openShortcuts, pwaActions, shell, startTour } from "../lib/shell-state.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { tr } from "../lib/i18n";
 
   let { items, section }: {
     /** Destinations that do not fit the bottom bar. */
@@ -23,11 +24,11 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
   </svg>
-  <span>More{#if active}<span class="visually-hidden">, {active.label} is open</span>{/if}</span>
+  <span>{tr("app.shell.more")}{#if active}<span class="visually-hidden">, {tr("app.shell.moreOpen", { screen: active.label })}</span>{/if}</span>
 </ButtonRoot>
 
-<div id="shell-more-menu" class="more-menu" popover="auto" bind:this={menu} aria-label="More">
-  <nav aria-label="More screens">
+<div id="shell-more-menu" class="more-menu" popover="auto" bind:this={menu} aria-label={tr("app.shell.more")}>
+  <nav aria-label={tr("app.shell.moreScreens")}>
     <ul>
       {#each items as item (item.id)}
         <li>
@@ -38,18 +39,18 @@
     </ul>
   </nav>
   <div class="more-actions">
-    <ButtonRoot aria-haspopup="dialog" onclick={() => run(() => openPalette())}>Search &amp; commands</ButtonRoot>
+    <ButtonRoot aria-haspopup="dialog" onclick={() => run(() => openPalette())}>{tr("app.shell.search")}</ButtonRoot>
     {#if shell.installAvailable}
-      <ButtonRoot onclick={() => run(pwaActions.install)}>Install app</ButtonRoot>
+      <ButtonRoot onclick={() => run(pwaActions.install)}>{tr("app.shell.install")}</ButtonRoot>
     {/if}
     {#if shell.updateWaiting}
-      <ButtonRoot onclick={() => run(pwaActions.update)}>Reload to update</ButtonRoot>
+      <ButtonRoot onclick={() => run(pwaActions.update)}>{tr("app.shell.update")}</ButtonRoot>
     {/if}
-    <ButtonRoot onclick={() => run(startTour)}>Take a tour</ButtonRoot>
-    <ButtonRoot aria-haspopup="dialog" onclick={() => run(openSetup)}>Setup guide</ButtonRoot>
-    <ButtonRoot aria-haspopup="dialog" onclick={() => run(openShortcuts)}>Keyboard shortcuts</ButtonRoot>
-    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>SpoolSync website<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>CLI docs<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+    <ButtonRoot onclick={() => run(startTour)}>{tr("app.shell.tour")}</ButtonRoot>
+    <ButtonRoot aria-haspopup="dialog" onclick={() => run(openSetup)}>{tr("app.shell.setup")}</ButtonRoot>
+    <ButtonRoot aria-haspopup="dialog" onclick={() => run(openShortcuts)}>{tr("app.shell.shortcuts")}</ButtonRoot>
+    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>{tr("app.shell.website")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
+    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
   </div>
 </div>
 

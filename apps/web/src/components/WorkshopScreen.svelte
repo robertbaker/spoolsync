@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
@@ -37,7 +38,7 @@
 </script>
 
 <header class="workshop-heading">
-  <h1 class="page-heading" id="workshop-title">Workshop</h1>
+  <h1 class="page-heading" id="workshop-title">{tr("app.nav.workshop")}</h1>
   <p class="page-description">Find spools by their labels, print new ones, weigh spools in, and plan drying.</p>
 </header>
 

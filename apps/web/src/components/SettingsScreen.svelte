@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount, tick } from "svelte";
 
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
@@ -128,7 +129,7 @@
 <section class="settings-screen" aria-labelledby="settings-title">
   <header class="settings-header">
     <div>
-      <h1 class="page-heading" id="settings-title">Settings</h1>
+      <h1 class="page-heading" id="settings-title">{tr("app.nav.settings")}</h1>
       <p class="page-description">Appearance, preferences, saved browser data, backups, and sync history.</p>
     </div>
   </header>

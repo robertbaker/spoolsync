@@ -2,6 +2,7 @@
   import { CLI_DOCS_URL, WEBSITE_URL } from "../lib/palette-commands";
   import { openPalette, openSetup, openShortcuts, pwaActions, shell, startTour } from "../lib/shell-state.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { tr } from "../lib/i18n";
 
   const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
 </script>
@@ -12,23 +13,23 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
     </svg>
-    <span>Search &amp; commands</span>
+    <span>{tr("app.shell.search")}</span>
     <kbd aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</kbd>
   </ButtonRoot>
   {#if shell.installAvailable}
-    <ButtonRoot class="rail-action" onclick={() => pwaActions.install()}>Install app</ButtonRoot>
+    <ButtonRoot class="rail-action" onclick={() => pwaActions.install()}>{tr("app.shell.install")}</ButtonRoot>
   {/if}
   {#if shell.updateWaiting}
-    <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>Reload to update</ButtonRoot>
+    <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
   {/if}
   <div class="rail-help">
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>Take a tour</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>Setup guide</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}>Keyboard shortcuts</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>{tr("app.shell.tour")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>{tr("app.shell.setup")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}>{tr("app.shell.shortcuts")}</ButtonRoot>
   </div>
   <div class="rail-links">
-    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">SpoolSync website<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer">CLI docs<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">{tr("app.shell.website")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
+    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer">{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
   </div>
 </div>
 

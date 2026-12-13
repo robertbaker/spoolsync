@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import {
     MAX_SHARE_LENGTH,
@@ -113,7 +114,7 @@
 
 <section class="share" aria-labelledby="share-title">
   <header>
-    <h1 class="page-heading" id="share-title">{linked ? "Shared card" : "Share"}</h1>
+    <h1 class="page-heading" id="share-title">{linked ? tr("app.page.sharedCard") : tr("app.nav.share")}</h1>
     <p class="page-description">
       {linked
         ? "Someone shared this with you. It is read from the link, in this browser."
