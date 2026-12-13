@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onDestroy, onMount } from "svelte";
 
   import {
@@ -57,14 +58,13 @@
     token = savedConnection.token ?? "";
     rememberToken = savedConnection.rememberToken;
     diagnosis = null;
-    status = "Restored the saved connection details. No request was sent.";
+    status = tr("app.sm.restored");
   }
 
   function displayDiagnosis(result: Diagnosis): void {
     diagnosis = result;
     if (result.code === "ok") return;
-    const previous = savedConnection ? " The previous saved connection remains in use." : " Nothing was saved.";
-    status = `Not saved.${previous}`;
+    status = savedConnection ? tr("app.sm.notSavedPrevious") : tr("app.sm.notSavedNothing");
   }
 
   async function testAndSave(event: SubmitEvent): Promise<void> {
@@ -77,10 +77,10 @@
     } catch (error) {
       diagnosis = {
         code: "invalid-url",
-        title: "Check the server address",
-        detail: error instanceof Error ? error.message : "Enter a valid Spoolman address.",
+        title: tr("app.sm.checkAddress"),
+        detail: error instanceof Error ? error.message : tr("app.sm.validAddress"),
       };
-      status = savedConnection ? "Not saved. The previous saved connection remains in use." : "Nothing was saved.";
+      status = savedConnection ? tr("app.sm.notSavedPrevious") : tr("app.sm.nothingSaved");
       return;
     }
 
@@ -92,7 +92,7 @@
     const attempt = ++operation;
     testing = true;
     diagnosis = null;
-    status = `Testing ${normalizedUrl} from ${window.location.origin}…`;
+    status = tr("app.sm.testingFrom", { url: normalizedUrl, origin: window.location.origin });
 
     try {
       const result = await diagnoseConnection(connection, await browserEnvironment());
@@ -108,7 +108,7 @@
         saved.rememberToken !== connection.rememberToken ||
         (saved.token ?? "") !== (connection.token ?? "")
       ) {
-        status = "The connection works, but browser storage did not save it. Check this browser’s storage settings and try again.";
+        status = tr("app.sm.notStored");
         return;
       }
 
@@ -117,15 +117,15 @@
       token = saved.token ?? "";
       rememberToken = saved.rememberToken;
       announceConnectionChange("spoolman");
-      status = "Connection verified and saved. Fetch spools when you’re ready.";
+      status = tr("app.sm.verified");
     } catch (error) {
       if (attempt !== operation) return;
       diagnosis = {
         code: "unreachable",
-        title: "Connection test failed",
-        detail: error instanceof Error ? error.message : "Could not test this Spoolman address.",
+        title: tr("app.sm.testFailed"),
+        detail: error instanceof Error ? error.message : tr("app.sm.couldNotTest"),
       };
-      status = savedConnection ? "Not saved. The previous saved connection remains in use." : "Nothing was saved.";
+      status = savedConnection ? tr("app.sm.notSavedPrevious") : tr("app.sm.nothingSaved");
     } finally {
       if (attempt === operation) testing = false;
     }
@@ -139,20 +139,20 @@
     const attempt = ++operation;
     fetching = true;
     diagnosis = null;
-    status = `Fetching spools from ${savedConnection.baseUrl}…`;
+    status = tr("app.conn.fetchingFrom", { url: savedConnection.baseUrl });
 
     try {
       const result = await loadSpoolman(savedConnection, { signal: controller.signal });
       if (controller.signal.aborted || attempt !== operation) return;
       status = onLoaded(result, revision)
-        ? `Loaded ${result.spools.length} ${result.spools.length === 1 ? "spool" : "spools"} from Spoolman.`
-        : "The inventory changed during this fetch. Fetch again to replace it.";
+        ? tr("app.conn.loadedFrom", { count: result.spools.length, service: "Spoolman" })
+        : tr("app.conn.changedDuring");
     } catch (error) {
       if (attempt !== operation) return;
       if (controller.signal.aborted) {
-        status = "Fetch cancelled. No inventory was loaded.";
+        status = tr("app.sm.cancelled");
       } else {
-        status = error instanceof Error ? error.message : "Could not fetch spools from Spoolman.";
+        status = error instanceof Error ? error.message : tr("app.sm.fetchFailed");
       }
     } finally {
       if (fetchController === controller) fetchController = null;
@@ -180,9 +180,9 @@
       rememberToken = false;
       diagnosis = null;
       confirmingForget = false;
-      status = "Spoolman connection forgotten. Its API inventory and saved review choices were cleared.";
+      status = tr("app.sm.forgotten");
     } catch {
-      status = "The browser could not remove the saved connection. Check storage access and try again.";
+      status = tr("app.conn.noRemove");
     }
   }
 
@@ -203,18 +203,18 @@
 <section class="spoolman-panel" aria-labelledby="spoolman-title">
   <header class="panel-heading">
     <div>
-      <h2 id="spoolman-title">Connect to Spoolman</h2>
-      <p>Fetch spools directly from your local server. Requests stay between this app and Spoolman.</p>
+      <h2 id="spoolman-title">{tr("app.sm.title")}</h2>
+      <p>{tr("app.sm.hint")}</p>
     </div>
   </header>
 
   {#if savedConnection}
-    <p class="saved-status"><span class="status-dot" aria-hidden="true"></span>Saved server: <strong>{savedConnection.baseUrl}</strong></p>
+    <p class="saved-status"><span class="status-dot" aria-hidden="true"></span>{tr("app.sm.saved")} <strong>{savedConnection.baseUrl}</strong></p>
   {/if}
 
   <form class="connection-form" onsubmit={testAndSave}>
     <label>
-      <span>Spoolman server address</span>
+      <span>{tr("app.sm.address")}</span>
       <input
         bind:value={baseUrl}
         type="text"
@@ -225,44 +225,44 @@
         autocapitalize="none"
         disabled={testing || fetching}
       />
-      <small>Use the address you open in your browser. A bare host is okay; the API path is added automatically.</small>
+      <small>{tr("app.sm.addressHint")}</small>
     </label>
 
     <label>
-      <span>API token <small class="optional">(optional)</small></span>
+      <span>{tr("app.sm.token")} <small class="optional">{tr("app.conn.optional")}</small></span>
       <div class="token-field">
         <input
           bind:value={token}
           type={showToken ? "text" : "password"}
           autocomplete="off"
-          placeholder="Optional · Spoolman-NG only"
+          placeholder={tr("app.sm.tokenPlaceholder")}
           spellcheck="false"
           disabled={testing || fetching}
         />
         <ToggleRoot
           class="token-toggle"
           pressed={showToken}
-          aria-label={showToken ? "Hide API token" : "Show API token"}
+          aria-label={showToken ? tr("app.sm.hideToken") : tr("app.sm.showToken")}
           disabled={testing || fetching}
           onPressedChange={(next) => { showToken = next; }}
         >
-          {showToken ? "Hide" : "Show"}
+          {showToken ? tr("app.conn.hide") : tr("app.conn.show")}
         </ToggleRoot>
       </div>
-      <small>The token is sent directly to Spoolman and is never included in diagnostic messages.</small>
+      <small>{tr("app.sm.tokenHint")}</small>
     </label>
 
     <label class="remember-option">
       <input bind:checked={rememberToken} type="checkbox" disabled={testing || fetching} />
-      <span><strong>Remember token in this browser</strong><small>Off keeps the token in this tab’s session storage. The server address is still remembered.</small></span>
+      <span><strong>{tr("app.sm.remember")}</strong><small>{tr("app.sm.rememberHint")}</small></span>
     </label>
 
     <div class="form-actions">
       <ButtonRoot class="primary-button" type="submit" disabled={testing || fetching || !baseUrl.trim()}>
-        {testing ? "Testing and saving…" : "Test and save connection"}
+        {testing ? tr("app.sm.testing") : tr("app.sm.test")}
       </ButtonRoot>
       {#if savedConnection && isDirty}
-        <ButtonRoot class="secondary-button" disabled={testing || fetching} onclick={restoreSaved}>Restore saved details</ButtonRoot>
+        <ButtonRoot class="secondary-button" disabled={testing || fetching} onclick={restoreSaved}>{tr("app.sm.restore")}</ButtonRoot>
       {/if}
     </div>
   </form>
@@ -274,16 +274,16 @@
       {#if diagnosis.envLine}
         <div class="cors-help">
           {#if diagnosis.code === "cors"}
-            <p>Spoolman is reachable, but its CORS settings do not allow this app’s exact browser origin. Add this setting to Spoolman’s environment and restart its server:</p>
+            <p>{tr("app.sm.corsBlocked")}</p>
           {:else}
-            <p>If Spoolman is running, its CORS settings may also need to allow this app’s exact browser origin. Add this setting to Spoolman’s environment and restart its server:</p>
+            <p>{tr("app.sm.corsMaybe")}</p>
           {/if}
           <pre><code>{diagnosis.envLine}</code></pre>
-          <p>The origin includes the local app’s port. If you launch the app at a different address or port, test again and use the new value.</p>
+          <p>{tr("app.sm.corsPort")}</p>
         </div>
       {/if}
       {#if diagnosis.code === "ok" && diagnosis.info}
-        <p class="version-line">Spoolman {diagnosis.info.version} · {diagnosis.spoolCount ?? 0} spools found</p>
+        <p class="version-line">{tr("app.sm.version", { version: diagnosis.info.version, count: diagnosis.spoolCount ?? 0 })}</p>
       {/if}
     </section>
   {/if}
@@ -293,38 +293,38 @@
   {#if savedConnection}
     <section class="fetch-section" aria-labelledby="fetch-title">
       <div>
-        <h3 id="fetch-title">Load inventory</h3>
-        <p>This reads spools directly from the saved server. Nothing is changed on Spoolman.</p>
+        <h3 id="fetch-title">{tr("app.sm.load")}</h3>
+        <p>{tr("app.sm.loadHint")}</p>
       </div>
       <div class="fetch-actions">
         <ButtonRoot class="primary-button" disabled={!canFetch} onclick={() => void fetchSpools()}>
-          {fetching ? "Fetching…" : "Fetch spools"}
+          {fetching ? tr("app.conn.fetching") : tr("app.conn.fetch")}
         </ButtonRoot>
         {#if fetching}
-          <ButtonRoot class="secondary-button" onclick={() => fetchController?.abort()}>Cancel fetch</ButtonRoot>
+          <ButtonRoot class="secondary-button" onclick={() => fetchController?.abort()}>{tr("app.sm.cancelFetch")}</ButtonRoot>
         {/if}
       </div>
-      {#if isDirty}<p class="dirty-note">Test and save these edited details before fetching.</p>{/if}
+      {#if isDirty}<p class="dirty-note">{tr("app.sm.dirty")}</p>{/if}
     </section>
 
     <section class="forget-section" aria-labelledby="forget-title">
       <div>
-        <h3 id="forget-title">Remove saved connection</h3>
-        <p>Forget the address and token saved for this app.</p>
+        <h3 id="forget-title">{tr("app.sm.remove")}</h3>
+        <p>{tr("app.sm.removeHint")}</p>
       </div>
       <AlertDialog.Root bind:open={confirmingForget}>
-        <AlertDialog.Trigger class="danger-button">Forget connection</AlertDialog.Trigger>
+        <AlertDialog.Trigger class="danger-button">{tr("app.conn.forget")}</AlertDialog.Trigger>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop />
           <AlertDialog.Viewport>
             <AlertDialog.Popup>
-              <AlertDialog.Title>Forget this Spoolman connection?</AlertDialog.Title>
+              <AlertDialog.Title>{tr("app.sm.confirmTitle")}</AlertDialog.Title>
               <AlertDialog.Description>
-                This removes the saved address and token, unloads its API inventory, and clears saved match answers and review choices.
+                {tr("app.sm.confirmText")}
               </AlertDialog.Description>
               <div class="alert-dialog-actions">
-                <AlertDialog.Close class="secondary-button">Keep connection</AlertDialog.Close>
-                <AlertDialog.Close class="danger-button" onclick={confirmForget}>Forget connection</AlertDialog.Close>
+                <AlertDialog.Close class="secondary-button">{tr("app.sm.keep")}</AlertDialog.Close>
+                <AlertDialog.Close class="danger-button" onclick={confirmForget}>{tr("app.conn.forget")}</AlertDialog.Close>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Viewport>

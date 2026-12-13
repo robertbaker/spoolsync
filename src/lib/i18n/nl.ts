@@ -1168,4 +1168,133 @@ export const nl: Catalogue = {
   "app.report.more": "en nog {count} in het gedownloade rapport",
   "app.report.notes": "Notities over het bestand",
   "app.report.download": "Rapport downloaden (CSV)",
+
+  "app.conn.hide": "Verbergen",
+  "app.conn.show": "Tonen",
+  "app.conn.optional": "(optioneel)",
+  "app.conn.fetching": "Ophalen…",
+  "app.conn.fetch": "Spoelen ophalen",
+  "app.conn.forget": "Verbinding vergeten",
+  "app.conn.changedDuring":
+    "De voorraad veranderde tijdens het ophalen. Haal opnieuw op om hem te vervangen.",
+  "app.conn.fetchingFrom": "Spoelen ophalen van {url}…",
+  "app.conn.noRemove":
+    "De browser kon de opgeslagen verbinding niet verwijderen. Controleer de opslagtoegang en probeer het opnieuw.",
+  "app.conn.loadedFrom": "{count, plural, one {# spoel} other {# spoelen}} geladen van {service}.",
+  "app.conn.server.loaded": "{count, plural, one {# spoel} other {# spoelen}} geladen.",
+  "app.conn.server.loadedNotes":
+    "{count, plural, one {# spoel} other {# spoelen}} geladen met {notes, plural, one {# importnotitie} other {# importnotities}}.",
+  "app.conn.server.fetchFailed": "Spoelen konden niet worden opgehaald.",
+  "app.conn.server.forgotten": "Verbinding vergeten. De API-voorraad is verwijderd.",
+  "app.conn.hideSecret": "{label} verbergen",
+  "app.conn.showSecret": "{label} tonen",
+  "app.sm.title": "Verbinden met Spoolman",
+  "app.sm.hint":
+    "Haal spoelen direct op van je lokale server. Verzoeken blijven tussen deze app en Spoolman.",
+  "app.sm.saved": "Opgeslagen server:",
+  "app.sm.address": "Adres van de Spoolman-server",
+  "app.sm.addressHint":
+    "Gebruik het adres dat je in je browser opent. Alleen de host is genoeg; het API-pad wordt automatisch toegevoegd.",
+  "app.sm.token": "API-token",
+  "app.sm.tokenPlaceholder": "Optioneel · alleen Spoolman-NG",
+  "app.sm.hideToken": "API-token verbergen",
+  "app.sm.showToken": "API-token tonen",
+  "app.sm.tokenHint":
+    "De token gaat rechtstreeks naar Spoolman en staat nooit in diagnosemeldingen.",
+  "app.sm.remember": "Token onthouden in deze browser",
+  "app.sm.rememberHint":
+    "Uit houdt de token in de sessieopslag van dit tabblad. Het serveradres wordt nog steeds onthouden.",
+  "app.sm.testing": "Testen en opslaan…",
+  "app.sm.test": "Verbinding testen en opslaan",
+  "app.sm.restore": "Opgeslagen gegevens terugzetten",
+  "app.sm.corsBlocked":
+    "Spoolman is bereikbaar, maar de CORS-instellingen staan de exacte browserbron van deze app niet toe. Voeg deze instelling toe aan de omgeving van Spoolman en herstart de server:",
+  "app.sm.corsMaybe":
+    "Als Spoolman draait, moeten de CORS-instellingen mogelijk ook de exacte browserbron van deze app toestaan. Voeg deze instelling toe aan de omgeving van Spoolman en herstart de server:",
+  "app.sm.corsPort":
+    "De bron bevat de poort van de lokale app. Start je de app op een ander adres of een andere poort, test dan opnieuw en gebruik de nieuwe waarde.",
+  "app.sm.version":
+    "Spoolman {version} · {count, plural, one {# spoel} other {# spoelen}} gevonden",
+  "app.sm.load": "Voorraad laden",
+  "app.sm.loadHint":
+    "Dit leest spoelen direct van de opgeslagen server. Er wordt niets gewijzigd in Spoolman.",
+  "app.sm.cancelFetch": "Ophalen annuleren",
+  "app.sm.dirty": "Test en sla deze gewijzigde gegevens op voordat je ophaalt.",
+  "app.sm.remove": "Opgeslagen verbinding verwijderen",
+  "app.sm.removeHint": "Vergeet het adres en de token die voor deze app zijn opgeslagen.",
+  "app.sm.confirmTitle": "Deze Spoolman-verbinding vergeten?",
+  "app.sm.confirmText":
+    "Dit verwijdert het opgeslagen adres en de token, haalt de API-voorraad weg en wist opgeslagen koppelantwoorden en keuzes.",
+  "app.sm.keep": "Verbinding houden",
+  "app.sm.restored": "Opgeslagen verbindingsgegevens teruggezet. Er is geen verzoek verstuurd.",
+  "app.sm.notSavedPrevious": "Niet opgeslagen. De eerder opgeslagen verbinding blijft in gebruik.",
+  "app.sm.notSavedNothing": "Niet opgeslagen. Er is niets opgeslagen.",
+  "app.sm.nothingSaved": "Er is niets opgeslagen.",
+  "app.sm.checkAddress": "Controleer het serveradres",
+  "app.sm.validAddress": "Voer een geldig Spoolman-adres in.",
+  "app.sm.testingFrom": "{url} testen vanaf {origin}…",
+  "app.sm.notStored":
+    "De verbinding werkt, maar de browseropslag heeft hem niet bewaard. Controleer de opslaginstellingen van deze browser en probeer het opnieuw.",
+  "app.sm.verified": "Verbinding gecontroleerd en opgeslagen. Haal spoelen op wanneer je wilt.",
+  "app.sm.testFailed": "Verbindingstest mislukt",
+  "app.sm.couldNotTest": "Dit Spoolman-adres kon niet worden getest.",
+  "app.sm.cancelled": "Ophalen geannuleerd. Er is geen voorraad geladen.",
+  "app.sm.fetchFailed": "Spoelen konden niet worden opgehaald van Spoolman.",
+  "app.sm.forgotten":
+    "Spoolman-verbinding vergeten. De API-voorraad en opgeslagen keuzes zijn gewist.",
+  "app.help.title": "Hulp bij instellen: CORS en gewone http://-adressen",
+  "app.help.corsLead": "Deze app toestaan (CORS).",
+  "app.help.corsText":
+    "Spoolman antwoordt alleen aan webbronnen die het vertrouwt. Voeg deze regel toe aan de omgeving en herstart de server:",
+  "app.help.copy": "Kopiëren",
+  "app.help.copied": "Gekopieerd.",
+  "app.help.copyFailed": "Kopiëren mislukt. Selecteer de regel en kopieer hem zelf.",
+  "app.help.apply": "Deze instelling toepassen op je installatie",
+  "app.help.steps":
+    "Voer deze stappen uit op de serverhost (via SSH als het een andere machine is). Sta precies de bron hierboven toe, inclusief poort en zonder slash aan het eind.",
+  "app.help.compose": "Docker Compose / Portainer-stacks",
+  "app.help.composeAdd":
+    "Voeg dit toe onder de service en behoud de image, volumes, poorten en andere instellingen:",
+  "app.help.composeRecreate":
+    "Maak de service opnieuw aan vanuit de Compose-map (gebruik je servicenaam, zoals spoolman-ng, en behoud eventuele --env-file- of -f-opties):",
+  "app.help.composeRestart":
+    "neemt geen nieuwe omgevingsvariabelen over. Werk in Portainer de stack bij en implementeer hem opnieuw na het bewerken.",
+  "app.help.run": "Docker run / containerbeheerders",
+  "app.help.runAdd":
+    "Voeg deze omgevingsoptie toe en maak de container opnieuw aan met hetzelfde datavolume en dezelfde opties:",
+  "app.help.systemd": "Losse Linux / systemd",
+  "app.help.systemdAdd":
+    "Voeg de regel toe aan of werk hem bij in het .env-bestand (meestal ~/Spoolman/.env) en herstart de service (pas de unitnaam zo nodig aan):",
+  "app.help.source": "Broncode / handmatig proces",
+  "app.help.sourceText":
+    "Stel de variabele in de omgeving of het .env-bestand dat de server laadt in en herstart het proces. Het meegeleverde scripts/start.sh leest .env automatisch.",
+  "app.help.allowedHosts":
+    "Bij Spoolman-NG: als SPOOLMAN_ALLOWED_HOSTS is ingesteld, zorg dan dat de serverhostnaam er nog in staat. Test daarna hier opnieuw.",
+  "app.help.config": "Configuratie-instructies",
+  "app.help.ngDocs": "Spoolman-NG-documentatie",
+  "app.help.httpLead": "Gewoon http:// in je thuisnetwerk.",
+  "app.help.httpText":
+    "Deze app wordt via HTTPS geleverd, dus de meeste browsers blokkeren gewone http://-verzoeken. Chrome, Edge en andere Chromium-browsers (versie 142 en later) staan verzoeken naar het lokale netwerk toe: kies Toestaan als gevraagd wordt of deze site je lokale netwerk mag gebruiken. Firefox en Safari blokkeren gemengde inhoud, dus gebruik een Chromium-browser of lever Spoolman via HTTPS.",
+  "app.tt.title": "Verbinden met TigerTag-cloud",
+  "app.tt.hint":
+    "Meld je aan om je TigerTag-voorraad te lezen. Je wachtwoord gaat alleen naar TigerTag en wordt nooit opgeslagen.",
+  "app.tt.signedIn": "Aangemeld als",
+  "app.tt.fetch": "Ophalen uit TigerTag-cloud",
+  "app.tt.signOut": "Afmelden",
+  "app.tt.form": "Aanmelden bij TigerTag-account",
+  "app.tt.email": "E-mail",
+  "app.tt.password": "Wachtwoord",
+  "app.tt.hidePassword": "Wachtwoord verbergen",
+  "app.tt.showPassword": "Wachtwoord tonen",
+  "app.tt.google":
+    "Accounts die met Google aanmelden, moeten eerst een wachtwoord instellen in de TigerTag-app.",
+  "app.tt.stay": "Aangemeld blijven op dit apparaat",
+  "app.tt.signingIn": "Aanmelden…",
+  "app.tt.signIn": "Aanmelden",
+  "app.tt.enter": "Voer je TigerTag-e-mail en -wachtwoord in.",
+  "app.tt.signedInStatus": "Aangemeld bij TigerTag. Haal je voorraad op wanneer je wilt.",
+  "app.tt.signInFailed": "Aanmelden bij TigerTag is mislukt.",
+  "app.tt.fetchingStatus": "Ophalen van TigerTag…",
+  "app.tt.fetchFailed": "Ophalen van TigerTag is mislukt.",
+  "app.tt.signedOut": "Afgemeld. De TigerTag-sessie is uit deze browser verwijderd.",
 };

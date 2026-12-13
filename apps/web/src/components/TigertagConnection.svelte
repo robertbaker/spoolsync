@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import {
@@ -38,13 +39,13 @@
     if (busy) return;
     if (!email.trim() || !password) {
       failed = true;
-      status = "Enter your TigerTag email and password.";
+      status = tr("app.tt.enter");
       return;
     }
     const attempt = ++operation;
     busy = true;
     failed = false;
-    status = "Signing in…";
+    status = tr("app.tt.signingIn");
     try {
       const { signIn } = await import("@spoolsync/core/adapters/tigertag/cloud");
       const session = await signIn(email.trim(), password);
@@ -52,11 +53,11 @@
       saveTigertagSession(session, remember);
       signedInAs = session.email;
       announceConnectionChange("tigertag");
-      status = "Signed in to TigerTag. Fetch your inventory when you’re ready.";
+      status = tr("app.tt.signedInStatus");
     } catch (error) {
       if (attempt !== operation) return;
       failed = true;
-      status = error instanceof Error ? error.message : "Could not sign in to TigerTag.";
+      status = error instanceof Error ? error.message : tr("app.tt.signInFailed");
     } finally {
       // The password is never kept, whatever the outcome.
       password = "";
@@ -71,7 +72,7 @@
     const attempt = ++operation;
     busy = true;
     failed = false;
-    status = "Fetching from TigerTag…";
+    status = tr("app.tt.fetchingStatus");
     try {
       const { loadTigertagCloud, TigertagCloud } = await import("@spoolsync/core/adapters/tigertag/cloud");
       const result = await loadTigertagCloud(
@@ -79,12 +80,12 @@
       );
       if (attempt !== operation) return;
       status = onLoaded(result, revision)
-        ? `Loaded ${result.spools.length} ${result.spools.length === 1 ? "spool" : "spools"} from TigerTag.`
-        : "The inventory changed during this fetch. Fetch again to replace it.";
+        ? tr("app.conn.loadedFrom", { count: result.spools.length, service: "TigerTag" })
+        : tr("app.conn.changedDuring");
     } catch (error) {
       if (attempt !== operation) return;
       failed = true;
-      status = error instanceof Error ? error.message : "Could not fetch from TigerTag.";
+      status = error instanceof Error ? error.message : tr("app.tt.fetchFailed");
     } finally {
       if (attempt === operation) busy = false;
     }
@@ -98,52 +99,52 @@
     announceChange();
     signedInAs = null;
     failed = false;
-    status = "Signed out. The TigerTag session was removed from this browser.";
+    status = tr("app.tt.signedOut");
   }
 </script>
 
 <section class="tigertag-connection" aria-labelledby="tigertag-connection-title">
   <header>
-    <h2 id="tigertag-connection-title">Connect to TigerTag cloud</h2>
-    <p>Sign in to read your TigerTag inventory. Your password is sent only to TigerTag and never stored.</p>
+    <h2 id="tigertag-connection-title">{tr("app.tt.title")}</h2>
+    <p>{tr("app.tt.hint")}</p>
   </header>
 
   {#if signedInAs}
-    <p class="signed-in">Signed in as <strong>{signedInAs}</strong></p>
+    <p class="signed-in">{tr("app.tt.signedIn")} <strong>{signedInAs}</strong></p>
     <div class="actions">
       <ButtonRoot class="primary-button" disabled={busy} onclick={() => void fetchInventory()}>
-        {busy ? "Fetching…" : "Fetch from TigerTag cloud"}
+        {busy ? tr("app.conn.fetching") : tr("app.tt.fetch")}
       </ButtonRoot>
-      <ButtonRoot class="secondary-button" onclick={signOut}>Sign out</ButtonRoot>
+      <ButtonRoot class="secondary-button" onclick={signOut}>{tr("app.tt.signOut")}</ButtonRoot>
     </div>
   {:else}
-    <form aria-label="TigerTag account sign-in" onsubmit={signInToCloud} novalidate>
+    <form aria-label={tr("app.tt.form")} onsubmit={signInToCloud} novalidate>
       <div class="field">
-        <label for="tigertag-email">Email</label>
+        <label for="tigertag-email">{tr("app.tt.email")}</label>
         <input id="tigertag-email" bind:value={email} type="email" autocomplete="username" autocapitalize="none" spellcheck="false" disabled={busy} required />
       </div>
       <div class="field">
-        <label for="tigertag-password">Password</label>
+        <label for="tigertag-password">{tr("app.tt.password")}</label>
         <div class="secret-field">
           <input id="tigertag-password" aria-describedby="tigertag-password-hint" bind:value={password} type={showPassword ? "text" : "password"} autocomplete="current-password" disabled={busy} required />
           <ToggleRoot
             class="secret-toggle"
             pressed={showPassword}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? tr("app.tt.hidePassword") : tr("app.tt.showPassword")}
             disabled={busy}
             onPressedChange={(next) => { showPassword = next; }}
           >
-            {showPassword ? "Hide" : "Show"}
+            {showPassword ? tr("app.conn.hide") : tr("app.conn.show")}
           </ToggleRoot>
         </div>
-        <small id="tigertag-password-hint">Accounts that sign in with Google need a password set in the TigerTag app first.</small>
+        <small id="tigertag-password-hint">{tr("app.tt.google")}</small>
       </div>
       <label class="remember">
         <input bind:checked={remember} type="checkbox" disabled={busy} />
-        <span>Stay signed in on this device</span>
+        <span>{tr("app.tt.stay")}</span>
       </label>
       <div class="actions">
-        <ButtonRoot class="primary-button" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</ButtonRoot>
+        <ButtonRoot class="primary-button" type="submit" disabled={busy}>{busy ? tr("app.tt.signingIn") : tr("app.tt.signIn")}</ButtonRoot>
       </div>
     </form>
   {/if}

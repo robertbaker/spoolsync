@@ -1172,6 +1172,134 @@ export const en = {
   "app.report.more": "and {count} more in the downloaded report",
   "app.report.notes": "Notes about the file",
   "app.report.download": "Download report (CSV)",
+
+  // App connections
+  "app.conn.hide": "Hide",
+  "app.conn.show": "Show",
+  "app.conn.optional": "(optional)",
+  "app.conn.fetching": "Fetching…",
+  "app.conn.fetch": "Fetch spools",
+  "app.conn.forget": "Forget connection",
+  "app.conn.changedDuring": "The inventory changed during this fetch. Fetch again to replace it.",
+  "app.conn.fetchingFrom": "Fetching spools from {url}…",
+  "app.conn.noRemove":
+    "The browser could not remove the saved connection. Check storage access and try again.",
+  "app.conn.loadedFrom": "Loaded {count, plural, one {# spool} other {# spools}} from {service}.",
+  "app.conn.server.loaded": "Loaded {count, plural, one {# spool} other {# spools}}.",
+  "app.conn.server.loadedNotes":
+    "Loaded {count, plural, one {# spool} other {# spools}} with {notes, plural, one {# import note} other {# import notes}}.",
+  "app.conn.server.fetchFailed": "Could not fetch spools.",
+  "app.conn.server.forgotten": "Connection forgotten. Its API inventory was unloaded.",
+  "app.conn.hideSecret": "Hide {label}",
+  "app.conn.showSecret": "Show {label}",
+  "app.sm.title": "Connect to Spoolman",
+  "app.sm.hint":
+    "Fetch spools directly from your local server. Requests stay between this app and Spoolman.",
+  "app.sm.saved": "Saved server:",
+  "app.sm.address": "Spoolman server address",
+  "app.sm.addressHint":
+    "Use the address you open in your browser. A bare host is okay; the API path is added automatically.",
+  "app.sm.token": "API token",
+  "app.sm.tokenPlaceholder": "Optional · Spoolman-NG only",
+  "app.sm.hideToken": "Hide API token",
+  "app.sm.showToken": "Show API token",
+  "app.sm.tokenHint":
+    "The token is sent directly to Spoolman and is never included in diagnostic messages.",
+  "app.sm.remember": "Remember token in this browser",
+  "app.sm.rememberHint":
+    "Off keeps the token in this tab’s session storage. The server address is still remembered.",
+  "app.sm.testing": "Testing and saving…",
+  "app.sm.test": "Test and save connection",
+  "app.sm.restore": "Restore saved details",
+  "app.sm.corsBlocked":
+    "Spoolman is reachable, but its CORS settings do not allow this app’s exact browser origin. Add this setting to Spoolman’s environment and restart its server:",
+  "app.sm.corsMaybe":
+    "If Spoolman is running, its CORS settings may also need to allow this app’s exact browser origin. Add this setting to Spoolman’s environment and restart its server:",
+  "app.sm.corsPort":
+    "The origin includes the local app’s port. If you launch the app at a different address or port, test again and use the new value.",
+  "app.sm.version": "Spoolman {version} · {count, plural, one {# spool} other {# spools}} found",
+  "app.sm.load": "Load inventory",
+  "app.sm.loadHint":
+    "This reads spools directly from the saved server. Nothing is changed on Spoolman.",
+  "app.sm.cancelFetch": "Cancel fetch",
+  "app.sm.dirty": "Test and save these edited details before fetching.",
+  "app.sm.remove": "Remove saved connection",
+  "app.sm.removeHint": "Forget the address and token saved for this app.",
+  "app.sm.confirmTitle": "Forget this Spoolman connection?",
+  "app.sm.confirmText":
+    "This removes the saved address and token, unloads its API inventory, and clears saved match answers and review choices.",
+  "app.sm.keep": "Keep connection",
+  "app.sm.restored": "Restored the saved connection details. No request was sent.",
+  "app.sm.notSavedPrevious": "Not saved. The previous saved connection remains in use.",
+  "app.sm.notSavedNothing": "Not saved. Nothing was saved.",
+  "app.sm.nothingSaved": "Nothing was saved.",
+  "app.sm.checkAddress": "Check the server address",
+  "app.sm.validAddress": "Enter a valid Spoolman address.",
+  "app.sm.testingFrom": "Testing {url} from {origin}…",
+  "app.sm.notStored":
+    "The connection works, but browser storage did not save it. Check this browser’s storage settings and try again.",
+  "app.sm.verified": "Connection verified and saved. Fetch spools when you’re ready.",
+  "app.sm.testFailed": "Connection test failed",
+  "app.sm.couldNotTest": "Could not test this Spoolman address.",
+  "app.sm.cancelled": "Fetch cancelled. No inventory was loaded.",
+  "app.sm.fetchFailed": "Could not fetch spools from Spoolman.",
+  "app.sm.forgotten":
+    "Spoolman connection forgotten. Its API inventory and saved review choices were cleared.",
+  "app.help.title": "Setup help: CORS and plain http:// addresses",
+  "app.help.corsLead": "Allow this app (CORS).",
+  "app.help.corsText":
+    "Spoolman only answers web origins it trusts. Add this line to its environment and restart the server:",
+  "app.help.copy": "Copy",
+  "app.help.copied": "Copied.",
+  "app.help.copyFailed": "Copy failed. Select the line and copy it instead.",
+  "app.help.apply": "Apply this setting to your installation",
+  "app.help.steps":
+    "Run these steps on the server host (over SSH if it is another machine). Allow the exact origin shown above, including any port and without a trailing slash.",
+  "app.help.compose": "Docker Compose / Portainer stacks",
+  "app.help.composeAdd":
+    "Add this under the service, keeping its image, volumes, ports, and other settings:",
+  "app.help.composeRecreate":
+    "From the Compose directory, recreate the service (use your service name, such as spoolman-ng, and keep any --env-file or -f options):",
+  "app.help.composeRestart":
+    "does not pick up new environment variables. In Portainer, update and redeploy the stack after editing.",
+  "app.help.run": "Docker run / container managers",
+  "app.help.runAdd":
+    "Add this environment flag, then recreate the container with the same data volume and options:",
+  "app.help.systemd": "Standalone Linux / systemd",
+  "app.help.systemdAdd":
+    "Add or update the line in the .env file (usually ~/Spoolman/.env), then restart the service (adjust the unit name if needed):",
+  "app.help.source": "Source / manual process",
+  "app.help.sourceText":
+    "Set the variable in the environment or .env file the server loads, then restart the process. The built-in scripts/start.sh launcher reads .env automatically.",
+  "app.help.allowedHosts":
+    "On Spoolman-NG, if SPOOLMAN_ALLOWED_HOSTS is set, make sure it still includes the server hostname. Then test again here.",
+  "app.help.config": "Configuration instructions",
+  "app.help.ngDocs": "Spoolman-NG documentation",
+  "app.help.httpLead": "Plain http:// on your home network.",
+  "app.help.httpText":
+    "This app is served over HTTPS, so most browsers block plain http:// requests. Chrome, Edge, and other Chromium browsers (version 142 and later) allow local network requests: when asked to let this site access your local network, choose Allow. Firefox and Safari block mixed content, so use a Chromium browser or serve Spoolman over HTTPS.",
+  "app.tt.title": "Connect to TigerTag cloud",
+  "app.tt.hint":
+    "Sign in to read your TigerTag inventory. Your password is sent only to TigerTag and never stored.",
+  "app.tt.signedIn": "Signed in as",
+  "app.tt.fetch": "Fetch from TigerTag cloud",
+  "app.tt.signOut": "Sign out",
+  "app.tt.form": "TigerTag account sign-in",
+  "app.tt.email": "Email",
+  "app.tt.password": "Password",
+  "app.tt.hidePassword": "Hide password",
+  "app.tt.showPassword": "Show password",
+  "app.tt.google":
+    "Accounts that sign in with Google need a password set in the TigerTag app first.",
+  "app.tt.stay": "Stay signed in on this device",
+  "app.tt.signingIn": "Signing in…",
+  "app.tt.signIn": "Sign in",
+  "app.tt.enter": "Enter your TigerTag email and password.",
+  "app.tt.signedInStatus": "Signed in to TigerTag. Fetch your inventory when you’re ready.",
+  "app.tt.signInFailed": "Could not sign in to TigerTag.",
+  "app.tt.fetchingStatus": "Fetching from TigerTag…",
+  "app.tt.fetchFailed": "Could not fetch from TigerTag.",
+  "app.tt.signedOut": "Signed out. The TigerTag session was removed from this browser.",
 } as const;
 
 export type MessageKey = keyof typeof en;

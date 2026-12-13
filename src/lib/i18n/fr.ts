@@ -1187,4 +1187,134 @@ export const fr: Catalogue = {
   "app.report.more": "et {count} de plus dans le rapport téléchargé",
   "app.report.notes": "Notes sur le fichier",
   "app.report.download": "Télécharger le rapport (CSV)",
+
+  "app.conn.hide": "Masquer",
+  "app.conn.show": "Afficher",
+  "app.conn.optional": "(facultatif)",
+  "app.conn.fetching": "Récupération…",
+  "app.conn.fetch": "Récupérer les bobines",
+  "app.conn.forget": "Oublier la connexion",
+  "app.conn.changedDuring":
+    "L’inventaire a changé pendant la récupération. Récupérez-le à nouveau pour le remplacer.",
+  "app.conn.fetchingFrom": "Récupération des bobines depuis {url}…",
+  "app.conn.noRemove":
+    "Le navigateur n’a pas pu supprimer la connexion enregistrée. Vérifiez l’accès au stockage et réessayez.",
+  "app.conn.loadedFrom":
+    "{count, plural, one {# bobine chargée} other {# bobines chargées}} depuis {service}.",
+  "app.conn.server.loaded": "{count, plural, one {# bobine chargée} other {# bobines chargées}}.",
+  "app.conn.server.loadedNotes":
+    "{count, plural, one {# bobine chargée} other {# bobines chargées}} avec {notes, plural, one {# note d’import} other {# notes d’import}}.",
+  "app.conn.server.fetchFailed": "Impossible de récupérer les bobines.",
+  "app.conn.server.forgotten": "Connexion oubliée. Son inventaire d’API a été déchargé.",
+  "app.conn.hideSecret": "Masquer {label}",
+  "app.conn.showSecret": "Afficher {label}",
+  "app.sm.title": "Se connecter à Spoolman",
+  "app.sm.hint":
+    "Récupérez les bobines directement depuis votre serveur local. Les requêtes restent entre cette application et Spoolman.",
+  "app.sm.saved": "Serveur enregistré :",
+  "app.sm.address": "Adresse du serveur Spoolman",
+  "app.sm.addressHint":
+    "Utilisez l’adresse que vous ouvrez dans le navigateur. Un simple hôte suffit ; le chemin de l’API est ajouté automatiquement.",
+  "app.sm.token": "Jeton d’API",
+  "app.sm.tokenPlaceholder": "Facultatif · Spoolman-NG uniquement",
+  "app.sm.hideToken": "Masquer le jeton d’API",
+  "app.sm.showToken": "Afficher le jeton d’API",
+  "app.sm.tokenHint":
+    "Le jeton est envoyé directement à Spoolman et n’apparaît jamais dans les messages de diagnostic.",
+  "app.sm.remember": "Mémoriser le jeton dans ce navigateur",
+  "app.sm.rememberHint":
+    "Désactivé garde le jeton dans le stockage de session de cet onglet. L’adresse du serveur reste mémorisée.",
+  "app.sm.testing": "Test et enregistrement…",
+  "app.sm.test": "Tester et enregistrer la connexion",
+  "app.sm.restore": "Restaurer les détails enregistrés",
+  "app.sm.corsBlocked":
+    "Spoolman est joignable, mais ses réglages CORS n’autorisent pas l’origine exacte de cette application. Ajoutez ce réglage à l’environnement de Spoolman et redémarrez son serveur :",
+  "app.sm.corsMaybe":
+    "Si Spoolman fonctionne, ses réglages CORS doivent peut-être aussi autoriser l’origine exacte de cette application. Ajoutez ce réglage à l’environnement de Spoolman et redémarrez son serveur :",
+  "app.sm.corsPort":
+    "L’origine inclut le port de l’application locale. Si vous lancez l’application à une autre adresse ou un autre port, testez à nouveau et utilisez la nouvelle valeur.",
+  "app.sm.version":
+    "Spoolman {version} · {count, plural, one {# bobine trouvée} other {# bobines trouvées}}",
+  "app.sm.load": "Charger l’inventaire",
+  "app.sm.loadHint":
+    "Cela lit les bobines directement depuis le serveur enregistré. Rien n’est modifié dans Spoolman.",
+  "app.sm.cancelFetch": "Annuler la récupération",
+  "app.sm.dirty": "Testez et enregistrez ces détails modifiés avant de récupérer.",
+  "app.sm.remove": "Supprimer la connexion enregistrée",
+  "app.sm.removeHint": "Oubliez l’adresse et le jeton enregistrés pour cette application.",
+  "app.sm.confirmTitle": "Oublier cette connexion Spoolman ?",
+  "app.sm.confirmText":
+    "Cela supprime l’adresse et le jeton enregistrés, décharge son inventaire d’API et efface les réponses de correspondance et choix de vérification enregistrés.",
+  "app.sm.keep": "Garder la connexion",
+  "app.sm.restored": "Détails de connexion enregistrés restaurés. Aucune requête n’a été envoyée.",
+  "app.sm.notSavedPrevious": "Non enregistré. La connexion enregistrée précédente reste utilisée.",
+  "app.sm.notSavedNothing": "Non enregistré. Rien n’a été enregistré.",
+  "app.sm.nothingSaved": "Rien n’a été enregistré.",
+  "app.sm.checkAddress": "Vérifiez l’adresse du serveur",
+  "app.sm.validAddress": "Saisissez une adresse Spoolman valide.",
+  "app.sm.testingFrom": "Test de {url} depuis {origin}…",
+  "app.sm.notStored":
+    "La connexion fonctionne, mais le stockage du navigateur ne l’a pas enregistrée. Vérifiez ses réglages et réessayez.",
+  "app.sm.verified": "Connexion vérifiée et enregistrée. Récupérez les bobines quand vous voulez.",
+  "app.sm.testFailed": "Échec du test de connexion",
+  "app.sm.couldNotTest": "Impossible de tester cette adresse Spoolman.",
+  "app.sm.cancelled": "Récupération annulée. Aucun inventaire n’a été chargé.",
+  "app.sm.fetchFailed": "Impossible de récupérer les bobines depuis Spoolman.",
+  "app.sm.forgotten":
+    "Connexion Spoolman oubliée. Son inventaire d’API et les choix de vérification enregistrés ont été effacés.",
+  "app.help.title": "Aide à la configuration : CORS et adresses http:// simples",
+  "app.help.corsLead": "Autoriser cette application (CORS).",
+  "app.help.corsText":
+    "Spoolman ne répond qu’aux origines web de confiance. Ajoutez cette ligne à son environnement et redémarrez le serveur :",
+  "app.help.copy": "Copier",
+  "app.help.copied": "Copié.",
+  "app.help.copyFailed": "Échec de la copie. Sélectionnez la ligne et copiez-la.",
+  "app.help.apply": "Appliquer ce réglage à votre installation",
+  "app.help.steps":
+    "Effectuez ces étapes sur l’hôte du serveur (via SSH si c’est une autre machine). Autorisez exactement l’origine indiquée ci-dessus, port compris et sans barre oblique finale.",
+  "app.help.compose": "Docker Compose / piles Portainer",
+  "app.help.composeAdd":
+    "Ajoutez ceci sous le service, en gardant son image, ses volumes, ses ports et ses autres réglages :",
+  "app.help.composeRecreate":
+    "Depuis le dossier Compose, recréez le service (avec votre nom de service, comme spoolman-ng, et en gardant les options --env-file ou -f) :",
+  "app.help.composeRestart":
+    "ne prend pas en compte les nouvelles variables d’environnement. Dans Portainer, mettez à jour et redéployez la pile après modification.",
+  "app.help.run": "Docker run / gestionnaires de conteneurs",
+  "app.help.runAdd":
+    "Ajoutez cette option d’environnement, puis recréez le conteneur avec le même volume de données et les mêmes options :",
+  "app.help.systemd": "Linux autonome / systemd",
+  "app.help.systemdAdd":
+    "Ajoutez ou mettez à jour la ligne dans le fichier .env (souvent ~/Spoolman/.env), puis redémarrez le service (adaptez le nom de l’unité si besoin) :",
+  "app.help.source": "Source / processus manuel",
+  "app.help.sourceText":
+    "Définissez la variable dans l’environnement ou le fichier .env chargé par le serveur, puis redémarrez le processus. Le lanceur scripts/start.sh intégré lit .env automatiquement.",
+  "app.help.allowedHosts":
+    "Sur Spoolman-NG, si SPOOLMAN_ALLOWED_HOSTS est défini, vérifiez qu’il inclut toujours le nom d’hôte du serveur. Puis testez à nouveau ici.",
+  "app.help.config": "Instructions de configuration",
+  "app.help.ngDocs": "Documentation de Spoolman-NG",
+  "app.help.httpLead": "http:// simple sur votre réseau domestique.",
+  "app.help.httpText":
+    "Cette application est servie en HTTPS : la plupart des navigateurs bloquent donc les requêtes http:// simples. Chrome, Edge et les autres navigateurs Chromium (version 142 et ultérieures) autorisent les requêtes vers le réseau local : quand on vous demande si ce site peut accéder à votre réseau local, choisissez Autoriser. Firefox et Safari bloquent le contenu mixte : utilisez un navigateur Chromium ou servez Spoolman en HTTPS.",
+  "app.tt.title": "Se connecter au cloud TigerTag",
+  "app.tt.hint":
+    "Connectez-vous pour lire votre inventaire TigerTag. Votre mot de passe n’est envoyé qu’à TigerTag et jamais enregistré.",
+  "app.tt.signedIn": "Connecté en tant que",
+  "app.tt.fetch": "Récupérer depuis le cloud TigerTag",
+  "app.tt.signOut": "Se déconnecter",
+  "app.tt.form": "Connexion au compte TigerTag",
+  "app.tt.email": "E-mail",
+  "app.tt.password": "Mot de passe",
+  "app.tt.hidePassword": "Masquer le mot de passe",
+  "app.tt.showPassword": "Afficher le mot de passe",
+  "app.tt.google":
+    "Les comptes connectés via Google doivent d’abord définir un mot de passe dans l’app TigerTag.",
+  "app.tt.stay": "Rester connecté sur cet appareil",
+  "app.tt.signingIn": "Connexion…",
+  "app.tt.signIn": "Se connecter",
+  "app.tt.enter": "Saisissez votre e-mail et votre mot de passe TigerTag.",
+  "app.tt.signedInStatus": "Connecté à TigerTag. Récupérez votre inventaire quand vous voulez.",
+  "app.tt.signInFailed": "Impossible de se connecter à TigerTag.",
+  "app.tt.fetchingStatus": "Récupération depuis TigerTag…",
+  "app.tt.fetchFailed": "Impossible de récupérer depuis TigerTag.",
+  "app.tt.signedOut": "Déconnecté. La session TigerTag a été retirée de ce navigateur.",
 };

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   /**
    * How to let this app reach a Spoolman server: the CORS setting for each kind of installation,
    * and what browsers do with plain http:// addresses from an HTTPS page.
@@ -19,51 +20,51 @@
   async function copyLine(): Promise<void> {
     try {
       await navigator.clipboard.writeText(line);
-      copyStatus = "Copied.";
+      copyStatus = tr("app.help.copied");
     } catch {
-      copyStatus = "Copy failed. Select the line and copy it instead.";
+      copyStatus = tr("app.help.copyFailed");
     }
   }
 </script>
 
 <Collapsible.Root class="setup-help" open={expanded}>
-  <Collapsible.Trigger class="help-trigger">Setup help: CORS and plain http:// addresses</Collapsible.Trigger>
+  <Collapsible.Trigger class="help-trigger">{tr("app.help.title")}</Collapsible.Trigger>
   <Collapsible.Panel class="help-body">
-    <p><strong>Allow this app (CORS).</strong> Spoolman only answers web origins it trusts. Add this line to its environment and restart the server:</p>
+    <p><strong>{tr("app.help.corsLead")}</strong> {tr("app.help.corsText")}</p>
     <div class="copy-line">
       <code>{line}</code>
-      <ButtonRoot class="copy-btn" onclick={() => void copyLine()}>Copy</ButtonRoot>
+      <ButtonRoot class="copy-btn" onclick={() => void copyLine()}>{tr("app.help.copy")}</ButtonRoot>
     </div>
     <p class="copy-status" role="status">{copyStatus}</p>
 
     <Collapsible.Root class="install">
-      <Collapsible.Trigger class="help-trigger">Apply this setting to your installation</Collapsible.Trigger>
+      <Collapsible.Trigger class="help-trigger">{tr("app.help.apply")}</Collapsible.Trigger>
       <Collapsible.Panel class="help-body">
-        <p>Run these steps on the server host (over SSH if it is another machine). Allow the exact origin shown above, including any port and without a trailing slash.</p>
-        <p class="step">Docker Compose / Portainer stacks</p>
-        <p>Add this under the service, keeping its image, volumes, ports, and other settings:</p>
+        <p>{tr("app.help.steps")}</p>
+        <p class="step">{tr("app.help.compose")}</p>
+        <p>{tr("app.help.composeAdd")}</p>
         <pre><code>{`environment:\n  SPOOLMAN_CORS_ORIGIN: ${origin}`}</code></pre>
-        <p>From the Compose directory, recreate the service (use your service name, such as spoolman-ng, and keep any --env-file or -f options):</p>
+        <p>{tr("app.help.composeRecreate")}</p>
         <pre><code>docker compose up -d --no-deps spoolman</code></pre>
-        <p><code>docker compose restart</code> does not pick up new environment variables. In Portainer, update and redeploy the stack after editing.</p>
-        <p class="step">Docker run / container managers</p>
-        <p>Add this environment flag, then recreate the container with the same data volume and options:</p>
+        <p><code>docker compose restart</code> {tr("app.help.composeRestart")}</p>
+        <p class="step">{tr("app.help.run")}</p>
+        <p>{tr("app.help.runAdd")}</p>
         <pre><code>-e {line}</code></pre>
-        <p class="step">Standalone Linux / systemd</p>
-        <p>Add or update the line in the .env file (usually ~/Spoolman/.env), then restart the service (adjust the unit name if needed):</p>
+        <p class="step">{tr("app.help.systemd")}</p>
+        <p>{tr("app.help.systemdAdd")}</p>
         <pre><code>{`${line}\nsudo systemctl restart Spoolman`}</code></pre>
-        <p class="step">Source / manual process</p>
-        <p>Set the variable in the environment or .env file the server loads, then restart the process. The built-in scripts/start.sh launcher reads .env automatically.</p>
-        <p>On Spoolman-NG, if SPOOLMAN_ALLOWED_HOSTS is set, make sure it still includes the server hostname. Then test again here.</p>
+        <p class="step">{tr("app.help.source")}</p>
+        <p>{tr("app.help.sourceText")}</p>
+        <p>{tr("app.help.allowedHosts")}</p>
         <p>
-          <a href="https://github.com/Donkie/Spoolman/wiki/Configuration" target="_blank" rel="noopener noreferrer">Configuration instructions</a>
+          <a href="https://github.com/Donkie/Spoolman/wiki/Configuration" target="_blank" rel="noopener noreferrer">{tr("app.help.config")}</a>
           ·
-          <a href="https://github.com/sherrmann/Spoolman-NG" target="_blank" rel="noopener noreferrer">Spoolman-NG documentation</a>
+          <a href="https://github.com/sherrmann/Spoolman-NG" target="_blank" rel="noopener noreferrer">{tr("app.help.ngDocs")}</a>
         </p>
       </Collapsible.Panel>
     </Collapsible.Root>
 
-    <p><strong>Plain http:// on your home network.</strong> This app is served over HTTPS, so most browsers block plain http:// requests. Chrome, Edge, and other Chromium browsers (version 142 and later) allow local network requests: when asked to let this site access your local network, choose Allow. Firefox and Safari block mixed content, so use a Chromium browser or serve Spoolman over HTTPS.</p>
+    <p><strong>{tr("app.help.httpLead")}</strong> {tr("app.help.httpText")}</p>
   </Collapsible.Panel>
 </Collapsible.Root>
 

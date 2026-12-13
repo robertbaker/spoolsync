@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { announceConnectionChange } from "~/scripts/connections/events";
@@ -49,7 +50,7 @@
     const attempt = ++operation;
     fetching = true;
     failed = false;
-    status = `Fetching spools from ${credentials.baseUrl}…`;
+    status = tr("app.conn.fetchingFrom", { url: credentials.baseUrl });
     try {
       const result = await service.load(credentials);
       if (attempt !== operation) return;
@@ -61,12 +62,14 @@
       const stored = onLoaded(result, revision);
       if (changed) announceConnectionChange(service.source);
       status = stored
-        ? `Loaded ${result.spools.length} ${result.spools.length === 1 ? "spool" : "spools"}${result.warnings.length ? ` with ${result.warnings.length} import ${result.warnings.length === 1 ? "note" : "notes"}` : ""}.`
-        : "The inventory changed during this fetch. Fetch again to replace it.";
+        ? result.warnings.length
+          ? tr("app.conn.server.loadedNotes", { count: result.spools.length, notes: result.warnings.length })
+          : tr("app.conn.server.loaded", { count: result.spools.length })
+        : tr("app.conn.changedDuring");
     } catch (error) {
       if (attempt !== operation) return;
       failed = true;
-      status = error instanceof Error ? error.message : "Could not fetch spools.";
+      status = error instanceof Error ? error.message : tr("app.conn.server.fetchFailed");
     } finally {
       if (attempt === operation) fetching = false;
     }
@@ -83,10 +86,10 @@
       baseUrl = "";
       secret = "";
       failed = false;
-      status = "Connection forgotten. Its API inventory was unloaded.";
+      status = tr("app.conn.server.forgotten");
     } catch {
       failed = true;
-      status = "The browser could not remove the saved connection. Check storage access and try again.";
+      status = tr("app.conn.noRemove");
     }
   }
 </script>
@@ -113,7 +116,7 @@
       />
     </div>
     <div class="field">
-      <label for={`${id}-secret`}>{service.secretLabel}{#if !service.secretRequired} <small>(optional)</small>{/if}</label>
+      <label for={`${id}-secret`}>{service.secretLabel}{#if !service.secretRequired} <small>{tr("app.conn.optional")}</small>{/if}</label>
       <div class="secret-field">
         <input
           id={`${id}-secret`}
@@ -128,21 +131,21 @@
         <ToggleRoot
           class="secret-toggle"
           pressed={showSecret}
-          aria-label={showSecret ? `Hide ${service.secretLabel}` : `Show ${service.secretLabel}`}
+          aria-label={tr(showSecret ? "app.conn.hideSecret" : "app.conn.showSecret", { label: service.secretLabel })}
           disabled={fetching}
           onPressedChange={(next) => { showSecret = next; }}
         >
-          {showSecret ? "Hide" : "Show"}
+          {showSecret ? tr("app.conn.hide") : tr("app.conn.show")}
         </ToggleRoot>
       </div>
       <small id={`${id}-secret-hint`}>{service.secretHint}</small>
     </div>
     <div class="actions">
       <ButtonRoot class="primary-button" type="submit" disabled={!canFetch}>
-        {fetching ? "Fetching…" : "Fetch spools"}
+        {fetching ? tr("app.conn.fetching") : tr("app.conn.fetch")}
       </ButtonRoot>
       {#if hasSaved}
-        <ButtonRoot class="secondary-button" disabled={fetching} onclick={forget}>Forget connection</ButtonRoot>
+        <ButtonRoot class="secondary-button" disabled={fetching} onclick={forget}>{tr("app.conn.forget")}</ButtonRoot>
       {/if}
     </div>
   </form>

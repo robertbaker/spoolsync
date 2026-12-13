@@ -1187,4 +1187,137 @@ export const de: Catalogue = {
   "app.report.more": "und {count} weitere im heruntergeladenen Bericht",
   "app.report.notes": "Hinweise zur Datei",
   "app.report.download": "Bericht herunterladen (CSV)",
+
+  "app.conn.hide": "Verbergen",
+  "app.conn.show": "Anzeigen",
+  "app.conn.optional": "(optional)",
+  "app.conn.fetching": "Wird abgerufen…",
+  "app.conn.fetch": "Spulen abrufen",
+  "app.conn.forget": "Verbindung vergessen",
+  "app.conn.changedDuring":
+    "Das Inventar hat sich während des Abrufs geändert. Rufen Sie erneut ab, um es zu ersetzen.",
+  "app.conn.fetchingFrom": "Spulen werden von {url} abgerufen…",
+  "app.conn.noRemove":
+    "Der Browser konnte die gespeicherte Verbindung nicht entfernen. Prüfen Sie den Speicherzugriff und versuchen Sie es erneut.",
+  "app.conn.loadedFrom": "{count, plural, one {# Spule} other {# Spulen}} von {service} geladen.",
+  "app.conn.server.loaded": "{count, plural, one {# Spule} other {# Spulen}} geladen.",
+  "app.conn.server.loadedNotes":
+    "{count, plural, one {# Spule} other {# Spulen}} mit {notes, plural, one {# Importhinweis} other {# Importhinweisen}} geladen.",
+  "app.conn.server.fetchFailed": "Spulen konnten nicht abgerufen werden.",
+  "app.conn.server.forgotten": "Verbindung vergessen. Ihr API-Inventar wurde entladen.",
+  "app.conn.hideSecret": "{label} verbergen",
+  "app.conn.showSecret": "{label} anzeigen",
+  "app.sm.title": "Mit Spoolman verbinden",
+  "app.sm.hint":
+    "Rufen Sie Spulen direkt von Ihrem lokalen Server ab. Anfragen bleiben zwischen dieser App und Spoolman.",
+  "app.sm.saved": "Gespeicherter Server:",
+  "app.sm.address": "Spoolman-Serveradresse",
+  "app.sm.addressHint":
+    "Nutzen Sie die Adresse, die Sie im Browser öffnen. Ein reiner Hostname reicht; der API-Pfad wird automatisch ergänzt.",
+  "app.sm.token": "API-Token",
+  "app.sm.tokenPlaceholder": "Optional · nur Spoolman-NG",
+  "app.sm.hideToken": "API-Token verbergen",
+  "app.sm.showToken": "API-Token anzeigen",
+  "app.sm.tokenHint":
+    "Das Token wird direkt an Spoolman gesendet und nie in Diagnosemeldungen aufgenommen.",
+  "app.sm.remember": "Token in diesem Browser merken",
+  "app.sm.rememberHint":
+    "Aus behält das Token im Sitzungsspeicher dieses Tabs. Die Serveradresse wird trotzdem gespeichert.",
+  "app.sm.testing": "Wird getestet und gespeichert…",
+  "app.sm.test": "Verbindung testen und speichern",
+  "app.sm.restore": "Gespeicherte Angaben wiederherstellen",
+  "app.sm.corsBlocked":
+    "Spoolman ist erreichbar, aber seine CORS-Einstellungen erlauben den genauen Browser-Ursprung dieser App nicht. Fügen Sie diese Einstellung zur Umgebung von Spoolman hinzu und starten Sie den Server neu:",
+  "app.sm.corsMaybe":
+    "Falls Spoolman läuft, müssen seine CORS-Einstellungen eventuell auch den genauen Browser-Ursprung dieser App erlauben. Fügen Sie diese Einstellung zur Umgebung von Spoolman hinzu und starten Sie den Server neu:",
+  "app.sm.corsPort":
+    "Der Ursprung enthält den Port der lokalen App. Wenn Sie die App unter einer anderen Adresse oder einem anderen Port starten, testen Sie erneut und nutzen Sie den neuen Wert.",
+  "app.sm.version": "Spoolman {version} · {count, plural, one {# Spule} other {# Spulen}} gefunden",
+  "app.sm.load": "Inventar laden",
+  "app.sm.loadHint":
+    "Dies liest Spulen direkt vom gespeicherten Server. In Spoolman wird nichts geändert.",
+  "app.sm.cancelFetch": "Abruf abbrechen",
+  "app.sm.dirty": "Testen und speichern Sie diese geänderten Angaben vor dem Abrufen.",
+  "app.sm.remove": "Gespeicherte Verbindung entfernen",
+  "app.sm.removeHint": "Vergessen Sie Adresse und Token, die für diese App gespeichert sind.",
+  "app.sm.confirmTitle": "Diese Spoolman-Verbindung vergessen?",
+  "app.sm.confirmText":
+    "Dadurch werden gespeicherte Adresse und Token entfernt, ihr API-Inventar entladen sowie gespeicherte Zuordnungsantworten und Prüfentscheidungen gelöscht.",
+  "app.sm.keep": "Verbindung behalten",
+  "app.sm.restored":
+    "Gespeicherte Verbindungsdaten wiederhergestellt. Es wurde keine Anfrage gesendet.",
+  "app.sm.notSavedPrevious":
+    "Nicht gespeichert. Die bisher gespeicherte Verbindung bleibt in Gebrauch.",
+  "app.sm.notSavedNothing": "Nicht gespeichert. Es wurde nichts gespeichert.",
+  "app.sm.nothingSaved": "Es wurde nichts gespeichert.",
+  "app.sm.checkAddress": "Serveradresse prüfen",
+  "app.sm.validAddress": "Geben Sie eine gültige Spoolman-Adresse ein.",
+  "app.sm.testingFrom": "{url} wird von {origin} aus getestet…",
+  "app.sm.notStored":
+    "Die Verbindung funktioniert, aber der Browserspeicher hat sie nicht gespeichert. Prüfen Sie die Speichereinstellungen dieses Browsers und versuchen Sie es erneut.",
+  "app.sm.verified":
+    "Verbindung geprüft und gespeichert. Rufen Sie Spulen ab, wenn Sie bereit sind.",
+  "app.sm.testFailed": "Verbindungstest fehlgeschlagen",
+  "app.sm.couldNotTest": "Diese Spoolman-Adresse konnte nicht getestet werden.",
+  "app.sm.cancelled": "Abruf abgebrochen. Es wurde kein Inventar geladen.",
+  "app.sm.fetchFailed": "Spulen konnten nicht von Spoolman abgerufen werden.",
+  "app.sm.forgotten":
+    "Spoolman-Verbindung vergessen. Ihr API-Inventar und gespeicherte Prüfentscheidungen wurden gelöscht.",
+  "app.help.title": "Einrichtungshilfe: CORS und einfache http://-Adressen",
+  "app.help.corsLead": "Diese App erlauben (CORS).",
+  "app.help.corsText":
+    "Spoolman antwortet nur vertrauenswürdigen Web-Ursprüngen. Fügen Sie diese Zeile zu seiner Umgebung hinzu und starten Sie den Server neu:",
+  "app.help.copy": "Kopieren",
+  "app.help.copied": "Kopiert.",
+  "app.help.copyFailed":
+    "Kopieren fehlgeschlagen. Markieren Sie die Zeile und kopieren Sie sie selbst.",
+  "app.help.apply": "Diese Einstellung auf Ihre Installation anwenden",
+  "app.help.steps":
+    "Führen Sie diese Schritte auf dem Server-Host aus (per SSH, falls es ein anderer Rechner ist). Erlauben Sie genau den oben gezeigten Ursprung, mit Port und ohne abschließenden Schrägstrich.",
+  "app.help.compose": "Docker Compose / Portainer-Stacks",
+  "app.help.composeAdd":
+    "Fügen Sie dies unter dem Dienst hinzu und behalten Sie Image, Volumes, Ports und andere Einstellungen bei:",
+  "app.help.composeRecreate":
+    "Erstellen Sie den Dienst im Compose-Verzeichnis neu (mit Ihrem Dienstnamen, etwa spoolman-ng, und vorhandenen --env-file- oder -f-Optionen):",
+  "app.help.composeRestart":
+    "übernimmt keine neuen Umgebungsvariablen. Aktualisieren und verteilen Sie in Portainer den Stack nach dem Bearbeiten neu.",
+  "app.help.run": "Docker run / Container-Manager",
+  "app.help.runAdd":
+    "Fügen Sie diesen Umgebungsparameter hinzu und erstellen Sie den Container mit demselben Datenvolume und denselben Optionen neu:",
+  "app.help.systemd": "Eigenständiges Linux / systemd",
+  "app.help.systemdAdd":
+    "Fügen Sie die Zeile in der .env-Datei hinzu oder aktualisieren Sie sie (meist ~/Spoolman/.env) und starten Sie den Dienst neu (Unit-Namen bei Bedarf anpassen):",
+  "app.help.source": "Quellcode / manueller Prozess",
+  "app.help.sourceText":
+    "Setzen Sie die Variable in der Umgebung oder der .env-Datei, die der Server lädt, und starten Sie den Prozess neu. Das mitgelieferte scripts/start.sh liest .env automatisch.",
+  "app.help.allowedHosts":
+    "Bei Spoolman-NG: Falls SPOOLMAN_ALLOWED_HOSTS gesetzt ist, muss es weiterhin den Server-Hostnamen enthalten. Testen Sie dann hier erneut.",
+  "app.help.config": "Konfigurationsanleitung",
+  "app.help.ngDocs": "Spoolman-NG-Dokumentation",
+  "app.help.httpLead": "Einfaches http:// im Heimnetz.",
+  "app.help.httpText":
+    "Diese App wird über HTTPS bereitgestellt, daher blockieren die meisten Browser einfache http://-Anfragen. Chrome, Edge und andere Chromium-Browser (ab Version 142) erlauben Anfragen ins lokale Netz: Wenn gefragt wird, ob diese Seite auf Ihr lokales Netz zugreifen darf, wählen Sie Zulassen. Firefox und Safari blockieren gemischte Inhalte; nutzen Sie also einen Chromium-Browser oder stellen Sie Spoolman über HTTPS bereit.",
+  "app.tt.title": "Mit der TigerTag-Cloud verbinden",
+  "app.tt.hint":
+    "Melden Sie sich an, um Ihr TigerTag-Inventar zu lesen. Ihr Passwort wird nur an TigerTag gesendet und nie gespeichert.",
+  "app.tt.signedIn": "Angemeldet als",
+  "app.tt.fetch": "Aus der TigerTag-Cloud abrufen",
+  "app.tt.signOut": "Abmelden",
+  "app.tt.form": "TigerTag-Kontoanmeldung",
+  "app.tt.email": "E-Mail",
+  "app.tt.password": "Passwort",
+  "app.tt.hidePassword": "Passwort verbergen",
+  "app.tt.showPassword": "Passwort anzeigen",
+  "app.tt.google":
+    "Konten mit Google-Anmeldung brauchen zuerst ein in der TigerTag-App festgelegtes Passwort.",
+  "app.tt.stay": "Auf diesem Gerät angemeldet bleiben",
+  "app.tt.signingIn": "Anmeldung läuft…",
+  "app.tt.signIn": "Anmelden",
+  "app.tt.enter": "Geben Sie Ihre TigerTag-E-Mail und Ihr Passwort ein.",
+  "app.tt.signedInStatus":
+    "Bei TigerTag angemeldet. Rufen Sie Ihr Inventar ab, wenn Sie bereit sind.",
+  "app.tt.signInFailed": "Anmeldung bei TigerTag fehlgeschlagen.",
+  "app.tt.fetchingStatus": "Abruf von TigerTag…",
+  "app.tt.fetchFailed": "Abruf von TigerTag fehlgeschlagen.",
+  "app.tt.signedOut": "Abgemeldet. Die TigerTag-Sitzung wurde aus diesem Browser entfernt.",
 };
