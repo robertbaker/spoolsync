@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
 
   import { Collapsible } from "./starwind-primitives/collapsible";
@@ -25,17 +26,17 @@
 <section class="section-block" aria-labelledby="reference-heading" data-spools={inventories.length}>
   <Collapsible.Root class="reference-panel" bind:open>
     <h2 class="panel-heading" id="reference-heading">
-      <Collapsible.Trigger class="reference-panel-trigger">Reference data</Collapsible.Trigger>
+      <Collapsible.Trigger class="reference-panel-trigger">{tr("app.ref.title")}</Collapsible.Trigger>
     </h2>
-    <p class="panel-intro">Compare your spools with a filament catalog to fill in colors, temperatures, densities and weights, or to check them.</p>
+    <p class="panel-intro">{tr("app.ref.intro")}</p>
     <Collapsible.Panel>
       {#if workbench}
         {#await workbench}
-          <p class="panel-loading" role="status">Loading reference tools…</p>
+          <p class="panel-loading" role="status">{tr("app.ref.loading")}</p>
         {:then module}
           <module.default {inventories} />
         {:catch}
-          <p class="panel-loading" role="alert">The reference tools could not be loaded. Close and open the panel to try again.</p>
+          <p class="panel-loading" role="alert">{tr("app.ref.loadFailed")}</p>
         {/await}
       {/if}
     </Collapsible.Panel>

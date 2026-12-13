@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { fieldLabel, tr } from "../lib/i18n";
   import type { CleanupWarning } from "@spoolsync/core/core/cleanup";
-  import { FIELD_LABELS } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import type { DuplicateGroup } from "@spoolsync/core/workflow";
 
@@ -19,17 +19,17 @@
 
   const describe = (spool: CommonSpool) =>
     `${spoolLabel(spool, spool.sourceId)} (ID ${spool.sourceId}${
-      spool.remainingWeight === null ? "" : `, ${formatWeight(spool.remainingWeight)} left`
+      spool.remainingWeight === null ? "" : `, ${tr("app.clean.left", { weight: formatWeight(spool.remainingWeight) })}`
     })`;
 </script>
 
 {#if duplicates.length}
   <div class="notice duplicates" role="status">
-    <p><strong>Possible duplicates after cleanup</strong></p>
-    <p>These spools would look the same once your accepted changes are applied. Nothing is merged; check them in Inventory.</p>
+    <p><strong>{tr("app.clean.dupTitle")}</strong></p>
+    <p>{tr("app.clean.dupText")}</p>
     <ul>
       {#each duplicates.slice(0, 8) as group, index (index)}
-        <li>{SOURCE_LABELS[group.source]}: {group.spools.map(describe).join(" and ")}</li>
+        <li>{SOURCE_LABELS[group.source]}: {group.spools.map(describe).join(tr("app.clean.and"))}</li>
       {/each}
     </ul>
   </div>
@@ -37,18 +37,18 @@
 
 {#if warnings.length}
   <Collapsible.Root class="warnings">
-    <Collapsible.Trigger class="warnings-trigger">Values to check ({warnings.length})</Collapsible.Trigger>
+    <Collapsible.Trigger class="warnings-trigger">{tr("app.clean.warnings", { count: warnings.length })}</Collapsible.Trigger>
     <Collapsible.Panel>
-    <p>These look wrong but have no single fix, so they are never changed automatically.</p>
+    <p>{tr("app.clean.warningsText")}</p>
     <ul>
       {#each warnings.slice(0, 100) as warning, index (index)}
         <li>
           {spoolLabel(spools.get(warning.spoolKey), warning.spoolKey)} ({SOURCE_LABELS[warning.source]} ID {warning.sourceId}),
-          {FIELD_LABELS[warning.field]}: {warning.message}
+          {fieldLabel(warning.field)}: {warning.message}
         </li>
       {/each}
     </ul>
-    {#if warnings.length > 100}<p>and {warnings.length - 100} more</p>{/if}
+    {#if warnings.length > 100}<p>{tr("app.clean.andMore", { count: warnings.length - 100 })}</p>{/if}
     </Collapsible.Panel>
   </Collapsible.Root>
 {/if}

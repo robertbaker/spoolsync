@@ -35,7 +35,7 @@
   } from "~/scripts/load/reference-controller";
   import { download } from "~/scripts/sync/presentation";
 
-  import { indexSpools, plural, spoolLabel, syncResults } from "../lib/cleanup-presentation";
+  import { indexSpools, spoolLabel, syncResults } from "../lib/cleanup-presentation";
   import { REFERENCE_PAGE } from "../lib/reference-presentation";
   import { createSnapshotSource } from "../lib/reference-snapshot-source";
   import ReferenceCard from "./ReferenceCard.svelte";
@@ -186,7 +186,7 @@
     event.preventDefault();
     act(
       () => (key === "a" ? controller.accept(ids) : controller.reject(ids)),
-      (count) => `${key === "a" ? "Accepted" : "Rejected"} ${plural(count, "change")}.`,
+      (count) => t(key === "a" ? "app.clean.accepted" : "app.clean.rejected", { count }),
     );
   }
 
@@ -197,7 +197,7 @@
       `﻿${referenceCsv(view.items, (key) => spoolLabel(spools.get(key), key))}`,
       "text/csv",
     );
-    status = "Downloaded the reference comparison.";
+    status = t("app.ref.downloaded");
   }
 
   async function copyCorrections(): Promise<void> {
@@ -219,10 +219,7 @@
 
 <div class="reference">
   <p class="lead">
-    Matches your spools to a reference catalog of filaments, then shows what it could fill in
-    (missing temperatures, weights, barcodes, colors) or correct, with colors compared side by side.
-    Nothing changes until you accept it, and accepted changes are only planned: Apply lists each one
-    before anything is written. Spools that fit several records are never matched for you.
+    {t("app.ref.lead")}
   </p>
 
   <ReferenceSource {controller} {store} {revision} {message} onCatalog={catalogChanged} onMessage={(next) => (message = next)} onChange={changed} />
@@ -235,7 +232,7 @@
     <ReferencePolicy policy={view.policy} onChange={setPolicy} />
 
     <section class="results" aria-labelledby="reference-results-title">
-      <h3 id="reference-results-title" class="visually-hidden">Comparison</h3>
+      <h3 id="reference-results-title" class="visually-hidden">{t("app.ref.comparison")}</h3>
       <p class="summary" aria-live="polite">
         {[
           t("reference.summary", {
@@ -255,7 +252,7 @@
         ].filter(Boolean).join(" ")}
       </p>
       {#if view.dropped}
-        <p class="note">{plural(view.dropped, "earlier choice")} no longer matched the loaded data and {view.dropped === 1 ? "was" : "were"} dropped.</p>
+        <p class="note">{t("app.clean.dropped", { count: view.dropped })}</p>
       {/if}
 
       <div class="chips" role="group" aria-label={t("reference.filter.label")}>
@@ -324,7 +321,7 @@
       {:else if view.counts.spools && view.filter !== "all"}
         <div class="empty-row">
           <p>{t("reference.empty.filter")}</p>
-          <ButtonRoot class="button secondary compact" onclick={() => setFilter("all")}>Show all</ButtonRoot>
+          <ButtonRoot class="button secondary compact" onclick={() => setFilter("all")}>{t("app.ref.showAll")}</ButtonRoot>
         </div>
       {:else}
         <p class="note">{view.counts.spools ? t("reference.empty.clean") : t("reference.empty.load")}</p>
@@ -332,17 +329,17 @@
 
       {#if view.counts.accepted}
         <p class="handoff">
-          {plural(view.counts.accepted, "accepted change")} will appear in the plan on Apply, where each one can still be left out.
-          <a href="#/apply">Go to Apply</a>
+          {t("app.clean.handoff", { count: view.counts.accepted })}
+          <a href="#/apply">{t("app.clean.goApply")}</a>
         </p>
       {/if}
     </section>
   {:else}
     <p class="note">
       {#if view.held}
-        {plural(view.held, "accepted change")} from an earlier visit {view.held === 1 ? "is" : "are"} kept. Load the same reference again to review {view.held === 1 ? "it" : "them"}.
+        {t("app.ref.held", { count: view.held })}
       {:else}
-        Load a reference file, or fetch a catalog, to start.
+        {t("app.ref.start")}
       {/if}
     </p>
   {/if}

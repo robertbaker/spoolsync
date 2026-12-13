@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { tr, trDate } from "../lib/i18n";
   import type { CatalogInfo, ReferenceController } from "~/scripts/load/reference-controller";
 
-  import { plural } from "../lib/cleanup-presentation";
   import ReferenceRecord from "./ReferenceRecord.svelte";
   import type { SourceMessage } from "./ReferenceSource.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -22,12 +22,12 @@
   const found = $derived(digits && info ? (controller.catalog?.lookupBarcode(digits) ?? []) : []);
 
   async function checkUpdates(): Promise<void> {
-    onCatalog({ tone: "info", text: "Checking for updates…" });
+    onCatalog({ tone: "info", text: tr("app.ref.checking") });
     const outcome = await controller.fetchProvider(info.providerId, { check: true });
     if (outcome.kind === "stale") return;
     onCatalog(
       outcome.kind === "ok"
-        ? { tone: "info", text: outcome.info.note ?? `Using ${plural(outcome.info.usable, "filament")}.` }
+        ? { tone: "info", text: outcome.info.note ?? tr("app.ref.using", { count: outcome.info.usable }) }
         : outcome.kind === "invalid"
           ? { tone: "error", text: outcome.errors.join(" ") }
           : { tone: "error", text: outcome.message },
@@ -45,23 +45,23 @@
   }
 </script>
 
-<section class="catalog" aria-label="Catalog in use">
+<section class="catalog" aria-label={tr("app.ref.inUseLabel")}>
   <p class="title">
-    {info.providerLabel}: {plural(info.usable, "filament")} from {info.name}{info.origin === "cache" ? " (saved copy)" : info.origin === "snapshot" ? " (built-in copy)" : ""}
+    {tr("app.ref.catalog", { provider: info.providerLabel, count: info.usable, name: info.name })}{info.origin === "cache" ? tr("app.ref.savedCopy") : info.origin === "snapshot" ? tr("app.ref.builtInCopy") : ""}
   </p>
   <p class="meta">
-    Credit: {info.attribution}.
-    {info.license ? `License: ${info.license}.` : "License: not stated by the source; check its terms before sharing this data."}
+    {tr("app.ref.creditLine", { credit: info.attribution })}
+    {info.license ? tr("app.ref.license", { license: info.license }) : tr("app.ref.noLicense")}
   </p>
   {#if info.origin !== "file"}
     <p class="meta">
-      Data as of {new Date(info.loadedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.{info.note ? ` ${info.note}` : ""}
+      {tr("app.ref.asOf", { date: trDate(info.loadedAt, { dateStyle: "medium", timeStyle: "short" }) })}{info.note ? ` ${info.note}` : ""}
     </p>
   {/if}
-  {#if info.skipped}<p class="meta">{plural(info.skipped, "record")} could not be used.</p>{/if}
+  {#if info.skipped}<p class="meta">{tr("app.ref.skipped", { count: info.skipped })}</p>{/if}
   {#if info.warnings.length}
     <Collapsible.Root class="warnings">
-      <Collapsible.Trigger class="warnings-trigger">Notes about the file ({info.warnings.length})</Collapsible.Trigger>
+      <Collapsible.Trigger class="warnings-trigger">{tr("app.ref.fileNotes", { count: info.warnings.length })}</Collapsible.Trigger>
       <Collapsible.Panel>
         <ul>{#each info.warnings.slice(0, 50) as warning, index (index)}<li>{warning}</li>{/each}</ul>
       </Collapsible.Panel>
@@ -69,10 +69,10 @@
   {/if}
 
   <form class="barcode" onsubmit={search}>
-    <label for={`${id}-barcode`}>Look up a barcode</label>
+    <label for={`${id}-barcode`}>{tr("app.ref.barcode")}</label>
     <div class="row">
-      <input id={`${id}-barcode`} type="text" inputmode="numeric" autocomplete="off" placeholder="Barcode digits (UPC / EAN)" bind:value={query} />
-      <ButtonRoot class="button secondary compact" type="submit">Look up</ButtonRoot>
+      <input id={`${id}-barcode`} type="text" inputmode="numeric" autocomplete="off" placeholder={tr("app.ref.barcodeHint")} bind:value={query} />
+      <ButtonRoot class="button secondary compact" type="submit">{tr("app.ref.lookUp")}</ButtonRoot>
     </div>
   </form>
   <div class="found" role="status" aria-live="polite">
@@ -81,18 +81,18 @@
         {#each found.slice(0, 10) as reference (reference.id)}
           <ReferenceRecord {reference} />
         {/each}
-        {#if found.length > 10}<p class="meta">{found.length - 10} more records have this barcode.</p>{/if}
+        {#if found.length > 10}<p class="meta">{tr("app.ref.moreBarcode", { count: found.length - 10 })}</p>{/if}
       {:else}
-        <p class="meta">{digits.length < 6 ? "Enter at least 6 digits." : `No record in this catalog has the barcode ${digits}.`}</p>
+        <p class="meta">{digits.length < 6 ? tr("app.ref.minDigits") : tr("app.ref.noBarcode", { digits })}</p>
       {/if}
     {/if}
   </div>
 
   <div class="actions">
     {#if info.origin !== "file"}
-      <ButtonRoot class="button secondary compact" disabled={busy} onclick={checkUpdates}>Check for updates</ButtonRoot>
+      <ButtonRoot class="button secondary compact" disabled={busy} onclick={checkUpdates}>{tr("app.ref.checkUpdates")}</ButtonRoot>
     {/if}
-    <ButtonRoot class="button secondary compact" onclick={unload}>Unload catalog</ButtonRoot>
+    <ButtonRoot class="button secondary compact" onclick={unload}>{tr("app.ref.unload")}</ButtonRoot>
   </div>
 </section>
 

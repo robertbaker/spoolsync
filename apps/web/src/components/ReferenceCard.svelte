@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { FIELD_LABELS } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { NO_REFERENCE, type ReferenceItem, type ReferenceProposal } from "@spoolsync/core/core/reference";
 
   import type { MessageKey } from "~/lib/i18n";
-  import { tr as t } from "../lib/i18n";
+  import { fieldLabel, tr as t } from "../lib/i18n";
   import { displayValue } from "~/scripts/load/cleanup-values";
   import type { ProposalStatus, ReferenceController } from "~/scripts/load/reference-controller";
 
-  import { plural, spoolLabel } from "../lib/cleanup-presentation";
+  import { spoolLabel } from "../lib/cleanup-presentation";
   import { referenceName } from "../lib/reference-presentation";
   import ReferenceRecord from "./ReferenceRecord.svelte";
   import ReferenceSwatch from "./ReferenceSwatch.svelte";
@@ -25,7 +24,6 @@
     onAct: (change: () => number, done: (count: number) => string) => void;
   } = $props();
 
-  const VERDICT = { match: "Matches", close: "Close", mismatch: "Does not match" } as const;
   const label = $derived(spoolLabel(spool, item.spoolKey));
   const reference = $derived(item.selected?.reference);
   const same = $derived(item.diffs.filter((diff) => diff.status === "same").length);
@@ -100,18 +98,18 @@
   {#if item.color}
     <p class="color">
       <ReferenceSwatch hex={item.color.spoolHex} label />
-      <span class="meta">against</span>
+      <span class="meta">{t("app.ref.against")}</span>
       <ReferenceSwatch hex={item.color.referenceHex} label />
       <span class={`badge ${item.color.verdict === "match" ? "good" : item.color.verdict === "close" ? "neutral" : "review"}`}>
-        {item.color.countDiffers ? "Different number of colors" : `${VERDICT[item.color.verdict]} (ΔE ${item.color.deltaE.toFixed(1)})`}
+        {item.color.countDiffers ? t("app.ref.colorCount") : `${t(`app.ref.verdict.${item.color.verdict}`)} (ΔE ${item.color.deltaE.toFixed(1)})`}
       </span>
     </p>
   {/if}
   {#if item.spoolNameHex?.state === "implausible"}
-    <p class="warn">Your color name points to {item.spoolNameHex.nameFamilies.join(" or ")}, but the color code looks {item.spoolNameHex.hexFamily.toLowerCase()}.</p>
+    <p class="warn">{t("app.ref.nameHex", { families: item.spoolNameHex.nameFamilies.join(t("app.ref.or")), family: item.spoolNameHex.hexFamily.toLowerCase() })}</p>
   {/if}
   {#if item.referenceNameHex?.state === "implausible"}
-    <p class="warn">The reference's own color name points to {item.referenceNameHex.nameFamilies.join(" or ")}, but its color code looks {item.referenceNameHex.hexFamily.toLowerCase()}; check it before using its color.</p>
+    <p class="warn">{t("app.ref.refNameHex", { families: item.referenceNameHex.nameFamilies.join(t("app.ref.or")), family: item.referenceNameHex.hexFamily.toLowerCase() })}</p>
   {/if}
 
   {#if item.proposals.length}
@@ -120,16 +118,16 @@
         {@const status = statuses.get(proposal.id) ?? "pending"}
         <li data-proposal={proposal.id} data-status={status}>
           <div class="proposal-body">
-            <p class="field">{FIELD_LABELS[proposal.field]} <span class={`badge ${proposal.confidence === "safe" ? "good" : "review"}`}>{kindText(proposal)}</span></p>
+            <p class="field">{fieldLabel(proposal.field)} <span class={`badge ${proposal.confidence === "safe" ? "good" : "review"}`}>{kindText(proposal)}</span></p>
             <div class="values">
               <p><span class="meta">{t("reference.value.yours")}</span>{@render value(proposal.field, proposal.before)}</p>
               <p><span class="meta">{t("reference.value.reference")}</span>{@render value(proposal.field, proposal.after)}</p>
             </div>
             {#if !proposal.applicable}
-              <p class="warn">{SOURCE_LABELS[proposal.source]} cannot store this field, so it is only shown.</p>
+              <p class="warn">{t("app.ref.cannotStore", { service: SOURCE_LABELS[proposal.source] })}</p>
             {/if}
           </div>
-          <div class="actions" role="group" aria-label={`${FIELD_LABELS[proposal.field]} of ${label}`}>
+          <div class="actions" role="group" aria-label={t("app.ref.fieldOf", { field: fieldLabel(proposal.field), name: label })}>
             <ToggleButton label={t("reference.action.accept")} pressed={status === "accepted"} disabled={!proposal.applicable} onclick={() => decide(proposal, "accepted")} />
             <ToggleButton label={t("reference.action.reject")} pressed={status === "rejected"} onclick={() => decide(proposal, "rejected")} />
           </div>
@@ -138,15 +136,15 @@
     </ul>
   {/if}
   {#if kept.length}
-    <p class="meta">Differs from the reference but is kept (overwrite is off): {kept.map((diff) => FIELD_LABELS[diff.field]).join(", ")}.</p>
+    <p class="meta">{t("app.ref.kept", { fields: kept.map((diff) => fieldLabel(diff.field)).join(", ") })}</p>
   {/if}
   {#if reference && same}
-    <p class="meta">{plural(same, "field")} already agree{same === 1 ? "s" : ""} with the reference.</p>
+    <p class="meta">{t("app.ref.agree", { count: same })}</p>
   {/if}
 
   {#if item.match.candidates.length}
     <Collapsible.Root class="candidates" open={needs}>
-      <Collapsible.Trigger class="candidates-trigger">{needs ? `Choose the matching record (${item.match.candidates.length})` : `Other matches (${item.match.candidates.length})`}</Collapsible.Trigger>
+      <Collapsible.Trigger class="candidates-trigger">{t(needs ? "app.ref.choose" : "app.ref.others", { count: item.match.candidates.length })}</Collapsible.Trigger>
       <Collapsible.Panel class="candidates-body">
         {#if item.match.note}<p class="meta">{item.match.note}</p>{/if}
         <ul>
@@ -155,16 +153,16 @@
             {@const name = referenceName(candidate.reference)}
             <li>
               <span class="candidate"><ReferenceSwatch hex={candidate.reference.colorHex} /><strong>{name}</strong><span class="meta">{candidate.score}% · {candidate.reasons.join(", ")}</span></span>
-              <ToggleButton label={inUse ? "In use" : "Use this"} pressed={inUse}
-                onclick={() => onAct(() => (controller.chooseReference(item.spoolKey, candidate.reference.id) ? 1 : 0), () => `Using ${name} for ${label}.`)} />
+              <ToggleButton label={inUse ? t("app.ref.inUse") : t("app.ref.useThis")} pressed={inUse}
+                onclick={() => onAct(() => (controller.chooseReference(item.spoolKey, candidate.reference.id) ? 1 : 0), () => t("app.ref.usingFor", { name, label }))} />
             </li>
           {/each}
         </ul>
         <div class="choice-actions">
-          <ToggleButton label="None of these" pressed={item.chosen && !item.selected}
-            onclick={() => onAct(() => (controller.chooseReference(item.spoolKey, NO_REFERENCE) ? 1 : 0), () => "Marked as no match.")} />
+          <ToggleButton label={t("app.ref.noneOfThese")} pressed={item.chosen && !item.selected}
+            onclick={() => onAct(() => (controller.chooseReference(item.spoolKey, NO_REFERENCE) ? 1 : 0), () => t("app.ref.markedNone"))} />
           <ButtonRoot class="button secondary" disabled={!item.chosen}
-            onclick={() => onAct(() => (controller.clearReference(item.spoolKey) ? 1 : 0), () => "Choice cleared.")}>Back to automatic</ButtonRoot>
+            onclick={() => onAct(() => (controller.clearReference(item.spoolKey) ? 1 : 0), () => t("app.ref.choiceCleared"))}>{t("app.ref.automatic")}</ButtonRoot>
         </div>
       </Collapsible.Panel>
     </Collapsible.Root>

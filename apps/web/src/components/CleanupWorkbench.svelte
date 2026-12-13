@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { ruleById, type CleanupProposal, type CleanupRuleId } from "@spoolsync/core/core/cleanup";
   import type { LoadResult, SourceId } from "@spoolsync/core/core/model";
   import { tick, untrack } from "svelte";
@@ -16,7 +17,7 @@
     type ProposalStatus,
   } from "~/scripts/load/cleanup-controller";
 
-  import { CLEANUP_PAGE, indexSpools, plural, syncResults } from "../lib/cleanup-presentation";
+  import { CLEANUP_PAGE, indexSpools, syncResults } from "../lib/cleanup-presentation";
   import CleanupNotes from "./CleanupNotes.svelte";
   import CleanupProposalRow from "./CleanupProposalRow.svelte";
   import CleanupRules from "./CleanupRules.svelte";
@@ -118,12 +119,11 @@
   function toggleRule(rule: CleanupRuleId, on: boolean): void {
     controller.setRule(rule, on);
     limit = CLEANUP_PAGE;
-    status = `${ruleById(rule).label} ${on ? "on" : "off"}.`;
+    status = tr(on ? "app.clean.ruleOn" : "app.clean.ruleOff", { rule: ruleById(rule).label });
     revision += 1;
   }
 
   function decide(proposal: CleanupProposal, current: ProposalStatus, wanted: "accepted" | "rejected"): void {
-    const verb = wanted === "accepted" ? "Accepted" : "Rejected";
     act(
       () =>
         current === wanted
@@ -132,7 +132,9 @@
             ? controller.accept([proposal.id])
             : controller.reject([proposal.id]),
       (count) =>
-        current === wanted ? `Took back ${plural(count, "choice")}.` : `${verb} ${plural(count, "change")}.`,
+        current === wanted
+          ? tr("app.clean.tookBack", { count })
+          : tr(wanted === "accepted" ? "app.clean.accepted" : "app.clean.rejected", { count }),
     );
   }
 
@@ -148,57 +150,55 @@
 
 <div class="cleanup">
   <p class="lead">
-    Finds spacing, capitalization, naming, and number problems in what you loaded. Nothing changes
-    until you accept it, and accepted changes are only planned: Apply lists each one before anything
-    is written.
+    {tr("app.clean.lead")}
   </p>
 
   <CleanupRules enabled={view.enabled} onToggle={toggleRule} />
 
   <p class="summary" aria-live="polite">
     {#if view.counts.total}
-      {plural(view.counts.total, "suggestion")}: {view.counts.safe} safe, {view.counts.review} to review.
-      {view.counts.accepted} accepted, {view.counts.rejected} rejected, {view.counts.pending} undecided.
-      {#if view.counts.notApplicable}{view.counts.notApplicable} cannot be applied to their service.{/if}
+      {tr("app.clean.summary", { count: view.counts.total, safe: view.counts.safe, review: view.counts.review })}
+      {tr("app.clean.decisions", { accepted: view.counts.accepted, rejected: view.counts.rejected, pending: view.counts.pending })}
+      {#if view.counts.notApplicable}{tr("app.clean.notApplicable", { count: view.counts.notApplicable })}{/if}
     {:else}
-      No suggestions.
+      {tr("app.clean.none")}
     {/if}
   </p>
   {#if view.dropped}
-    <p class="note">{plural(view.dropped, "earlier choice")} no longer matched the loaded data and {view.dropped === 1 ? "was" : "were"} dropped.</p>
+    <p class="note">{tr("app.clean.dropped", { count: view.dropped })}</p>
   {/if}
 
   <div class="toolbar">
     <ButtonRoot class="button secondary compact" disabled={!view.canAcceptSafe}
-      onclick={() => act(() => controller.acceptAllSafe(), (count) => `Accepted ${plural(count, "safe change")}.`)}>
-      Select all safe
+      onclick={() => act(() => controller.acceptAllSafe(), (count) => tr("app.clean.acceptedSafe", { count }))}>
+      {tr("app.clean.selectSafe")}
     </ButtonRoot>
     <ButtonRoot class="button secondary compact" disabled={view.counts.accepted + view.counts.rejected === 0}
-      onclick={() => act(() => controller.clearChoices(), (count) => `Cleared ${plural(count, "choice")}.`)}>
-      Clear choices
+      onclick={() => act(() => controller.clearChoices(), (count) => tr("app.clean.cleared", { count }))}>
+      {tr("app.clean.clear")}
     </ButtonRoot>
     <ButtonRoot class="button secondary compact" disabled={!view.undoLabel}
-      aria-label={view.undoLabel ? `Undo ${view.undoLabel}` : undefined}
-      onclick={() => act(() => (controller.undo() ? 1 : 0), () => "Undone.")}>
-      Undo
+      aria-label={view.undoLabel ? tr("app.clean.undoAria", { action: view.undoLabel }) : undefined}
+      onclick={() => act(() => (controller.undo() ? 1 : 0), () => tr("app.clean.undone"))}>
+      {tr("app.match.undo")}
     </ButtonRoot>
     <label class="filter" for={`${ruleFilterId}-rule`}>
-      Rule
+      {tr("app.clean.rule")}
       <select id={`${ruleFilterId}-rule`} value={view.filter.rule}
         onchange={(event) => setFilter({ rule: event.currentTarget.value as CleanupFilter["rule"] })}>
-        <option value="all">All rules</option>
+        <option value="all">{tr("app.clean.allRules")}</option>
         {#each view.enabled as rule (rule)}
           <option value={rule}>{ruleById(rule).label}</option>
         {/each}
       </select>
     </label>
     <label class="filter" for={`${ruleFilterId}-confidence`}>
-      Confidence
+      {tr("app.clean.confidence")}
       <select id={`${ruleFilterId}-confidence`} value={view.filter.confidence}
         onchange={(event) => setFilter({ confidence: event.currentTarget.value as CleanupFilter["confidence"] })}>
-        <option value="all">All</option>
-        <option value="safe">Safe</option>
-        <option value="review">Review</option>
+        <option value="all">{tr("app.clean.all")}</option>
+        <option value="safe">{tr("app.clean.safe")}</option>
+        <option value="review">{tr("app.clean.review")}</option>
       </select>
     </label>
   </div>
@@ -225,16 +225,16 @@
       {/each}
       {#if view.total > limit}
         <ButtonRoot class="button secondary compact more" onclick={showMore}>
-          Show {Math.min(CLEANUP_PAGE, view.total - limit)} more ({view.total - limit} not shown)
+          {tr("app.clean.more", { count: Math.min(CLEANUP_PAGE, view.total - limit), hidden: view.total - limit })}
         </ButtonRoot>
       {/if}
     {:else if view.counts.total}
       <div class="empty-row">
-        <p>No suggestions match these filters.</p>
-        <ButtonRoot class="button secondary compact" onclick={() => setFilter({ rule: "all", confidence: "all" })}>Reset filters</ButtonRoot>
+        <p>{tr("app.clean.noMatch")}</p>
+        <ButtonRoot class="button secondary compact" onclick={() => setFilter({ rule: "all", confidence: "all" })}>{tr("app.rev.reset")}</ButtonRoot>
       </div>
     {:else}
-      <p class="note">Nothing to clean up with the rules that are on.</p>
+      <p class="note">{tr("app.clean.nothing")}</p>
     {/if}
   </div>
 
@@ -242,8 +242,8 @@
 
   {#if view.counts.accepted}
     <p class="handoff">
-      {plural(view.counts.accepted, "accepted change")} will appear in the plan on Apply, where each one can still be left out.
-      <a href="#/apply">Go to Apply</a>
+      {tr("app.clean.handoff", { count: view.counts.accepted })}
+      <a href="#/apply">{tr("app.clean.goApply")}</a>
     </p>
   {/if}
   <p class="visually-hidden" role="status" aria-live="polite">{status}</p>

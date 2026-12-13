@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     GENERIC_FIELD_ALIASES,
     PROVIDERS,
@@ -16,7 +17,6 @@
 
   import type { ReferenceController, ReferenceStore } from "~/scripts/load/reference-controller";
 
-  import { plural } from "../lib/cleanup-presentation";
   import ReferenceRemote from "./ReferenceRemote.svelte";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
@@ -41,19 +41,19 @@
   const provider = $derived(providerById(providerId));
 
   const FORMAT = [
-    ["Brand", "vendor"],
-    ["Product line", "name"],
-    ["Material", "material"],
-    ["Color name", "colorName"],
-    ["Color (hex)", "colorHex"],
-    ["Diameter", "diameter"],
-    ["Density", "density"],
-    ["Nozzle temperature", "nozzleTempMin"],
-    ["Bed temperature", "bedTempMin"],
-    ["Net weight", "initialWeight"],
-    ["Empty spool weight", "emptySpoolWeight"],
-    ["Price", "price"],
-    ["Barcode", "barcode"],
+    "vendor",
+    "name",
+    "material",
+    "colorName",
+    "colorHex",
+    "diameter",
+    "density",
+    "nozzleTempMin",
+    "bedTempMin",
+    "initialWeight",
+    "emptySpoolWeight",
+    "price",
+    "barcode",
   ] as const;
 
   function chooseProvider(value: string): void {
@@ -68,7 +68,9 @@
       const info = controller.loadFile(file.name, await file.text());
       onCatalog({
         tone: info.warnings.length || info.skipped ? "warning" : "info",
-        text: `Read ${plural(info.usable, "filament")} from ${file.name}${info.skipped ? `; ${plural(info.skipped, "record")} could not be used` : ""}.`,
+        text: info.skipped
+          ? tr("app.ref.readSkipped", { count: info.usable, file: file.name, skipped: info.skipped })
+          : tr("app.ref.read", { count: info.usable, file: file.name }),
       });
     } catch (error) {
       onCatalog({ tone: "error", text: error instanceof Error ? error.message : String(error) });
@@ -80,41 +82,34 @@
 </script>
 
 <section class="source" aria-labelledby={`${id}-title`}>
-  <h3 id={`${id}-title`}>Source</h3>
+  <h3 id={`${id}-title`}>{tr("app.ref.source")}</h3>
   <div class="provider">
-    <label for={`${id}-provider`}>Reference data from</label>
+    <label for={`${id}-provider`}>{tr("app.ref.from")}</label>
     <select id={`${id}-provider`} value={providerId} onchange={(event) => chooseProvider(event.currentTarget.value)}>
       {#each PROVIDERS as entry (entry.info.id)}
         <option value={entry.info.id}>{entry.info.label}</option>
       {/each}
     </select>
     {#if provider?.info.status === "needs-endpoint-config"}
-      <span class="badge">Needs endpoint configuration</span>
+      <span class="badge">{tr("app.ref.needsEndpoint")}</span>
     {/if}
   </div>
 
   {#if providerId === "file"}
     <label class="file" for={`${id}-file`}>
-      Reference file (JSON or CSV)
+      {tr("app.ref.file")}
       <input id={`${id}-file`} type="file" accept=".json,.csv,.txt,application/json,text/csv" onchange={(event) => readFile(event.currentTarget)} />
     </label>
     <Collapsible.Root class="format">
-      <Collapsible.Trigger class="format-trigger">File format</Collapsible.Trigger>
+      <Collapsible.Trigger class="format-trigger">{tr("app.ref.format")}</Collapsible.Trigger>
       <Collapsible.Panel class="format-body">
-        <p>
-          A JSON list of records (or an object holding one list, optionally with attribution and license
-          text), or a CSV with a header row. Names are matched ignoring case, spacing and punctuation.
-          Every record needs a brand (or a barcode) and at least a color, name or material.
-        </p>
+        <p>{tr("app.ref.formatIntro")}</p>
         <ul>
-          {#each FORMAT as [label, key] (key)}
-            <li><strong>{label}:</strong> {GENERIC_FIELD_ALIASES[key].slice(0, 5).join(", ")}</li>
+          {#each FORMAT as key (key)}
+            <li><strong>{tr(`app.ref.fmt.${key}`)}:</strong> {GENERIC_FIELD_ALIASES[key].slice(0, 5).join(", ")}</li>
           {/each}
         </ul>
-        <p>
-          Temperatures can also be a range (nozzle_temp 190-220). Weights of 10 or less are read as
-          kilograms. The reference file stays in this tab; nothing is uploaded.
-        </p>
+        <p>{tr("app.ref.formatOutro")}</p>
       </Collapsible.Panel>
     </Collapsible.Root>
   {:else}

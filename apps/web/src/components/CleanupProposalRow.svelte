@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { fieldLabel, tr } from "../lib/i18n";
   import type { CleanupProposal } from "@spoolsync/core/core/cleanup";
-  import { FIELD_LABELS } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
 
   import type { ProposalStatus } from "~/scripts/load/cleanup-controller";
@@ -17,7 +17,7 @@
     onReject: () => void;
   } = $props();
   const name = $derived(spoolLabel(spool, proposal.spoolKey));
-  const field = $derived(FIELD_LABELS[proposal.field]);
+  const field = $derived(fieldLabel(proposal.field));
 </script>
 
 <li class="proposal" data-proposal={proposal.id} data-status={status} tabindex="-1">
@@ -26,22 +26,22 @@
     <p class="meta">{SOURCE_LABELS[proposal.source]} · ID {proposal.sourceId}</p>
     <p class="change">
       <del>{displayValue(proposal.field, proposal.before)}</del>
-      <span aria-hidden="true">→</span><span class="visually-hidden">becomes</span>
+      <span aria-hidden="true">→</span><span class="visually-hidden">{tr("app.clean.becomes")}</span>
       <ins>{displayValue(proposal.field, proposal.after)}</ins>
     </p>
     <p class="meta">{proposal.reason}</p>
     {#if proposal.bundle}
-      <p class="meta">Applied together with the other part of this change.</p>
+      <p class="meta">{tr("app.clean.bundle")}</p>
     {/if}
     {#if !proposal.applicable}
-      <p class="warn">{SOURCE_LABELS[proposal.source]} cannot take this change, so it is only shown.</p>
+      <p class="warn">{tr("app.clean.cannot", { service: SOURCE_LABELS[proposal.source] })}</p>
     {/if}
   </div>
   <div class="side">
-    <span class="badge" class:safe={proposal.confidence === "safe"}>{proposal.confidence === "safe" ? "Safe" : "Review"}</span>
-    <div class="actions" role="group" aria-label={`Change to ${field} of ${name}`}>
-      <ToggleButton label="Accept" pressed={status === "accepted"} disabled={!proposal.applicable} onclick={onAccept} />
-      <ToggleButton label="Reject" pressed={status === "rejected"} onclick={onReject} />
+    <span class="badge" class:safe={proposal.confidence === "safe"}>{proposal.confidence === "safe" ? tr("app.clean.safe") : tr("app.clean.review")}</span>
+    <div class="actions" role="group" aria-label={tr("app.clean.changeTo", { field, name })}>
+      <ToggleButton label={tr("app.clean.accept")} pressed={status === "accepted"} disabled={!proposal.applicable} onclick={onAccept} />
+      <ToggleButton label={tr("app.clean.reject")} pressed={status === "rejected"} onclick={onReject} />
     </div>
   </div>
 </li>

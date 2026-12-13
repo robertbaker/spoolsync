@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
 
   import { Collapsible } from "./starwind-primitives/collapsible";
@@ -25,17 +26,17 @@
 <section class="section-block" aria-labelledby="cleanup-heading" data-spools={inventories.length}>
   <Collapsible.Root class="health-panel" bind:open>
     <h2 class="panel-heading" id="cleanup-heading">
-      <Collapsible.Trigger class="health-panel-trigger">Clean up data</Collapsible.Trigger>
+      <Collapsible.Trigger class="health-panel-trigger">{tr("app.clean.title")}</Collapsible.Trigger>
     </h2>
-    <p class="panel-intro">Normalize brands, materials, notes and number formats, then accept the changes you want in the Sync plan.</p>
+    <p class="panel-intro">{tr("app.clean.intro")}</p>
     <Collapsible.Panel>
       {#if workbench}
         {#await workbench}
-          <p class="panel-loading" role="status">Loading cleanup rules…</p>
+          <p class="panel-loading" role="status">{tr("app.clean.loading")}</p>
         {:then module}
           <module.default {inventories} />
         {:catch}
-          <p class="panel-loading" role="alert">The cleanup tools could not be loaded. Close and open the panel to try again.</p>
+          <p class="panel-loading" role="alert">{tr("app.clean.loadFailed")}</p>
         {/await}
       {/if}
     </Collapsible.Panel>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trDate } from "../lib/i18n";
   import {
     FETCH_LIMITS,
     buildFetchConfig,
@@ -12,7 +13,6 @@
 
   import type { CatalogInfo, ReferenceController, ReferenceStore } from "~/scripts/load/reference-controller";
 
-  import { plural } from "../lib/cleanup-presentation";
   import type { SourceMessage } from "./ReferenceSource.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
@@ -82,21 +82,20 @@
 
   /** What the load just did, in plain words. */
   function fetchedText(info: CatalogInfo): string {
-    const count = plural(info.usable, "filament");
-    const date = new Date(info.loadedAt).toLocaleDateString("en-GB");
-    if (info.origin === "cache") return `Used the copy this browser kept (${count}, from ${date}).`;
-    if (info.origin === "snapshot")
-      return `Used the copy built into SpoolSync (${count}, from ${date}); ${info.name} was not asked for the catalog.`;
-    return `Downloaded ${count} from ${info.name}.`;
+    const count = info.usable;
+    const date = trDate(info.loadedAt, { dateStyle: "medium" });
+    if (info.origin === "cache") return tr("app.ref.usedCache", { count, date });
+    if (info.origin === "snapshot") return tr("app.ref.usedSnapshot", { count, date, name: info.name });
+    return tr("app.ref.downloadedFrom", { count, name: info.name });
   }
 
   async function fetchCatalog(force: boolean): Promise<void> {
     if (!save()) return;
-    onMessage({ tone: "info", text: "Fetching…" });
+    onMessage({ tone: "info", text: tr("app.ref.fetching") });
     const pending = controller.fetchProvider(providerId, {
       force,
       onProgress: (progress) =>
-        onMessage({ tone: "info", text: `Fetching… ${plural(progress.pages, "page")}, ${plural(progress.records, "record")}.` }),
+        onMessage({ tone: "info", text: tr("app.ref.fetchingProgress", { pages: progress.pages, records: progress.records }) }),
     });
     onChange();
     const outcome = await pending;
@@ -111,19 +110,19 @@
       errors = outcome.errors;
       onCatalog(null);
     } else {
-      onCatalog({ tone: outcome.cancelled ? "info" : "error", text: outcome.cancelled ? "Fetch cancelled." : outcome.message });
+      onCatalog({ tone: outcome.cancelled ? "info" : "error", text: outcome.cancelled ? tr("app.ref.cancelled") : outcome.message });
     }
   }
 
   function cancel(): void {
     controller.cancel();
-    onMessage({ tone: "info", text: "Fetch cancelled." });
+    onMessage({ tone: "info", text: tr("app.ref.cancelled") });
     onChange();
   }
 
   async function clearCache(): Promise<void> {
     await store.clearCache(providerId);
-    onMessage({ tone: "info", text: "Cached copy removed." });
+    onMessage({ tone: "info", text: tr("app.ref.cacheRemoved") });
     onChange();
   }
 </script>
@@ -131,12 +130,8 @@
 <div class="remote">
   {#if provider.info.status === "needs-endpoint-config"}
     <div class="notice" role="note">
-      <p><strong>{provider.info.label} needs an endpoint before it can be used</strong></p>
-      <p>
-        SpoolSync does not ship a built-in address or field mapping for {provider.info.label}: its real
-        response format is unverified, and nothing here is guessed. Enter the address and mapping below
-        (see {provider.info.docsUrl ?? "its documentation"}), or download its data and load the file instead.
-      </p>
+      <p><strong>{tr("app.ref.needsTitle", { service: provider.info.label })}</strong></p>
+      <p>{tr("app.ref.needsText", { service: provider.info.label, docs: provider.info.docsUrl ?? tr("app.ref.itsDocs") })}</p>
       {#if provider.info.remaining.length}
         <ul>{#each provider.info.remaining as line (line)}<li>{line}</li>{/each}</ul>
       {/if}
@@ -144,69 +139,69 @@
   {/if}
 
   <div class="actions">
-    <ButtonRoot class="button compact" disabled={busy} onclick={() => fetchCatalog(false)}>Fetch</ButtonRoot>
-    <ButtonRoot class="button secondary compact" disabled={busy} onclick={() => fetchCatalog(true)}>Fetch again</ButtonRoot>
-    <ButtonRoot class="button secondary compact" disabled={!busy} onclick={cancel}>Cancel</ButtonRoot>
-    <ButtonRoot class="button secondary compact" disabled={!hasCache} onclick={clearCache}>Clear cached copy</ButtonRoot>
+    <ButtonRoot class="button compact" disabled={busy} onclick={() => fetchCatalog(false)}>{tr("app.ref.fetch")}</ButtonRoot>
+    <ButtonRoot class="button secondary compact" disabled={busy} onclick={() => fetchCatalog(true)}>{tr("app.ref.fetchAgain")}</ButtonRoot>
+    <ButtonRoot class="button secondary compact" disabled={!busy} onclick={cancel}>{tr("app.ref.cancel")}</ButtonRoot>
+    <ButtonRoot class="button secondary compact" disabled={!hasCache} onclick={clearCache}>{tr("app.ref.clearCache")}</ButtonRoot>
   </div>
   {#if cached}
-    <p class="hint">A copy fetched {new Date(cached.fetchedAt).toLocaleString()} is kept and still fresh.</p>
+    <p class="hint">{tr("app.ref.fresh", { date: trDate(cached.fetchedAt, { dateStyle: "medium", timeStyle: "short" }) })}</p>
   {/if}
 
   <Collapsible.Root class="endpoint">
-    <Collapsible.Trigger class="endpoint-trigger">Endpoint settings</Collapsible.Trigger>
+    <Collapsible.Trigger class="endpoint-trigger">{tr("app.ref.endpoint")}</Collapsible.Trigger>
     <Collapsible.Panel class="endpoint-body">
       <div class="fields">
-      <label for={`${id}-url`}>Address (https only)
+      <label for={`${id}-url`}>{tr("app.ref.address")}
         <input id={`${id}-url`} type="url" autocomplete="off" spellcheck="false" bind:value={draft.urlTemplate}
-          placeholder="https://… ({'{page}'}, {'{offset}'} and {'{limit}'} are filled in)" />
+          placeholder={tr("app.ref.addressHint", { page: "{page}", offset: "{offset}", limit: "{limit}" })} />
       </label>
-      <label for={`${id}-mapping`} class="wide">Field mapping (JSON; leave empty to use the {provider.defaults ? "built-in mapping" : "generic names"})
+      <label for={`${id}-mapping`} class="wide">{tr(provider.defaults ? "app.ref.mappingBuiltIn" : "app.ref.mappingGeneric")}
         <textarea id={`${id}-mapping`} rows="5" spellcheck="false" bind:value={mappingText} oninput={readMapping}
           aria-invalid={mappingInvalid || undefined}></textarea>
       </label>
-      <label for={`${id}-paging`}>Paging
+      <label for={`${id}-paging`}>{tr("app.ref.paging")}
         <select id={`${id}-paging`} value={draft.pagination.kind}
           onchange={(event) => setPaging(event.currentTarget.value as Pagination["kind"])}>
-          <option value="none">One response</option>
-          <option value="next-link">Next-page link in the response</option>
-          <option value="offset">Record offset</option>
-          <option value="page">Page number</option>
+          <option value="none">{tr("app.ref.paging.none")}</option>
+          <option value="next-link">{tr("app.ref.paging.next")}</option>
+          <option value="offset">{tr("app.ref.paging.offset")}</option>
+          <option value="page">{tr("app.ref.paging.page")}</option>
         </select>
       </label>
       {#if draft.pagination.kind === "next-link"}
-        <label for={`${id}-next`}>Path to the next-page link
+        <label for={`${id}-next`}>{tr("app.ref.nextPath")}
           <input id={`${id}-next`} type="text" spellcheck="false" bind:value={draft.pagination.path} placeholder="links.next" />
         </label>
       {:else if draft.pagination.kind === "offset"}
-        <label for={`${id}-offset`}>Offset parameter
+        <label for={`${id}-offset`}>{tr("app.ref.offsetParam")}
           <input id={`${id}-offset`} type="text" spellcheck="false" bind:value={draft.pagination.offsetParam} />
         </label>
-        <label for={`${id}-limit`}>Page size parameter
+        <label for={`${id}-limit`}>{tr("app.ref.limitParam")}
           <input id={`${id}-limit`} type="text" spellcheck="false" bind:value={draft.pagination.limitParam} />
         </label>
-        <label for={`${id}-size`}>Records per page
+        <label for={`${id}-size`}>{tr("app.ref.pageSize")}
           <input id={`${id}-size`} type="number" min={FETCH_LIMITS.pageSize.min} max={FETCH_LIMITS.pageSize.max} bind:value={draft.pagination.pageSize} />
         </label>
       {:else if draft.pagination.kind === "page"}
-        <label for={`${id}-page`}>Page parameter
+        <label for={`${id}-page`}>{tr("app.ref.pageParam")}
           <input id={`${id}-page`} type="text" spellcheck="false" bind:value={draft.pagination.pageParam} />
         </label>
-        <label for={`${id}-first`}>First page number (0 or 1)
+        <label for={`${id}-first`}>{tr("app.ref.firstPage")}
           <input id={`${id}-first`} type="number" min="0" max="1" bind:value={draft.pagination.firstPage} />
         </label>
       {/if}
-      <label for={`${id}-ttl`}>Keep fetched data for (hours, 0 = always fetch)
+      <label for={`${id}-ttl`}>{tr("app.ref.ttl")}
         <input id={`${id}-ttl`} type="number" min="0" max="720" bind:value={draft.ttlHours} />
       </label>
-      <label for={`${id}-interval`}>Pause between requests (ms)
+      <label for={`${id}-interval`}>{tr("app.ref.interval")}
         <input id={`${id}-interval`} type="number" min="0" max={FETCH_LIMITS.minIntervalMs.max} bind:value={draft.minIntervalMs} />
       </label>
-      <label for={`${id}-credit`}>Credit line (optional)
+      <label for={`${id}-credit`}>{tr("app.ref.credit")}
         <input id={`${id}-credit`} type="text" bind:value={draft.attribution} placeholder={provider.info.attribution} />
       </label>
     </div>
-    <ButtonRoot class="button secondary compact" onclick={() => { if (save()) onMessage({ tone: "info", text: "Settings saved." }); }}>Save settings</ButtonRoot>
+    <ButtonRoot class="button secondary compact" onclick={() => { if (save()) onMessage({ tone: "info", text: tr("app.ref.saved") }); }}>{tr("app.ref.save")}</ButtonRoot>
     </Collapsible.Panel>
   </Collapsible.Root>
 

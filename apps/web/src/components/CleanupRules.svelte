@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { CLEANUP_RULES, type CleanupRuleId } from "@spoolsync/core/core/cleanup";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
@@ -10,10 +11,10 @@
 </script>
 
 <Collapsible.Root class="rules">
-  <Collapsible.Trigger class="rules-trigger">Rules ({enabled.length} of {CLEANUP_RULES.length} on)</Collapsible.Trigger>
+  <Collapsible.Trigger class="rules-trigger">{tr("app.clean.rules", { on: enabled.length, total: CLEANUP_RULES.length })}</Collapsible.Trigger>
   <Collapsible.Panel>
     <fieldset>
-      <legend class="visually-hidden">Cleanup rules</legend>
+      <legend class="visually-hidden">{tr("app.clean.rulesLegend")}</legend>
       {#each CLEANUP_RULES as rule (rule.id)}
         <label class="rule">
           <input type="checkbox" checked={on.has(rule.id)} onchange={(event) => onToggle(rule.id, event.currentTarget.checked)} />

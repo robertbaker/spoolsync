@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { ReferenceFilament } from "@spoolsync/core/core/reference";
 
   import { buyLinks, dryingText, recordFacts, referenceName, safeLink, visitorRegion } from "../lib/reference-presentation";
@@ -16,22 +17,22 @@
 
 <div class="record" data-record={reference.id}>
   {#if safeLink(reference.imageUrl)}
-    <img src={reference.imageUrl} alt={`Photo of ${name}`} width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    <img src={reference.imageUrl} alt={tr("app.ref.photo", { name })} width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
   {/if}
   <ReferenceSwatch hex={reference.colorHex} />
   <div class="text">
     <p class="name">{name}</p>
-    {#if facts}<p>{detail || "No further details."}</p>{/if}
+    {#if facts}<p>{detail || tr("app.ref.noDetails")}</p>{/if}
     {#if drying}<p>{drying}</p>{/if}
     {#if shops.length}
-      <p>Where to buy:
-        {#each shops as shop, index (shop.url)}{index ? ", " : ""}<a href={shop.url} target="_blank" rel="noopener noreferrer">{shop.store}</a>{shop.elsewhere ? ` (does not list ${shop.elsewhere})` : ""}{/each}
+      <p>{tr("app.ref.whereToBuy")}
+        {#each shops as shop, index (shop.url)}{index ? ", " : ""}<a href={shop.url} target="_blank" rel="noopener noreferrer">{shop.store}</a>{shop.elsewhere ? tr("app.ref.notListing", { item: shop.elsewhere }) : ""}{/each}
       </p>
     {/if}
     {#if product || source}
       <p class="links">
-        {#if product}<a href={product} target="_blank" rel="noopener noreferrer">Product page</a>{/if}
-        {#if source}<a href={source} target="_blank" rel="noopener noreferrer">View on {reference.providerLabel}</a>{/if}
+        {#if product}<a href={product} target="_blank" rel="noopener noreferrer">{tr("app.ref.product")}</a>{/if}
+        {#if source}<a href={source} target="_blank" rel="noopener noreferrer">{tr("app.ref.viewOn", { provider: reference.providerLabel })}</a>{/if}
       </p>
     {/if}
   </div>

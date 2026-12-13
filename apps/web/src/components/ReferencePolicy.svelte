@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FIELD_LABELS } from "@spoolsync/core/core/compare";
+  import { fieldLabel, tr } from "../lib/i18n";
   import { REFERENCE_FIELDS, type ReferenceField, type ReferencePolicy } from "@spoolsync/core/core/reference";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
@@ -14,22 +14,18 @@
 </script>
 
 <Collapsible.Root class="policy">
-  <Collapsible.Trigger class="policy-trigger">Fields ({policy.fields.length} used, {policy.overwrite.length} may overwrite)</Collapsible.Trigger>
+  <Collapsible.Trigger class="policy-trigger">{tr("app.ref.fields", { used: policy.fields.length, overwrite: policy.overwrite.length })}</Collapsible.Trigger>
   <Collapsible.Panel class="policy-body">
-    <p>
-      By default the reference only fills in values you are missing. Turn on Overwrite for a field to
-      also be offered corrections where your value differs; you still accept each one. The brand is
-      how spools are matched and the price is what you paid, so both are off.
-    </p>
+    <p>{tr("app.ref.policyText")}</p>
     <ul>
       {#each REFERENCE_FIELDS as field (field)}
         {@const used = policy.fields.includes(field)}
         <li>
-          <span class="field">{FIELD_LABELS[field]}</span>
-          <label><input type="checkbox" checked={used} aria-label={`Use the reference for ${FIELD_LABELS[field]}`}
-            onchange={(event) => apply(event.currentTarget.checked ? [...policy.fields, field] : policy.fields.filter((f) => f !== field), policy.overwrite)} />Use</label>
-          <label><input type="checkbox" checked={policy.overwrite.includes(field)} disabled={!used} aria-label={`Allow the reference to overwrite ${FIELD_LABELS[field]}`}
-            onchange={(event) => apply(policy.fields, event.currentTarget.checked ? [...policy.overwrite, field] : policy.overwrite.filter((f) => f !== field))} />Overwrite</label>
+          <span class="field">{fieldLabel(field)}</span>
+          <label><input type="checkbox" checked={used} aria-label={tr("app.ref.useFor", { field: fieldLabel(field) })}
+            onchange={(event) => apply(event.currentTarget.checked ? [...policy.fields, field] : policy.fields.filter((f) => f !== field), policy.overwrite)} />{tr("app.ref.use")}</label>
+          <label><input type="checkbox" checked={policy.overwrite.includes(field)} disabled={!used} aria-label={tr("app.ref.overwriteFor", { field: fieldLabel(field) })}
+            onchange={(event) => apply(policy.fields, event.currentTarget.checked ? [...policy.overwrite, field] : policy.overwrite.filter((f) => f !== field))} />{tr("app.ref.overwrite")}</label>
         </li>
       {/each}
     </ul>
