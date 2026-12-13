@@ -58,6 +58,7 @@ test("every message formats without leaving a placeholder behind", () => {
     records: 2,
     spools: 3,
     sources: 2,
+    groups: 2,
     proposals: 5,
   };
   for (const locale of LOCALES)

@@ -13,6 +13,8 @@ import {
   type StockPoint,
 } from "@spoolsync/core/workflow";
 
+import { tr, trDate, trNumber } from "./i18n";
+
 /** How numbers are written; injected so tests do not depend on the visitor's display settings. */
 export interface ChartFormat {
   /** A weight in grams, with its unit ("1,250 g" or "44.1 oz"). */
@@ -49,10 +51,12 @@ export type RemainingView = "service" | "material" | "brand";
 
 type Decisions = Parameters<typeof remainingBy>[2];
 
-const plural = (count: number, noun: string) =>
-  `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
-
-const capitalized = (text: string) => text.replace(/^./, (first) => first.toUpperCase());
+/** The switcher text of each grouping; the same words as the saved-view groupings. */
+const GROUPING_LABEL = {
+  service: "views.group.source",
+  material: "views.group.material",
+  brand: "views.group.vendor",
+} as const;
 
 /** Bar width against the largest value, with a sliver kept visible for any value above zero. */
 export function barWidth(value: number, max: number): number {
@@ -68,12 +72,6 @@ interface RemainingDatum {
   note?: string;
 }
 
-const REMAINING_LABELS: Record<RemainingView, { label: string; noun: string }> = {
-  service: { label: "By service", noun: "service" },
-  material: { label: "By material", noun: "material" },
-  brand: { label: "By brand", noun: "brand" },
-};
-
 function byService(inventories: readonly LoadResult[]): RemainingDatum[] {
   const bySource = new Map(inventories.map((inventory) => [inventory.source, inventory] as const));
   return SOURCE_IDS.flatMap((source: SourceId) => {
@@ -87,7 +85,7 @@ function byService(inventories: readonly LoadResult[]): RemainingDatum[] {
         spools: summary.spools,
         ...(summary.unknownWeights
           ? {
-              note: `${plural(summary.unknownWeights, "spool")} without a weight are not counted`,
+              note: tr("app.chart.unweighed", { count: summary.unknownWeights }),
             }
           : {}),
       },
@@ -128,37 +126,55 @@ export function remainingViews(
   return (["service", "material", "brand"] as const).flatMap((id) => {
     const { data, duplicatesRemoved } = sources[id];
     if (!comparable(data)) return [];
-    const { label, noun } = REMAINING_LABELS[id];
     const total = data.reduce((sum, datum) => sum + datum.grams, 0);
     const max = Math.max(...data.map((datum) => datum.grams), 0);
     const share = (datum: RemainingDatum) => (total ? Math.round((datum.grams / total) * 100) : 0);
     const subtitle =
       id === "service"
-        ? `${format.weight(total)} across the loaded services. A spool listed in several services counts in each.`
-        : `${format.weight(total)} in total${duplicatesRemoved ? `. ${plural(duplicatesRemoved, "linked spool")} counted once.` : "."}`;
+        ? tr("app.chart.subtitleServices", { weight: format.weight(total) })
+        : duplicatesRemoved
+          ? tr("app.chart.subtitleLinked", {
+              weight: format.weight(total),
+              count: duplicatesRemoved,
+            })
+          : tr("app.chart.subtitleTotal", { weight: format.weight(total) });
+    const title = tr(`app.chart.remaining.${id}`);
     return [
       {
         id,
-        label,
-        title: `Remaining filament by ${noun}`,
+        label: tr(GROUPING_LABEL[id]),
+        title,
         subtitle,
         bars: data.map((datum) => ({
           label: datum.label,
           widthPercent: barWidth(datum.grams, max),
           valueText: format.weight(datum.grams),
           description:
-            `${datum.label}: ${format.weight(datum.grams)} remaining across ${plural(datum.spools, "spool")}, ${share(datum)}% of the total` +
-            (datum.note ? `; ${datum.note}` : ""),
-          tooltip: `${datum.label}: ${format.weight(datum.grams)} (${share(datum)}%)`,
+            tr("app.chart.bar", {
+              label: datum.label,
+              weight: format.weight(datum.grams),
+              count: datum.spools,
+              share: share(datum),
+            }) + (datum.note ? `; ${datum.note}` : ""),
+          tooltip: tr("app.chart.tooltip", {
+            label: datum.label,
+            weight: format.weight(datum.grams),
+            share: share(datum),
+          }),
         })),
         table: {
-          caption: `Remaining filament by ${noun}`,
-          headings: [capitalized(noun), "Spools", `Remaining (${format.unit})`, "Share"],
+          caption: title,
+          headings: [
+            tr(`app.chart.col.${id}`),
+            tr("app.chart.col.spools"),
+            tr("app.chart.col.remaining", { unit: format.unit }),
+            tr("app.chart.col.share"),
+          ],
           rows: data.map((datum) => [
             datum.label,
-            datum.spools.toLocaleString(),
+            trNumber(datum.spools),
             format.weightValue(datum.grams),
-            `${share(datum)}%`,
+            tr("app.inv.percent", { percent: share(datum) }),
           ]),
         },
       },
@@ -166,14 +182,11 @@ export function remainingViews(
   });
 }
 
-const COST_VIEWS: ReadonlyArray<{
-  id: CostGrouping;
-  label: string;
-  noun: string;
-}> = [
-  { id: "service", label: "By service", noun: "service" },
-  { id: "material", label: "By material", noun: "material" },
-  { id: "vendor", label: "By brand", noun: "brand" },
+/** Each cost grouping and the chart grouping whose words it shares. */
+const COST_VIEWS: ReadonlyArray<{ id: CostGrouping; as: RemainingView }> = [
+  { id: "service", as: "service" },
+  { id: "material", as: "material" },
+  { id: "vendor", as: "brand" },
 ];
 
 /**
@@ -185,41 +198,51 @@ export function costViews(
   decisions: Decisions,
   format: ChartFormat,
 ): ChartView<CostGrouping>[] {
-  return COST_VIEWS.flatMap(({ id, label, noun }) => {
+  return COST_VIEWS.flatMap(({ id, as }) => {
     const { rows, unpriced, totalSpools } = costPerKg(id, inventories, decisions);
     if (!rows.length) return [];
     const max = Math.max(...rows.map((row) => row.costPerKg), 0);
-    const kilograms = (value: number) =>
-      value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    const kilograms = (value: number) => trNumber(value, { maximumFractionDigits: 2 });
+    const title = tr(`app.chart.cost.${as}`);
     return [
       {
         id,
-        label,
-        title: `Cost per kilogram by ${noun}`,
-        subtitle: `Total price over full weight, as recorded (no currency conversion; the symbol is only how amounts are displayed). ${
+        label: tr(GROUPING_LABEL[as]),
+        title,
+        subtitle: `${tr("app.chart.cost.subtitle")} ${
           unpriced
-            ? `${plural(unpriced, "spool")} of ${totalSpools.toLocaleString()} without a price or full weight ${unpriced === 1 ? "is" : "are"} left out.`
-            : "Every spool is included."
+            ? tr("app.chart.cost.leftOut", { count: unpriced, total: totalSpools })
+            : tr("app.chart.cost.all")
         }`,
         bars: rows.map((row) => ({
           label: row.label,
           widthPercent: barWidth(row.costPerKg, max),
           valueText: format.money(row.costPerKg),
-          description: `${row.label}: ${format.money(row.costPerKg)} per kilogram across ${plural(row.spools, "priced spool")}, ${format.money(row.totalPrice)} for ${kilograms(row.kilograms)} kg`,
-          tooltip: `${row.label}: ${format.money(row.costPerKg)} per kg (${plural(row.spools, "spool")})`,
+          description: tr("app.chart.cost.bar", {
+            label: row.label,
+            cost: format.money(row.costPerKg),
+            count: row.spools,
+            price: format.money(row.totalPrice),
+            kilograms: kilograms(row.kilograms),
+          }),
+          tooltip: tr("app.chart.cost.tooltip", {
+            label: row.label,
+            cost: format.money(row.costPerKg),
+            count: row.spools,
+          }),
         })),
         table: {
-          caption: `Cost per kilogram by ${noun}`,
+          caption: title,
           headings: [
-            capitalized(noun),
-            "Priced spools",
-            "Total price",
-            "Full weight (kg)",
-            "Cost per kg",
+            tr(`app.chart.col.${as}`),
+            tr("app.chart.col.priced"),
+            tr("app.chart.col.totalPrice"),
+            tr("app.chart.col.fullWeight"),
+            tr("app.chart.col.costPerKg"),
           ],
           rows: rows.map((row) => [
             row.label,
-            row.spools.toLocaleString(),
+            trNumber(row.spools),
             format.money(row.totalPrice),
             kilograms(row.kilograms),
             format.money(row.costPerKg),
@@ -239,11 +262,7 @@ export function chooseView<Id extends string>(
 }
 
 const shortDay = (at: string, withYear = false) =>
-  new Date(at).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(withYear ? { year: "numeric" } : {}),
-  });
+  trDate(at, { month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}) });
 
 /** "1,200 g remaining now. Down 300 g since Nov 1.", or the plain total with nothing to compare. */
 export function describeTrend(
@@ -253,10 +272,14 @@ export function describeTrend(
   const last = points.at(-1);
   if (!last) return "";
   const change = trendChange(points);
-  if (change === null) return `${format.weight(last.totalGrams)} remaining when last loaded.`;
-  const direction =
-    change === 0 ? "Unchanged" : `${change < 0 ? "Down" : "Up"} ${format.weight(Math.abs(change))}`;
-  return `${format.weight(last.totalGrams)} remaining now. ${direction} since ${shortDay(points[0]!.at)}.`;
+  const weight = format.weight(last.totalGrams);
+  if (change === null) return tr("app.chart.trend.last", { weight });
+  const key = change === 0 ? "same" : change < 0 ? "down" : "up";
+  return tr(`app.chart.trend.${key}`, {
+    weight,
+    change: format.weight(Math.abs(change)),
+    date: shortDay(points[0]!.at),
+  });
 }
 
 export interface TrendGeometry {

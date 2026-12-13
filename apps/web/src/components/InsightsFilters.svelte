@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { spoolKey } from "@spoolsync/core/workflow";
 
@@ -29,47 +30,47 @@
   }
 </script>
 
-<h2 class="section-heading" id="insights-filters-title">Find spools that need a look</h2>
+<h2 class="section-heading" id="insights-filters-title">{tr("app.ins.filters.title")}</h2>
 {#if chips.length}
-  <p class="note">Health checks open on the Inventory screen; the others are listed here.</p>
+  <p class="note">{tr("app.ins.filters.hint")}</p>
   <ul class="chips" aria-labelledby="insights-filters-title">
     {#each chips as chip (chip.id)}
       <li>
         {#if chip.href}
-          <a class="chip" href={chip.href}>{chip.label} <span class="count">{chip.count.toLocaleString()}</span></a>
+          <a class="chip" href={chip.href}>{chip.label} <span class="count">{trNumber(chip.count)}</span></a>
         {:else}
           <ToggleRoot class="chip" pressed={active === chip.id} onPressedChange={() => choose(chip.id)}>
-            {chip.label} <span class="count">{chip.count.toLocaleString()}</span>
+            {chip.label} <span class="count">{trNumber(chip.count)}</span>
           </ToggleRoot>
         {/if}
       </li>
     {/each}
   </ul>
 {:else}
-  <p class="note">No spool is a likely duplicate, watched, missing a price, or flagged by a health check.</p>
+  <p class="note">{tr("app.ins.filters.none")}</p>
 {/if}
 
 {#if activeChip}
   <section class="matches" aria-labelledby="insights-matches-title">
     <div class="matches-heading">
-      <h3 id="insights-matches-title">{activeChip.label}: {spools.length.toLocaleString()} {spools.length === 1 ? "spool" : "spools"}</h3>
-      <ButtonRoot class="text-button" onclick={() => onFilter(null)}>Clear filter</ButtonRoot>
+      <h3 id="insights-matches-title">{tr("app.ins.matchesTitle", { label: activeChip.label, count: spools.length })}</h3>
+      <ButtonRoot class="text-button" onclick={() => onFilter(null)}>{tr("app.ins.filters.clear")}</ButtonRoot>
     </div>
     <ul class="spools">
       {#each shown as spool (spoolKey(spool))}
         {@const key = spoolKey(spool)}
         <li>
           <span class="spool-name">{spoolLabel(spool)}</span>
-          <span class="spool-meta">{SOURCE_LABELS[spool.source]} · ID {spool.sourceId}{spool.remainingWeight === null ? "" : ` · ${format.weight(spool.remainingWeight)} left`}</span>
-          <ToggleRoot class="watch" pressed={watched.has(key)} aria-label={`Watch ${spoolLabel(spool)}`} onPressedChange={() => onToggleWatch(key)}>
-            {watched.has(key) ? "Watching" : "Watch"}
+          <span class="spool-meta">{[SOURCE_LABELS[spool.source], tr("app.ins.id", { id: spool.sourceId }), spool.remainingWeight === null ? null : tr("app.ins.left", { weight: format.weight(spool.remainingWeight) })].filter(Boolean).join(" · ")}</span>
+          <ToggleRoot class="watch" pressed={watched.has(key)} aria-label={tr("app.ins.watchLabel", { spool: spoolLabel(spool) })} onPressedChange={() => onToggleWatch(key)}>
+            {watched.has(key) ? tr("app.ins.watching") : tr("app.ins.watch")}
           </ToggleRoot>
         </li>
       {/each}
     </ul>
     {#if spools.length > limit}
       <ButtonRoot class="text-button" onclick={() => (limit += PAGE)}>
-        Show {Math.min(PAGE, spools.length - limit)} more of {(spools.length - limit).toLocaleString()} remaining
+        {tr("app.ins.moreOf", { count: Math.min(PAGE, spools.length - limit), remaining: spools.length - limit })}
       </ButtonRoot>
     {/if}
   </section>

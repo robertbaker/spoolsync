@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import type { DuplicateGroup } from "@spoolsync/core/workflow";
 
@@ -16,38 +17,36 @@
   const MAX_GROUPS = 8;
   let showAll = $state(false);
   const shown = $derived(showAll ? groups : groups.slice(0, MAX_GROUPS));
-  const plural = (count: number, noun: string) => `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
 </script>
 
-<h2 class="section-heading" id="insights-duplicates-title">Possible duplicates</h2>
+<h2 class="section-heading" id="insights-duplicates-title">{tr("app.ins.chip.duplicates")}</h2>
 {#if groups.length}
   <p class="note">
-    {plural(groups.length, "group")} of likely duplicates ({plural(spoolCount, "spool")}). Nothing is merged;
-    check them in your service.
+    {tr("app.ins.dup.summary", { groups: groups.length, spools: spoolCount })}
   </p>
-  <ButtonRoot class="text-button" onclick={onShow}>List these spools</ButtonRoot>
+  <ButtonRoot class="text-button" onclick={onShow}>{tr("app.ins.dup.list")}</ButtonRoot>
   <ul class="groups" aria-labelledby="insights-duplicates-title">
     {#each shown as group (group.id)}
       <li>
-        <p class="group-title">{SOURCE_LABELS[group.source]}: {spoolLabel(group.spools[0]!)} ({group.spools.length} spools)</p>
+        <p class="group-title">{tr("app.ins.groupTitle", { service: SOURCE_LABELS[group.source], spool: spoolLabel(group.spools[0]!), count: group.spools.length })}</p>
         <ul class="members">
           {#each group.spools as spool (spool.sourceId)}
             <li>
-              ID {spool.sourceId}{spool.remainingWeight === null ? "" : `, ${format.weight(spool.remainingWeight)} left`}{spool.purchasedOn ? `, bought ${spool.purchasedOn}` : ""}
+              {[tr("app.ins.id", { id: spool.sourceId }), spool.remainingWeight === null ? null : tr("app.ins.left", { weight: format.weight(spool.remainingWeight) }), spool.purchasedOn ? tr("app.ins.bought", { date: spool.purchasedOn }) : null].filter(Boolean).join(", ")}
             </li>
           {/each}
         </ul>
-        <p class="why">Why: {group.reasons.join("; ")}.</p>
+        <p class="why">{tr("app.ins.why", { reasons: group.reasons.join("; ") })}</p>
       </li>
     {/each}
   </ul>
   {#if groups.length > MAX_GROUPS}
     <ButtonRoot class="text-button" onclick={() => (showAll = !showAll)}>
-      {showAll ? "Show fewer groups" : `Show all ${groups.length} groups`}
+      {showAll ? tr("app.ins.dup.fewer") : tr("app.ins.dup.all", { count: groups.length })}
     </ButtonRoot>
   {/if}
 {:else}
-  <p class="note">No likely duplicates within a service.</p>
+  <p class="note">{tr("app.ins.dup.none")}</p>
 {/if}
 
 <style>

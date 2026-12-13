@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trDate, trNumber } from "../lib/i18n";
   import type { StockPoint } from "@spoolsync/core/workflow";
 
   import { describeTrend, trendGeometry, type ChartFormat } from "../lib/insights-charts";
@@ -11,27 +12,23 @@
   let tableOpen = $state(readChoice(TABLE_KEY) === "1");
   const summary = $derived(describeTrend(points, format));
   const geometry = $derived(points.length >= 2 ? trendGeometry(points) : null);
-  const dayTime = (at: string) =>
-    new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-  const loads = $derived(`${points.length} ${points.length === 1 ? "load" : "loads"}`);
+  const dayTime = (at: string) => trDate(at, { dateStyle: "medium", timeStyle: "short" });
 </script>
 
 <figure class="trend" aria-labelledby="insights-trend-title">
   <figcaption>
-    <p class="chart-title" id="insights-trend-title">Remaining filament over time</p>
+    <p class="chart-title" id="insights-trend-title">{tr("app.chart.trend.title")}</p>
     {#if geometry}
       <p class="chart-subtitle">
-        {summary} Services join the total when first loaded; a spool listed in several services counts
-        in each. Only totals are kept in this browser.
+        {tr("app.chart.trend.many", { summary })}
       </p>
     {:else if points.length}
       <p class="chart-subtitle">
-        {summary} A trend appears after a later load changes the total. Only totals are kept in this browser.
+        {tr("app.chart.trend.one", { summary })}
       </p>
     {:else}
       <p class="chart-subtitle">
-        A trend builds up as you load your own inventories over time. Sample data is not recorded, and only
-        totals are kept in this browser.
+        {tr("app.chart.trend.none")}
       </p>
     {/if}
   </figcaption>
@@ -39,7 +36,7 @@
     <svg
       viewBox={`0 0 ${geometry.width} ${geometry.height}`}
       role="img"
-      aria-label={`Line chart of remaining filament over time. ${summary} ${loads} recorded between ${geometry.firstLabel} and ${geometry.lastLabel}.`}
+      aria-label={tr("app.chart.trend.aria", { summary, count: points.length, first: geometry.firstLabel, last: geometry.lastLabel })}
     >
       {#each geometry.ticks as tick (tick.grams)}
         <line class="grid" x1={geometry.plot.left} x2={geometry.plot.right} y1={tick.y} y2={tick.y} />
@@ -55,17 +52,17 @@
       {/each}
     </svg>
     <Collapsible.Root class="chart-table" open={tableOpen} onOpenChange={(next) => { tableOpen = next; writeChoice(TABLE_KEY, next ? "1" : "0"); }}>
-      <Collapsible.Trigger class="chart-table-trigger">View trend as table</Collapsible.Trigger>
+      <Collapsible.Trigger class="chart-table-trigger">{tr("app.chart.trend.table")}</Collapsible.Trigger>
       <Collapsible.Panel>
       <div class="table-scroll">
         <table>
-          <caption class="visually-hidden">Remaining filament at each load</caption>
-          <thead><tr><th scope="col">Loaded</th><th scope="col">Spools</th><th scope="col">Remaining ({format.unit})</th></tr></thead>
+          <caption class="visually-hidden">{tr("app.chart.trend.caption")}</caption>
+          <thead><tr><th scope="col">{tr("app.chart.trend.loaded")}</th><th scope="col">{tr("app.chart.col.spools")}</th><th scope="col">{tr("app.chart.col.remaining", { unit: format.unit })}</th></tr></thead>
           <tbody>
             {#each points.toReversed() as point (point.at)}
               <tr>
                 <th scope="row">{dayTime(point.at)}</th>
-                <td>{point.spoolCount.toLocaleString()}</td>
+                <td>{trNumber(point.spoolCount)}</td>
                 <td>{format.weightValue(point.totalGrams)}</td>
               </tr>
             {/each}

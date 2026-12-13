@@ -105,52 +105,51 @@
   <header>
     <h1 class="page-heading" id="insights-title">{tr("app.nav.insights")}</h1>
     <p class="page-description">
-      What is loaded, how it is changing, and what needs a look. Everything is worked out in this browser.
+      {tr("app.ins.intro")}
     </p>
   </header>
 
   {#if inventories.length === 0}
     <section class="empty-state">
-      <h2 class="section-heading">Load an inventory to see insights</h2>
-      <p>Charts, the data health score, duplicates, and the inventory report use the inventories loaded in this tab.</p>
-      <a class="button" href="#/load">Load inventories</a>
+      <h2 class="section-heading">{tr("app.ins.emptyTitle")}</h2>
+      <p>{tr("app.ins.emptyHint")}</p>
+      <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
     </section>
   {:else}
     <InsightsStats {inventories} {format} />
 
     <div class="grid two">
       {#if remaining.length}
-        <section class="card" aria-label="Remaining filament chart">
+        <section class="card" aria-label={tr("app.ins.remainingChart")}>
           <ChartBars
             id="insights-remaining"
             views={remaining}
             viewKey="spoolsync:chart-view"
             tableKey="spoolsync:chart-table-open"
-            groupLabel="Group the chart"
+            groupLabel={tr("app.ins.groupChart")}
           />
         </section>
       {/if}
-      <section class="card" aria-label="Cost per kilogram chart">
+      <section class="card" aria-label={tr("app.ins.costChart")}>
         {#if costs.length}
           <ChartBars
             id="insights-cost"
             views={costs}
             viewKey="spoolsync:cost-view"
             tableKey="spoolsync:cost-table-open"
-            groupLabel="Group the cost chart"
-            tableSummary="View cost as table"
+            groupLabel={tr("app.ins.groupCost")}
+            tableSummary={tr("app.ins.costTable")}
           />
         {:else}
-          <p class="card-title">Cost per kilogram</p>
+          <p class="card-title">{tr("app.ins.costTitle")}</p>
           <p class="card-note">
-            No loaded spool has both a price and a full weight, so there is nothing to show yet. Cost per kilogram
-            appears for services that record what a spool cost.
+            {tr("app.ins.costEmpty")}
           </p>
         {/if}
       </section>
     </div>
 
-    <section class="card" aria-label="Stock trend">
+    <section class="card" aria-label={tr("app.ins.trendCard")}>
       <ChartTrend points={trend} {format} />
     </section>
 

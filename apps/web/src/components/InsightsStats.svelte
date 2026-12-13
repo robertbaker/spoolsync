@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
   import { summarizeInventory } from "@spoolsync/core/workflow";
   import { loadLowStockPolicy } from "~/lib/low-stock";
@@ -7,7 +8,6 @@
 
   let { inventories, format }: { inventories: readonly LoadResult[]; format: ChartFormat } = $props();
 
-  const plural = (count: number, noun: string) => `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
   const summaries = $derived.by(() => {
     const policy = loadLowStockPolicy();
     const bySource = new Map(inventories.map((inventory) => [inventory.source, inventory] as const));
@@ -18,19 +18,19 @@
   });
 </script>
 
-<ul class="stats" aria-label="Loaded services">
+<ul class="stats" aria-label={tr("app.ins.stats")}>
   {#each summaries as summary (summary.source)}
     <li>
       <p class="service">{SOURCE_LABELS[summary.source]}</p>
-      <p class="count">{summary.spools.toLocaleString()} <span>{summary.spools === 1 ? "spool" : "spools"}</span></p>
+      <p class="count">{trNumber(summary.spools)} <span>{tr("app.ins.spoolsNoun", { count: summary.spools })}</span></p>
       <p class="detail">
-        {[plural(summary.brands, "brand"), plural(summary.materials, "material"), summary.archived ? `${summary.archived.toLocaleString()} archived` : null].filter(Boolean).join(" · ")}
+        {[tr("app.ins.brands", { count: summary.brands }), tr("app.ins.materials", { count: summary.materials }), summary.archived ? tr("app.ins.archived", { count: summary.archived }) : null].filter(Boolean).join(" · ")}
       </p>
       <p class="detail">
-        {format.weight(summary.remainingGrams)} remaining{summary.unknownWeights ? ` (${summary.unknownWeights.toLocaleString()} without a weight)` : ""}
+        {summary.unknownWeights ? tr("app.ins.remainingUnweighed", { weight: format.weight(summary.remainingGrams), count: summary.unknownWeights }) : tr("app.ins.remaining", { weight: format.weight(summary.remainingGrams) })}
       </p>
       {#if summary.runningLow}
-        <p class="low">{summary.runningLow.toLocaleString()} running low</p>
+        <p class="low">{tr("app.ins.runningLow", { count: summary.runningLow })}</p>
       {/if}
     </li>
   {/each}

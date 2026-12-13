@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { tick } from "svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
@@ -39,7 +40,7 @@
     } catch {
       removeEventListener("afterprint", finish);
       finish();
-      status = "Printing is not available in this browser.";
+      status = tr("app.ins.report.noPrint");
     }
   }
 
@@ -70,53 +71,52 @@
       // A byte-order mark makes Excel read the file as UTF-8, so accented names survive.
       else if (extension === "csv") download(name, `﻿${reportCsv(report, format)}`, "text/csv");
       else download(name, reportDocument(reportElement(report, format, "inventory-report")), "text/html");
-      status = `Downloaded ${name}.`;
+      status = tr("app.ins.report.downloaded", { name });
     } catch {
-      status = "Could not create the report file.";
+      status = tr("app.ins.report.fileFailed");
     }
   }
 </script>
 
-<h2 class="section-heading" id="insights-report-title">Inventory report</h2>
+<h2 class="section-heading" id="insights-report-title">{tr("app.ins.report.title")}</h2>
 <p class="note">
-  Totals by material and brand, what is running low, and what your spools cost. Linked spools count once.
-  Nothing leaves this browser.
+  {tr("app.ins.report.hint")}
 </p>
 <div class="actions">
-  <ButtonRoot disabled={empty} onclick={() => save("html")}>Download HTML</ButtonRoot>
-  <ButtonRoot disabled={empty} onclick={() => save("md")}>Download Markdown</ButtonRoot>
-  <ButtonRoot disabled={empty} onclick={() => save("csv")}>Download CSV</ButtonRoot>
-  <ButtonRoot disabled={empty} onclick={printReport}>Print</ButtonRoot>
+  <ButtonRoot disabled={empty} onclick={() => save("html")}>{tr("app.ins.report.html")}</ButtonRoot>
+  <ButtonRoot disabled={empty} onclick={() => save("md")}>{tr("app.ins.report.md")}</ButtonRoot>
+  <ButtonRoot disabled={empty} onclick={() => save("csv")}>{tr("app.ins.report.csv")}</ButtonRoot>
+  <ButtonRoot disabled={empty} onclick={printReport}>{tr("app.ins.report.print")}</ButtonRoot>
 </div>
-<label class="archived"><input type="checkbox" bind:checked={includeArchived} /> Include archived spools</label>
+<label class="archived"><input type="checkbox" bind:checked={includeArchived} /> {tr("app.ins.report.archived")}</label>
 
 {#if !report}
-  <p class="note" role="alert">Could not build the report.</p>
+  <p class="note" role="alert">{tr("app.ins.report.failed")}</p>
 {:else}
   <Collapsible.Root class="preview" bind:open={previewOpen}>
-    <Collapsible.Trigger class="preview-trigger">View report</Collapsible.Trigger>
+    <Collapsible.Trigger class="preview-trigger">{tr("app.ins.report.view")}</Collapsible.Trigger>
     <Collapsible.Panel>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="sheet report-print" role="region" aria-label="Report preview" tabindex="0">
+    <div class="sheet report-print" role="region" aria-label={tr("app.ins.report.preview")} tabindex="0">
       <p class="note">
-        Generated {report.generatedAt.slice(0, 10)} from {report.services.join(", ") || "no services"}.
+        {tr("app.ins.report.generated", { date: report.generatedAt.slice(0, 10), services: report.services.join(", ") || tr("app.ins.report.noServices") })}
       </p>
-      <h3>Summary</h3>
+      <h3>{tr("app.ins.report.summary")}</h3>
       <dl>
         {#each summaryLines(report, format) as [name, value] (name)}
           <dt>{name}</dt><dd>{value}</dd>
         {/each}
       </dl>
-      {#each [["By material", "Material", report.byMaterial], ["By brand", "Brand", report.byBrand]] as const as [title, column, rows] (title)}
+      {#each [[tr("views.group.material"), tr("app.chart.col.material"), report.byMaterial], [tr("views.group.vendor"), tr("app.chart.col.brand"), report.byBrand]] as const as [title, column, rows] (title)}
         <h3>{title}</h3>
         <table>
-          <caption class="visually-hidden">Remaining filament {title.toLowerCase()}</caption>
-          <thead><tr><th scope="col">{column}</th><th scope="col" class="num">Spools</th><th scope="col" class="num">Left</th><th scope="col" class="num">Spent</th></tr></thead>
+          <caption class="visually-hidden">{tr("app.ins.report.remainingBy", { group: title.toLocaleLowerCase() })}</caption>
+          <thead><tr><th scope="col">{column}</th><th scope="col" class="num">{tr("app.chart.col.spools")}</th><th scope="col" class="num">{tr("app.ins.report.left")}</th><th scope="col" class="num">{tr("app.ins.report.spent")}</th></tr></thead>
           <tbody>
             {#each rows as row (row.label)}
               <tr>
                 <th scope="row">{row.label}</th>
-                <td class="num">{row.spools.toLocaleString()}</td>
+                <td class="num">{trNumber(row.spools)}</td>
                 <td class="num">{format.weight(row.remainingGrams)}</td>
                 <td class="num">{row.spend === null ? "–" : format.money(row.spend)}</td>
               </tr>
@@ -124,25 +124,25 @@
           </tbody>
         </table>
       {/each}
-      <h3>Running low</h3>
+      <h3>{tr("app.ins.report.low")}</h3>
       {#if report.low.length}
         <table>
-          <caption class="visually-hidden">Spools running low</caption>
-          <thead><tr><th scope="col">Spool</th><th scope="col">Brand</th><th scope="col" class="num">Left</th><th scope="col" class="num">Percent</th><th scope="col">Location</th></tr></thead>
+          <caption class="visually-hidden">{tr("app.ins.report.lowCaption")}</caption>
+          <thead><tr><th scope="col">{tr("app.ins.col.spool")}</th><th scope="col">{tr("app.chart.col.brand")}</th><th scope="col" class="num">{tr("app.ins.report.left")}</th><th scope="col" class="num">{tr("app.ins.report.percent")}</th><th scope="col">{tr("app.ins.report.location")}</th></tr></thead>
           <tbody>
             {#each report.low as row, index (index)}
               <tr>
                 <th scope="row">{row.label}</th>
                 <td>{row.brand}</td>
                 <td class="num">{format.weight(row.remainingGrams)}</td>
-                <td class="num">{row.percent === null ? "–" : `${row.percent}%`}</td>
+                <td class="num">{row.percent === null ? "–" : tr("app.inv.percent", { percent: row.percent })}</td>
                 <td>{row.location ?? ""}</td>
               </tr>
             {/each}
           </tbody>
         </table>
       {:else}
-        <p class="note">Nothing is running low.</p>
+        <p class="note">{tr("app.ins.report.nothingLow")}</p>
       {/if}
       <ul class="notes">
         {#each reportNotes(report) as note (note)}<li>{note}</li>{/each}

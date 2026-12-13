@@ -1,4 +1,5 @@
 <script lang="ts" generics="Id extends string">
+  import { tr } from "../lib/i18n";
   import { untrack } from "svelte";
 
   import { chooseView, type ChartView } from "../lib/insights-charts";
@@ -12,7 +13,7 @@
     viewKey,
     tableKey,
     groupLabel,
-    tableSummary = "View as table",
+    tableSummary = tr("app.ins.table"),
   }: {
     views: readonly ChartView<Id>[];
     /** Prefix for element ids, unique on the page. */

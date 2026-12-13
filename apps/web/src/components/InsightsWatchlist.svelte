@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
 
   import type { ChartFormat } from "../lib/insights-charts";
@@ -13,31 +14,30 @@
   } = $props();
 
   const dropped = $derived(rows.filter((row) => row.drop).length);
-  const plural = (count: number, noun: string) => `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
 </script>
 
-<h2 class="section-heading" id="insights-watchlist-title">Watchlist</h2>
+<h2 class="section-heading" id="insights-watchlist-title">{tr("app.ins.watch.title")}</h2>
 {#if rows.length}
   <p class="note">
     {dropped
-      ? `${plural(dropped, "watched spool")} lost weight since the last comparison.`
-      : "No watched spool has lost weight since the last comparison."}
+      ? tr("app.ins.watch.dropped", { count: dropped })
+      : tr("app.ins.watch.none")}
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="table-scroll" role="region" aria-label="Watched spools" tabindex="0">
+  <div class="table-scroll" role="region" aria-label={tr("app.ins.watch.table")} tabindex="0">
     <table>
-      <caption class="visually-hidden">Watched spools</caption>
+      <caption class="visually-hidden">{tr("app.ins.watch.table")}</caption>
       <thead>
-        <tr><th scope="col">Spool</th><th scope="col">Service</th><th scope="col">Remaining</th><th scope="col">Since last load</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        <tr><th scope="col">{tr("app.ins.col.spool")}</th><th scope="col">{tr("app.ins.col.service")}</th><th scope="col">{tr("app.ins.col.remaining")}</th><th scope="col">{tr("app.ins.col.since")}</th><th scope="col"><span class="visually-hidden">{tr("app.ins.col.actions")}</span></th></tr>
       </thead>
       <tbody>
         {#each rows as row (row.key)}
           <tr class:dropped={row.drop}>
             <th scope="row">{spoolLabel(row.spool)}</th>
             <td>{SOURCE_LABELS[row.spool.source]}</td>
-            <td class="number">{row.spool.remainingWeight === null ? "Unknown" : format.weight(row.spool.remainingWeight)}</td>
-            <td class:drop-text={row.drop}>{row.drop ? `Dropped ${format.weight(-row.drop.delta)}` : "No drop"}</td>
-            <td><ButtonRoot class="text-button" aria-label={`Stop watching ${spoolLabel(row.spool)}`} onclick={() => onUnwatch(row.key)}>Unwatch</ButtonRoot></td>
+            <td class="number">{row.spool.remainingWeight === null ? tr("app.ins.unknown") : format.weight(row.spool.remainingWeight)}</td>
+            <td class:drop-text={row.drop}>{row.drop ? tr("app.ins.dropped", { weight: format.weight(-row.drop.delta) }) : tr("app.ins.noDrop")}</td>
+            <td><ButtonRoot class="text-button" aria-label={tr("app.ins.unwatchLabel", { spool: spoolLabel(row.spool) })} onclick={() => onUnwatch(row.key)}>{tr("app.ins.unwatch")}</ButtonRoot></td>
           </tr>
         {/each}
       </tbody>
@@ -45,12 +45,11 @@
   </div>
 {:else}
   <p class="note">
-    Pin spools with Watch in the lists on this screen. Pinned spools that lose weight are highlighted after you
-    load their file again.
+    {tr("app.ins.watch.hint")}
   </p>
 {/if}
 {#if absent > 0}
-  <p class="note">{plural(absent, "pinned spool")} not loaded right now.</p>
+  <p class="note">{tr("app.ins.watch.absent", { count: absent })}</p>
 {/if}
 
 <style>

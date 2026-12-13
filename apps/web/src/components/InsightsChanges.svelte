@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trDate } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { visitHasChanges, visitText, visitTotals, type VisitSummary } from "@spoolsync/core/workflow";
 
@@ -14,12 +15,8 @@
 
   const pending = $derived(history.files.filter((file) => file.state !== "compared"));
   const totals = $derived(visitTotals(history.visits));
-  const plural = (count: number, noun: string) => `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
-  const dateOf = (iso: string) => {
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString();
-  };
-  const name = (item: { id: string; name: string | null }) => item.name ?? `ID ${item.id}`;
+  const dateOf = (iso: string) => trDate(iso) || iso;
+  const name = (item: { id: string; name: string | null }) => item.name ?? tr("app.ins.id", { id: item.id });
 
   function movers(visit: VisitSummary) {
     return [...visit.drops, ...visit.gains]
@@ -29,62 +26,64 @@
 
   function counts(visit: VisitSummary): string {
     return [
-      visit.counts.drops ? `${plural(visit.counts.drops, "spool")} used` : null,
-      visit.counts.gains ? `${plural(visit.counts.gains, "spool")} gained weight` : null,
-      visit.counts.added ? `${visit.counts.added.toLocaleString()} added` : null,
-      visit.counts.removed ? `${visit.counts.removed.toLocaleString()} removed` : null,
+      visit.counts.drops ? tr("app.ins.changes.drops", { count: visit.counts.drops }) : null,
+      visit.counts.gains ? tr("app.ins.changes.gains", { count: visit.counts.gains }) : null,
+      visit.counts.added ? tr("app.ins.changes.added", { count: visit.counts.added }) : null,
+      visit.counts.removed ? tr("app.ins.changes.removed", { count: visit.counts.removed }) : null,
     ].filter(Boolean).join(", ") + ".";
   }
 
   async function copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(visitText(history.visits, (grams) => format.weight(grams), dateOf));
-      copyStatus = "Summary copied.";
+      copyStatus = tr("app.ins.changes.copied");
     } catch {
-      copyStatus = "Could not copy the summary.";
+      copyStatus = tr("app.ins.changes.copyFailed");
     }
   }
 </script>
 
 <div class="heading-row">
-  <h2 class="section-heading" id="insights-changes-title">Since your last visit</h2>
+  <h2 class="section-heading" id="insights-changes-title">{tr("app.ins.changes.title")}</h2>
   {#if history.visits.length}
-    <ButtonRoot class="small-button" onclick={() => void copy()}>Copy summary</ButtonRoot>
+    <ButtonRoot class="small-button" onclick={() => void copy()}>{tr("app.ins.changes.copy")}</ButtonRoot>
   {/if}
 </div>
 {#if history.visits.length}
   <p class="note">
     {totals.spoolsChanged
-      ? `${format.weight(totals.usedGrams)} used${totals.refilledGrams ? ` and ${format.weight(totals.refilledGrams)} added back` : ""} across ${plural(totals.spoolsChanged, "spool")}.`
-      : "No spool changed weight."}
+      ? totals.refilledGrams
+        ? tr("app.ins.changes.usedAdded", { weight: format.weight(totals.usedGrams), added: format.weight(totals.refilledGrams), count: totals.spoolsChanged })
+        : tr("app.ins.changes.used", { weight: format.weight(totals.usedGrams), count: totals.spoolsChanged })
+      : tr("app.ins.changes.noChange")}
   </p>
   <div class="visits">
     {#each history.visits as visit (visit.source)}
       {@const shown = movers(visit)}
       {@const more = visit.counts.drops + visit.counts.gains - shown.length}
       <article>
-        <h3>{SOURCE_LABELS[visit.source]} since {dateOf(visit.since)}</h3>
+        <h3>{tr("app.ins.changes.since", { service: SOURCE_LABELS[visit.source], date: dateOf(visit.since) })}</h3>
         {#if !visitHasChanges(visit)}
-          <p class="note">No changes ({plural(visit.unchanged, "spool")} the same).</p>
+          <p class="note">{tr("app.ins.changes.same", { count: visit.unchanged })}</p>
         {:else}
           <p class="note">{counts(visit)}</p>
           <ul>
             {#each shown as change (change.id)}
               <li>
-                <span class="kind">{change.delta < 0 ? "Used" : "Gained"}</span>
+                <span class="kind">{change.delta < 0 ? tr("app.ins.changes.usedKind") : tr("app.ins.changes.gainedKind")}</span>
                 <span class="spool">{name(change)}</span>
-                <span class="amount">{format.weight(Math.abs(change.delta))} ({format.weight(change.before)} to {format.weight(change.after)})</span>
+                <span class="amount">{tr("app.ins.changes.fromTo", { change: format.weight(Math.abs(change.delta)), before: format.weight(change.before), after: format.weight(change.after) })}</span>
               </li>
             {/each}
-            {#if more > 0}<li class="more">and {more.toLocaleString()} more weight changes</li>{/if}
+            {#if more > 0}<li class="more">{tr("app.ins.changes.moreWeight", { count: more })}</li>{/if}
             {#each visit.added.slice(0, MOVERS_SHOWN) as item (item.id)}
-              <li><span class="kind">Added</span><span class="spool">{name(item)}</span></li>
+              <li><span class="kind">{tr("app.ins.changes.addedKind")}</span><span class="spool">{name(item)}</span></li>
             {/each}
-            {#if visit.counts.added > MOVERS_SHOWN}<li class="more">and {(visit.counts.added - MOVERS_SHOWN).toLocaleString()} more added</li>{/if}
+            {#if visit.counts.added > MOVERS_SHOWN}<li class="more">{tr("app.ins.changes.moreAdded", { count: visit.counts.added - MOVERS_SHOWN })}</li>{/if}
             {#each visit.removed.slice(0, MOVERS_SHOWN) as item (item.id)}
-              <li><span class="kind">Removed</span><span class="spool">{name(item)}</span></li>
+              <li><span class="kind">{tr("app.ins.changes.removedKind")}</span><span class="spool">{name(item)}</span></li>
             {/each}
-            {#if visit.counts.removed > MOVERS_SHOWN}<li class="more">and {(visit.counts.removed - MOVERS_SHOWN).toLocaleString()} more removed</li>{/if}
+            {#if visit.counts.removed > MOVERS_SHOWN}<li class="more">{tr("app.ins.changes.moreRemoved", { count: visit.counts.removed - MOVERS_SHOWN })}</li>{/if}
           </ul>
         {/if}
       </article>
@@ -92,8 +91,7 @@
   </div>
 {:else}
   <p class="note">
-    Load a file again to compare it with the one you used last time. Only each spool's id, name, and remaining
-    weight are remembered, in this browser.
+    {tr("app.ins.changes.hint")}
   </p>
 {/if}
 {#if pending.length}
@@ -102,10 +100,10 @@
       <li>
         <strong>{SOURCE_LABELS[file.source]}:</strong>
         {file.state === "too-large"
-          ? "This inventory is too large to remember, so later loads cannot be compared."
+          ? tr("app.ins.changes.tooLarge")
           : file.state === "first"
-            ? "First file for this service in this browser. Load it again later to see what changed."
-            : "Remembered. Load a newer file later to see what changed."}
+            ? tr("app.ins.changes.first")
+            : tr("app.ins.changes.remembered")}
       </li>
     {/each}
   </ul>

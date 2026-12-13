@@ -10,7 +10,6 @@ import {
   computeHealthScore,
   countCleanupSpools,
   HEALTH_ISSUES,
-  HEALTH_LABELS,
   spoolKey,
   type HealthFactorId,
   type HealthScore,
@@ -21,7 +20,7 @@ import {
 import type { InventorySnapshot } from "~/lib/browser/storage";
 import { LoadInsights, type InsightFilter } from "~/scripts/load/insights";
 
-import { tr } from "./i18n";
+import { healthIssueLabel, tr } from "./i18n";
 
 export type { InsightFilter };
 
@@ -111,18 +110,18 @@ export function filterChips(insights: LoadInsights): FilterChip[] {
   const chips: FilterChip[] = [
     {
       id: "duplicates",
-      label: "Possible duplicates",
+      label: tr("app.ins.chip.duplicates"),
       count: insights.countFor("duplicates"),
     },
-    { id: "watched", label: "Watched", count: insights.countFor("watched") },
+    { id: "watched", label: tr("app.ins.chip.watched"), count: insights.countFor("watched") },
     {
       id: "missing-price",
-      label: "No price",
+      label: tr("app.ins.chip.missing-price"),
       count: insights.countFor("missing-price"),
     },
     ...HEALTH_ISSUES.map((issue) => ({
       id: issue,
-      label: HEALTH_LABELS[issue],
+      label: healthIssueLabel(issue),
       count: insights.countFor(issue),
       href: `#/inventory?issue=${encodeURIComponent(issue)}`,
     })),
