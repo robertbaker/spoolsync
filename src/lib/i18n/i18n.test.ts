@@ -66,6 +66,10 @@ test("every message formats without leaving a placeholder behind", () => {
     changes: 2,
     updates: 2,
     limit: 40,
+    updated: 2,
+    created: 1,
+    done: 1,
+    included: 2,
   };
   for (const locale of LOCALES)
     for (const key of Object.keys(en) as Array<keyof typeof en>) {

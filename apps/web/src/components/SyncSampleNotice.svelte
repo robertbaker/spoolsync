@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult, SourceId } from "@spoolsync/core/core/model";
   import { clearSampleData, isSampleInventory } from "~/lib/sample-data";
   import { announceChange } from "~/scripts/load/state";
@@ -12,8 +13,8 @@
 
   async function copyLink(): Promise<void> {
     status = (await copyText(appSampleLink(location.origin)))
-      ? "Demo link copied."
-      : "Could not copy the link. Your browser blocked the clipboard.";
+      ? tr("app.sample.copied")
+      : tr("app.sample.copyFailed");
   }
 
   function clearSamples(): void {
@@ -25,11 +26,11 @@
 
 {#if sample}
   <section class="sample-notice" aria-labelledby="sample-notice-heading" data-print="hide">
-    <h2 id="sample-notice-heading">You are looking at sample data</h2>
-    <p>These inventories are invented so you can try matching and syncing. Nothing leaves this browser.</p>
+    <h2 id="sample-notice-heading">{tr("app.sample.title")}</h2>
+    <p>{tr("app.sample.text")}</p>
     <div class="button-row">
-      <ButtonRoot class="button secondary" onclick={() => void copyLink()}>Copy demo link</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={clearSamples}>Clear sample data</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => void copyLink()}>{tr("app.sample.copy")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={clearSamples}>{tr("app.sample.clear")}</ButtonRoot>
     </div>
     <p class="sample-status" role="status">{status}</p>
   </section>

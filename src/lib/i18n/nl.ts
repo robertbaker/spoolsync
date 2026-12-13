@@ -1518,4 +1518,142 @@ export const nl: Catalogue = {
   "app.match.spool": "Spoel",
   "app.plan.pager": "{shown} van {total} spoelen getoond.",
   "app.plan.more": "Meer wijzigingen tonen",
+
+  "app.sel.select.field": "{count, plural, one {# veld} other {# velden}} selecteren",
+  "app.sel.deselect.field": "{count, plural, one {# veld} other {# velden}} deselecteren",
+  "app.sel.select.change": "{count, plural, one {# wijziging} other {# wijzigingen}} selecteren",
+  "app.sel.deselect.change":
+    "{count, plural, one {# wijziging} other {# wijzigingen}} deselecteren",
+  "app.apply.safety": "Veiligheid van {service}",
+  "app.apply.rollback": "Download een terugdraaibestand voordat je schrijft",
+  "app.apply.rollbackHint":
+    "Aanbevolen. Als de download niet kan starten, wordt {service} niet gewijzigd.",
+  "app.apply.preparing": "Je plan wordt voorbereid…",
+  "app.apply.healthDesc":
+    "Controleer de oude en nieuwe waarden voordat je wijzigingen downloadt of schrijft.",
+  "app.apply.desc":
+    "Bekijk de wijzigingen per bron voordat je een bijgewerkte export downloadt of het schrijven naar een gekoppelde dienst bevestigt.",
+  "app.apply.open": "Er staan nog controlebeslissingen open.",
+  "app.apply.openMatches":
+    "{count, plural, one {# mogelijke koppeling blijft} other {# mogelijke koppelingen blijven}} apart.",
+  "app.apply.openFields":
+    "{count, plural, one {# conflicterend veld heeft} other {# conflicterende velden hebben}} nog een keuze nodig.",
+  "app.apply.openReturn":
+    "Ga terug naar Controleren om ze op te lossen, of bekijk de voorbereide wijzigingen hieronder.",
+  "app.apply.noHealth": "Geen openstaande gezondheidscorrecties",
+  "app.apply.noChanges": "Nog geen wijzigingen om toe te passen",
+  "app.apply.noChangesHint":
+    "Zet een correctie klaar, los een veldverschil op of kies een bron om een ontbrekende spoel toe te voegen.",
+  "app.apply.plan": "Je plan",
+  "app.apply.planCount":
+    "{count, plural, one {# spoel} other {# spoelen}} bij te werken of toe te voegen in {sources, plural, one {# bron} other {# bronnen}}.",
+  "app.apply.planCountHealth":
+    "{count, plural, one {# spoel} other {# spoelen}} bij te werken in {sources, plural, one {# bron} other {# bronnen}}.",
+  "app.apply.chooseOne": "Kies minstens één wijziging om te schrijven of te exporteren.",
+  "app.apply.selHistory": "Selectiegeschiedenis van toepassen",
+  "app.apply.saved":
+    "Je keuzes zijn opgeslagen. Houd dit overzicht open om ongedaan maken en opnieuw te behouden.",
+  "app.apply.notSaved":
+    "De browser kon je keuzes niet opslaan. Houd dit overzicht open om ze te behouden.",
+  "app.apply.applying": "Toepassen…",
+  "app.apply.writeTo": "Schrijven naar {service}",
+  "app.apply.preparingFile": "Voorbereiden…",
+  "app.apply.downloadFile": "Bestand downloaden",
+  "app.apply.results": "Schrijfresultaten van {service}",
+  "app.apply.service": "Dienst",
+  "app.apply.backHealth": "Terug naar gezondheid",
+  "app.apply.backReview": "Terug naar controleren",
+  "app.apply.openHealth": "Voorraadgezondheid openen",
+  "app.apply.downloaded": "{service}-export gedownload",
+  "app.apply.downloadedDetail": "{updated} updates en {created} nieuwe spoelen.",
+  "app.apply.notStored":
+    "{service} is bijgewerkt, maar de vernieuwde voorraad kon niet worden opgeslagen. Laad {service} opnieuw voordat je weer toepast.",
+  "app.tools.summaryCopied": "Plansamenvatting gekopieerd.",
+  "app.tools.summaryFailed": "De samenvatting kon niet worden gekopieerd.",
+  "app.tools.cliFailed": "De opdracht kon niet worden gekopieerd.",
+  "app.tools.cliDiffers": "CLI-opdracht gekopieerd. Die wijkt af van dit plan:",
+  "app.tools.cliCopied": "CLI-opdracht gekopieerd.",
+  "app.tools.cliSame":
+    "De opdracht reproduceert dit plan. Adressen, bestanden en de uitvoermap zijn plaatshouders; tokens komen uit omgevingsvariabelen.",
+  "app.tools.multi":
+    "{services} hebben wijzigingen. Je browser vraagt mogelijk om meerdere downloads toe te staan.",
+  "app.tools.downloading": "Downloaden…",
+  "app.tools.downloadEvery": "Alle gewijzigde bestanden downloaden ({count})",
+  "app.tools.copySummary": "Plansamenvatting kopiëren",
+  "app.tools.copyCli": "Gelijkwaardige CLI-opdracht kopiëren",
+  "app.card.updates": "{count, plural, one {# update} other {# updates}}",
+  "app.card.creations": "{count, plural, one {# nieuwe spoel} other {# nieuwe spoelen}}",
+  "app.plan.view": "Wijzigingen voor {service} bekijken",
+  "app.plan.search": "Wijzigingen voor {service} zoeken",
+  "app.plan.includedOnly": "Alleen opgenomen",
+  "app.plan.included": "{included} van {total} wijzigingen opgenomen",
+  "app.plan.includedMatching": "{included} van {total} passende wijzigingen opgenomen",
+  "app.plan.selectMatching": "Passende selecteren",
+  "app.plan.selectAll": "Alles selecteren",
+  "app.plan.deselectMatching": "Passende deselecteren",
+  "app.plan.deselectAll": "Alles deselecteren",
+  "app.plan.noIncluded": "Geen opgenomen spoelen passen bij deze weergave.",
+  "app.plan.noMatch": "Geen spoelen passen bij deze zoekopdracht.",
+  "sync.preview.newSpool": "Nieuwe spoel: {name}",
+  "sync.preview.spool": "spoel",
+  "sync.preview.createWith": "Aanmaken met {values}",
+  "sync.preview.linkIdsIn": "; ID’s koppelen {links}",
+  "sync.preview.theNewSpool": "de nieuwe spoel",
+  "sync.preview.linkIds": "ID’s koppelen: {links}",
+  "sync.preview.linkIdsLabel": "ID’s koppelen",
+  "sync.preview.bulk": " (bulkbewerking)",
+  "sync.write.updates": "{count, plural, one {# update} other {# updates}}",
+  "sync.write.creations": "{count, plural, one {# nieuw record} other {# nieuwe records}}",
+  "sync.write.and": "{first} en {second}",
+  "sync.write.sentTo": "{parts} worden naar {target} gestuurd.",
+  "sync.write.rollback":
+    "Eerst wordt een terugdraaibestand opgeslagen, zodat je de oude waarden kunt terugzetten.",
+  "sync.write.historyRollback":
+    "SpoolSync probeert voor voltooide veldupdates een terugdraaiing in de Sync-geschiedenis te bewaren.",
+  "sync.write.noRollback":
+    "Er wordt geen terugdraaibestand opgeslagen, dus dit kan niet vanuit SpoolSync ongedaan worden gemaakt.",
+  "sync.write.confirm": "Wijzigingen schrijven",
+  "sync.write.title":
+    "{count, plural, one {# wijziging} other {# wijzigingen}} naar {target} schrijven?",
+  "sync.write.nothing": "Er is niets geschreven",
+  "sync.write.rollbackFailed":
+    "Het terugdraaibestand kon niet worden opgeslagen. Zet ‘Terugdraaibestand opslaan’ uit om zonder te schrijven.",
+  "sync.write.applying": "Toepassen…",
+  "sync.write.progress": "Toepassen… {done} van {total}",
+  "sync.write.serverChanged":
+    "Verbinding gewijzigd. Haal de voorraad van deze server opnieuw op voordat je toepast.",
+  "sync.write.accountChanged":
+    "Account gewijzigd. Haal de voorraad van dit account opnieuw op voordat je toepast.",
+  "sync.write.at": "{service} op {url}",
+  "sync.write.tigertag": "de TigerTag-voorraad van {email}",
+  "app.edit.remaining": "Restgewicht (g)",
+  "app.edit.enterWeight": "Voer een waarde in voor het restgewicht (g).",
+  "app.edit.enterLocation": "Voer een waarde in voor de locatie.",
+  "app.edit.act": "{field} bewerken",
+  "app.edit.staged": "{field} klaargezet. Bekijk het plan om de wijziging te zien.",
+  "app.edit.already": "Deze waarde staat al klaar.",
+  "app.edit.removed": "Klaargezette wijziging verwijderd.",
+  "app.edit.title": "Spoelgegevens corrigeren",
+  "app.edit.hint":
+    "Zet een waarde klaar voor de genoemde bronnen en bekijk die daarna bij Toepassen.",
+  "app.edit.stageWeight": "Gewicht klaarzetten",
+  "app.edit.stageLocation": "Locatie klaarzetten",
+  "app.edit.removeWeight": "Klaargezet gewicht verwijderen",
+  "app.edit.removeLocation": "Klaargezette locatie verwijderen",
+  "app.edit.current": "Huidige waarden",
+  "app.cmp.label": "Veldvergelijking",
+  "app.cmp.field": "Veld",
+  "app.cmp.choose": "{field} · kies een waarde",
+  "app.cmp.fill": "{field} · aanvullen",
+  "app.cmp.useForAll": "Voor alle gebruiken",
+  "app.cmp.leave": "Conflict onopgelost laten",
+  "app.cmp.agree": "De waarden komen overeen tussen de gekoppelde records.",
+  "app.sample.copied": "Demolink gekopieerd.",
+  "app.sample.copyFailed":
+    "De link kon niet worden gekopieerd. Je browser blokkeerde het klembord.",
+  "app.sample.title": "Je bekijkt voorbeeldgegevens",
+  "app.sample.text":
+    "Deze voorraden zijn verzonnen zodat je koppelen en synchroniseren kunt uitproberen. Niets verlaat deze browser.",
+  "app.sample.copy": "Demolink kopiëren",
+  "app.sample.clear": "Voorbeeldgegevens wissen",
 };

@@ -12,6 +12,7 @@ import { snapshotMatchesTarget } from "@spoolsync/core/core/target";
 import type { RollbackDocument } from "@spoolsync/core/workflow";
 
 import { cleanErrorText, type SyncHistoryRecord } from "~/lib/browser/storage/sync-history";
+import { t } from "~/lib/i18n";
 
 import { confirmDialog } from "../confirm-dialog";
 import { notice } from "../dom";
@@ -26,24 +27,28 @@ export interface WriteDetails {
   historyRollback?: boolean;
 }
 
-const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;
-
 function confirmWriteDialog(message: string, details: WriteDetails): Promise<boolean> {
   const parts = [
-    ...(details.updates ? [count(details.updates, "update")] : []),
-    ...(details.creations ? [count(details.creations, "new record")] : []),
+    ...(details.updates ? [t("sync.write.updates", { count: details.updates })] : []),
+    ...(details.creations ? [t("sync.write.creations", { count: details.creations })] : []),
   ];
   return confirmDialog({
     title: message,
     body: [
-      `${parts.join(" and ")} will be sent to ${details.target}.`,
+      t("sync.write.sentTo", {
+        parts:
+          parts.length === 2
+            ? t("sync.write.and", { first: parts[0]!, second: parts[1]! })
+            : parts.join(""),
+        target: details.target,
+      }),
       details.rollback
-        ? "A rollback file is saved first so you can put the old values back."
+        ? t("sync.write.rollback")
         : details.historyRollback
-          ? "SpoolSync will try to keep a rollback for completed field updates in Sync history."
-          : "No rollback file will be saved, so this cannot be undone from SpoolSync.",
+          ? t("sync.write.historyRollback")
+          : t("sync.write.noRollback"),
     ],
-    confirmLabel: "Write changes",
+    confirmLabel: t("sync.write.confirm"),
     tone: "danger",
   });
 }
@@ -199,7 +204,7 @@ export class ApplyController {
     this.reloadRequired.delete(source);
     const updates = changes.filter((change) => change.kind === "update").length;
     const confirmed = await this.confirmWrite(
-      `Write ${changes.length} change${changes.length === 1 ? "" : "s"} to ${target.description}?`,
+      t("sync.write.title", { count: changes.length, target: target.description }),
       {
         target: target.description,
         updates,
@@ -219,22 +224,18 @@ export class ApplyController {
           } catch {
             // Writing without the safety net would defeat the point, so nothing is written.
             status.replaceChildren(
-              notice(
-                "error",
-                "Nothing was written",
-                'The rollback file could not be saved. Turn off "Save a rollback file" to write without one.',
-              ),
+              notice("error", t("sync.write.nothing"), t("sync.write.rollbackFailed")),
             );
             return;
           }
         }
       }
-      status.replaceChildren(notice("info", "Applying…"));
+      status.replaceChildren(notice("info", t("sync.write.applying")));
       let completedLog: ApplyLogEntry[] | undefined;
       try {
         this.beforeWrite?.();
         const result = await target.apply(changes, (done, total) => {
-          status.replaceChildren(notice("info", `Applying… ${done} of ${total}`));
+          status.replaceChildren(notice("info", t("sync.write.progress", { done, total })));
         });
         completedLog = result.log;
         this.logs.set(source, result.log);

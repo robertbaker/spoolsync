@@ -216,23 +216,23 @@
 
 {#snippet writeSafety(source: WritableSourceId)}
   <section class="remote-apply" aria-labelledby={`${source}-apply-heading`}>
-    <h3 id={`${source}-apply-heading`}>{SOURCE_LABELS[source]} safety</h3>
+    <h3 id={`${source}-apply-heading`}>{tr("app.apply.safety", { service: SOURCE_LABELS[source] })}</h3>
     <label class="rollback-option">
       <input type="checkbox" checked={rollbackBeforeWrite} disabled={busy} onchange={(event) => setRollbackBeforeWrite(event.currentTarget.checked)} />
-      <span><strong>Download a rollback file before writing</strong><small>Recommended. If the download cannot start, {SOURCE_LABELS[source]} will not be changed.</small></span>
+      <span><strong>{tr("app.apply.rollback")}</strong><small>{tr("app.apply.rollbackHint", { service: SOURCE_LABELS[source] })}</small></span>
     </label>
   </section>
 {/snippet}
 
 {#if !session}
-  <p role="status">Preparing your plan…</p>
+  <p role="status">{tr("app.apply.preparing")}</p>
 {:else}
   <header>
     <h1 class="page-heading">{healthCorrections ? tr("app.page.healthPreview") : tr("app.page.apply")}</h1>
     {#if healthCorrections}
-      <p class="page-description">Check the old and new values before downloading or writing changes.</p>
+      <p class="page-description">{tr("app.apply.healthDesc")}</p>
     {:else}
-      <p class="page-description">Review the changes for each source before downloading an updated export or confirming a write to a connected service.</p>
+      <p class="page-description">{tr("app.apply.desc")}</p>
     {/if}
   </header>
   {#if !healthCorrections}
@@ -252,38 +252,38 @@
   {/if}
   {#if !healthCorrections && (unresolvedSuggestions || unresolvedConflicts)}
     <div class="notice" role="status">
-      <strong>Review decisions are still open.</strong>
-      {#if unresolvedSuggestions}{unresolvedSuggestions} possible {unresolvedSuggestions === 1 ? "match remains" : "matches remain"} separate. {/if}
-      {#if unresolvedConflicts}{unresolvedConflicts} conflicting {unresolvedConflicts === 1 ? "field still needs a choice" : "fields still need a choice"}. {/if}
-      Return to Review to resolve them, or inspect the changes prepared below.
+      <strong>{tr("app.apply.open")}</strong>
+      {#if unresolvedSuggestions}{tr("app.apply.openMatches", { count: unresolvedSuggestions })} {/if}
+      {#if unresolvedConflicts}{tr("app.apply.openFields", { count: unresolvedConflicts })} {/if}
+      {tr("app.apply.openReturn")}
     </div>
   {/if}
   {#if !outputs.length}
     <section class="empty-state">
-      <h2 class="section-heading">{healthCorrections ? "No pending health fixes" : "No changes to apply yet"}</h2>
+      <h2 class="section-heading">{healthCorrections ? tr("app.apply.noHealth") : tr("app.apply.noChanges")}</h2>
       {#if !healthCorrections}
-        <p>Stage a correction, resolve a field difference, or choose a source to add a missing spool.</p>
+        <p>{tr("app.apply.noChangesHint")}</p>
       {/if}
     </section>
   {:else}
     <section class="section-block" aria-labelledby="plan-heading" bind:this={planSection}>
       <div class="section-intro">
-        <h2 id="plan-heading" class="section-heading">Your plan</h2>
+        <h2 id="plan-heading" class="section-heading">{tr("app.apply.plan")}</h2>
         <p role="status">
           {#if changeCount}
-            {changeCount} {changeCount === 1 ? "spool" : "spools"} to {healthCorrections ? "update" : "update or add"} across {includedOutputs.length} {includedOutputs.length === 1 ? "source" : "sources"}.
+            {tr(healthCorrections ? "app.apply.planCountHealth" : "app.apply.planCount", { count: changeCount, sources: includedOutputs.length })}
           {:else}
-            Choose at least one change to write or export.
+            {tr("app.apply.chooseOne")}
           {/if}
         </p>
       </div>
-      <SelectionHistoryControls label="Apply selection history" canUndo={!busy && selection.undo.length > 0}
-        canRedo={!busy && selection.redo.length > 0} onRestore={restoreSelection} />
+      <div class="apply-selection-history"><SelectionHistoryControls label={tr("app.apply.selHistory")} canUndo={!busy && selection.undo.length > 0}
+        canRedo={!busy && selection.redo.length > 0} onRestore={restoreSelection} /></div>
       <p class="selection-status" role="status">{savedSelection ? selectionMessage : ""}</p>
       {#if savedSelection?.saved === "selection"}
-        <p role="status">Your choices are saved. Keep this preview open to retain undo and redo.</p>
+        <p role="status">{tr("app.apply.saved")}</p>
       {:else if savedSelection?.saved === "unavailable"}
-        <p role="status">The browser couldn’t save your choices. Keep this preview open to retain them.</p>
+        <p role="status">{tr("app.apply.notSaved")}</p>
       {/if}
       {#if changeCount}
         <ApplyPlanTools summary={planSummary} cliCommand={healthCorrections ? undefined : cliCommand} {fileSources}
@@ -299,7 +299,7 @@
             {excluded}
             {updates}
             {creations}
-            action={remote ? (busy ? "Applying…" : `Write to ${SOURCE_LABELS[source]}`) : (busy ? "Preparing…" : "Download file")}
+            action={remote ? (busy ? tr("app.apply.applying") : tr("app.apply.writeTo", { service: SOURCE_LABELS[source] })) : (busy ? tr("app.apply.preparingFile") : tr("app.apply.downloadFile"))}
             {remote}
             disabled={applyDisabled || !included.length}
             selectionDisabled={busy}
@@ -315,7 +315,7 @@
   <div bind:this={applyStatus} class="apply-status" aria-live="polite"></div>
   {#if writeLogs.length}
     <section class="apply-results" aria-labelledby="apply-results-heading">
-      <h2 id="apply-results-heading">{writeLogSource ? SOURCE_LABELS[writeLogSource] : "Service"} write results</h2>
+      <h2 id="apply-results-heading">{tr("app.apply.results", { service: writeLogSource ? SOURCE_LABELS[writeLogSource] : tr("app.apply.service") })}</h2>
       <ul>
         {#each writeLogs as entry, index (`${entry.groupId}-${index}`)}
           <li class:failed={ !entry.ok }><span aria-hidden="true">{entry.ok ? "✓" : "!"}</span><span>{entry.message}</span></li>
@@ -325,9 +325,9 @@
   {/if}
   <div bind:this={exportStatus} class="export-status" aria-live="polite"></div>
   <div class="bottom-actions">
-    <ButtonRoot class="button secondary" disabled={busy} onclick={onBack}>{healthCorrections ? "Back to health" : "Back to review"}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={onBack}>{healthCorrections ? tr("app.apply.backHealth") : tr("app.apply.backReview")}</ButtonRoot>
     {#if !healthCorrections}
-      <a class="button secondary" href="#/tools">Open inventory health</a>
+      <a class="button secondary" href="#/tools">{tr("app.apply.openHealth")}</a>
     {/if}
   </div>
 {/if}
@@ -351,7 +351,7 @@
   .apply-results li.failed { color:var(--danger); }
   /* Printing gives the plan on paper: the changes stay, the controls and write options go. */
   @media print {
-    .remote-apply, .bottom-actions, .selection-status, :global([role="group"][aria-label="Apply selection history"]) { display:none !important; }
+    .remote-apply, .bottom-actions, .selection-status, .apply-selection-history { display:none !important; }
     .apply-results li { color:#000; }
   }
 </style>

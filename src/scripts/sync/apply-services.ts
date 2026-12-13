@@ -15,10 +15,11 @@ import {
   loadTigertagSession,
   saveRefreshedTigertagSession,
 } from "~/lib/browser/storage";
+import { t } from "~/lib/i18n";
 
 import type { ApplyService } from "./apply-controller";
 
-const serverChanged = "Connection changed. Fetch this server's inventory again before applying.";
+const serverChanged = () => t("sync.write.serverChanged");
 
 type ApplyModule = typeof import("@spoolsync/core/apply");
 type BambuddyConnection = NonNullable<ReturnType<typeof loadBambuddyConnection>>;
@@ -76,34 +77,37 @@ function connectionService<TConnection>(options: {
 export function createApplyServices(store: ApplyCredentialStore = browserCredentialStore) {
   return {
     spoolman: connectionService({
-      changedMessage: serverChanged,
+      changedMessage: serverChanged(),
       load: () => store.loadSpoolman(),
       identity: (connection) => connection.baseUrl,
-      description: (connection) => `Spoolman at ${connection.baseUrl}`,
+      description: (connection) =>
+        t("sync.write.at", { service: "Spoolman", url: connection.baseUrl }),
       apply: async (connection, changes, progress) =>
         (await store.loadWrites()).applyAndReloadSpoolman(connection, changes, progress),
     }),
     filamentdb: connectionService({
-      changedMessage: serverChanged,
+      changedMessage: serverChanged(),
       load: () => store.loadFilamentDb(),
       identity: (connection) => normalizeFilamentDbUrl(connection.baseUrl),
-      description: (connection) => `FilamentDB at ${connection.baseUrl}`,
+      description: (connection) =>
+        t("sync.write.at", { service: "FilamentDB", url: connection.baseUrl }),
       apply: async (connection, changes, progress) =>
         (await store.loadWrites()).applyAndReloadFilamentDb(connection, changes, progress),
     }),
     bambuddy: connectionService({
-      changedMessage: serverChanged,
+      changedMessage: serverChanged(),
       load: () => store.loadBambuddy(),
       identity: (connection) => normalizeBambuddyUrl(connection.baseUrl),
-      description: (connection) => `Bambuddy at ${connection.baseUrl}`,
+      description: (connection) =>
+        t("sync.write.at", { service: "Bambuddy", url: connection.baseUrl }),
       apply: async (connection, changes, progress) =>
         (await store.loadWrites()).applyAndReloadBambuddy(connection, changes, progress),
     }),
     tigertag: connectionService({
-      changedMessage: "Account changed. Fetch this account's inventory again before applying.",
+      changedMessage: t("sync.write.accountChanged"),
       load: () => store.loadTigertag(),
       identity: (session) => session.uid,
-      description: (session) => `the TigerTag inventory of ${session.email}`,
+      description: (session) => t("sync.write.tigertag", { email: session.email }),
       apply: async (session, changes, progress) =>
         (await store.loadWrites()).applyAndReloadTigertag(
           session,

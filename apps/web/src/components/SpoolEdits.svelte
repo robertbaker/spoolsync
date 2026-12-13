@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { untrack } from "svelte";
   import {
     BULK_EDIT_LIMITS,
@@ -20,7 +21,7 @@
 
   const fields = ["remainingWeight", "location"] as const;
   type EditableField = (typeof fields)[number];
-  const labels = { remainingWeight: "Remaining weight (g)", location: "Location" } as const;
+  const label = (field: EditableField) => field === "remainingWeight" ? tr("app.edit.remaining") : tr("app.field.location");
   const destinations = $derived(fields.map((field) => spoolEditSources(group, field)));
 
   const staged = untrack(() => session.bulkEdits().get(group.id));
@@ -37,12 +38,12 @@
     event.preventDefault();
     const value = field === "remainingWeight" ? grams : location.trim();
     if (value === undefined || value === "") {
-      status = `Enter a value for ${labels[field].toLowerCase()}.`;
+      status = tr(field === "remainingWeight" ? "app.edit.enterWeight" : "app.edit.enterLocation");
       return;
     }
     const patch = field === "remainingWeight" ? { remainingWeight: grams } : { location: location.trim() };
-    const changed = session.applyBulkEdit([group.id], patch, `editing ${labels[field]}`);
-    status = changed ? `${labels[field]} staged. Preview the plan to see the change.` : "This value is already staged.";
+    const changed = session.applyBulkEdit([group.id], patch, tr("app.edit.act", { field: label(field) }));
+    status = changed ? tr("app.edit.staged", { field: label(field) }) : tr("app.edit.already");
     revision++;
     if (changed) onChange();
   }
@@ -51,7 +52,7 @@
     const changed = session.clearBulkEdit([group.id], [field]);
     if (field === "remainingWeight") grams = undefined;
     if (field === "location") location = "";
-    status = "Staged edit removed.";
+    status = tr("app.edit.removed");
     revision++;
     if (changed) onChange();
   }
@@ -59,14 +60,14 @@
 
 {#if destinations.some((sources) => sources.length)}
   <section class="spool-edits" aria-labelledby="correct-spool">
-    <h3 id="correct-spool">Correct spool details</h3>
-    <p>Stage a value for the listed sources, then preview it in Apply.</p>
+    <h3 id="correct-spool">{tr("app.edit.title")}</h3>
+    <p>{tr("app.edit.hint")}</p>
     {#each fields as field, index (field)}
       {@const sources = destinations[index] ?? []}
       {#if sources.length}
         <form onsubmit={(event) => stage(event, field)}>
           <label>
-            {labels[field]}
+            {label(field)}
             {#if field === "remainingWeight"}
               <input type="number" bind:value={grams} min="0" max={MAX_EDIT_GRAMS} step="0.1" required aria-describedby={`edit-${field}-sources`} />
             {:else}
@@ -74,13 +75,13 @@
             {/if}
           </label>
           <div class="edit-actions">
-            <ButtonRoot class="button outline" type="submit">Stage {field === "remainingWeight" ? "weight" : "location"}</ButtonRoot>
+            <ButtonRoot class="button outline" type="submit">{field === "remainingWeight" ? tr("app.edit.stageWeight") : tr("app.edit.stageLocation")}</ButtonRoot>
             {#if edits?.[field] !== undefined}
-              <ButtonRoot class="button secondary" onclick={() => remove(field)}>Remove staged {field === "remainingWeight" ? "weight" : "location"}</ButtonRoot>
+              <ButtonRoot class="button secondary" onclick={() => remove(field)}>{field === "remainingWeight" ? tr("app.edit.removeWeight") : tr("app.edit.removeLocation")}</ButtonRoot>
             {/if}
           </div>
           <small id={`edit-${field}-sources`}>
-            Current values
+            {tr("app.edit.current")}
             {sources.map((source) => `${SOURCE_LABELS[source]} · ${formatValue(field, group.members[source]?.[field] ?? null)}`).join(", ")}
           </small>
         </form>

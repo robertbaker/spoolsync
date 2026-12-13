@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SOURCE_LABELS, type WritableSourceId } from "@spoolsync/core/core/model";
   import type { CliCommand } from "~/scripts/sync/cli-command";
   import { copyText } from "~/scripts/sync/clipboard";
@@ -21,7 +22,7 @@
   let downloading = $state(false);
 
   async function copySummary(): Promise<void> {
-    copyStatus = (await copyText(summary())) ? "Plan summary copied." : "Could not copy the summary.";
+    copyStatus = (await copyText(summary())) ? tr("app.tools.summaryCopied") : tr("app.tools.summaryFailed");
   }
 
   async function copyCli(): Promise<void> {
@@ -29,13 +30,13 @@
     const command = cliCommand();
     const copied = await copyText(command.text);
     copyStatus = !copied
-      ? "Could not copy the command."
+      ? tr("app.tools.cliFailed")
       : command.caveats.length
-        ? "CLI command copied. It differs from this plan:"
-        : "CLI command copied.";
+        ? tr("app.tools.cliDiffers")
+        : tr("app.tools.cliCopied");
     cliNotes = command.caveats.length
       ? command.caveats
-      : ["The command reproduces this plan. Addresses, files and the output folder are placeholders; tokens come from environment variables."];
+      : [tr("app.tools.cliSame")];
   }
 
   async function downloadAll(): Promise<void> {
@@ -51,16 +52,16 @@
 <div class="plan-share" data-print="hide">
   {#if fileSources.length > 1}
     <div class="download-all">
-      <p>{fileSources.map((source) => SOURCE_LABELS[source]).join(", ")} have changes. Your browser may ask to allow multiple downloads.</p>
+      <p>{tr("app.tools.multi", { services: fileSources.map((source) => SOURCE_LABELS[source]).join(", ") })}</p>
       <ButtonRoot class="button" {disabled} aria-busy={downloading} onclick={() => void downloadAll()}>
-        {downloading ? "Downloading…" : `Download every changed file (${fileSources.length})`}
+        {downloading ? tr("app.tools.downloading") : tr("app.tools.downloadEvery", { count: fileSources.length })}
       </ButtonRoot>
     </div>
   {/if}
   <div class="button-row copy-row">
-    <ButtonRoot class="button secondary" disabled={busy} onclick={() => void copySummary()}>Copy plan summary</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={() => void copySummary()}>{tr("app.tools.copySummary")}</ButtonRoot>
     {#if cliCommand}
-      <ButtonRoot class="button secondary" disabled={busy} onclick={() => void copyCli()}>Copy equivalent CLI command</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={busy} onclick={() => void copyCli()}>{tr("app.tools.copyCli")}</ButtonRoot>
     {/if}
   </div>
   <div class="copy-status" role="status">

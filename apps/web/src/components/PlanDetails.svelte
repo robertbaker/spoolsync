@@ -44,21 +44,21 @@
 </script>
 
 <Collapsible.Root class="plan-details" bind:open={open}>
-  <Collapsible.Trigger class="plan-trigger">View changes for {sourceLabel}</Collapsible.Trigger>
+  <Collapsible.Trigger class="plan-trigger">{tr("app.plan.view", { service: sourceLabel })}</Collapsible.Trigger>
   <Collapsible.Panel>
   <div class="plan-tools" class:only={includedOnly}>
-    {#if !includedOnly}<PreviewSearch label={`Search ${sourceLabel} changes`} value={search} onSearch={searchSpools} />{/if}
-    <ToggleButton label="Included only" pressed={includedOnly} bind:button={includedToggle}
+    {#if !includedOnly}<PreviewSearch label={tr("app.plan.search", { service: sourceLabel })} value={search} onSearch={searchSpools} />{/if}
+    <ToggleButton label={tr("app.plan.includedOnly")} pressed={includedOnly} bind:button={includedToggle}
       onclick={() => { includedOnly = !includedOnly; visibleCount = pageSize; }} />
   </div>
   <div class="plan-meta">
-    <p role="status">{selection.includedCount} of {selection.keys.length} {activeSearch.trim() ? "matching " : ""}changes included</p>
+    <p role="status">{tr(activeSearch.trim() ? "app.plan.includedMatching" : "app.plan.included", { included: selection.includedCount, total: selection.keys.length })}</p>
     {#if !includedOnly && selection.keys.length}
       <div class="plan-bulk-actions">
         <ButtonRoot class="button secondary" disabled={disabled || selection.includedCount === selection.keys.length}
-          onclick={() => onSelection(selection.keys, true)}>{search.trim() ? "Select matching" : "Select all"}</ButtonRoot>
+          onclick={() => onSelection(selection.keys, true)}>{search.trim() ? tr("app.plan.selectMatching") : tr("app.plan.selectAll")}</ButtonRoot>
         <ButtonRoot class="button secondary" disabled={disabled || selection.includedCount === 0}
-          onclick={() => onSelection(selection.keys, false)}>{search.trim() ? "Deselect matching" : "Deselect all"}</ButtonRoot>
+          onclick={() => onSelection(selection.keys, false)}>{search.trim() ? tr("app.plan.deselectMatching") : tr("app.plan.deselectAll")}</ButtonRoot>
       </div>
     {/if}
   </div>
@@ -87,7 +87,7 @@
     {/each}
   </ul>
   {#if !spools.length}
-    <p class="plan-empty">{includedOnly ? "No included spools match this view." : "No spools match this search."}</p>
+    <p class="plan-empty">{includedOnly ? tr("app.plan.noIncluded") : tr("app.plan.noMatch")}</p>
   {:else if selection.visible.length > visibleCount}
     <PreviewPager count={visibleCount} total={selection.visible.length} more={tr("app.plan.more")}
       status={tr("app.plan.pager", { shown: Math.min(visibleCount, selection.visible.length), total: selection.visible.length })} onMore={() => visibleCount += pageSize} />

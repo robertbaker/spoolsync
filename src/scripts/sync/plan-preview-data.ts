@@ -2,14 +2,17 @@ import {
   changeParts,
   describeBulkEdit,
   type BulkEdit,
-  FIELD_LABELS,
   formatValue,
   isBlank,
   type PlannedChange,
 } from "@spoolsync/core/core/compare";
 import { COMPARABLE_FIELDS } from "@spoolsync/core/core/model";
 
+import { t, type MessageKey } from "~/lib/i18n";
+
 import { spoolTitle } from "./spool-title";
+
+const fieldLabel = (field: string) => t(`app.field.${field}` as MessageKey);
 
 export interface PreviewItem {
   key: string;
@@ -56,15 +59,28 @@ export function previewPlan(
         (field === "comment" && (edit.note !== undefined || edit.tag !== undefined)));
     if (change.kind === "create") {
       const values = COMPARABLE_FIELDS.filter((field) => !isBlank(change.values[field])).map(
-        (field) => `${FIELD_LABELS[field]} ${formatValue(field, change.values[field])}`,
+        (field) => `${fieldLabel(field)} ${formatValue(field, change.values[field])}`,
       );
-      const links = Object.keys(change.links).length ? `; link IDs ${linkText(change.links)}` : "";
+      const links = Object.keys(change.links).length
+        ? t("sync.preview.linkIdsIn", { links: linkText(change.links) })
+        : "";
       return {
         groupId: change.groupId,
         ...(bulkEdit ? { bulkEdit } : {}),
-        title: `New spool: ${[change.values.vendor, change.values.material, change.values.name].filter(Boolean).join(" ") || "spool"}`,
+        title: t("sync.preview.newSpool", {
+          name:
+            [change.values.vendor, change.values.material, change.values.name]
+              .filter(Boolean)
+              .join(" ") || t("sync.preview.spool"),
+        }),
         kind: "create" as const,
-        items: [item(keys[0]!.key, `Create with ${values.join("; ")}${links}`, "the new spool")],
+        items: [
+          item(
+            keys[0]!.key,
+            `${t("sync.preview.createWith", { values: values.join("; ") })}${links}`,
+            t("sync.preview.theNewSpool"),
+          ),
+        ],
       };
     }
     return {
@@ -74,13 +90,17 @@ export function previewPlan(
       kind: "update" as const,
       items: keys.map((part) => {
         if (part.kind === "links")
-          return item(part.key, `Link IDs: ${linkText(change.links)}`, "link IDs");
+          return item(
+            part.key,
+            t("sync.preview.linkIds", { links: linkText(change.links) }),
+            t("sync.preview.linkIdsLabel"),
+          );
         const field = part.field!;
         const found = change.changes.find((candidate) => candidate.field === field)!;
         return item(
           part.key,
-          `${FIELD_LABELS[field]}: ${formatValue(field, found.from)} → ${formatValue(field, found.to)}${fromBulk(field) ? " (bulk edit)" : ""}`,
-          FIELD_LABELS[field],
+          `${fieldLabel(field)}: ${formatValue(field, found.from)} → ${formatValue(field, found.to)}${fromBulk(field) ? t("sync.preview.bulk") : ""}`,
+          fieldLabel(field),
         );
       }),
     };

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { FIELD_LABELS, formatValue, type FieldValue, type GroupResolution } from "@spoolsync/core/core/compare";
+  import { fieldLabel, tr } from "../lib/i18n";
+  import { formatValue, type FieldValue, type GroupResolution } from "@spoolsync/core/core/compare";
   import type { SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField } from "@spoolsync/core/core/model";
   import { reviewFields } from "@spoolsync/core/workflow";
@@ -20,26 +21,26 @@
 </script>
 
 {#if sources.length > 1}
-  <div class="comparison" role="region" aria-label="Field comparison">
+  <div class="comparison" role="region" aria-label={tr("app.cmp.label")}>
     <div class="comparison-grid" role="table" style:--sources={sources.length}>
-      <div class="column-headings" role="row"><span role="columnheader">Field</span>
+      <div class="column-headings" role="row"><span role="columnheader">{tr("app.cmp.field")}</span>
         {#each sources as source (source)}<span role="columnheader">{SOURCE_LABELS[source]}</span>{/each}
       </div>
       {#each fields as item (item.field)}
         <div class="field-group" role="rowgroup">
           <div role="row" class:diff={item.kind === "conflict"}>
-            <span role="rowheader">{FIELD_LABELS[item.field]}{item.kind === "conflict" ? " · choose value" : " · fill"}</span>
+            <span role="rowheader">{tr(item.kind === "conflict" ? "app.cmp.choose" : "app.cmp.fill", { field: fieldLabel(item.field) })}</span>
             {#each sources as source (source)}
               <span role="cell"><span class="source-name" aria-hidden="true">{SOURCE_LABELS[source]}</span><span>{printable(item.field, group.members[source]?.[item.field])}</span></span>
             {/each}
           </div>
           {#if item.kind === "conflict"}
             <div role="row" class="resolution-row">
-              <span role="rowheader"><label for={`resolve-${item.field}`}>Use for all</label></span>
+              <span role="rowheader"><label for={`resolve-${item.field}`}>{tr("app.cmp.useForAll")}</label></span>
               <span role="cell" aria-colspan={sources.length}>
                 <select id={`resolve-${item.field}`} value={String(item.selected)}
                   onchange={(event) => onResolve(item.field, Number(event.currentTarget.value))}>
-                  <option value="-1">Leave conflict unresolved</option>
+                  <option value="-1">{tr("app.cmp.leave")}</option>
                   {#each item.options as option, index}
                     <option value={String(index)}>{printable(item.field, option.value)} — {option.sources.map((source) => SOURCE_LABELS[source]).join(", ")}</option>
                   {/each}
@@ -49,7 +50,7 @@
           {/if}
         </div>
       {:else}
-        <div class="field-group" role="rowgroup"><div role="row" class="empty-row"><span role="cell" aria-colspan={sources.length + 1}>Values agree across the linked records.</span></div></div>
+        <div class="field-group" role="rowgroup"><div role="row" class="empty-row"><span role="cell" aria-colspan={sources.length + 1}>{tr("app.cmp.agree")}</span></div></div>
       {/each}
     </div>
   </div>

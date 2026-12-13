@@ -1547,4 +1547,143 @@ export const fr: Catalogue = {
   "app.match.spool": "Bobine",
   "app.plan.pager": "{shown} bobines affichées sur {total}.",
   "app.plan.more": "Afficher plus de modifications",
+
+  "app.sel.select.field": "sélection de {count, plural, one {# champ} other {# champs}}",
+  "app.sel.deselect.field": "désélection de {count, plural, one {# champ} other {# champs}}",
+  "app.sel.select.change":
+    "sélection de {count, plural, one {# modification} other {# modifications}}",
+  "app.sel.deselect.change":
+    "désélection de {count, plural, one {# modification} other {# modifications}}",
+  "app.apply.safety": "Sécurité de {service}",
+  "app.apply.rollback": "Télécharger un fichier de retour arrière avant l’écriture",
+  "app.apply.rollbackHint":
+    "Recommandé. Si le téléchargement ne peut pas démarrer, {service} ne sera pas modifié.",
+  "app.apply.preparing": "Préparation de votre plan…",
+  "app.apply.healthDesc":
+    "Vérifiez les anciennes et nouvelles valeurs avant de télécharger ou d’écrire les modifications.",
+  "app.apply.desc":
+    "Vérifiez les modifications de chaque source avant de télécharger un export mis à jour ou de confirmer une écriture dans un service connecté.",
+  "app.apply.open": "Des décisions de vérification sont encore en suspens.",
+  "app.apply.openMatches":
+    "{count, plural, one {# correspondance possible reste séparée} other {# correspondances possibles restent séparées}}.",
+  "app.apply.openFields":
+    "{count, plural, one {# champ en conflit attend} other {# champs en conflit attendent}} encore un choix.",
+  "app.apply.openReturn":
+    "Retournez à la vérification pour les résoudre, ou examinez les modifications préparées ci-dessous.",
+  "app.apply.noHealth": "Aucune correction de santé en attente",
+  "app.apply.noChanges": "Aucune modification à appliquer pour l’instant",
+  "app.apply.noChangesHint":
+    "Préparez une correction, résolvez une différence de champ ou choisissez une source pour ajouter une bobine manquante.",
+  "app.apply.plan": "Votre plan",
+  "app.apply.planCount":
+    "{count, plural, one {# bobine} other {# bobines}} à mettre à jour ou ajouter dans {sources, plural, one {# source} other {# sources}}.",
+  "app.apply.planCountHealth":
+    "{count, plural, one {# bobine} other {# bobines}} à mettre à jour dans {sources, plural, one {# source} other {# sources}}.",
+  "app.apply.chooseOne": "Choisissez au moins une modification à écrire ou exporter.",
+  "app.apply.selHistory": "Historique de sélection de l’application",
+  "app.apply.saved":
+    "Vos choix sont enregistrés. Gardez cet aperçu ouvert pour conserver l’annulation et le rétablissement.",
+  "app.apply.notSaved":
+    "Le navigateur n’a pas pu enregistrer vos choix. Gardez cet aperçu ouvert pour les conserver.",
+  "app.apply.applying": "Application…",
+  "app.apply.writeTo": "Écrire dans {service}",
+  "app.apply.preparingFile": "Préparation…",
+  "app.apply.downloadFile": "Télécharger le fichier",
+  "app.apply.results": "Résultats d’écriture dans {service}",
+  "app.apply.service": "Service",
+  "app.apply.backHealth": "Retour à la santé",
+  "app.apply.backReview": "Retour à la vérification",
+  "app.apply.openHealth": "Ouvrir la santé de l’inventaire",
+  "app.apply.downloaded": "Export {service} téléchargé",
+  "app.apply.downloadedDetail": "{updated} mises à jour et {created} nouvelles bobines.",
+  "app.apply.notStored":
+    "{service} a été mis à jour, mais son inventaire actualisé n’a pas pu être enregistré. Rechargez {service} avant d’appliquer à nouveau.",
+  "app.tools.summaryCopied": "Résumé du plan copié.",
+  "app.tools.summaryFailed": "Impossible de copier le résumé.",
+  "app.tools.cliFailed": "Impossible de copier la commande.",
+  "app.tools.cliDiffers": "Commande CLI copiée. Elle diffère de ce plan :",
+  "app.tools.cliCopied": "Commande CLI copiée.",
+  "app.tools.cliSame":
+    "La commande reproduit ce plan. Les adresses, fichiers et le dossier de sortie sont des espaces réservés ; les jetons viennent des variables d’environnement.",
+  "app.tools.multi":
+    "{services} ont des modifications. Votre navigateur peut demander d’autoriser plusieurs téléchargements.",
+  "app.tools.downloading": "Téléchargement…",
+  "app.tools.downloadEvery": "Télécharger tous les fichiers modifiés ({count})",
+  "app.tools.copySummary": "Copier le résumé du plan",
+  "app.tools.copyCli": "Copier la commande CLI équivalente",
+  "app.card.updates": "{count, plural, one {# mise à jour} other {# mises à jour}}",
+  "app.card.creations": "{count, plural, one {# nouvelle bobine} other {# nouvelles bobines}}",
+  "app.plan.view": "Voir les modifications pour {service}",
+  "app.plan.search": "Rechercher les modifications de {service}",
+  "app.plan.includedOnly": "Incluses uniquement",
+  "app.plan.included": "{included} modifications incluses sur {total}",
+  "app.plan.includedMatching": "{included} modifications correspondantes incluses sur {total}",
+  "app.plan.selectMatching": "Sélectionner les correspondantes",
+  "app.plan.selectAll": "Tout sélectionner",
+  "app.plan.deselectMatching": "Désélectionner les correspondantes",
+  "app.plan.deselectAll": "Tout désélectionner",
+  "app.plan.noIncluded": "Aucune bobine incluse ne correspond à cette vue.",
+  "app.plan.noMatch": "Aucune bobine ne correspond à cette recherche.",
+  "sync.preview.newSpool": "Nouvelle bobine : {name}",
+  "sync.preview.spool": "bobine",
+  "sync.preview.createWith": "Créer avec {values}",
+  "sync.preview.linkIdsIn": "; lier les ID {links}",
+  "sync.preview.theNewSpool": "la nouvelle bobine",
+  "sync.preview.linkIds": "Lier les ID : {links}",
+  "sync.preview.linkIdsLabel": "lier les ID",
+  "sync.preview.bulk": " (modification groupée)",
+  "sync.write.updates": "{count, plural, one {# mise à jour} other {# mises à jour}}",
+  "sync.write.creations": "{count, plural, one {# nouvelle fiche} other {# nouvelles fiches}}",
+  "sync.write.and": "{first} et {second}",
+  "sync.write.sentTo": "{parts} seront envoyées à {target}.",
+  "sync.write.rollback":
+    "Un fichier de retour arrière est d’abord enregistré pour que vous puissiez remettre les anciennes valeurs.",
+  "sync.write.historyRollback":
+    "SpoolSync essaiera de conserver un retour arrière pour les mises à jour de champs terminées dans l’historique de synchronisation.",
+  "sync.write.noRollback":
+    "Aucun fichier de retour arrière ne sera enregistré : cela ne pourra pas être annulé depuis SpoolSync.",
+  "sync.write.confirm": "Écrire les modifications",
+  "sync.write.title":
+    "Écrire {count, plural, one {# modification} other {# modifications}} dans {target} ?",
+  "sync.write.nothing": "Rien n’a été écrit",
+  "sync.write.rollbackFailed":
+    "Le fichier de retour arrière n’a pas pu être enregistré. Désactivez « Enregistrer un fichier de retour arrière » pour écrire sans.",
+  "sync.write.applying": "Application…",
+  "sync.write.progress": "Application… {done} sur {total}",
+  "sync.write.serverChanged":
+    "La connexion a changé. Récupérez à nouveau l’inventaire de ce serveur avant d’appliquer.",
+  "sync.write.accountChanged":
+    "Le compte a changé. Récupérez à nouveau l’inventaire de ce compte avant d’appliquer.",
+  "sync.write.at": "{service} à {url}",
+  "sync.write.tigertag": "l’inventaire TigerTag de {email}",
+  "app.edit.remaining": "Poids restant (g)",
+  "app.edit.enterWeight": "Saisissez une valeur pour le poids restant (g).",
+  "app.edit.enterLocation": "Saisissez une valeur pour l’emplacement.",
+  "app.edit.act": "modification de {field}",
+  "app.edit.staged": "{field} préparé. Affichez l’aperçu du plan pour voir la modification.",
+  "app.edit.already": "Cette valeur est déjà préparée.",
+  "app.edit.removed": "Modification préparée retirée.",
+  "app.edit.title": "Corriger les détails de la bobine",
+  "app.edit.hint":
+    "Préparez une valeur pour les sources indiquées, puis prévisualisez-la dans Appliquer.",
+  "app.edit.stageWeight": "Préparer le poids",
+  "app.edit.stageLocation": "Préparer l’emplacement",
+  "app.edit.removeWeight": "Retirer le poids préparé",
+  "app.edit.removeLocation": "Retirer l’emplacement préparé",
+  "app.edit.current": "Valeurs actuelles",
+  "app.cmp.label": "Comparaison des champs",
+  "app.cmp.field": "Champ",
+  "app.cmp.choose": "{field} · choisir une valeur",
+  "app.cmp.fill": "{field} · compléter",
+  "app.cmp.useForAll": "Utiliser pour toutes",
+  "app.cmp.leave": "Laisser le conflit non résolu",
+  "app.cmp.agree": "Les valeurs concordent entre les fiches liées.",
+  "app.sample.copied": "Lien de démo copié.",
+  "app.sample.copyFailed":
+    "Impossible de copier le lien. Votre navigateur a bloqué le presse-papiers.",
+  "app.sample.title": "Vous consultez des données d’exemple",
+  "app.sample.text":
+    "Ces inventaires sont inventés pour que vous puissiez essayer l’association et la synchronisation. Rien ne quitte ce navigateur.",
+  "app.sample.copy": "Copier le lien de démo",
+  "app.sample.clear": "Effacer les données d’exemple",
 };

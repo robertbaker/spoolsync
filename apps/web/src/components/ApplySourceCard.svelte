@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { Snippet } from "svelte";
   import type { PlannedChange } from "@spoolsync/core/core/compare";
   import type { WritableSourceId } from "@spoolsync/core/core/model";
@@ -27,7 +28,7 @@
 <article>
   <header>
     <h3>{label}</h3>
-    <p>{updates} {updates === 1 ? "update" : "updates"}{#if !corrections} · {creations} {creations === 1 ? "new spool" : "new spools"}{/if}</p>
+    <p>{tr("app.card.updates", { count: updates })}{#if !corrections} · {tr("app.card.creations", { count: creations })}{/if}</p>
   </header>
   <PlanDetails sourceLabel={label} {changes} {excluded} disabled={selectionDisabled} {onSelection} startOpen={corrections} />
   {#if options}{@render options(source)}{/if}

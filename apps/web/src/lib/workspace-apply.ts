@@ -11,6 +11,7 @@ import { download } from "~/scripts/sync/presentation";
 import { rollbackHook } from "~/scripts/sync/rollback-view";
 import type { SyncSession } from "~/scripts/sync/session";
 
+import { tr } from "./i18n";
 import { withWorkspaceRollback } from "./write-history";
 
 export function createWorkspaceDownload(): DownloadController {
@@ -22,8 +23,11 @@ export function createWorkspaceDownload(): DownloadController {
     presentation: (source) => ({
       prefix: `${source}-spoolsync`,
       describe: (result) => ({
-        title: `Downloaded ${SOURCE_LABELS[source]} export`,
-        detail: `${result.updated} updates and ${result.created} new spools.`,
+        title: tr("app.apply.downloaded", { service: SOURCE_LABELS[source] }),
+        detail: tr("app.apply.downloadedDetail", {
+          updated: result.updated,
+          created: result.created,
+        }),
       }),
     }),
   });
@@ -52,9 +56,7 @@ export function createWorkspaceApply(
         clearLoadResult(inventory.source);
         invalidateApiInventory(inventory.source);
         const label = SOURCE_LABELS[inventory.source];
-        throw new Error(
-          `${label} was updated, but its refreshed inventory could not be saved. Reload ${label} before applying again.`,
-        );
+        throw new Error(tr("app.apply.notStored", { service: label }));
       }
     },
     confirm,
