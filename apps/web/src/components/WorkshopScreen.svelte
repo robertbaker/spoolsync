@@ -39,34 +39,34 @@
 
 <header class="workshop-heading">
   <h1 class="page-heading" id="workshop-title">{tr("app.nav.workshop")}</h1>
-  <p class="page-description">Find spools by their labels, print new ones, weigh spools in, and plan drying.</p>
+  <p class="page-description">{tr("app.ws.intro")}</p>
 </header>
 
 {#if !spools.length}
   <div class="empty-state">
-    <strong>No spools loaded</strong>
-    <p>Add an inventory first. The Workshop works on the spools you have loaded in this browser.</p>
-    <a class="button" href="#/load">Add sources</a>
+    <strong>{tr("app.ws.emptyTitle")}</strong>
+    <p>{tr("app.ws.emptyHint")}</p>
+    <a class="button" href="#/load">{tr("app.ws.addSources")}</a>
   </div>
 {:else}
   <div class="workshop-grid">
     <ScanPanel {spools} onFind={choose} />
 
     <section class="workshop-card" aria-labelledby="chosen-title">
-      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>Chosen spool</h2>
+      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>{tr("app.ws.chosen")}</h2>
       <div class="picker">
-        <label for="workshop-spool-search">Search loaded spools</label>
+        <label for="workshop-spool-search">{tr("app.ws.search")}</label>
         <input
           id="workshop-spool-search"
           type="search"
-          placeholder="Brand, material, color, or id"
+          placeholder={tr("app.ws.searchPlaceholder")}
           autocomplete="off"
           bind:value={search}
         />
       </div>
       {#if search.trim()}
         {#if results.length}
-          <ul class="results" aria-label="Matching spools">
+          <ul class="results" aria-label={tr("app.ws.matching")}>
             {#each results.slice(0, RESULT_LIMIT) as spool (spoolKey(spool))}
               <li>
                 <ButtonRoot class="result" onclick={() => choose(spool)}>
@@ -77,10 +77,10 @@
             {/each}
           </ul>
           {#if results.length > RESULT_LIMIT}
-            <p class="hint">{results.length - RESULT_LIMIT} more match. Type more to narrow the list.</p>
+            <p class="hint">{tr("app.ws.moreMatch", { count: results.length - RESULT_LIMIT })}</p>
           {/if}
         {:else}
-          <p class="hint">No loaded spool matches this search.</p>
+          <p class="hint">{tr("app.ws.noMatch")}</p>
         {/if}
       {/if}
 
@@ -89,17 +89,17 @@
           <div>
             <p class="chosen-name">{spoolLabel(chosen)}</p>
             <p class="hint">
-              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} · {formatWeight(chosen.remainingWeight)} left
+              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} · {tr("app.ws.left", { weight: formatWeight(chosen.remainingWeight) })}
             </p>
           </div>
           <div class="button-row">
-            <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>Open in Sync</a>
-            <a class="button outline" href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}>Share card</a>
-            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>Clear</ButtonRoot>
+            <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.openSync")}</a>
+            <a class="button outline" href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.shareCard")}</a>
+            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>{tr("app.ws.clear")}</ButtonRoot>
           </div>
         </div>
       {:else if !search.trim()}
-        <p class="hint">Scan a label or search to choose a spool to weigh, label, or open in Sync.</p>
+        <p class="hint">{tr("app.ws.chooseHint")}</p>
       {/if}
     </section>
 

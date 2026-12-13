@@ -1,5 +1,7 @@
 import { local, read, write } from "~/lib/browser/storage/access";
 
+import { tr, trNumber } from "./i18n";
+
 /** When each spool was last dried, by spool key (`spoolman:12`), as a local calendar day. */
 export const DRYING_LOG_KEY = "spoolsync:drying-log";
 /** Upper bound on remembered spools, so damaged storage cannot grow without limit. */
@@ -72,8 +74,8 @@ export function daysSince(day: string, now: Date): number | null {
 /** "Dried today", "Dried 3 days ago", or "No drying recorded". */
 export function driedText(day: string | undefined, now: Date): string {
   const days = day === undefined ? null : daysSince(day, now);
-  if (days === null) return "No drying recorded";
-  if (days === 0) return "Dried today";
-  if (days === 1) return "Dried yesterday";
-  return `Dried ${days} days ago`;
+  if (days === null) return tr("app.dry.none");
+  if (days === 0) return tr("app.dry.driedToday");
+  if (days === 1) return tr("app.dry.yesterday");
+  return tr("app.dry.daysAgo", { days: trNumber(days) });
 }

@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { makeSpool } from "@spoolsync/core/core/testing";
 
 import {
-  NO_DETECTOR_MESSAGE,
+  noDetectorMessage,
   cameraErrorText,
   scanMessage,
   spoolLabel,
@@ -38,7 +38,7 @@ const environment = (overrides: Partial<CameraEnvironment>): CameraEnvironment =
 test("the camera needs a detector, a secure page, and a supported format", async () => {
   expect(await startCamera(environment({ Detector: undefined }))).toEqual({
     ok: false,
-    message: NO_DETECTOR_MESSAGE,
+    message: noDetectorMessage(),
   });
   expect((await startCamera(environment({ secure: false }))).ok).toBe(false);
   expect((await startCamera(environment({ getUserMedia: undefined }))).ok).toBe(false);

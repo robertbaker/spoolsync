@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { groupDrying, spoolsToDry, type DryingAdvice } from "@spoolsync/core/core/drying";
   import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
   import { spoolKey } from "@spoolsync/core/workflow";
@@ -23,41 +24,38 @@
   );
   const groups = $derived(groupDrying(entries));
 
-  const hours = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)} h`;
   const settings = (advice: DryingAdvice) =>
-    `${advice.tempC} °C for ${hours(advice.hours)}${advice.origin === "catalog" ? " (from the catalog)" : " (typical)"}`;
+    `${tr("app.dry.settings", { temp: trNumber(advice.tempC), hours: trNumber(advice.hours, { maximumFractionDigits: 1 }) })} ${tr(advice.origin === "catalog" ? "app.dry.catalog" : "app.dry.typical")}`;
 
   function dried(spool: CommonSpool): void {
     const next = markDried(spoolKey(spool), isoDay(new Date()));
     if (!next) {
-      status = "Could not save the drying date in this browser.";
+      status = tr("app.dry.saveFailed");
       return;
     }
     log = next;
-    status = `Recorded ${spoolLabel(spool)} as dried today.`;
+    status = tr("app.dry.recorded", { spool: spoolLabel(spool) });
   }
 
   function forget(spool: CommonSpool): void {
     const next = forgetDried(spoolKey(spool));
     if (!next) {
-      status = "Could not update the drying dates in this browser.";
+      status = tr("app.dry.updateFailed");
       return;
     }
     log = next;
-    status = `Forgot the drying date for ${spoolLabel(spool)}.`;
+    status = tr("app.dry.forgot", { spool: spoolLabel(spool) });
   }
 </script>
 
 <section class="workshop-card" aria-labelledby="drying-title">
-  <h2 class="section-heading" id="drying-title">Drying guide</h2>
+  <h2 class="section-heading" id="drying-title">{tr("app.dry.title")}</h2>
   <p class="intro">
-    Spools of materials that absorb moisture, grouped so several can go in the dryer together, with the
-    usual settings. Check the manufacturer's advice for the exact filament. Drying dates are remembered
-    in this browser only.
+    {tr("app.dry.intro")}
   </p>
   <label class="toggle">
     <input type="checkbox" bind:checked={includeLow} />
-    Also show materials that rarely need drying (PLA, ABS, ASA)
+    {tr("app.dry.includeLow")}
   </label>
   <p class="status" role="status" aria-live="polite">{status}</p>
 
@@ -74,20 +72,20 @@
                 <div class="spool">
                   <ButtonRoot class="link" onclick={() => onChoose(spool)}>{spoolLabel(spool)}</ButtonRoot>
                   <span class="meta">
-                    {spool.remainingWeight === null ? "" : `${formatWeight(spool.remainingWeight)} left · `}{driedText(day, now)}{#if advice.origin === "catalog" && advice !== group.advice}
+                    {spool.remainingWeight === null ? "" : `${tr("app.ws.left", { weight: formatWeight(spool.remainingWeight) })} · `}{driedText(day, now)}{#if advice.origin === "catalog" && advice !== group.advice}
                       · {settings(advice)}{/if}
                   </span>
                 </div>
                 <div class="row-actions">
-                  <ButtonRoot class="button secondary" onclick={() => dried(spool)} aria-label={`Mark ${spoolLabel(spool)} as dried today`}>Dried today</ButtonRoot>
+                  <ButtonRoot class="button secondary" onclick={() => dried(spool)} aria-label={tr("app.dry.markLabel", { spool: spoolLabel(spool) })}>{tr("app.dry.driedToday")}</ButtonRoot>
                   {#if day}
-                    <ButtonRoot class="button secondary" onclick={() => forget(spool)} aria-label={`Forget drying date for ${spoolLabel(spool)}`}>Forget</ButtonRoot>
+                    <ButtonRoot class="button secondary" onclick={() => forget(spool)} aria-label={tr("app.dry.forgetLabel", { spool: spoolLabel(spool) })}>{tr("app.dry.forget")}</ButtonRoot>
                   {/if}
                 </div>
               </li>
             {/each}
             {#if group.entries.length > LIMIT}
-              <li class="meta">and {group.entries.length - LIMIT} more</li>
+              <li class="meta">{tr("app.labels.more", { count: group.entries.length - LIMIT })}</li>
             {/if}
           </ul>
         </section>
@@ -95,8 +93,8 @@
     </div>
   {:else}
     <div class="empty-state">
-      <strong>Nothing to dry</strong>
-      <p>No loaded spool is made of a material that usually needs drying.</p>
+      <strong>{tr("app.dry.emptyTitle")}</strong>
+      <p>{tr("app.dry.emptyHint")}</p>
     </div>
   {/if}
 </section>

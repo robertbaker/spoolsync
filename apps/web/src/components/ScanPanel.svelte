@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { spoolKey } from "@spoolsync/core/workflow";
@@ -36,7 +37,7 @@
     const words = scanMessage(result);
     const options = result.kind === "ambiguous" ? result.spools : [];
     if (camera) {
-      cameraStatus = result.kind === "text" ? `${words} Keep scanning or close the camera.` : words;
+      cameraStatus = result.kind === "text" ? tr("app.scan.keepScanning", { message: words }) : words;
       cameraChoices = options;
     } else {
       message = words;
@@ -48,7 +49,7 @@
   function submit(event: SubmitEvent): void {
     event.preventDefault();
     if (!code.trim()) {
-      message = "Enter a label code such as spoolman:12, or a product barcode.";
+      message = tr("app.scan.enterCode");
       choices = [];
       return;
     }
@@ -86,7 +87,7 @@
       }
     } catch {
       if (token !== run || !dialog?.open || !stream) return;
-      cameraStatus = "Could not read this camera frame. Adjust the label and try again.";
+      cameraStatus = tr("app.scan.frameFailed");
     }
     if (token === run && dialog?.open) setTimeout(() => void scanFrames(detector, token), 140);
   }
@@ -96,7 +97,7 @@
     dialog.showModal();
     const token = ++run;
     cameraChoices = [];
-    cameraStatus = "Starting camera…";
+    cameraStatus = tr("app.scan.starting");
     const started = await startCamera(browserCameraEnvironment());
     if (token !== run || !dialog.open) {
       if (started.ok) for (const track of started.stream.getTracks()) track.stop();
@@ -114,14 +115,14 @@
     } catch {
       if (token !== run) return;
       stopCamera();
-      cameraStatus = "Could not start the camera. Close other apps using it and try again.";
+      cameraStatus = tr("app.scan.startFailed");
       return;
     }
     if (token !== run || !dialog.open) {
       stopCamera();
       return;
     }
-    cameraStatus = "Camera ready. Hold a label steady in view.";
+    cameraStatus = tr("app.scan.ready");
     void scanFrames(started.detector, token);
   }
 
@@ -136,15 +137,14 @@
 </script>
 
 <section class="workshop-card" aria-labelledby="scan-title">
-  <h2 class="section-heading" id="scan-title">Find a spool by its label</h2>
+  <h2 class="section-heading" id="scan-title">{tr("app.scan.title")}</h2>
   <p class="intro">
-    Scan a SpoolSync QR label or a product barcode with the camera, or type the code. Camera images stay
-    in this browser.
+    {tr("app.scan.intro")}
   </p>
   <div class="scan-row">
-    <ButtonRoot class="button outline" onclick={() => void openCamera()}>Scan with camera</ButtonRoot>
+    <ButtonRoot class="button outline" onclick={() => void openCamera()}>{tr("app.scan.camera")}</ButtonRoot>
     <form class="manual" onsubmit={submit}>
-      <label for="workshop-scan-code">Label code or barcode</label>
+      <label for="workshop-scan-code">{tr("app.scan.code")}</label>
       <div class="manual-row">
         <input
           id="workshop-scan-code"
@@ -157,7 +157,7 @@
           bind:value={code}
           aria-describedby="workshop-scan-message"
         />
-        <ButtonRoot type="submit" class="button secondary">Find spool</ButtonRoot>
+        <ButtonRoot type="submit" class="button secondary">{tr("app.scan.find")}</ButtonRoot>
       </div>
     </form>
   </div>
@@ -181,13 +181,13 @@
   <div class="camera-body">
     <div class="camera-head">
       <div>
-        <h2 id="camera-scan-title">Scan a spool</h2>
-        <p>Point the camera at a SpoolSync QR label or a product barcode.</p>
+        <h2 id="camera-scan-title">{tr("app.scan.dialogTitle")}</h2>
+        <p>{tr("app.scan.dialogHint")}</p>
       </div>
-      <ButtonRoot class="button secondary" onclick={closeCamera}>Close scanner</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={closeCamera}>{tr("app.scan.close")}</ButtonRoot>
     </div>
     <!-- svelte-ignore a11y_media_has_caption -->
-    <video bind:this={video} autoplay muted playsinline aria-label="Camera view for scanning a spool label"></video>
+    <video bind:this={video} autoplay muted playsinline aria-label={tr("app.scan.video")}></video>
     <p class="message" role="status" aria-live="polite">{cameraStatus}</p>
     {#if cameraChoices.length}
       <div class="choices">

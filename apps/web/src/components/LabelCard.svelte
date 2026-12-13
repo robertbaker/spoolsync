@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { Label, LabelPreset } from "~/lib/labels/labels";
   import { qrSvgPath } from "~/lib/labels/qr";
 
@@ -11,7 +12,7 @@
 <!-- Colors are fixed (black on white) so the code scans whatever the app theme is. -->
 <article
   class="spool-label"
-  aria-label={`Label for ${label.brand} ${label.material} ${label.color}`}
+  aria-label={tr("app.labels.card", { brand: label.brand, material: label.material, color: label.color })}
   style:--label-w={`${preset.widthMm}mm`}
   style:--label-h={`${preset.heightMm}mm`}
   style:--label-qr={`${preset.qrMm}mm`}
@@ -32,7 +33,7 @@
       class="qr"
       viewBox={`0 0 ${qr.viewBox} ${qr.viewBox}`}
       role="img"
-      aria-label={`QR code for ${label.payload}`}
+      aria-label={tr("app.labels.qr", { payload: label.payload })}
       shape-rendering="crispEdges"
     >
       <path d={qr.path} fill="#000" />

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { tick } from "svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
@@ -34,6 +35,9 @@
   const sheetLabels = $derived(printing ? spools.map(buildLabel) : []);
   const previewLabels = $derived(spools.slice(0, PREVIEW_COUNT).map(buildLabel));
 
+  // The example code sits in <code>, so the sentence is split around it.
+  const introParts = $derived(tr("app.labels.intro", { example: "\u0000" }).split("\u0000"));
+
   function update(patch: Partial<LabelOptions>): void {
     options = { ...options, ...patch };
     saveLabelOptions(options);
@@ -63,32 +67,31 @@
 </script>
 
 <section class="workshop-card" aria-labelledby="labels-title">
-  <h2 class="section-heading" id="labels-title">Print labels</h2>
+  <h2 class="section-heading" id="labels-title">{tr("app.labels.title")}</h2>
   <p class="intro">
-    A sheet of spool labels with a color swatch, brand, material, color, weight left, and a QR code
-    holding only the service and spool id (for example <code>spoolman:12</code>). Nothing is uploaded.
+    {introParts[0]}<code>spoolman:12</code>{introParts[1]}
   </p>
 
   <div class="label-options">
     <fieldset>
-      <legend>Which spools</legend>
-      {#each WORKSHOP_LABEL_SELECTIONS as choice (choice.id)}
+      <legend>{tr("app.labels.which")}</legend>
+      {#each WORKSHOP_LABEL_SELECTIONS as choice (choice)}
         <label class="choice">
           <input
             type="radio"
             name="workshop-label-selection"
-            value={choice.id}
-            checked={options.selection === choice.id}
-            disabled={choice.id === "chosen" && !chosen}
-            onchange={() => update({ selection: choice.id })}
+            value={choice}
+            checked={options.selection === choice}
+            disabled={choice === "chosen" && !chosen}
+            onchange={() => update({ selection: choice })}
           />
-          {choice.label}
+          {tr(`app.labels.sel.${choice}`)}
         </label>
       {/each}
     </fieldset>
 
     <div class="size-field">
-      <label for="workshop-label-size">Label size</label>
+      <label for="workshop-label-size">{tr("app.labels.size")}</label>
       <select
         id="workshop-label-size"
         value={options.preset}
@@ -104,43 +107,42 @@
           checked={options.oncePerSpool}
           onchange={(event) => update({ oncePerSpool: event.currentTarget.checked })}
         />
-        One label per spool when it is listed in several services
+        {tr("app.labels.once")}
       </label>
     </div>
   </div>
 
   <p class="summary" role="status">
     {#if spools.length}
-      {spools.length} {spools.length === 1 ? "label" : "labels"}, about {pages}
-      {pages === 1 ? "A4 or Letter page" : "A4 or Letter pages"} at {preset.widthMm} × {preset.heightMm} mm.
-      {#if tooLong}Some ids are too long for a QR code; those labels print without one.{/if}
+      {tr("app.labels.summary", { count: spools.length, pages, width: trNumber(preset.widthMm), height: trNumber(preset.heightMm) })}
+      {#if tooLong}{tr("app.labels.tooLong")}{/if}
     {:else if options.selection === "chosen"}
-      Choose a spool above to print its label.
+      {tr("app.labels.chooseFirst")}
     {:else}
-      No spools match this selection.
+      {tr("app.labels.none")}
     {/if}
   </p>
 
   {#if previewLabels.length}
-    <div class="label-preview" aria-label="Label preview">
+    <div class="label-preview" aria-label={tr("app.labels.preview")}>
       {#each previewLabels as label (label.payload)}
         <LabelCard {label} {preset} />
       {/each}
       {#if spools.length > PREVIEW_COUNT}
-        <p class="more">and {spools.length - PREVIEW_COUNT} more</p>
+        <p class="more">{tr("app.labels.more", { count: spools.length - PREVIEW_COUNT })}</p>
       {/if}
     </div>
   {/if}
 
   <div class="button-row actions">
-    <ButtonRoot class="button" disabled={!spools.length} onclick={printSheet}>Print labels</ButtonRoot>
+    <ButtonRoot class="button" disabled={!spools.length} onclick={printSheet}>{tr("app.labels.title")}</ButtonRoot>
   </div>
 </section>
 
 {#if printing}
   <section
     class="workshop-label-sheet"
-    aria-label="Spool labels"
+    aria-label={tr("app.labels.sheet")}
     data-labels={sheetLabels.length}
     {@attach toBody}
   >

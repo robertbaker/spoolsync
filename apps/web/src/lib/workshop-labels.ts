@@ -12,13 +12,11 @@ export const LABEL_OPTIONS_KEY = "spoolsync:label-options";
 /** The Workshop has no filtered table, so "chosen" labels only the spool picked on the page. */
 export type WorkshopLabelSelection = "all" | "low" | "chosen";
 
-export const WORKSHOP_LABEL_SELECTIONS: ReadonlyArray<{
-  id: WorkshopLabelSelection;
-  label: string;
-}> = [
-  { id: "all", label: "All loaded spools" },
-  { id: "low", label: "Running low" },
-  { id: "chosen", label: "Chosen spool only" },
+/** In the order they are offered; each one's words are `app.labels.sel.<id>`. */
+export const WORKSHOP_LABEL_SELECTIONS: readonly WorkshopLabelSelection[] = [
+  "all",
+  "low",
+  "chosen",
 ];
 
 export interface LabelOptions {
@@ -40,7 +38,7 @@ export function sanitizeLabelOptions(raw: unknown): LabelOptions {
   >;
   return {
     preset: labelPreset(typeof saved.preset === "string" ? saved.preset : null).id,
-    selection: WORKSHOP_LABEL_SELECTIONS.some((choice) => choice.id === saved.selection)
+    selection: WORKSHOP_LABEL_SELECTIONS.some((choice) => choice === saved.selection)
       ? (saved.selection as WorkshopLabelSelection)
       : DEFAULT_LABEL_OPTIONS.selection,
     oncePerSpool: saved.oncePerSpool !== false,

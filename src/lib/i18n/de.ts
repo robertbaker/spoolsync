@@ -759,4 +759,138 @@ export const de: Catalogue = {
   "app.ins.spoolsNoun": "{count, plural, one {Spule} other {Spulen}}",
   "app.ins.groupTitle": "{service}: {spool} ({count, plural, one {# Spule} other {# Spulen}})",
   "app.ins.matchesTitle": "{label}: {count, plural, one {# Spule} other {# Spulen}}",
+
+  "app.ws.intro":
+    "Spulen über ihre Etiketten finden, neue drucken, Spulen wiegen und das Trocknen planen.",
+  "app.ws.emptyTitle": "Keine Spulen geladen",
+  "app.ws.emptyHint":
+    "Fügen Sie zuerst ein Inventar hinzu. Die Werkstatt arbeitet mit den Spulen, die in diesem Browser geladen sind.",
+  "app.ws.addSources": "Quellen hinzufügen",
+  "app.ws.chosen": "Gewählte Spule",
+  "app.ws.search": "Geladene Spulen durchsuchen",
+  "app.ws.searchPlaceholder": "Marke, Material, Farbe oder ID",
+  "app.ws.matching": "Passende Spulen",
+  "app.ws.moreMatch": "{count} weitere Treffer. Tippen Sie weiter, um die Liste einzugrenzen.",
+  "app.ws.noMatch": "Keine geladene Spule passt zu dieser Suche.",
+  "app.ws.left": "{weight} übrig",
+  "app.ws.openSync": "In Sync öffnen",
+  "app.ws.shareCard": "Karte teilen",
+  "app.ws.clear": "Leeren",
+  "app.ws.chooseHint":
+    "Scannen Sie ein Etikett oder suchen Sie, um eine Spule zum Wiegen, Etikettieren oder Öffnen in Sync zu wählen.",
+  "app.scan.title": "Spule über ihr Etikett finden",
+  "app.scan.intro":
+    "Scannen Sie ein SpoolSync-QR-Etikett oder einen Produkt-Barcode mit der Kamera oder geben Sie den Code ein. Kamerabilder bleiben in diesem Browser.",
+  "app.scan.camera": "Mit Kamera scannen",
+  "app.scan.code": "Etikettcode oder Barcode",
+  "app.scan.find": "Spule finden",
+  "app.scan.enterCode":
+    "Geben Sie einen Etikettcode wie spoolman:12 oder einen Produkt-Barcode ein.",
+  "app.scan.keepScanning": "{message} Scannen Sie weiter oder schließen Sie die Kamera.",
+  "app.scan.frameFailed":
+    "Dieses Kamerabild konnte nicht gelesen werden. Richten Sie das Etikett aus und versuchen Sie es erneut.",
+  "app.scan.starting": "Kamera wird gestartet…",
+  "app.scan.startFailed":
+    "Die Kamera konnte nicht gestartet werden. Schließen Sie andere Apps, die sie nutzen, und versuchen Sie es erneut.",
+  "app.scan.ready": "Kamera bereit. Halten Sie ein Etikett ruhig ins Bild.",
+  "app.scan.dialogTitle": "Spule scannen",
+  "app.scan.dialogHint":
+    "Richten Sie die Kamera auf ein SpoolSync-QR-Etikett oder einen Produkt-Barcode.",
+  "app.scan.close": "Scanner schließen",
+  "app.scan.video": "Kameraansicht zum Scannen eines Spulenetiketts",
+  "app.scan.noDetector":
+    "Kamerascannen ist in diesem Browser nicht verfügbar. Geben Sie den Etikettcode stattdessen unten ein oder fügen Sie ihn ein.",
+  "app.scan.insecure":
+    "Der Kamerazugriff braucht eine sichere Seite und einen Browser mit Kameraunterstützung.",
+  "app.scan.noFormats":
+    "Dieser Browser kann keine QR-Etiketten oder gängigen Produkt-Barcodes lesen. Geben Sie den Etikettcode stattdessen unten ein.",
+  "app.scan.denied":
+    "Die Kameraberechtigung wurde verweigert. Erlauben Sie den Kamerazugriff in den Browsereinstellungen und versuchen Sie es erneut.",
+  "app.scan.noCamera": "Auf diesem Gerät wurde keine Kamera gefunden.",
+  "app.scan.spool": "Spule {id}",
+  "app.scan.ambiguous": "{count} geladene Spulen haben den Barcode {code}. Wählen Sie eine:",
+  "app.scan.notLoaded": "Keine geladene Spule hat den Code {code}. Laden Sie zuerst diesen Dienst.",
+  "app.scan.unknown": "Das ist kein SpoolSync-Etikettcode und kein Produkt-Barcode.",
+  "app.weigh.title": "Wiegen",
+  "app.weigh.intro.g":
+    "Legen Sie die Spule auf eine Waage und geben Sie den Wert in Gramm ein. Die leere Spule wird abgezogen, und das Ergebnis kann als Änderung vorgemerkt werden, die Sie in Sync prüfen.",
+  "app.weigh.intro.oz":
+    "Legen Sie die Spule auf eine Waage und geben Sie den Wert in Unzen ein. Die leere Spule wird abgezogen, und das Ergebnis kann als Änderung vorgemerkt werden, die Sie in Sync prüfen.",
+  "app.weigh.scale": "Waagenanzeige",
+  "app.weigh.empty": "Leere Spule",
+  "app.weigh.noBrand": "Spulen ohne Marke",
+  "app.weigh.enterEmpty": "Geben Sie das Gewicht der leeren Spule ein.",
+  "app.weigh.from.custom": "Aus Ihrem gespeicherten Wert für diese Marke.",
+  "app.weigh.from.spool": "Aus dem für diese Spule gespeicherten Leergewicht.",
+  "app.weigh.from.brand": "Von einer typischen {brand}-Spule.",
+  "app.weigh.own": "Ihr eigener Wert.",
+  "app.weigh.vary":
+    "Typische Spulen variieren, wiegen Sie also Ihre eigene leere Spule für das beste Ergebnis.",
+  "app.weigh.invalid": "Geben Sie Gewichte als einfache Zahlen ab 0 ein.",
+  "app.weigh.err.gross": "Geben Sie ein, was die Waage mit der Spule anzeigt.",
+  "app.weigh.err.lower":
+    "Die Waagenanzeige ist niedriger als die leere Spule. Prüfen Sie die Anzeige oder das Leergewicht.",
+  "app.weigh.left": "{weight} Filament übrig",
+  "app.weigh.percentOf": "{percent} % von {weight}",
+  "app.weigh.matches": "Stimmt mit dem gespeicherten Wert überein ({weight}).",
+  "app.weigh.less": "Das sind {change} weniger als die gespeicherten {weight}.",
+  "app.weigh.more": "Das sind {change} mehr als die gespeicherten {weight}.",
+  "app.weigh.overFull":
+    "Das liegt über dem Vollgewicht, prüfen Sie also das Gewicht der leeren Spule.",
+  "app.weigh.saveFailed":
+    "Das Gewicht der leeren Spule konnte in diesem Browser nicht gespeichert werden.",
+  "app.weigh.saved": "{weight} als leere Spule für {brand} gespeichert.",
+  "app.weigh.forgot": "Gespeicherte leere Spule für {brand} vergessen.",
+  "app.weigh.stageFailed":
+    "Dieses Gewicht ist bereits vorgemerkt oder konnte nicht vorgemerkt werden.",
+  "app.weigh.staged": "{weight} als Restgewicht vorgemerkt.",
+  "app.weigh.remember": "Für {brand} merken",
+  "app.weigh.forget": "Gespeichertes vergessen",
+  "app.weigh.stage": "Als Änderung für Sync vormerken",
+  "app.weigh.cannotStage":
+    "Keiner der Dienste dieser Spule kann eine Gewichtsänderung von SpoolSync übernehmen, daher dient dies nur zur Orientierung.",
+  "app.weigh.review": "In Sync prüfen",
+  "app.labels.title": "Etiketten drucken",
+  "app.labels.intro":
+    "Ein Bogen Spulenetiketten mit Farbfeld, Marke, Material, Farbe, Restgewicht und einem QR-Code, der nur Dienst und Spulen-ID enthält (zum Beispiel {example}). Nichts wird hochgeladen.",
+  "app.labels.which": "Welche Spulen",
+  "app.labels.sel.all": "Alle geladenen Spulen",
+  "app.labels.sel.low": "Wird knapp",
+  "app.labels.sel.chosen": "Nur die gewählte Spule",
+  "app.labels.size": "Etikettengröße",
+  "app.labels.once": "Ein Etikett pro Spule, wenn sie in mehreren Diensten steht",
+  "app.labels.summary":
+    "{count, plural, one {# Etikett} other {# Etiketten}}, etwa {pages, plural, one {# A4- oder Letter-Seite} other {# A4- oder Letter-Seiten}} bei {width} × {height} mm.",
+  "app.labels.tooLong":
+    "Einige IDs sind zu lang für einen QR-Code; diese Etiketten werden ohne gedruckt.",
+  "app.labels.chooseFirst": "Wählen Sie oben eine Spule, um ihr Etikett zu drucken.",
+  "app.labels.none": "Keine Spulen passen zu dieser Auswahl.",
+  "app.labels.preview": "Etikettvorschau",
+  "app.labels.more": "und {count} weitere",
+  "app.labels.sheet": "Spulenetiketten",
+  "app.labels.card": "Etikett für {brand} {material} {color}",
+  "app.labels.qr": "QR-Code für {payload}",
+  "app.dry.title": "Trocknungshilfe",
+  "app.dry.intro":
+    "Spulen aus Materialien, die Feuchtigkeit aufnehmen, so gruppiert, dass mehrere zusammen in den Trockner können, mit den üblichen Einstellungen. Prüfen Sie die Herstellerangaben für das genaue Filament. Trocknungsdaten werden nur in diesem Browser gespeichert.",
+  "app.dry.includeLow":
+    "Auch Materialien zeigen, die selten getrocknet werden müssen (PLA, ABS, ASA)",
+  "app.dry.settings": "{temp} °C für {hours} h",
+  "app.dry.catalog": "(aus dem Katalog)",
+  "app.dry.typical": "(typisch)",
+  "app.dry.saveFailed": "Das Trocknungsdatum konnte in diesem Browser nicht gespeichert werden.",
+  "app.dry.recorded": "{spool} als heute getrocknet gespeichert.",
+  "app.dry.updateFailed":
+    "Die Trocknungsdaten konnten in diesem Browser nicht aktualisiert werden.",
+  "app.dry.forgot": "Trocknungsdatum für {spool} vergessen.",
+  "app.dry.markLabel": "{spool} als heute getrocknet markieren",
+  "app.dry.driedToday": "Heute getrocknet",
+  "app.dry.forgetLabel": "Trocknungsdatum für {spool} vergessen",
+  "app.dry.forget": "Vergessen",
+  "app.dry.emptyTitle": "Nichts zu trocknen",
+  "app.dry.emptyHint":
+    "Keine geladene Spule besteht aus einem Material, das normalerweise getrocknet werden muss.",
+  "app.dry.none": "Keine Trocknung gespeichert",
+  "app.dry.yesterday": "Gestern getrocknet",
+  "app.dry.daysAgo": "Vor {days} Tagen getrocknet",
 };

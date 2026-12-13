@@ -2,6 +2,8 @@ import type { CommonSpool } from "@spoolsync/core/core/model";
 
 import type { ScanResult } from "~/lib/labels/scan";
 
+import { tr } from "./i18n";
+
 export interface DetectedCode {
   rawValue?: string;
 }
@@ -41,17 +43,16 @@ export type CameraStart =
   | { ok: true; detector: CodeDetector; stream: MediaStream }
   | { ok: false; message: string };
 
-export const NO_DETECTOR_MESSAGE =
-  "Camera scanning is not available in this browser. Type or paste the label code below instead.";
+export const noDetectorMessage = (): string => tr("app.scan.noDetector");
 
 /** Checks support, builds a detector for the formats this browser reads, and asks for a camera. */
 export async function startCamera(environment: CameraEnvironment): Promise<CameraStart> {
   const { Detector, getUserMedia } = environment;
-  if (!Detector) return { ok: false, message: NO_DETECTOR_MESSAGE };
+  if (!Detector) return { ok: false, message: noDetectorMessage() };
   if (!getUserMedia || !environment.secure)
     return {
       ok: false,
-      message: "Camera access needs a secure page and a browser that supports camera input.",
+      message: tr("app.scan.insecure"),
     };
   try {
     const supported = Detector.getSupportedFormats
@@ -61,8 +62,7 @@ export async function startCamera(environment: CameraEnvironment): Promise<Camer
     if (!formats.length)
       return {
         ok: false,
-        message:
-          "This browser cannot read QR labels or common product barcodes. Type the label code below instead.",
+        message: tr("app.scan.noFormats"),
       };
     const detector = new Detector({ formats });
     const stream = await getUserMedia({
@@ -77,25 +77,23 @@ export async function startCamera(environment: CameraEnvironment): Promise<Camer
 
 export function cameraErrorText(error: unknown): string {
   const reason = error instanceof DOMException ? error.name : "";
-  if (reason === "NotAllowedError" || reason === "SecurityError")
-    return "Camera permission was denied. Allow camera access in your browser settings, then try again.";
-  if (reason === "NotFoundError") return "No camera was found on this device.";
-  return "Could not start the camera. Close other apps using it and try again.";
+  if (reason === "NotAllowedError" || reason === "SecurityError") return tr("app.scan.denied");
+  if (reason === "NotFoundError") return tr("app.scan.noCamera");
+  return tr("app.scan.startFailed");
 }
 
 /** A short name for a spool in scan results and pickers. */
 export function spoolLabel(spool: CommonSpool): string {
   return (
     [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") ||
-    `Spool ${spool.sourceId}`
+    tr("app.scan.spool", { id: spool.sourceId })
   );
 }
 
 /** Plain words for a scan that did not name exactly one spool. */
 export function scanMessage(result: Exclude<ScanResult, { kind: "spool" }>): string {
   if (result.kind === "ambiguous")
-    return `${result.spools.length} loaded spools share the barcode ${result.code}. Choose one:`;
-  if (result.kind === "not-loaded")
-    return `No loaded spool has the code ${result.code}. Load that service first.`;
-  return "That is not a SpoolSync label code or a product barcode.";
+    return tr("app.scan.ambiguous", { count: result.spools.length, code: result.code });
+  if (result.kind === "not-loaded") return tr("app.scan.notLoaded", { code: result.code });
+  return tr("app.scan.unknown");
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { formatWeight, readDisplaySettings } from "~/lib/units";
   import { ButtonRoot } from "./starwind-primitives/button";
   import {
@@ -18,12 +19,11 @@
   let { session, target }: { session: SyncSession; target: WeighInTarget } = $props();
 
   const unit = readDisplaySettings().weightUnit;
-  const unitName = unit === "oz" ? "ounces" : "grams";
 
   let tares = $state.raw(readTares());
   // svelte-ignore state_referenced_locally
   const brand = target.spool.vendor?.trim() || null;
-  const brandLabel = brand ?? "spools without a brand";
+  const brandLabel = $derived(brand ?? tr("app.weigh.noBrand"));
   const suggestion = $derived(resolveTare({ vendor: brand, recorded: target.recordedEmpty, saved: tares }));
   let gross = $state("");
   // svelte-ignore state_referenced_locally
@@ -48,14 +48,16 @@
   const remaining = $derived(calculation?.ok ? calculation.remaining : null);
   const tareOrigin = $derived(
     typeof empty !== "number"
-      ? "Enter the weight of the empty spool."
+      ? tr("app.weigh.enterEmpty")
       : suggestion && Math.abs(suggestion.grams - empty) < 0.05
-        ? `From ${suggestion.source}.`
-        : "Your own value.",
+        ? suggestion.origin === "brand"
+          ? tr("app.weigh.from.brand", { brand: knownTare(brand)?.brand ?? brand ?? "" })
+          : tr(`app.weigh.from.${suggestion.origin}`)
+        : tr("app.weigh.own"),
   );
   const tareHint = $derived(
     knownTare(brand) && !target.recordedEmpty
-      ? "Typical spools vary, so weigh your own empty spool for the best result."
+      ? tr("app.weigh.vary")
       : "",
   );
   const canRemember = $derived(
@@ -66,19 +68,28 @@
   const hasSaved = $derived(Object.hasOwn(tares, brandKey(brand) || NO_BRAND_KEY));
 
   const resultText = $derived.by(() => {
-    if (invalid) return "Enter weights as plain numbers, from 0 up.";
+    if (invalid) return tr("app.weigh.invalid");
     if (!calculation) return "";
-    if (!calculation.ok) return gross.trim() ? calculation.error : "";
+    if (!calculation.ok) {
+      if (!gross.trim()) return "";
+      if (scale === null) return tr("app.weigh.err.gross");
+      return empty === null ? tr("app.weigh.enterEmpty") : tr("app.weigh.err.lower");
+    }
     const current = target.spool.remainingWeight;
-    const parts = [`${formatWeight(calculation.remaining, unit)} of filament left`];
-    if (calculation.percent !== null) parts.push(`${calculation.percent}% of ${formatWeight(target.initial, unit)}`);
+    const parts = [tr("app.weigh.left", { weight: formatWeight(calculation.remaining, unit) })];
+    if (calculation.percent !== null)
+      parts.push(tr("app.weigh.percentOf", { percent: calculation.percent, weight: formatWeight(target.initial, unit) }));
     let text = `${parts.join(" · ")}.`;
     if (calculation.delta !== null && current !== null)
       text +=
-        calculation.delta === 0
-          ? ` Matches what is recorded (${formatWeight(current, unit)}).`
-          : ` That is ${formatWeight(Math.abs(calculation.delta), unit)} ${calculation.delta < 0 ? "less" : "more"} than the recorded ${formatWeight(current, unit)}.`;
-    if (calculation.overFull) text += " This is above the full weight, so check the empty spool weight.";
+        " " +
+        (calculation.delta === 0
+          ? tr("app.weigh.matches", { weight: formatWeight(current, unit) })
+          : tr(calculation.delta < 0 ? "app.weigh.less" : "app.weigh.more", {
+              change: formatWeight(Math.abs(calculation.delta), unit),
+              weight: formatWeight(current, unit),
+            }));
+    if (calculation.overFull) text += ` ${tr("app.weigh.overFull")}`;
     return text;
   });
   const resultTone = $derived(
@@ -98,43 +109,42 @@
 
   function remember(): void {
     if (typeof empty !== "number" || !saveTare(brand, empty)) {
-      notice = "Could not save the empty spool weight in this browser.";
+      notice = tr("app.weigh.saveFailed");
       return;
     }
     tares = readTares();
-    notice = `Saved ${formatWeight(empty, unit)} as the empty spool for ${brandLabel}.`;
+    notice = tr("app.weigh.saved", { weight: formatWeight(empty, unit), brand: brandLabel });
   }
 
   function forget(): void {
     forgetTare(brand);
     tares = readTares();
     tare = suggestion ? weightInputValue(suggestion.grams, unit) : "";
-    notice = `Forgot the saved empty spool for ${brandLabel}.`;
+    notice = tr("app.weigh.forgot", { brand: brandLabel });
     edited();
   }
 
   function stage(): void {
     if (remaining === null) return;
     if (!stageWeighIn(session, target, remaining)) {
-      outcome = "This weight is already staged, or it could not be staged.";
+      outcome = tr("app.weigh.stageFailed");
       staged = false;
       return;
     }
-    outcome = `Staged ${formatWeight(remaining, unit)} as the remaining weight.`;
+    outcome = tr("app.weigh.staged", { weight: formatWeight(remaining, unit) });
     staged = true;
   }
 </script>
 
 <section class="workshop-card" aria-labelledby="weigh-in-title">
-  <h2 class="section-heading" id="weigh-in-title">Weigh in</h2>
+  <h2 class="section-heading" id="weigh-in-title">{tr("app.weigh.title")}</h2>
   <p class="intro">
-    Put the spool on a scale and enter the reading in {unitName}. The empty spool is subtracted for you,
-    and the result can be staged as an edit you review in Sync.
+    {tr(unit === "oz" ? "app.weigh.intro.oz" : "app.weigh.intro.g")}
   </p>
 
   <div class="fields">
     <label>
-      Scale reading
+      {tr("app.weigh.scale")}
       <input
         type="text"
         inputmode="decimal"
@@ -148,7 +158,7 @@
       />
     </label>
     <label>
-      Empty spool
+      {tr("app.weigh.empty")}
       <input
         type="text"
         inputmode="decimal"
@@ -164,9 +174,9 @@
   </div>
   <p class="note" id="weigh-in-tare-note">{tareOrigin} {tareHint}</p>
   <div class="button-row small">
-    <ButtonRoot class="button secondary" disabled={!canRemember} onclick={remember}>Remember for {brandLabel}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!canRemember} onclick={remember}>{tr("app.weigh.remember", { brand: brandLabel })}</ButtonRoot>
     {#if hasSaved}
-      <ButtonRoot class="button secondary" onclick={forget}>Forget saved</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={forget}>{tr("app.weigh.forget")}</ButtonRoot>
     {/if}
   </div>
   <p class="note" role="status" aria-live="polite">{notice}</p>
@@ -175,15 +185,15 @@
 
   <div class="button-row">
     <ButtonRoot class="button" disabled={remaining === null || !target.canStage || !target.groupId} onclick={stage}>
-      Stage as edit for Sync
+      {tr("app.weigh.stage")}
     </ButtonRoot>
     {#if !target.canStage}
-      <span class="note">None of this spool's services can take a weight change from SpoolSync, so this is for reference.</span>
+      <span class="note">{tr("app.weigh.cannotStage")}</span>
     {/if}
   </div>
   <p class="outcome" role="status" aria-live="polite">
     {outcome}
-    {#if staged}<a href={`#/review?spool=${encodeURIComponent(target.key)}`}>Review it in Sync</a>.{/if}
+    {#if staged}<a href={`#/review?spool=${encodeURIComponent(target.key)}`}>{tr("app.weigh.review")}</a>.{/if}
   </p>
 </section>
 
