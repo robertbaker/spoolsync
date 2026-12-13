@@ -1131,3 +1131,24 @@ dt {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  .rail,
+  .app-topbar,
+  .mobile-bottom-nav,
+  .skip-link,
+  .apply-sticky {
+    display: none !important;
+  }
+
+  .workspace {
+    margin-inline-start: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .screen {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

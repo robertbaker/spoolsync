@@ -74,7 +74,6 @@
   const selectionId = $derived(applySelectionId(draftScope, Boolean(healthCorrections)));
   let draft = $state.raw<{ id: string; state: SelectionHistory; saved: ReturnType<typeof saveApplySelection> }>();
   let selectionMessage = $state("");
-  let planSection = $state<HTMLElement>();
   const savedSelection = $derived(draft?.id === selectionId ? draft : undefined);
   const selection = $derived(restrictApplySelection(fullPlan, savedSelection?.state ??
     readApplySelection(selectionId, healthCorrections ? legacyHealthExcluded : noExclusions)));
@@ -155,11 +154,16 @@
     return true;
   }
 
+  function isTypingTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.isContentEditable) return true;
+    if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+    return target instanceof HTMLInputElement && target.type !== "checkbox" && target.type !== "radio";
+  }
+
   function selectionShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    const target = event.target;
-    if (!(target instanceof HTMLButtonElement || (target instanceof HTMLInputElement && target.type === "checkbox"))) return;
-    if (!planSection?.contains(target)) return;
+    if (!outputs.length || isTypingTarget(event.target)) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreSelection(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreSelection("redo")) event.preventDefault();
@@ -266,7 +270,7 @@
       {/if}
     </section>
   {:else}
-    <section class="section-block" aria-labelledby="plan-heading" bind:this={planSection}>
+    <section class="section-block" aria-labelledby="plan-heading">
       <div class="section-intro">
         <h2 id="plan-heading" class="section-heading">{tr("app.apply.plan")}</h2>
         <p role="status">
@@ -329,6 +333,7 @@
     {#if !healthCorrections}
       <a class="button secondary" href="#/tools">{tr("app.apply.openHealth")}</a>
     {/if}
+    <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
   </div>
 {/if}
 

@@ -13,7 +13,7 @@
   import SpoolHealthFixes from "./components/SpoolHealthFixes.svelte";
   import ToolsScreen from "./components/ToolsScreen.svelte";
   import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
-  import { HealthBatch, healthFixOptions, type HistoryDirection } from "@spoolsync/core/workflow";
+  import { HealthBatch, healthFixOptions, reviewCounts, type HistoryDirection } from "@spoolsync/core/workflow";
   import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./lib/health-drafts";
   import { createSyncSession } from "./lib/sync-session";
   import ShellMoreMenu from "./components/ShellMoreMenu.svelte";
@@ -55,7 +55,21 @@
     return session ? [...session.loaded.values()] : [];
   });
   const totalSpools = $derived(inventories.reduce((total, inventory) => total + inventory.spools.length, 0));
+  const reviewPendingCount = $derived.by(() => {
+    void inventoryRevision;
+    if (!session || session.loaded.size < 2) return 0;
+    const counts = reviewCounts(session);
+    return counts.suggestionCount + counts.conflictCount;
+  });
+  const stagedFixCount = $derived(healthBatch.fixes.length);
   const correctionOptions = $derived(healthFixOptions(inventories));
+
+  function navBadgeCount(id: Route): number {
+    if (id === "inventory") return totalSpools;
+    if (id === "review") return reviewPendingCount;
+    if (id === "tools") return stagedFixCount;
+    return 0;
+  }
   const section = $derived(
     route === "load" ? "inventory" : route === "apply" ? (healthPreview ? "tools" : "review") : route,
   );
@@ -176,15 +190,17 @@
     {#if mobile}
       <ul>
         {#each navItems.filter((item) => mobilePrimary.has(item.id)) as item (item.id)}
-          {@const showsCount = item.id === "inventory" && totalSpools > 0}
+          {@const badge = navBadgeCount(item.id)}
+          {@const showsCount = badge > 0}
+          {@const badgeId = `mobile-${item.id}-count`}
           <li>
             <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
               aria-label={showsCount ? item.label : undefined}
-              aria-describedby={showsCount ? "mobile-inventory-count" : undefined}>
+              aria-describedby={showsCount ? badgeId : undefined}>
               <WorkspaceIcon name={item.icon} size={22} />
               <span>{item.label}</span>
               {#if showsCount}
-                <span class="mobile-nav-badge" id="mobile-inventory-count">{totalSpools}<span class="visually-hidden"> {tr("app.nav.loaded")}</span></span>
+                <span class="mobile-nav-badge" id={badgeId}>{badge}{#if item.id === "inventory"}<span class="visually-hidden"> {tr("app.nav.loaded")}</span>{/if}</span>
               {/if}
             </a>
           </li>
@@ -193,15 +209,17 @@
       </ul>
     {:else}
       {#each navItems as item (item.id)}
-        {@const showsCount = item.id === "inventory" && totalSpools > 0}
+        {@const badge = navBadgeCount(item.id)}
+        {@const showsCount = badge > 0}
+        {@const badgeId = `desktop-${item.id}-count`}
         <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
           aria-label={showsCount ? item.label : undefined}
-          aria-describedby={showsCount ? "desktop-inventory-count" : undefined}
+          aria-describedby={showsCount ? badgeId : undefined}
           title={item.label}>
           <WorkspaceIcon name={item.icon} size={22} />
           <span class="nav-label">{item.label}</span>
           {#if showsCount}
-            <span class="nav-badge" id="desktop-inventory-count">{totalSpools}<span class="visually-hidden"> {tr("app.nav.loaded")}</span></span>
+            <span class="nav-badge" id={badgeId}>{badge}{#if item.id === "inventory"}<span class="visually-hidden"> {tr("app.nav.loaded")}</span>{/if}</span>
           {/if}
         </a>
       {/each}

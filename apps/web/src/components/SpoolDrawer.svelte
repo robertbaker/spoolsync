@@ -9,14 +9,16 @@
     findDuplicateSpools,
     findSpoolDetail,
     linkedIds,
+    markDifferent,
     recordTitle,
     spoolHistory,
     spoolKey,
     type Candidate,
     type DetailRow,
   } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions } from "~/lib/browser/storage";
+  import { loadMatchDecisions, readWatchlist, saveMatchDecisions, toggleWatched } from "~/lib/browser/storage";
   import { readStockHistory } from "~/lib/browser/storage/stock-history";
+  import { announceChange } from "~/scripts/load/state";
   import { formatMoney, formatWeight, type WeightUnit } from "~/lib/units";
 
   let { inventories, openKey, unit, recordFixes, onClose }: {
@@ -30,10 +32,33 @@
 
   let dialog = $state<HTMLDialogElement>();
   let title = $state<HTMLElement>();
+  let watchRevision = $state(0);
+  let decisionRevision = $state(0);
+  let candidateStatus = $state("");
+  const watched = $derived.by(() => {
+    void watchRevision;
+    return detail ? readWatchlist().includes(detail.key) : false;
+  });
+
+  function toggleWatch(): void {
+    if (!detail) return;
+    toggleWatched(detail.key);
+    watchRevision++;
+  }
+
+  function markCandidateDifferent(candidate: Candidate): void {
+    const [a, b] = candidate.pair;
+    saveMatchDecisions(markDifferent(loadMatchDecisions(), a, b));
+    decisionRevision++;
+    candidateStatus = tr("sync.queue.different");
+    announceChange();
+    title?.focus();
+  }
 
   const reasonText = (reason: Candidate["reason"]): string => tr(`app.drawer.reason.${reason}`);
 
   const detail = $derived.by(() => {
+    void decisionRevision;
     if (!openKey) return null;
     const decisions = loadMatchDecisions();
     const rejected = new Set(decisions.rejected);
@@ -116,6 +141,13 @@
 
       <div class="button-row">
         <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>{tr("app.drawer.review")}</a>
+        <ButtonRoot
+          class="button outline"
+          aria-pressed={watched}
+          aria-label={tr("app.ins.watchLabel", { spool: heading })}
+          onclick={toggleWatch}
+        >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
+        <a class="button outline" href="#/workshop">{tr("app.nav.workshop")}</a>
       </div>
 
       {#key detail.key}
@@ -208,21 +240,31 @@
         {#if detail.candidates.length}
           <ul class="cards single">
             {#each detail.candidates as candidate, index (index)}
-              <li>
-                <p class="card-title">{recordTitle(candidate.spool)}</p>
-                <p class="muted">
-                  {[
-                    reasonText(candidate.reason),
-                    [candidate.spool.vendor, candidate.spool.material, candidate.spool.name].filter(Boolean).join(" "),
-                    ...candidate.because,
-                  ].filter(Boolean).join(" · ")}
-                </p>
+              <li class="candidate-item">
+                <div>
+                  <p class="card-title">{recordTitle(candidate.spool)}</p>
+                  <p class="muted">
+                    {[
+                      reasonText(candidate.reason),
+                      [candidate.spool.vendor, candidate.spool.material, candidate.spool.name].filter(Boolean).join(" "),
+                      ...candidate.because,
+                    ].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <ButtonRoot
+                  class="button outline"
+                  aria-label={`${tr("app.match.different")}: ${recordTitle(candidate.spool)}`}
+                  onclick={() => markCandidateDifferent(candidate)}
+                >{tr("app.match.different")}</ButtonRoot>
               </li>
             {/each}
           </ul>
           <p class="muted">{tr("app.drawer.confirmInSync")}</p>
         {:else}
           <p class="muted">{tr("drawer.noOthers")}</p>
+        {/if}
+        {#if candidateStatus}
+          <p class="muted" role="status">{candidateStatus}</p>
         {/if}
       </section>
     </div>
@@ -248,6 +290,7 @@
   .drawer-header p { margin:6px 0 0; color:var(--muted); font-size:14px; }
   section { display:grid; gap:10px; }
   h3 { margin:0; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+  .candidate-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
   .field-table { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
   .field-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   table { inline-size:100%; border-collapse:collapse; font-size:14px; }

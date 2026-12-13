@@ -5,6 +5,7 @@
   import { isRunningLow } from "@spoolsync/core/core/stock";
   import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { loadMatchDecisions } from "~/lib/browser/storage";
+  import { readScan } from "~/lib/labels/scan";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences, type SortKey } from "~/lib/preferences";
   import { sanitizeSettings, type ViewSettings } from "~/lib/saved-views";
@@ -198,6 +199,22 @@
     }
   }
 
+  function handleSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === "Escape" && search) {
+      event.preventDefault();
+      search = "";
+      return;
+    }
+    if (event.key === "Enter" && search.trim()) {
+      const result = readScan(search, rows);
+      if (result.kind === "spool") {
+        event.preventDefault();
+        opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+        drawerKey = spoolKey(result.spool);
+      }
+    }
+  }
+
   function openSpool(key: string, event: MouseEvent): void {
     opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     drawerKey = key;
@@ -273,7 +290,10 @@
         <label class="search">
           <span class="sr-only">{tr("app.inv.search")}</span>
           <WorkspaceIcon name="search" size={19} />
-          <input type="search" placeholder={tr("app.inv.search")} bind:value={search} />
+          <input type="search" placeholder={tr("app.inv.search")} bind:value={search} onkeydown={handleSearchKeydown} />
+          {#if search}
+            <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => search = ""}>×</button>
+          {/if}
         </label>
         <label>
           <span class="sr-only">{tr("app.inv.filterSource")}</span>
@@ -329,6 +349,7 @@
         {#if lowCount > 0}
           <ButtonRoot class="tool-button" onclick={copyReorderList}>{tr("app.inv.copyReorder")}</ButtonRoot>
         {/if}
+        <a class="tool-button" href="#/workshop">{tr("app.nav.workshop")}</a>
       </div>
 
       {#if rulesOpen}
@@ -491,7 +512,10 @@
   .spool-toolbar input:focus-visible, .spool-toolbar select:focus-visible, .inline-field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   .spool-toolbar .search { display:flex; align-items:center; position:relative; width:min(100%,300px); color:var(--muted); }
   .search :global(svg) { position:absolute; inset-inline-start:12px; pointer-events:none; }
-  .search input { width:100%; padding-inline-start:38px; color:var(--ink); }
+  .search input { width:100%; padding-inline:38px 36px; color:var(--ink); }
+  .search .clear-search { position:absolute; inset-block:50%; inset-inline-end:6px; transform:translateY(-50%); display:grid; place-items:center; inline-size:28px; block-size:28px; border:0; border-radius:6px; background:transparent; color:var(--muted); font:inherit; font-size:16px; cursor:pointer; }
+  .search .clear-search:hover { background:var(--secondary); color:var(--ink); }
+  .tools-row a.tool-button { text-decoration:none; }
   .issue-filter { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px; border:1px solid color-mix(in oklab, var(--primary) 38%, var(--line)); border-radius:999px; background:var(--accent-soft); color:var(--accent-text); font-size:13px; font-weight:640; text-decoration:none; }
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }

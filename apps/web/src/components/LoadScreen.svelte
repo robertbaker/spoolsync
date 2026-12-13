@@ -26,7 +26,7 @@
   } from "~/lib/browser/storage";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "~/lib/sample-data";
-  import { SERVICE_VIEWS } from "~/lib/services";
+  import { acceptAllFiles, SERVICE_VIEWS } from "~/lib/services";
   import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
   import { isMappableFile } from "../lib/load-import-mapper";
   import { markSourceUsed, orderByRecent, readRecentSources, shouldAutoFetch } from "../lib/load-sources";
@@ -340,6 +340,22 @@
     loads.unload(source);
   }
 
+  function unloadAll(): void {
+    for (const inventory of inventories) {
+      loads.unload(inventory.source);
+    }
+  }
+
+  async function copyDemoLink(): Promise<void> {
+    const url = `${location.origin}${location.pathname}#/load?sample=1`;
+    try {
+      await navigator.clipboard.writeText(url);
+      sampleStatus = tr("app.sample.copied");
+    } catch {
+      sampleStatus = tr("app.sample.copyFailed");
+    }
+  }
+
   async function startEmpty(): Promise<void> {
     const source = emptySource;
     if (!source) return;
@@ -454,7 +470,7 @@
           class="visually-hidden"
           type="file"
           multiple
-          accept=".json,.csv,.xlsx,.ttag,.zip"
+          accept={acceptAllFiles()}
           onchange={onFileChange}
           aria-label={tr("app.load.drop.input")}
         />
@@ -506,7 +522,10 @@
     <p class="start-status" role="status">{emptyStatus}</p>
     {#if showingSamples}
       <p class="start-hint">{tr("app.load.start.sampleActive")}</p>
-      <ButtonRoot class="secondary-action" onclick={removeSamples}>{tr("app.load.start.clearSamples")}</ButtonRoot>
+      <div class="button-row">
+        <ButtonRoot class="secondary-action" onclick={() => void copyDemoLink()}>{tr("app.sample.copy")}</ButtonRoot>
+        <ButtonRoot class="secondary-action" onclick={removeSamples}>{tr("app.load.start.clearSamples")}</ButtonRoot>
+      </div>
     {:else if inventories.length === 0}
       <ButtonRoot class="secondary-action" onclick={() => void loadSamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
       <p class="start-hint">{tr("app.load.start.samplesHint")}</p>
@@ -610,7 +629,13 @@
         <p>{tr("app.load.loaded.summary", { services: inventories.length, spools: totalSpools })}</p>
       </div>
       {#if totalSpools}
-        <a class="text-action" href="#/tools">{tr("app.load.loaded.check")} <span aria-hidden="true">→</span></a>
+        <div class="button-row">
+          <a class="text-action" href="#/inventory">{tr("app.nav.inventory")} <span aria-hidden="true">→</span></a>
+          <a class="text-action" href="#/tools">{tr("app.load.loaded.check")} <span aria-hidden="true">→</span></a>
+          {#if inventories.length > 1}
+            <ButtonRoot class="unload-action" onclick={unloadAll}>{tr("palette.unload")}</ButtonRoot>
+          {/if}
+        </div>
       {/if}
     </div>
 
@@ -634,6 +659,21 @@
       </ul>
     {/if}
   </section>
+
+  {#if inventories.length > 0}
+    <div class="apply-sticky" data-print="hide">
+      <p>
+        {tr("app.load.loaded.summary", { services: inventories.length, spools: totalSpools })}
+        {#if inventories.length === 1} · {tr("stepper.review.one")}{/if}
+      </p>
+      <div class="button-row">
+        <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
+        {#if inventories.length >= 2}
+          <a class="button" href="#/review">{tr("app.load.review")}</a>
+        {/if}
+      </div>
+    </div>
+  {/if}
 </section>
 
 {#if mapperTask}
@@ -728,9 +768,9 @@
   }
   @media (max-width: 680px) {
     .page-heading { align-items: start; flex-direction: column; }
-    .activity-row { align-items: start; }
-    .activity-status { display: none; }
-    .section-heading { align-items: start; }
+    .activity-row { align-items: start; flex-wrap: wrap; }
+    .activity-status { inline-size: 100%; padding-inline-start: calc(9px + .85rem); white-space: normal; }
+    .section-heading { align-items: start; flex-wrap: wrap; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }

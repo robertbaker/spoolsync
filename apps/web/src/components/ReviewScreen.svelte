@@ -19,6 +19,9 @@
   import SyncHistoryPanel from "./SyncHistoryPanel.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
+  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { sampleInventories, saveSampleInventories } from "~/lib/sample-data";
+  import { announceChange } from "~/scripts/load/state";
   import type { SyncSession } from "~/scripts/sync/session";
 
   let { session, targetSpool, onBack, onContinue }: {
@@ -34,7 +37,8 @@
   let reviewHistory = $state<HTMLDivElement>();
   let search = $state("");
   let selectedId = $state("");
-  let filter = $state<SyncSession["filter"]>("all");
+  let filter = $state<SyncSession["filter"]>(readPreferences().syncFilter ?? "all");
+  let sampleStatus = $state("");
   let visibleGroupCount = $state(80);
   let selectionRevision = $state(0);
   let bulkEditOpen = $state(false);
@@ -78,6 +82,14 @@
   const problems = $derived.by(() => {
     void revision;
     return session.match.problems;
+  });
+  const filterCounts = $derived.by(() => {
+    void revision;
+    return {
+      all: session.visibleGroups("all").length,
+      open: session.visibleGroups("open").length,
+      missing: session.visibleGroups("missing").length,
+    };
   });
   const sourceSummary = $derived.by(() => {
     void revision;
@@ -153,19 +165,33 @@
     return true;
   }
 
+  function isTypingTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.isContentEditable) return true;
+    if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+    return target instanceof HTMLInputElement && target.type !== "checkbox" && target.type !== "radio";
+  }
+
   function historyShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    const target = event.target;
-    if (!(target instanceof HTMLElement) || !target.closest(".sync-review") ||
-      !target.matches('button, select, input[type="checkbox"]')) return;
+    if (isTypingTarget(event.target)) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreHistory(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreHistory("redo")) event.preventDefault();
   }
 
+  async function trySamples(): Promise<void> {
+    const results = await sampleInventories();
+    if (!saveSampleInventories(results)) {
+      sampleStatus = tr("app.load.msg.samplesNoSave");
+      return;
+    }
+    announceChange();
+  }
+
   async function selectGroup(id: string): Promise<void> {
     selectedId = id;
-    if (matchMedia("(max-width: 760px)").matches) {
+    if (matchMedia("(max-width: 900px)").matches) {
       await tick();
       detailsHeading?.focus();
     }
@@ -216,7 +242,11 @@
   <section class="empty-state" aria-labelledby="sync-empty-title">
     <h2 class="section-heading" id="sync-empty-title">{tr("app.rev.emptyTitle")}</h2>
     <p>{tr("app.rev.emptyText")}</p>
-    <ButtonRoot class="button" onclick={onBack}>{tr("app.page.loadInventories")}</ButtonRoot>
+    <div class="button-row">
+      <ButtonRoot class="button" onclick={onBack}>{tr("app.page.loadInventories")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+    </div>
+    {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
   </section>
 {:else}
   <div class="sync-review">
@@ -268,6 +298,49 @@
     </div>
   {/if}
 
+  {#if !linkedGroup && session.loaded.size > 1}
+    <nav class="review-steps" aria-label={tr("app.nav.review")}>
+      <button
+        type="button"
+        class="review-step"
+        class:done={suggestions.length === 0}
+        aria-current={suggestions.length > 0 ? "step" : undefined}
+        onclick={() => void matches?.startReview()}
+      >
+        <span class="step-num" aria-hidden="true">{suggestions.length === 0 ? "✓" : "1"}</span>
+        <span class="step-copy">
+          <strong>{tr("stepper.review.ready")}</strong>
+          <span>{suggestions.length ? tr("app.rev.possibleCount", { count: suggestions.length }) : tr("app.rev.complete")}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="review-step"
+        class:done={unresolvedConflictCount === 0}
+        aria-current={suggestions.length === 0 && unresolvedConflictCount > 0 ? "step" : undefined}
+        onclick={reviewUnresolvedFields}
+      >
+        <span class="step-num" aria-hidden="true">{unresolvedConflictCount === 0 ? "✓" : "2"}</span>
+        <span class="step-copy">
+          <strong>{tr("app.rev.reviewFields")}</strong>
+          <span>{unresolvedConflictCount ? tr("app.rev.unresolvedCount", { count: unresolvedConflictCount }) : tr("app.rev.complete")}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="review-step"
+        aria-current={suggestions.length === 0 && unresolvedConflictCount === 0 ? "step" : undefined}
+        onclick={onContinue}
+      >
+        <span class="step-num" aria-hidden="true">3</span>
+        <span class="step-copy">
+          <strong>{tr("stepper.apply")}</strong>
+          <span>{tr("stepper.apply.ready")}</span>
+        </span>
+      </button>
+    </nav>
+  {/if}
+
   {#if !linkedGroup && needsReview}
     <section class="review-readiness" aria-label={tr("app.rev.remaining")}>
       <div class="review-progress-status" role="status">
@@ -302,10 +375,14 @@
     <div class="review-filters">
       <label>
         <span class="sr-only">{tr("app.rev.filter")}</span>
-        <select bind:value={filter} onchange={() => { visibleGroupCount = 80; selectedId = ""; }}>
-          <option value="all">{tr("app.rev.filter.all")}</option>
-          <option value="open">{tr("app.rev.filter.open")}</option>
-          <option value="missing">{tr("app.rev.filter.missing")}</option>
+        <select bind:value={filter} onchange={() => {
+          visibleGroupCount = 80;
+          selectedId = "";
+          updatePreferences({ syncFilter: filter === "all" ? undefined : filter });
+        }}>
+          <option value="all">{tr("app.rev.filter.all")} ({filterCounts.all})</option>
+          <option value="open">{tr("app.rev.filter.open")} ({filterCounts.open})</option>
+          <option value="missing">{tr("app.rev.filter.missing")} ({filterCounts.missing})</option>
         </select>
       </label>
       <PreviewSearch label={tr("app.rev.search")} value={search} onSearch={searchGroups} />
@@ -410,6 +487,15 @@
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
   .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-inline:8px; font-size:13px; }
   .notice a { text-decoration:underline; }
+  .review-steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-block:1rem; }
+  .review-step { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); color:var(--ink); text-align:start; font:inherit; cursor:pointer; }
+  .review-step:hover { border-color:var(--primary); }
+  .review-step[aria-current="step"] { border-color:var(--primary); background:var(--orange-soft); }
+  .review-step.done .step-num { background:color-mix(in oklab, var(--green) 16%, var(--paper)); color:var(--green); border-color:color-mix(in oklab, var(--green) 40%, var(--line)); }
+  .step-num { display:grid; place-items:center; flex:none; inline-size:26px; block-size:26px; border-radius:999px; border:1px solid var(--line-strong); font-size:12px; font-weight:700; }
+  .step-copy { display:grid; gap:2px; min-inline-size:0; }
+  .step-copy strong { font-size:13px; }
+  .step-copy span { color:var(--muted); font-size:12px; }
   .review-readiness { display:grid; gap:3px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); margin-block:1rem; padding:.85rem 1rem; }
   .review-readiness strong { color:var(--orange-dark); font-size:13px; }
   .review-progress-status { display:grid; gap:3px; }
@@ -427,6 +513,7 @@
   .bulk-select { display:flex; align-items:center; justify-content:center; min-inline-size:36px; border-bottom:1px solid var(--line); cursor:pointer; }
   .bulk-select input { inline-size:18px; block-size:18px; accent-color:var(--orange); }
   :global(.back-to-groups) { display:none; }
+  @media(max-width:760px) { .review-steps { grid-template-columns:1fr; } }
   @media(max-width:900px) { :global(.back-to-groups) { display:inline-flex; } .review-layout { grid-template-columns:minmax(0, 1fr); } }
   :global(.review-row) { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-align:left; }
   .group-mark { display:grid; width:22px; height:22px; place-items:center; border:1px solid color-mix(in oklab, var(--green) 40%, var(--line)); border-radius:50%; background:color-mix(in oklab, var(--green) 12%, var(--paper)); color:var(--green); font-size:12px; font-weight:700; }
@@ -447,7 +534,7 @@
   @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar { align-items:stretch; flex-direction:column; } }
   /* Printing gives a clean record of the review: no controls, and the whole spool list. */
   @media print {
-    .review-heading .button-row, .review-history, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
+    .review-heading .button-row, .review-history, .review-steps, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
     .review-list { max-block-size:none; overflow:visible; }
     .review-readiness, .create-targets { break-inside:avoid; }
     .create-targets input { print-color-adjust:exact; }
