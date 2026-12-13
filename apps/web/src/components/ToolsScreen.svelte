@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tr } from "../lib/i18n";
+  import { healthIssueLabel, tr } from "../lib/i18n";
   import {
     SOURCE_LABELS,
     type CommonSpool,
@@ -9,7 +9,6 @@
     checkInventoryHealth,
     formatReorderList,
     HEALTH_ISSUES,
-    HEALTH_LABELS,
     reorderItems,
     spoolKey,
     summarizeInventory,
@@ -59,7 +58,7 @@
     link.download = `spoolsync-reorder-${new Date().toISOString().slice(0, 10)}.txt`;
     link.click();
     URL.revokeObjectURL(href);
-    status = `Downloaded a list of ${reorder.length} low-stock ${reorder.length === 1 ? "spool" : "spools"}.`;
+    status = tr("app.tools.reorderDownloaded", { count: reorder.length });
   }
 </script>
 
@@ -67,22 +66,22 @@
   <header>
     <h1 class="page-heading" id="tools-title">{tr("app.page.inventoryHealth")}</h1>
     <p class="page-description">
-      Audit missing fields, invalid weights, and low-stock spools.
+      {tr("app.tools.desc")}
     </p>
   </header>
 
   {#if totalSpools === 0}
     <section class="empty-state tools-empty">
-      <h2 class="section-heading">Load an inventory to get started</h2>
-      <p>Health checks and reorder suggestions use the export files you have loaded in this tab.</p>
-      <a class="button" href="#/load">Load inventories</a>
+      <h2 class="section-heading">{tr("app.rev.emptyTitle")}</h2>
+      <p>{tr("app.tools.emptyText")}</p>
+      <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
     </section>
   {:else}
-    <section class="tool-summary" aria-label="Loaded inventory summary">
-      <article><span>Inventories</span><strong>{inventories.length}</strong></article>
-      <article><span>Spools checked</span><strong>{totalSpools}</strong></article>
-      <article><span>Need a data check</span><strong>{health.affected}</strong></article>
-      <article><span>Running low</span><strong>{reorder.length}</strong></article>
+    <section class="tool-summary" aria-label={tr("app.tools.summary")}>
+      <article><span>{tr("app.tools.inventories")}</span><strong>{inventories.length}</strong></article>
+      <article><span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong></article>
+      <article><span>{tr("app.tools.needCheck")}</span><strong>{health.affected}</strong></article>
+      <article><span>{tr("app.tools.runningLow")}</span><strong>{reorder.length}</strong></article>
     </section>
 
     {#if correctionOptions.size}
@@ -92,55 +91,53 @@
     <div class="tools-grid">
       <section class="tool-card" aria-labelledby="health-title">
         <div class="tool-heading">
-          <h2 class="section-heading" id="health-title">Data quality</h2>
+          <h2 class="section-heading" id="health-title">{tr("app.tools.quality")}</h2>
           <span class:good={health.affected === 0} class="health-pill">
-            {health.affected === 0 ? "Looks good" : `${health.affected} to review`}
+            {health.affected === 0 ? tr("app.tools.good") : tr("app.tools.toReview", { count: health.affected })}
           </span>
         </div>
         <p class="tool-description">
-          Checks for missing details and weight values that may need attention. One spool can have
-          more than one issue.
+          {tr("app.tools.qualityHint")}
         </p>
         {#if issues.length}
           <ul class="metric-list">
             {#each issues as entry (entry.issue)}
-              <li><a href={`#/inventory?issue=${entry.issue}`}>{HEALTH_LABELS[entry.issue]}</a><strong>{entry.count}</strong></li>
+              <li><a href={`#/inventory?issue=${entry.issue}`}>{healthIssueLabel(entry.issue)}</a><strong>{entry.count}</strong></li>
             {/each}
           </ul>
         {:else}
-          <div class="tool-empty-note">No missing fields or invalid weight values were found.</div>
+          <div class="tool-empty-note">{tr("app.tools.noIssues")}</div>
         {/if}
       </section>
 
       <section class="tool-card" aria-labelledby="reorder-title">
         <div class="tool-heading">
-          <h2 class="section-heading" id="reorder-title">Running low</h2>
+          <h2 class="section-heading" id="reorder-title">{tr("app.tools.runningLow")}</h2>
           <span class="count-pill">{reorder.length}</span>
         </div>
         <p class="tool-description">
-          Spools at or below your low-stock rules, grouped by confirmed matches and ordered from emptiest
-          first.
+          {tr("app.tools.lowHint")}
         </p>
         {#if reorder.length}
           <ul class="low-list">
             {#each (showAllLow ? reorder : reorder.slice(0, 6)) as item (`${item.spool.source}:${item.spool.sourceId}`)}
               <li>
-                <span><a href={`#/review?spool=${encodeURIComponent(spoolKey(item.spool))}`}>{[item.spool.vendor, item.spool.material, item.spool.name].filter(Boolean).join(" ") || "Unlabelled spool"}</a><small>{SOURCE_LABELS[item.spool.source]}</small></span>
-                <strong>{item.spool.remainingWeight === null ? "Weight unknown" : `${Math.round(item.spool.remainingWeight)} g left`}</strong>
+                <span><a href={`#/review?spool=${encodeURIComponent(spoolKey(item.spool))}`}>{[item.spool.vendor, item.spool.material, item.spool.name].filter(Boolean).join(" ") || tr("app.tools.unlabelled")}</a><small>{SOURCE_LABELS[item.spool.source]}</small></span>
+                <strong>{item.spool.remainingWeight === null ? tr("app.tools.weightUnknown") : tr("app.tools.gramsLeft", { grams: Math.round(item.spool.remainingWeight) })}</strong>
               </li>
             {/each}
           </ul>
           {#if reorder.length > 6}
             <div class="low-more-row">
-              <p class="more-note">Showing {showAllLow ? reorder.length : 6} of {reorder.length}. The downloaded list includes every low spool.</p>
+              <p class="more-note">{tr("app.tools.showingLow", { shown: showAllLow ? reorder.length : 6, total: reorder.length })}</p>
               <ButtonRoot class="text-action" onclick={() => { showAllLow = !showAllLow; }}>
-                {showAllLow ? "Show fewer" : `Show all ${reorder.length}`}
+                {showAllLow ? tr("app.tools.showFewer") : tr("app.pager.all", { total: reorder.length })}
               </ButtonRoot>
             </div>
           {/if}
-          <ButtonRoot class="button secondary" onclick={downloadReorderList}>Download reorder list</ButtonRoot>
+          <ButtonRoot class="button secondary" onclick={downloadReorderList}>{tr("app.tools.downloadReorder")}</ButtonRoot>
         {:else}
-          <div class="tool-empty-note">No spools are at or below the low-stock threshold.</div>
+          <div class="tool-empty-note">{tr("app.tools.noLow")}</div>
         {/if}
       </section>
     </div>
@@ -149,10 +146,10 @@
     <ReferencePanel {inventories} />
 
     <section class="inventory-breakdown section-block" aria-labelledby="inventory-breakdown-title">
-      <div class="section-intro"><h2 class="section-heading" id="inventory-breakdown-title">Inventories in this tab</h2><p>Each loaded export is analyzed separately, even when a spool is also present in another service.</p></div>
+      <div class="section-intro"><h2 class="section-heading" id="inventory-breakdown-title">{tr("app.tools.inTab")}</h2><p>{tr("app.tools.inTabHint")}</p></div>
       <ul class="metric-list">
         {#each summaries as summary (summary.source)}
-          <li><span>{SOURCE_LABELS[summary.source]}</span><strong>{summary.spools} {summary.spools === 1 ? "spool" : "spools"} · {summary.runningLow} low</strong></li>
+          <li><span>{SOURCE_LABELS[summary.source]}</span><strong>{tr("app.tools.breakdown", { count: summary.spools, low: summary.runningLow })}</strong></li>
         {/each}
       </ul>
     </section>

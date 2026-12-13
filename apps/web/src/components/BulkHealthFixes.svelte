@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { healthIssueLabel, tr } from "../lib/i18n";
   import { tick, untrack } from "svelte";
   import { BULK_EDIT_LIMITS, MAX_EDIT_GRAMS, formatValue } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import {
     HEALTH_CORRECTION_FIELDS,
-    HEALTH_LABELS,
     healthCorrectionWeightLimit,
     spoolKey,
     type CorrectableHealthIssue,
@@ -157,7 +157,7 @@
   }
 
   function clearSelection(): void {
-    changeSelection(new Set(), "clearing the selection");
+    changeSelection(new Set(), tr("app.fix.act.clear"));
     selectedViewButton?.focus();
   }
 
@@ -181,7 +181,7 @@
       undoSelection = [...undoSelection, current];
     }
     selected = step.keys;
-    status = `${direction === "undo" ? "Undid" : "Redid"} ${step.action}.`;
+    status = tr(direction === "undo" ? "app.rev.undid" : "app.rev.redid", { action: step.action });
     return true;
   }
 
@@ -209,7 +209,7 @@
         (nextControl ?? previousControl ?? selectedViewButton)?.focus();
       }
     }
-    changeSelection(next, input.checked ? "selecting a spool" : "deselecting a spool");
+    changeSelection(next, tr(input.checked ? "app.fix.act.select" : "app.fix.act.deselect"));
   }
 
   async function stage(event: SubmitEvent): Promise<void> {
@@ -217,13 +217,13 @@
     if (disabled || !activeIssue || !canStage || value === undefined || value === "") return;
     const saved = onStage({ issue: activeIssue, spoolKeys: new Set(selectedRows.map(spoolKey)), value }, editingId);
     if (!saved) {
-      status = "The selection changed. Check which records are already staged and try again.";
+      status = tr("app.fix.changed");
       return;
     }
     const wasEditing = editingId !== null;
     adding = false;
     loadEditor(activeIssue, undefined, true);
-    status = wasEditing ? "Staged fix updated." : "Fix added to the batch.";
+    status = tr(wasEditing ? "app.fix.updated" : "app.fix.added");
     if (!onPreview) {
       await tick();
       (editorTrigger ?? batchHeading)?.focus();
@@ -235,7 +235,7 @@
     const next = row?.nextElementSibling ?? row?.previousElementSibling;
     onRemove(fix.id);
     if (fix.id === editingId) loadEditor(fix.issue);
-    status = "Staged fix removed.";
+    status = tr("app.fix.removed");
     await tick();
     if (onPreview) issueSelect?.focus();
     else (next?.querySelector("button") ?? batchHeading)?.focus();
@@ -254,18 +254,18 @@
 <svelte:window onkeydown={selectionShortcut} />
 
 {#if !editorSaved}
-  <p class="notice" role="status">The browser couldn’t save your fix editor. Keep this page open to preserve your draft.</p>
+  <p class="notice" role="status">{tr("app.fix.notSaved")}</p>
 {/if}
 
 {#snippet editor()}
-  <form class="fix-form" class:preview-editor={!onPreview} aria-label={onPreview ? undefined : adding ? "Add staged fix" : `Edit ${activeIssue ? HEALTH_LABELS[activeIssue] : "staged fix"}`} bind:this={selectionForm} onsubmit={stage}>
+  <form class="fix-form" class:preview-editor={!onPreview} aria-label={onPreview ? undefined : adding ? tr("app.fix.addLabel") : tr("app.fix.editLabel", { issue: activeIssue ? healthIssueLabel(activeIssue) : tr("app.fix.stagedFix") })} bind:this={selectionForm} onsubmit={stage}>
     {#if onPreview || adding}
       <div class="fix-toolbar">
         <label class="field">
-          Health issue
+          {tr("app.fix.issue")}
           <select bind:this={issueSelect} value={activeIssue} onchange={(event) => loadEditor(event.currentTarget.value as CorrectableHealthIssue)}>
             {#each options.keys() as choice (choice)}
-              <option value={choice}>{HEALTH_LABELS[choice]}</option>
+              <option value={choice}>{healthIssueLabel(choice)}</option>
             {/each}
           </select>
         </label>
@@ -273,12 +273,12 @@
     {/if}
     <div class="button-row">
       <ToggleButton
-        label="Selected only"
+        label={tr("app.rb.selectedOnly")}
         bind:button={selectedViewButton}
         pressed={selectedOnly}
         onclick={toggleSelectedView}
       />
-      <ButtonRoot class="button secondary" disabled={!selectedRows.length} onclick={clearSelection}>Clear selection</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!selectedRows.length} onclick={clearSelection}>{tr("app.rb.clearSelection")}</ButtonRoot>
     </div>
     <SelectionHistoryControls canUndo={Boolean(undoSelection.length)} canRedo={Boolean(redoSelection.length)}
       onRestore={restoreSelection} />
@@ -289,20 +289,20 @@
           class="button secondary"
           disabled={matchingKeys.isSubsetOf(selected)}
           focusableWhenDisabled
-          onclick={() => changeSelection(selected.union(matchingKeys), filtered ? "selecting matching spools" : "selecting all available spools")}
-        >{filtered ? `Select all matching (${matchingKeys.size})` : `Select all ${matchingKeys.size} available`}</ButtonRoot>
+          onclick={() => changeSelection(selected.union(matchingKeys), tr(filtered ? "app.fix.act.selectMatching" : "app.fix.act.selectAll"))}
+        >{filtered ? tr("app.rb.selectMatching", { count: matchingKeys.size }) : tr("app.fix.selectAvailable", { count: matchingKeys.size })}</ButtonRoot>
         {#if filtered}
           <ButtonRoot
             class="button secondary"
             disabled={!selectedMatchCount}
             focusableWhenDisabled
-            onclick={() => changeSelection(selected.difference(matchingKeys), "deselecting matching spools")}
-          >Deselect matching ({selectedMatchCount})</ButtonRoot>
+            onclick={() => changeSelection(selected.difference(matchingKeys), tr("app.fix.act.deselectMatching"))}
+          >{tr("app.rb.deselectMatching", { count: selectedMatchCount })}</ButtonRoot>
         {/if}
       </div>
     {/if}
     {#if displayRows.length}
-      <ul class="fix-records" aria-label={selectedOnly ? "Selected spools" : "Eligible spools"}>
+      <ul class="fix-records" aria-label={selectedOnly ? tr("app.fix.selectedSpools") : tr("app.fix.eligibleSpools")}>
         {#each displayRows.slice(0, visibleCount) as spool (spoolKey(spool))}
           {@const assignment = assigned.get(spoolKey(spool))}
           <li>
@@ -310,7 +310,7 @@
               <input type="checkbox" checked={selected.has(spoolKey(spool))} disabled={Boolean(assignment)} onchange={(event) => selectRecord(spool, event.currentTarget)} />
               <span>
                 <strong>{spoolTitle(spool)}</strong><small>{SOURCE_LABELS[spool.source]} · #{spool.sourceId}</small>
-                {#if assignment}<small>Already staged · {correctionValue(assignment)}</small>{/if}
+                {#if assignment}<small>{tr("app.fix.already", { value: correctionValue(assignment) })}</small>{/if}
               </span>
               {#if field}<small>{formatValue(field, spool[field])}</small>{/if}
             </label>
@@ -318,31 +318,31 @@
         {/each}
       </ul>
     {:else}
-      <p class="fix-status">{selectedOnly ? "No spools selected. Turn off Selected only to pick spools." : "No eligible spools match these filters."}</p>
+      <p class="fix-status">{selectedOnly ? tr("app.fix.noneSelected") : tr("app.fix.noneMatch")}</p>
     {/if}
     {#if displayRows.length > visibleCount}
-      <ButtonRoot class="button secondary" onclick={() => visibleCount += pageSize}>Show more spools</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => visibleCount += pageSize}>{tr("app.fix.more")}</ButtonRoot>
     {/if}
     <p class="fix-status" role="status">
       {#if selectedOnly}
-        {selectedRows.length} selected
-        {#if displayRows.length > visibleCount} · Showing {visibleCount} of {displayRows.length}{/if}
+        {tr("app.fix.selected", { count: selectedRows.length })}
+        {#if displayRows.length > visibleCount} · {tr("app.fix.showing", { shown: visibleCount, total: displayRows.length })}{/if}
       {:else if filtered}
-        {selectedRows.length} selected · {matchingKeys.size} available {matchingKeys.size === 1 ? "match" : "matches"}
-        {#if hiddenSelectionCount} · {hiddenSelectionCount} selected outside these filters{/if}
+        {tr("app.fix.selected", { count: selectedRows.length })} · {tr("app.fix.available", { count: matchingKeys.size })}
+        {#if hiddenSelectionCount} · {tr("app.fix.outside", { count: hiddenSelectionCount })}{/if}
       {:else}
-        {selectedRows.length} of {availableRows.length} available records selected
+        {tr("app.fix.ofAvailable", { selected: selectedRows.length, total: availableRows.length })}
       {/if}
     </p>
     <div class="fix-toolbar">
       {#if field === "location"}
         <label class="field">
-          New location
+          {tr("app.fix.newLocation")}
           <input type="text" bind:value={location} required maxlength={BULK_EDIT_LIMITS.location} />
         </label>
       {:else}
         <label class="field">
-          Remaining weight for each spool (g)
+          {tr("app.fix.weightEach")}
           <input type="number" bind:value={grams} required min="0" max={weightLimit} step="0.1"
             aria-describedby={weightLimit < MAX_EDIT_GRAMS ? "health-weight-limit" : undefined} />
         </label>
@@ -351,13 +351,13 @@
         class="button"
         type="submit"
         disabled={!canStage}
-      >{staged ? "Update staged fix" : "Stage fix"}</ButtonRoot>
+      >{staged ? tr("app.fix.update") : tr("app.fix.stage")}</ButtonRoot>
       {#if (staged || adding) && activeIssue}
-        <ButtonRoot class="button secondary" onclick={cancelEditor}>{adding ? "Cancel" : "Cancel edit"}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={cancelEditor}>{adding ? tr("app.fix.cancel") : tr("app.fix.cancelEdit")}</ButtonRoot>
       {/if}
     </div>
     {#if field === "remainingWeight" && weightLimit < MAX_EDIT_GRAMS}
-      <p class="fix-status" id="health-weight-limit">Maximum {weightLimit} g based on the smallest full weight in your selection.</p>
+      <p class="fix-status" id="health-weight-limit">{tr("app.fix.max", { grams: weightLimit })}</p>
     {/if}
     <p class="fix-status" role="status">{status}</p>
   </form>
@@ -368,11 +368,11 @@
     <section class="fix-batch" class:preview-batch={!onPreview} aria-labelledby="health-batch-title">
       <div class="batch-heading">
         <div>
-          <h2 id="health-batch-title" tabindex="-1" bind:this={batchHeading}>Staged fixes</h2>
-          <p class="fix-status" role="status">{corrections.length} {corrections.length === 1 ? "fix" : "fixes"} staged</p>
+          <h2 id="health-batch-title" tabindex="-1" bind:this={batchHeading}>{tr("app.fix.batch")}</h2>
+          <p class="fix-status" role="status">{tr("app.fix.count", { count: corrections.length })}</p>
         </div>
         {#if onPreview}
-          <ButtonRoot class="button" disabled={!corrections.length} onclick={onPreview}>Preview batch</ButtonRoot>
+          <ButtonRoot class="button" disabled={!corrections.length} onclick={onPreview}>{tr("app.fix.preview")}</ButtonRoot>
         {:else}
           <ButtonRoot
             class="button secondary"
@@ -380,7 +380,7 @@
             disabled={disabled || adding || editingId !== null || !firstAddableIssue}
             focusableWhenDisabled
             onclick={(event) => addFix(event.currentTarget)}
-          >Add fix</ButtonRoot>
+          >{tr("app.fix.add")}</ButtonRoot>
         {/if}
       </div>
       <HealthBatchHistory {batch} {disabled} onRestore={restoreBatch} />
@@ -392,20 +392,20 @@
       {#if corrections.length}
         <ul>
           {#each corrections as correction, index (correction.id)}
-            {@const title = HEALTH_LABELS[correction.issue]}
-            {@const description = `fix ${index + 1} for ${title}, ${correctionValue(correction)}`}
+            {@const title = healthIssueLabel(correction.issue)}
+            {@const description = tr("app.fix.description", { number: index + 1, issue: title, value: correctionValue(correction) })}
             <li>
               <div class="batch-row">
                 <div>
                   <strong>{title}</strong>
                   <p class="fix-status">
-                    {correction.spoolKeys.size} {correction.spoolKeys.size === 1 ? "record" : "records"}
+                    {tr("app.fix.records", { count: correction.spoolKeys.size })}
                     · {correctionValue(correction)}
                   </p>
                 </div>
                 <div class="button-row">
-                  <ButtonRoot class="button secondary" disabled={disabled || adding || editingId !== null} focusableWhenDisabled={editingId !== null && !disabled && !adding} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={`Edit ${description}`} onclick={(event) => editFix(correction, event.currentTarget)}>Edit</ButtonRoot>
-                  <ButtonRoot class="button secondary" disabled={disabled || editingId === correction.id} aria-label={`Remove ${description}`} onclick={(event) => remove(correction, event.currentTarget)}>Remove</ButtonRoot>
+                  <ButtonRoot class="button secondary" disabled={disabled || adding || editingId !== null} focusableWhenDisabled={editingId !== null && !disabled && !adding} aria-expanded={onPreview ? undefined : editingId === correction.id} aria-label={tr("app.fix.editAria", { description })} onclick={(event) => editFix(correction, event.currentTarget)}>{tr("app.fix.edit")}</ButtonRoot>
+                  <ButtonRoot class="button secondary" disabled={disabled || editingId === correction.id} aria-label={tr("app.fix.removeAria", { description })} onclick={(event) => remove(correction, event.currentTarget)}>{tr("app.fix.remove")}</ButtonRoot>
                 </div>
               </div>
               {#if !onPreview && editingId === correction.id}
@@ -421,7 +421,7 @@
 
 {#if onPreview}
   <Collapsible.Root class="bulk-fixes" bind:open={opened}>
-    <Collapsible.Trigger class="bulk-fixes-trigger">Fix multiple spools</Collapsible.Trigger>
+    <Collapsible.Trigger class="bulk-fixes-trigger">{tr("app.fix.multiple")}</Collapsible.Trigger>
     <Collapsible.Panel>
       {#if opened}
         {@render editor()}

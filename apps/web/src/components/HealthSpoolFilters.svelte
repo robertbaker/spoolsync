@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SOURCE_IDS, SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { emptySpoolFilters, hasSpoolFilters, spoolFilterOptions, type SpoolFilters } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -11,8 +12,8 @@
 
   let searchInput = $state<HTMLInputElement>();
   const facets = $derived([
-    { field: "brand", label: "Brand", all: "All brands", missing: "No brand", options: spoolFilterOptions(rows, "vendor") },
-    { field: "material", label: "Material", all: "All materials", missing: "No material", options: spoolFilterOptions(rows, "material") },
+    { field: "brand", label: tr("app.field.vendor"), all: tr("app.hf.allBrands"), missing: tr("app.hf.noBrand"), options: spoolFilterOptions(rows, "vendor") },
+    { field: "material", label: tr("app.field.material"), all: tr("app.hf.allMaterials"), missing: tr("app.hf.noMaterial"), options: spoolFilterOptions(rows, "material") },
   ] as const);
   const sources = $derived.by(() => {
     const present = new Set(rows.map((spool) => spool.source));
@@ -21,10 +22,10 @@
 </script>
 
 <fieldset class="spool-filters">
-  <legend class="sr-only">Filter eligible spools</legend>
+  <legend class="sr-only">{tr("app.hf.legend")}</legend>
   <label class="search">
-    Search spools
-    <input type="search" placeholder="Name, brand, or material" bind:this={searchInput} value={filters.search}
+    {tr("app.rb.searchSpools")}
+    <input type="search" placeholder={tr("app.hf.placeholder")} bind:this={searchInput} value={filters.search}
       oninput={(event) => onChange({ ...filters, search: event.currentTarget.value })}
       onkeydown={(event) => { if (event.key === "Enter" && !event.isComposing) event.preventDefault(); }}
     />
@@ -44,9 +45,9 @@
     </label>
   {/each}
   <label>
-    Source
+    {tr("app.hf.source")}
     <select value={filters.source} onchange={(event) => onChange({ ...filters, source: sources[event.currentTarget.selectedIndex - 1] ?? "" })}>
-      <option value="">All sources</option>
+      <option value="">{tr("app.hf.allSources")}</option>
       {#each sources as source (source)}
         <option value={source}>{SOURCE_LABELS[source]}</option>
       {/each}
@@ -56,7 +57,7 @@
     <ButtonRoot class="button secondary clear-filters" onclick={() => {
       onChange({ ...emptySpoolFilters });
       searchInput?.focus();
-    }}>Clear filters</ButtonRoot>
+    }}>{tr("app.rb.clearFilters")}</ButtonRoot>
   {/if}
 </fieldset>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { HealthBatchSnapshot, HistoryDirection } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
@@ -10,28 +11,28 @@
   } = $props();
 </script>
 
-<div class="button-row" role="group" aria-label="Staged fix history">
+<div class="button-row" role="group" aria-label={tr("app.hb.label")}>
   <ButtonRoot
     class="button secondary"
     disabled={disabled || !batch.canUndo}
     focusableWhenDisabled
     onclick={() => !disabled && batch.canUndo && onRestore("undo")}
-  >Undo staged change</ButtonRoot>
+  >{tr("app.hb.undo")}</ButtonRoot>
   <ButtonRoot
     class="button secondary"
     disabled={disabled || !batch.canRedo}
     focusableWhenDisabled
     onclick={() => !disabled && batch.canRedo && onRestore("redo")}
-  >Redo staged change</ButtonRoot>
+  >{tr("app.hb.redo")}</ButtonRoot>
 </div>
 <p class="history-status" role="status">{batch.announcement}</p>
 {#if batch.canUndo || batch.canRedo}
   <Collapsible.Root class="history-log">
-    <Collapsible.Trigger class="history-log-trigger">Batch history</Collapsible.Trigger>
+    <Collapsible.Trigger class="history-log-trigger">{tr("app.hb.log")}</Collapsible.Trigger>
     <Collapsible.Panel>
-      <ol aria-label="Staged changes, newest first">
+      <ol aria-label={tr("app.hb.logLabel")}>
         {#each batch.redoActions as action}
-          <li>{action[0]?.toUpperCase()}{action.slice(1)} · Undone</li>
+          <li>{tr("app.hb.undone", { action: `${action[0]?.toUpperCase()}${action.slice(1)}` })}</li>
         {/each}
         {#each batch.undoActions as action}
           <li>{action[0]?.toUpperCase()}{action.slice(1)}</li>
