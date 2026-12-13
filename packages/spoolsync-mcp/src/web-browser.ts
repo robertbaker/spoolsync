@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { chromium, type Browser, type Page } from "playwright";
 
+import { buildAppUrl, parseAppRoute, type AppRoute } from "./routes";
 import { startWebApp } from "./web-control";
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -19,7 +20,11 @@ let pageInitialization: Promise<Page> | undefined;
 type WebAppSnapshot = {
   url: string;
   title: string;
+  route: string;
+  heading: string;
+  dialogOpen: boolean;
   text: string;
+  textTruncated: boolean;
   controls: Array<{
     role: string;
     name: string;
@@ -27,6 +32,10 @@ type WebAppSnapshot = {
     type?: string;
     options?: string[];
     disabled: boolean;
+    checked?: boolean;
+    pressed?: boolean;
+    expanded?: boolean;
+    current?: string;
   }>;
 };
 
@@ -80,6 +89,8 @@ async function initializePage(port: number): Promise<Page> {
   page = await context.newPage();
   page.setDefaultTimeout(10_000);
   await page.goto(app.url, { waitUntil: "domcontentloaded" });
+  await page.locator("#main-content h1").waitFor({ state: "attached" });
+  await settleUi(page);
   return page;
 }
 
@@ -90,71 +101,129 @@ export async function openWebApp(port: number): Promise<{ url: string; title: st
 
 export async function inspectWebApp(port: number): Promise<WebAppSnapshot> {
   const current = await ensurePage(port);
-  const text = (await current.locator("body").innerText()).slice(0, 12_000);
-  const controls = await current
-    .locator("button, a, input, select, textarea")
-    .evaluateAll((elements) => {
-      const occurrences = new Map<string, number>();
-      return elements.map((element) => {
-        const input = element as HTMLInputElement;
-        const labels =
-          "labels" in input ? [...(input.labels ?? [])].map((label) => label.innerText) : [];
-        const visibleText = (): string => {
-          const copy = element.cloneNode(true) as HTMLElement;
-          copy.querySelectorAll('[aria-hidden="true"]').forEach((child) => child.remove());
-          return copy.textContent ?? "";
-        };
-        const name =
-          element.getAttribute("aria-label") ||
-          labels.join(" ").trim() ||
-          visibleText().trim() ||
-          element.getAttribute("placeholder") ||
-          "";
-        const accessibleName = name.replace(/\s+/g, " ").trim();
-        const type = element.getAttribute("type") ?? undefined;
-        const options =
-          element.tagName === "SELECT"
-            ? [...(element as HTMLSelectElement).options].map((option) => option.label)
-            : undefined;
-        const role =
-          element.getAttribute("role") ||
-          (element.tagName === "BUTTON"
-            ? "button"
-            : element.tagName === "A"
-              ? "link"
-              : element.tagName === "SELECT"
-                ? "combobox"
-                : element.tagName === "TEXTAREA"
-                  ? "textbox"
-                  : input.type === "checkbox"
-                    ? "checkbox"
-                    : input.type === "radio"
-                      ? "radio"
-                      : "textbox");
-        const key = `${role}:${accessibleName}`;
-        const occurrence = occurrences.get(key) ?? 0;
-        occurrences.set(key, occurrence + 1);
-        return {
-          role,
-          name: accessibleName.slice(0, 160),
-          occurrence,
-          ...(type ? { type } : {}),
-          ...(options ? { options } : {}),
-          disabled:
-            "disabled" in element ? Boolean((element as HTMLButtonElement).disabled) : false,
-        };
+  const fullText = await current.locator("body").innerText();
+  const text = fullText.slice(0, 12_000);
+  const textTruncated = fullText.length > 12_000;
+  const { dialogOpen, heading, controls } = await current.evaluate(() => {
+    const modalDialog = document.querySelector<HTMLElement>("dialog:modal");
+    const activeDialog =
+      modalDialog ??
+      document.querySelector<HTMLElement>('dialog[open], [role="dialog"]:not([hidden])');
+    const headingEl =
+      activeDialog?.querySelector("h1, h2, h3") ?? document.querySelector("#main-content h1");
+    const headingText = headingEl?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+    const selector = [
+      "button",
+      "a",
+      "input",
+      "select",
+      "textarea",
+      "summary",
+      '[role="button"]',
+      '[role="link"]',
+      '[role="checkbox"]',
+      '[role="radio"]',
+      '[role="tab"]',
+      '[role="menuitem"]',
+      '[role="switch"]',
+      '[role="combobox"]',
+    ].join(", ");
+    const occurrences = new Map<string, number>();
+    const items: WebAppSnapshot["controls"] = [];
+    for (const element of document.querySelectorAll(selector)) {
+      if (modalDialog && !modalDialog.contains(element)) continue;
+      if (element.closest('[hidden], dialog:not([open]), [inert], [aria-hidden="true"]')) continue;
+      const style = getComputedStyle(element);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+
+      const input = element as HTMLInputElement;
+      const labels =
+        "labels" in input ? [...(input.labels ?? [])].map((label) => label.innerText) : [];
+      const visibleText = (): string => {
+        const copy = element.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((child) => child.remove());
+        return copy.textContent ?? "";
+      };
+      const name =
+        element.getAttribute("aria-label") ||
+        labels.join(" ").trim() ||
+        visibleText().trim() ||
+        element.getAttribute("placeholder") ||
+        "";
+      const accessibleName = name.replace(/\s+/g, " ").trim();
+      const type = element.getAttribute("type") ?? undefined;
+      const options =
+        element.tagName === "SELECT"
+          ? [...(element as HTMLSelectElement).options].map((option) => option.label)
+          : undefined;
+      const role =
+        element.getAttribute("role") ||
+        (element.tagName === "BUTTON" || element.tagName === "SUMMARY"
+          ? "button"
+          : element.tagName === "A"
+            ? "link"
+            : element.tagName === "SELECT"
+              ? "combobox"
+              : element.tagName === "TEXTAREA"
+                ? "textbox"
+                : input.type === "checkbox"
+                  ? "checkbox"
+                  : input.type === "radio"
+                    ? "radio"
+                    : "textbox");
+      const key = `${role}:${accessibleName}`;
+      const occurrence = occurrences.get(key) ?? 0;
+      occurrences.set(key, occurrence + 1);
+      const checked =
+        role === "checkbox" || role === "radio" || role === "switch"
+          ? input.type === "checkbox" || input.type === "radio"
+            ? input.checked
+            : element.getAttribute("aria-checked") === "true"
+          : undefined;
+      const pressed = element.hasAttribute("aria-pressed")
+        ? element.getAttribute("aria-pressed") === "true"
+        : undefined;
+      const expanded = element.hasAttribute("aria-expanded")
+        ? element.getAttribute("aria-expanded") === "true"
+        : undefined;
+      const currentAttr = element.getAttribute("aria-current") ?? undefined;
+      items.push({
+        role,
+        name: accessibleName.slice(0, 160),
+        occurrence,
+        ...(type ? { type } : {}),
+        ...(options ? { options } : {}),
+        disabled: "disabled" in element ? Boolean((element as HTMLButtonElement).disabled) : false,
+        ...(checked !== undefined ? { checked } : {}),
+        ...(pressed !== undefined ? { pressed } : {}),
+        ...(expanded !== undefined ? { expanded } : {}),
+        ...(currentAttr ? { current: currentAttr } : {}),
       });
-    });
-  return { url: current.url(), title: await current.title(), text, controls };
+    }
+    return { dialogOpen: activeDialog !== null, heading: headingText, controls: items };
+  });
+  const url = current.url();
+  return {
+    url,
+    title: await current.title(),
+    route: parseAppRoute(url),
+    heading,
+    dialogOpen,
+    text,
+    textTruncated,
+    controls,
+  };
 }
 
 export async function navigateWebApp(
   port: number,
-  route: "load" | "review" | "apply" | "tools" | "settings",
+  route: AppRoute,
+  query?: Readonly<Record<string, string>>,
 ): Promise<{ url: string; title: string }> {
   const current = await ensurePage(port);
-  await current.goto(`http://127.0.0.1:${port}/#/${route}`, { waitUntil: "domcontentloaded" });
-  await current.locator("main").waitFor();
+  await current.goto(buildAppUrl(port, route, query), { waitUntil: "domcontentloaded" });
+  await settleUi(current);
+  await current.locator("#main-content h1").waitFor({ state: "attached" });
   await settleUi(current);
   return { url: current.url(), title: await current.title() };
 }
@@ -185,17 +254,17 @@ export async function waitForWebApp(
 
 export async function clickWebApp(
   port: number,
-  role: "button" | "link" | "checkbox" | "radio" | "tab" | "menuitem",
+  role: "button" | "link" | "checkbox" | "radio" | "tab" | "menuitem" | "switch",
   name: string,
   occurrence: number,
   confirmDestructive: boolean,
 ): Promise<WebAppSnapshot> {
   if (
-    /\b(clear.*inventor|unload.*inventor|delete.*inventor)\b/i.test(name) &&
+    /\b(clear.*inventor|unload.*inventor|delete.*inventor|forget everything)\b/i.test(name) &&
     !confirmDestructive
   ) {
     throw new Error(
-      "This control clears browser inventory data. Retry with confirmDestructive=true.",
+      "This control clears browser inventory or saved data. Retry with confirmDestructive=true.",
     );
   }
   const current = await ensurePage(port);
@@ -284,13 +353,14 @@ export async function uploadWebAppFiles(
     }),
   );
   const current = await ensurePage(port);
-  const picker = current.getByLabel("Choose inventory export files", { exact: true });
-  if (!(await picker.count())) {
-    const loadUrl = new URL(current.url());
-    loadUrl.hash = "/load";
-    await current.goto(loadUrl.href);
-    await picker.waitFor({ state: "attached" });
+  const labelPicker = current.getByLabel("Choose inventory export files", { exact: true });
+  const fallbackPicker = current.locator('#main-content input[type="file"][multiple]').first();
+  if (!(await labelPicker.count()) && !(await fallbackPicker.count())) {
+    await current.goto(buildAppUrl(port, "load"), { waitUntil: "domcontentloaded" });
+    await settleUi(current);
+    await fallbackPicker.waitFor({ state: "attached" });
   }
+  const picker = (await labelPicker.count()) ? labelPicker : fallbackPicker;
   const previousActivityCount = await current.locator(".activity-row").count();
   await picker.setInputFiles(files.map(({ filePath }) => filePath));
   const finished = await current
@@ -308,7 +378,10 @@ export async function uploadWebAppFiles(
           );
           if (!row) return false;
           unusedRows.delete(row);
-          return !/Waiting to check|Checking export/.test(row.innerText);
+          return (
+            Boolean(row.querySelector(".success-dot, .error-dot, .source-choice")) ||
+            !/Waiting to check|Checking export/.test(row.innerText)
+          );
         });
       },
       { names: files.map(({ name }) => name), previousActivityCount },
@@ -317,7 +390,9 @@ export async function uploadWebAppFiles(
     .then(() => true)
     .catch(() => false);
   const page = await inspectWebApp(port);
-  const awaitingSourceChoice = /choose the source|select the source/i.test(page.text);
+  const awaitingSourceChoice =
+    (await current.locator(".source-choice").count()) > 0 ||
+    /choose the source|select the source/i.test(page.text);
   return {
     files: files.map(({ name, bytes }) => ({ name, bytes })),
     finished: finished && !awaitingSourceChoice,

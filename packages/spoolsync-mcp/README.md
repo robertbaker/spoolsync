@@ -28,8 +28,8 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
 ## Capabilities
 
 - Resources: `spoolsync://docs/architecture`, `spoolsync://docs/contributing`,
-  `spoolsync://docs/overview`, `spoolsync://docs/cli`, and
-  `spoolsync://docs/mcp`, `spoolsync://docs/documentation`.
+  `spoolsync://docs/overview`, `spoolsync://docs/cli`, `spoolsync://docs/mcp`,
+  `spoolsync://docs/documentation`, and `spoolsync://docs/webAppParity`.
 - `search_docs`: search the allowlisted project guides.
 - `list_docs`, `read_doc`: discover and read a guide without requiring resource support.
 - `cli_sources`: return current file/API flags and formats from the shared service registry.
@@ -43,10 +43,13 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
 - `webapp_open`, `webapp_inspect`, `webapp_navigate`, `webapp_wait`, `webapp_click`, `webapp_fill`,
   `webapp_select`, `webapp_set_checkbox`, `webapp_upload`, `webapp_download`,
   `webapp_screenshot`, `webapp_close`:
-  control a persistent, headless Chromium tab. Uploads accept supported inventory formats up to
-  20 MB per file. Downloads are saved in the operating system temp directory.
+  control a persistent, headless Chromium tab for the Svelte app (`inventory`, `insights`, `load`,
+  `review`, `apply`, `tools`, `workshop`, `organize`, `share`, `settings`). `webapp_inspect` returns
+  the active route, heading, modal dialog state, visible text, and interactive controls without
+  input values. Uploads accept supported inventory formats up to 20 MB per file. Downloads are
+  saved in the operating system temp directory.
 - `webapp_wait`: wait for text to appear/disappear or the URL to change before inspecting the page.
-- `webapp_workflow_link`: return a URL for the Load, Review, or Apply step.
+- `webapp_workflow_link`: return a loopback URL for any Svelte app route and optional query params.
 
 The MCP-controlled browser has its own tab storage and browser session. It does not attach to the
 user's personal browser profile. If Playwright cannot find its installed Chromium, set

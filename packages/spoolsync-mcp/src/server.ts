@@ -7,6 +7,7 @@ import { z } from "zod";
 import { cliCapabilities } from "./cli-capabilities";
 import { runCli, runCliPreview } from "./cli-control";
 import { DOCUMENTS, readDocument, searchDocuments, type DocumentId } from "./docs";
+import { APP_ROUTES, buildAppUrl } from "./routes";
 import {
   clickWebApp,
   closeWebBrowser,
@@ -180,14 +181,16 @@ server.registerTool(
   "webapp_navigate",
   {
     title: "Navigate the SpoolSync app",
-    description: "Open Load, Review, Apply, Tools, or Settings in the controlled local app tab.",
+    description:
+      "Open a route in the controlled local Svelte app tab (inventory, insights, load, review, apply, tools, workshop, organize, share, or settings), with optional query parameters.",
     inputSchema: {
-      route: z.enum(["load", "review", "apply", "tools", "settings"]),
+      route: z.enum(APP_ROUTES),
+      query: z.record(z.string().min(1).max(100), z.string().max(500)).optional(),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ route, port }) => {
-    const result = await navigateWebApp(port, route);
+  async ({ route, query, port }) => {
+    const result = await navigateWebApp(port, route, query);
     return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
   },
 );
@@ -221,7 +224,7 @@ server.registerTool(
     description:
       "Click one accessible local-app control by role and exact name. Clearing or unloading inventory requires confirmDestructive=true.",
     inputSchema: {
-      role: z.enum(["button", "link", "checkbox", "radio", "tab", "menuitem"]),
+      role: z.enum(["button", "link", "checkbox", "radio", "tab", "menuitem", "switch"]),
       name: z.string().min(1).max(200),
       occurrence: z.number().int().min(0).default(0),
       confirmDestructive: z.boolean().default(false),
@@ -417,14 +420,16 @@ server.registerTool(
   "webapp_workflow_link",
   {
     title: "Create a SpoolSync workflow link",
-    description: "Return a loopback URL for the Load, Review, or Apply step in the local app.",
+    description:
+      "Return a loopback URL for any route in the local Svelte app (inventory, insights, load, review, apply, tools, workshop, organize, share, or settings).",
     inputSchema: {
-      step: z.enum(["load", "review", "apply"]).default("load"),
+      step: z.enum(APP_ROUTES).default("load"),
+      query: z.record(z.string().min(1).max(100), z.string().max(500)).optional(),
       port: z.number().int().min(1024).max(65535).default(5173),
     },
   },
-  async ({ step, port }) => {
-    const url = `http://127.0.0.1:${port}/#/${step}`;
+  async ({ step, query, port }) => {
+    const url = buildAppUrl(port, step, query);
     return { content: [{ type: "text", text: url }], structuredContent: { url, step } };
   },
 );

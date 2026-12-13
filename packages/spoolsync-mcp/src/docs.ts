@@ -28,6 +28,10 @@ export const DOCUMENTS = {
     title: "Documentation index",
     path: "docs/README.md",
   },
+  webAppParity: {
+    title: "Web app parity audit",
+    path: "docs/web-app-parity.md",
+  },
 } as const;
 
 export type DocumentId = keyof typeof DOCUMENTS;
