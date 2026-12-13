@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr, trNumber } from "../lib/i18n";
   import { groupDrying, spoolsToDry, type DryingAdvice } from "@spoolsync/core/core/drying";
-  import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
+  import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { spoolKey } from "@spoolsync/core/workflow";
   import { formatWeight } from "~/lib/units";
   import { driedText, forgetDried, isoDay, markDried, readDryingLog } from "../lib/workshop-drying";
@@ -72,7 +72,7 @@
                 <div class="spool">
                   <ButtonRoot class="link" onclick={() => onChoose(spool)}>{spoolLabel(spool)}</ButtonRoot>
                   <span class="meta">
-                    {spool.remainingWeight === null ? "" : `${tr("app.ws.left", { weight: formatWeight(spool.remainingWeight) })} · `}{driedText(day, now)}{#if advice.origin === "catalog" && advice !== group.advice}
+                    {SOURCE_LABELS[spool.source]} · {spool.remainingWeight === null ? "" : `${tr("app.ws.left", { weight: formatWeight(spool.remainingWeight) })} · `}{driedText(day, now)}{#if advice.origin === "catalog" && advice !== group.advice}
                       · {settings(advice)}{/if}
                   </span>
                 </div>
@@ -170,8 +170,9 @@
 
   .spool {
     display: grid;
+    flex: 1 1 14rem;
     min-inline-size: 0;
-    gap: 2px;
+    gap: 3px;
   }
 
   :global(.link) {

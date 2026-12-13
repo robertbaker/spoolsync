@@ -9,6 +9,8 @@
   } from "@spoolsync/core/workflow";
 
   import OrganizeStorageSetup from "./OrganizeStorageSetup.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
 
   let {
     cards,
@@ -64,19 +66,17 @@
 </script>
 
 {#snippet chip(card: OrganizeCard)}
-  <button
-    type="button"
+  <ToggleRoot
     class="spool"
     draggable="true"
     data-status={card.status}
-    class:dimmed={matches && !matches.has(card.key)}
-    style:background={fill(card.spool.colors)}
-    aria-pressed={selectedKey === card.key}
+    pressed={selectedKey === card.key}
     aria-label={`${title(card)} #${card.spool.sourceId}`}
     title={`${title(card)} #${card.spool.sourceId}`}
-    ondragstart={(event) => event.dataTransfer?.setData("text/plain", card.key)}
-    onclick={() => (selectedKey = selectedKey === card.key ? null : card.key)}
-  ></button>
+    style={`${matches && !matches.has(card.key) ? "opacity: 0.15;" : ""} background: ${fill(card.spool.colors)};`}
+    ondragstart={(event: DragEvent) => event.dataTransfer?.setData("text/plain", card.key)}
+    onPressedChange={() => (selectedKey = selectedKey === card.key ? null : card.key)}
+  ></ToggleRoot>
 {/snippet}
 
 {#snippet cell(location: string, label: string, items: readonly OrganizeCard[])}
@@ -90,8 +90,8 @@
     <span class="slot-label">{label}</span>
     <div class="spools">{#each items as card (card.key)}{@render chip(card)}{/each}</div>
     {#if selected && selected.target !== location}
-      <button type="button" class="move" aria-label={`Move here: ${location || "No location"}`}
-        onclick={() => selected && move(selected.key, location)}>Move here</button>
+      <ButtonRoot class="move" aria-label={`Move here: ${location || "No location"}`}
+        onclick={() => selected && move(selected.key, location)}>Move here</ButtonRoot>
     {/if}
   </div>
 {/snippet}
@@ -105,9 +105,9 @@
   <div class="selected" role="status">
     <strong>{title(selected)} #{selected.spool.sourceId}</strong>
     <span>{selected.target || "No location"}</span>
-    <button type="button" class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>In place</button>
-    <button type="button" class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>Not available</button>
-    <button type="button" class="button secondary" onclick={() => (selectedKey = null)}>Close</button>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>In place</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>Not available</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => (selectedKey = null)}>Close</ButtonRoot>
   </div>
 {/if}
 
@@ -124,7 +124,7 @@
       <h3>{shelf.unit}</h3>
       {#if progress.unitTypes[shelf.unit]}<span class="tier-label">{progress.unitTypes[shelf.unit]}</span>{/if}
       {#if shelf.tiers.every((tier) => tier.slots.every((slot) => !slot.cards.length))}
-        <button type="button" class="move" aria-label={`Remove ${shelf.unit}`} onclick={() => onRemoveStorage(shelf.unit)}>Remove</button>
+        <ButtonRoot class="move" aria-label={`Remove ${shelf.unit}`} onclick={() => onRemoveStorage(shelf.unit)}>Remove</ButtonRoot>
       {/if}
     </header>
     {#each shelf.tiers as tier (tier.tier)}
@@ -144,7 +144,7 @@
 
 
 <p class="arrange">
-  <button type="button" class="button secondary" onclick={onArrange}>Arrange spools</button>
+  <ButtonRoot class="button secondary" onclick={onArrange}>Arrange spools</ButtonRoot>
   Groups by material and color, with extra copies further back. Spools marked in place stay.
 </p>
 
@@ -169,11 +169,10 @@
   .slot { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 44px; min-height: 58px; padding: 3px; border: 1px dashed var(--line); border-radius: 8px; }
   .slot-label { color: var(--muted); font-size: 10px; }
   .spools { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-  .spool { width: 32px; height: 32px; border: 2px solid var(--line-strong); border-radius: 50%; cursor: grab; }
-  .spool[data-status="placed"] { border-color: var(--success); border-width: 4px; }
-  .spool[data-status="missing"] { border-color: var(--danger); border-width: 4px; border-style: dashed; }
-  .spool[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 2px; }
-  .spool.dimmed { opacity: 0.15; }
-  .move { padding: 2px 4px; border: 1px solid var(--primary); border-radius: 6px; background: var(--paper); color: var(--accent-text); font-size: 10px; cursor: pointer; }
+  :global(.spool) { width: 32px; height: 32px; border: 2px solid var(--line-strong); border-radius: 50%; cursor: grab; }
+  :global(.spool[data-status="placed"]) { border-color: var(--success); border-width: 4px; }
+  :global(.spool[data-status="missing"]) { border-color: var(--danger); border-width: 4px; border-style: dashed; }
+  :global(.spool[aria-pressed="true"]) { outline: 3px solid var(--primary); outline-offset: 2px; }
+  :global(.move) { padding: 2px 4px; border: 1px solid var(--primary); border-radius: 6px; background: var(--paper); color: var(--accent-text); font-size: 10px; cursor: pointer; }
   .selected { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--primary); border-radius: 10px; background: var(--paper); font-size: 13px; }
 </style>

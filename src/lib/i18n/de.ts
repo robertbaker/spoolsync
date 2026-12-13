@@ -2151,4 +2151,56 @@ export const de: Catalogue = {
   "app.ref.automatic": "Zurück zu automatisch",
 
   "app.clean.and": " und ",
+
+  "app.tour.position": "Rundgang · {current} von {total}",
+  "app.tour.skip": "Rundgang überspringen",
+  "app.tour.back": "Zurück",
+  "app.tour.next": "Weiter",
+  "app.tour.finish": "Fertig",
+  "app.tour.welcome.title": "Willkommen bei SpoolSync",
+  "app.tour.welcome.body":
+    "Halten Sie Ihre Filamentinventare in {word} Werkzeugen abgeglichen. Alles läuft in diesem Browser-Tab, und in einem Dienst ändert sich nichts, bis Sie Aktualisierungen anwenden oder herunterladen.",
+  "app.tour.sources.title": "Quellen hinzufügen",
+  "app.tour.sources.body":
+    "Legen Sie Exportdateien aus beliebigen unterstützten Diensten ab, auch mehrere gleichzeitig, oder verbinden Sie sich direkt mit einem Dienst. SpoolSync erkennt, zu welchem Dienst jede Datei gehört.",
+  "app.tour.browse.title": "Inventar durchsuchen",
+  "app.tour.browse.body":
+    "Alle geladenen Spulen erscheinen in einer Tabelle. Durchsuchen und filtern Sie sie, um schnell eine Spule zu finden; drücken Sie /, um zum Suchfeld zu springen.",
+  "app.tour.sync.title": "Abgleichen und anwenden",
+  "app.tour.sync.body":
+    "Bestätigen Sie mögliche Zuordnungen und wählen Sie dann für jeden Unterschied den Wert, der bleiben soll. Anwenden schreibt den Plan in {services} oder lädt aktualisierte Dateien für Dienste herunter, die sie importieren.",
+  "app.tour.health.title": "Inventarzustand prüfen",
+  "app.tour.health.body":
+    "Zustand findet fehlende Gewichte, auffällige Werte und fast leere Spulen und lässt Sie Korrekturen gesammelt vormerken, bevor Sie sie wie jede andere Änderung in der Vorschau prüfen.",
+  "app.tour.insights.title": "Einblicke und Werkstatt",
+  "app.tour.insights.body":
+    "Einblicke zeigt Ihren Bestand in Diagrammen; die Werkstatt enthält die Alltagswerkzeuge. Auf dem Telefon finden Sie beide unter Mehr.",
+  "app.tour.settings.title": "Einstellungen bleiben in diesem Browser",
+  "app.tour.settings.body":
+    "Prüfen Sie den Sync-Verlauf, gespeicherte Rücksetzungen und wo Ihre Daten liegen, oder übertragen Sie Ihre Einstellungen in einen anderen Browser.",
+  "app.tour.find.title": "Alles schnell finden",
+  "app.tour.find.body":
+    "Drücken Sie Strg+K (Cmd+K auf dem Mac), um zu einer Ansicht zu springen, eine Aktion auszuführen oder eine Spule nach Namen zu finden. Drücken Sie ? für alle Tastenkürzel.",
+  "app.keys.title": "Tastenkürzel",
+  "app.keys.then": "dann",
+  "app.keys.note": "Buchstabenkürzel sind aus, solange Sie in ein Feld tippen.",
+  "app.keys.close": "Schließen",
+  "app.keys.palette":
+    "Befehlspalette öffnen: zu einer Ansicht springen, eine Aktion ausführen oder eine Spule finden",
+  "app.keys.help": "Diese Liste der Tastenkürzel anzeigen",
+  "app.keys.search": "Suchfeld dieser Ansicht fokussieren",
+  "app.keys.inventory": "Zum Inventar",
+  "app.keys.insights": "Zu Einblicke",
+  "app.keys.review": "Zu Sync",
+  "app.keys.tools": "Zu Zustand",
+  "app.keys.workshop": "Zur Werkstatt",
+  "app.keys.settings": "Zu Einstellungen",
+  "app.keys.load": "Quellen hinzufügen",
+  "app.keys.undo":
+    "Letzte Auswahl in Sync, Anwenden und Zustand rückgängig machen; mit Umschalt (oder Strg + Y) wiederholen",
+  "app.keys.escape": "Dialog, Menü oder Rundgang schließen",
+  "app.pwa.offline":
+    "Sie sind offline. Geladene Inventare funktionieren weiter; Verbindungen zu Ihren Diensten brauchen das Netzwerk.",
+  "app.pwa.ready": "Eine neue Version von SpoolSync ist bereit.",
+  "app.pwa.reload": "Neu laden zum Aktualisieren",
 };

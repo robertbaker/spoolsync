@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount } from "svelte";
   import { PwaController, type InstallPromptEvent } from "~/scripts/pwa/controller";
 
@@ -52,12 +53,12 @@
 
 <div class="pwa-status" role="status" aria-live="polite">
   {#if shell.offline}
-    <p class="pwa-pill">You’re offline. Loaded inventories still work; connections to your services need the network.</p>
+    <p class="pwa-pill">{tr("app.pwa.offline")}</p>
   {/if}
   {#if shell.updateWaiting}
     <div class="pwa-pill pwa-update">
-      <span>A new version of SpoolSync is ready.</span>
-      <ButtonRoot class="button" onclick={() => pwaActions.update()}>Reload to update</ButtonRoot>
+      <span>{tr("app.pwa.ready")}</span>
+      <ButtonRoot class="button" onclick={() => pwaActions.update()}>{tr("app.pwa.reload")}</ButtonRoot>
     </div>
   {/if}
 </div>

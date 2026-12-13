@@ -2157,4 +2157,56 @@ export const fr: Catalogue = {
   "app.ref.automatic": "Revenir en automatique",
 
   "app.clean.and": " et ",
+
+  "app.tour.position": "Visite · {current} sur {total}",
+  "app.tour.skip": "Passer la visite",
+  "app.tour.back": "Retour",
+  "app.tour.next": "Suivant",
+  "app.tour.finish": "Terminer",
+  "app.tour.welcome.title": "Bienvenue dans SpoolSync",
+  "app.tour.welcome.body":
+    "Gardez vos inventaires de filament alignés entre {word} outils. Tout fonctionne dans cet onglet du navigateur, et rien ne change dans un service tant que vous n’appliquez ou ne téléchargez pas les mises à jour.",
+  "app.tour.sources.title": "Ajoutez vos sources",
+  "app.tour.sources.body":
+    "Déposez des fichiers d’export de n’importe quel service pris en charge, plusieurs à la fois, ou connectez-vous directement à un service. SpoolSync détermine à quel service appartient chaque fichier.",
+  "app.tour.browse.title": "Parcourez votre inventaire",
+  "app.tour.browse.body":
+    "Toutes les bobines chargées apparaissent dans un seul tableau. Recherchez et filtrez pour trouver vite une bobine ; appuyez sur / pour aller au champ de recherche.",
+  "app.tour.sync.title": "Synchroniser et appliquer",
+  "app.tour.sync.body":
+    "Confirmez les correspondances possibles, puis choisissez la valeur à garder pour chaque différence. Appliquer écrit le plan dans {services}, ou télécharge des fichiers mis à jour pour les services qui les importent.",
+  "app.tour.health.title": "Vérifiez la santé de l’inventaire",
+  "app.tour.health.body":
+    "Santé repère les poids manquants, les valeurs étranges et les bobines presque vides, et permet de préparer des corrections en lot avant de les prévisualiser comme toute autre modification.",
+  "app.tour.insights.title": "Statistiques et Atelier",
+  "app.tour.insights.body":
+    "Statistiques présente votre stock en graphiques ; Atelier regroupe les outils du quotidien. Sur téléphone, ils sont sous Plus.",
+  "app.tour.settings.title": "Les réglages restent dans ce navigateur",
+  "app.tour.settings.body":
+    "Consultez l’historique de synchronisation, les retours arrière enregistrés et l’emplacement de vos données, ou transférez vos préférences vers un autre navigateur.",
+  "app.tour.find.title": "Trouvez tout rapidement",
+  "app.tour.find.body":
+    "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour aller à un écran, lancer une action ou trouver une bobine par son nom. Appuyez sur ? pour voir tous les raccourcis.",
+  "app.keys.title": "Raccourcis clavier",
+  "app.keys.then": "puis",
+  "app.keys.note": "Les raccourcis par lettre sont désactivés pendant la saisie dans un champ.",
+  "app.keys.close": "Fermer",
+  "app.keys.palette":
+    "Ouvrir la palette de commandes : aller à un écran, lancer une action ou trouver une bobine",
+  "app.keys.help": "Afficher cette liste de raccourcis",
+  "app.keys.search": "Placer le curseur dans le champ de recherche de cet écran",
+  "app.keys.inventory": "Aller à l’inventaire",
+  "app.keys.insights": "Aller aux statistiques",
+  "app.keys.review": "Aller à Synchroniser",
+  "app.keys.tools": "Aller à Santé",
+  "app.keys.workshop": "Aller à l’atelier",
+  "app.keys.settings": "Aller aux réglages",
+  "app.keys.load": "Ajouter des sources",
+  "app.keys.undo":
+    "Annuler le dernier choix dans Synchroniser, Appliquer et Santé ; ajoutez Maj (ou Ctrl + Y) pour rétablir",
+  "app.keys.escape": "Fermer une boîte de dialogue, un menu ou la visite",
+  "app.pwa.offline":
+    "Vous êtes hors ligne. Les inventaires chargés fonctionnent toujours ; les connexions à vos services ont besoin du réseau.",
+  "app.pwa.ready": "Une nouvelle version de SpoolSync est prête.",
+  "app.pwa.reload": "Recharger pour mettre à jour",
 };

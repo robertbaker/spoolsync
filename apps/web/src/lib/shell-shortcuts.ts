@@ -1,3 +1,5 @@
+import type { MessageKey } from "~/lib/i18n";
+
 /** The part of a keyboard event the shortcut rules read, so they can be tested without a browser. */
 export interface ShortcutKey {
   key: string;
@@ -76,21 +78,21 @@ export class ShortcutSequence {
   }
 }
 
-/** The shortcuts help list: keys as shown, then what they do. */
-export const SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
-  ["Ctrl/Cmd + K", "Open the command palette: jump to a screen, run an action, or find a spool"],
-  ["?", "Show this list of shortcuts"],
-  ["/", "Focus the search field on this screen"],
-  ["G then I", "Go to Inventory"],
-  ["G then N", "Go to Insights"],
-  ["G then S", "Go to Sync"],
-  ["G then H", "Go to Health"],
-  ["G then W", "Go to Workshop"],
-  ["G then ,", "Go to Settings"],
-  ["G then A", "Add sources"],
-  [
-    "Ctrl/Cmd + Z",
-    "Undo the last choice on Sync, Apply, and Health; add Shift (or use Ctrl + Y) to redo",
-  ],
-  ["Esc", "Close a dialog, menu, or the tour"],
+/**
+ * The shortcuts help list: keys as shown (with "then" translated when drawn), then the message
+ * saying what they do.
+ */
+export const SHORTCUTS: ReadonlyArray<readonly [string, MessageKey]> = [
+  ["Ctrl/Cmd + K", "app.keys.palette"],
+  ["?", "app.keys.help"],
+  ["/", "app.keys.search"],
+  ["G then I", "app.keys.inventory"],
+  ["G then N", "app.keys.insights"],
+  ["G then S", "app.keys.review"],
+  ["G then H", "app.keys.tools"],
+  ["G then W", "app.keys.workshop"],
+  ["G then ,", "app.keys.settings"],
+  ["G then A", "app.keys.load"],
+  ["Ctrl/Cmd + Z", "app.keys.undo"],
+  ["Esc", "app.keys.escape"],
 ];

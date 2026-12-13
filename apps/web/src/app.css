@@ -57,7 +57,7 @@
   --green: var(--success);
   --warning: var(--warning-color);
 
-  --rail-width: 15.5rem;
+  --rail-width: 17rem;
   --rail-collapsed: 4.5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -162,6 +162,17 @@ html {
   accent-color: var(--primary);
   overflow-x: clip;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 body {
@@ -188,6 +199,10 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+select {
+  line-height: 1.35;
 }
 
 button,
@@ -643,7 +658,7 @@ dt {
   width: 13px;
   height: 13px;
   flex: none;
-  border: 1px solid rgb(0 0 0 / 0.14);
+  border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
   border-radius: 50%;
   background: var(--orange);
 }
@@ -952,7 +967,7 @@ dt {
 
   .workspace {
     margin-inline-start: 0;
-    padding-block-end: calc(6rem + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(7.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-topbar {
@@ -974,7 +989,7 @@ dt {
   }
 
   .screen {
-    padding: 20px 16px 28px;
+    padding: 20px 16px 40px;
   }
 
   .apply-sticky {

@@ -36,6 +36,9 @@
   import { WRITABLE_API_SOURCES } from "../lib/server-connections";
   import { createWorkspaceApply } from "../lib/workspace-apply";
   import OrganizeShelfMap from "./OrganizeShelfMap.svelte";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
 
   const KEY = "spoolsync:organize";
   const SWIPE_DISTANCE = 90;
@@ -258,15 +261,15 @@
 {#snippet answers(item: OrganizeCard)}
   <span class="answers">
     {#if item.status === "pending"}
-      <button type="button" class="button secondary" aria-label={`Not available: ${title(item)} #${item.spool.sourceId}`}
-        onclick={() => decide(item, "missing")}>Not available</button>
-      <button type="button" class="button secondary" aria-label={`In place: ${title(item)} #${item.spool.sourceId}`}
-        onclick={() => decide(item, "placed")}>In place</button>
+      <ButtonRoot class="button secondary" aria-label={`Not available: ${title(item)} #${item.spool.sourceId}`}
+        onclick={() => decide(item, "missing")}>Not available</ButtonRoot>
+      <ButtonRoot class="button secondary" aria-label={`In place: ${title(item)} #${item.spool.sourceId}`}
+        onclick={() => decide(item, "placed")}>In place</ButtonRoot>
     {:else}
-      <button type="button" class="button secondary" aria-label={`Check ${title(item)} #${item.spool.sourceId} again`}
+      <ButtonRoot class="button secondary" aria-label={`Check ${title(item)} #${item.spool.sourceId} again`}
         onclick={() => change(clearOrganizeDecision(progress, item.key))}>
         {item.status === "missing" ? "Not available" : "In place"} · check again
-      </button>
+      </ButtonRoot>
     {/if}
   </span>
 {/snippet}
@@ -307,14 +310,14 @@
 
     <div class="views" role="group" aria-label="View">
       {#each VIEWS as item (item.id)}
-        <button type="button" class="button secondary" aria-pressed={view === item.id}
-          onclick={() => chooseView(item.id)}>{item.label}</button>
+        <ToggleRoot class="button secondary" pressed={view === item.id}
+          onPressedChange={() => chooseView(item.id)}>{item.label}</ToggleRoot>
       {/each}
     </div>
     <label class="visually-hidden" for="organize-find">Find a spool</label>
     <input id="organize-find" type="search" bind:value={query} placeholder="Find by color, material, brand, id or shelf" />
     <div class="actions">
-      <button type="button" class="button secondary" disabled={!history.length} onclick={undo}>Undo</button>
+      <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>Undo</ButtonRoot>
     </div>
     <p class="status" role="status">{message}</p>
 
@@ -336,19 +339,19 @@
         {@render swatch(card.spool.colors)}
         <h2>{title(card)}</h2>
         <p class="meta">
-          #{card.spool.sourceId}{#if card.spool.remainingWeight !== null} · {Math.round(card.spool.remainingWeight)} g left{/if}
+          #{card.spool.sourceId}{#if card.spool.remainingWeight !== null}{" · "}{Math.round(card.spool.remainingWeight)} g left{/if}
         </p>
       </article>
       <div class="actions">
-        <button type="button" class="button secondary" onclick={() => card && decide(card, "missing")}>← Not available</button>
-        <button type="button" class="button secondary" onclick={() => card && skip(card)}>Skip</button>
-        <button type="button" class="button" onclick={() => card && decide(card, "placed")}>In place →</button>
+        <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← Not available</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>Skip</ButtonRoot>
+        <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>In place →</ButtonRoot>
       </div>
     {:else}
       <section class="empty-state">
         <h2 class="section-heading">{summary.pending ? "Only skipped spools are left" : "Every spool is checked"}</h2>
         {#if summary.pending}
-          <button type="button" class="button" onclick={() => (skipped = new Set())}>Go through skipped spools</button>
+          <ButtonRoot class="button" onclick={() => (skipped = new Set())}>Go through skipped spools</ButtonRoot>
         {/if}
       </section>
     {/if}
@@ -383,25 +386,27 @@
           {changes.length} in-place {changes.length === 1 ? "spool has" : "spools have"} a different
           saved location. A rollback file downloads before anything is written.
         </p>
-        <details>
-          <summary>Preview changes</summary>
-          <ul class="list">
-            {#each changes as change, index (index)}
-              {#if change.kind === "update"}
-                <li>
-                  <span class="name">#{change.spool.sourceId}</span>
-                  {#each change.changes as item (item.field)}
-                    <span class="where">{item.from || "(none)"} → {item.to}</span>
-                  {/each}
-                </li>
-              {/if}
-            {/each}
-          </ul>
-        </details>
+        <Collapsible.Root class="preview-changes">
+          <Collapsible.Trigger class="preview-changes-trigger">Preview changes</Collapsible.Trigger>
+          <Collapsible.Panel>
+            <ul class="list">
+              {#each changes as change, index (index)}
+                {#if change.kind === "update"}
+                  <li>
+                    <span class="name">#{change.spool.sourceId}</span>
+                    {#each change.changes as item (item.field)}
+                      <span class="where">{item.from || "(none)"} → {item.to}</span>
+                    {/each}
+                  </li>
+                {/if}
+              {/each}
+            </ul>
+          </Collapsible.Panel>
+        </Collapsible.Root>
         <div class="actions">
-          <button type="button" class="button" disabled={busy} onclick={() => writeLocations(source)}>
+          <ButtonRoot class="button" disabled={busy} onclick={() => writeLocations(source)}>
             Write {changes.length} {changes.length === 1 ? "location" : "locations"}
-          </button>
+          </ButtonRoot>
         </div>
       </section>
     {/each}
@@ -418,14 +423,28 @@
     <div class="actions">
       <label class="file">Storage plan (CSV)<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
       <label class="file">Saved progress (JSON)<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
-      <button type="button" class="button secondary" onclick={downloadProgress}>Download progress</button>
+      <ButtonRoot class="button secondary" onclick={downloadProgress}>Download progress</ButtonRoot>
     </div>
   </section>
 </section>
 
 <style>
   .counts { margin: 20px 0 6px; font-size: 14px; }
-  progress { width: 100%; max-width: 30rem; accent-color: var(--primary); }
+  progress {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    height: 8px;
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--secondary);
+    accent-color: var(--primary);
+  }
+  progress::-webkit-progress-bar { background: var(--secondary); }
+  progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+  progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
   .card {
     display: grid;
     justify-items: center;
@@ -449,7 +468,7 @@
   .target { margin: 0; font-size: 22px; font-weight: 760; color: var(--accent-text); }
   .meta { color: var(--muted); font-size: 13px; }
   .card .meta { margin: 0; }
-  .swatch { flex: none; width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 50%; }
+  .swatch { flex: none; width: 18px; height: 18px; border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius: 50%; }
   .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; max-width: 30rem; margin-top: 14px; }
   input[type="search"] {
     display: block;
@@ -468,13 +487,16 @@
   .name { min-width: 0; font-weight: 650; font-size: 14px; }
   .where { margin-inline-start: auto; font-size: 13px; }
   .views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .views [aria-pressed="true"] { border-color: var(--primary); background: var(--accent-soft); }
+  .views :global([aria-pressed="true"]) { border-color: var(--primary); background: var(--accent-soft); }
+  :global(.preview-changes) { margin-top: 8px; }
+  :global(.preview-changes-trigger) { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
+  :global(.preview-changes-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .answers { display: flex; flex-wrap: wrap; gap: 6px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-  .grid li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-align: center; }
+  .grid li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-align: center; }
   .grid li[data-status="placed"] { border-color: var(--success); }
   .grid li[data-status="missing"] { border-color: var(--danger); border-style: dashed; }
   .grid .swatch { width: 48px; height: 48px; }
-  .grid .answers { justify-content: center; }
+  .grid .answers { justify-content: center; margin-top: auto; padding-top: 4px; }
   .file { display: grid; gap: 4px; font-size: 13px; }
 </style>

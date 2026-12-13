@@ -1,6 +1,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { STORAGE_TEMPLATES, type StorageType } from "@spoolsync/core/workflow";
+  import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
 
   let {
     types,
@@ -67,7 +69,7 @@
       {#each STORAGE_TEMPLATES as item (item.id)}<option value={item.id}>{item.label}</option>{/each}
     </select>
   </label>
-  <button type="submit" class="button secondary">Use template</button>
+  <ButtonRoot type="submit" class="button secondary">Use template</ButtonRoot>
   <p>Replaces your storage units. Blank slate also clears assigned places. Undo brings them back.</p>
 </form>
 
@@ -86,39 +88,41 @@
   {:else}
       <label>{size.arrangement === "boxes" ? "Boxes" : "Spools it holds"}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
   {/if}
-  <button type="submit" class="button secondary">Add or resize</button>
+  <ButtonRoot type="submit" class="button secondary">Add or resize</ButtonRoot>
 </form>
 
-<details>
-  <summary>Your own storage types</summary>
-  <form onsubmit={saveType}>
-    <label>Type name<input type="text" bind:value={draft.name} required maxlength="60" /></label>
-    <label>Arrangement
-      <select bind:value={draft.arrangement}>
-        {#each ARRANGEMENTS as item (item.id)}<option value={item.id}>{item.label}</option>{/each}
-      </select>
-    </label>
-    {#if draft.arrangement === "shelf"}
-      <label>Default tiers<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
-      <label>Default rows<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
-      <label>Default spools per row<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
-    {:else}
-      <label>{draft.arrangement === "boxes" ? "Default boxes" : "Default spools it holds"}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+<Collapsible.Root class="storage-types">
+  <Collapsible.Trigger class="storage-types-trigger">Your own storage types</Collapsible.Trigger>
+  <Collapsible.Panel>
+    <form onsubmit={saveType}>
+      <label>Type name<input type="text" bind:value={draft.name} required maxlength="60" /></label>
+      <label>Arrangement
+        <select bind:value={draft.arrangement}>
+          {#each ARRANGEMENTS as item (item.id)}<option value={item.id}>{item.label}</option>{/each}
+        </select>
+      </label>
+      {#if draft.arrangement === "shelf"}
+        <label>Default tiers<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
+        <label>Default rows<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
+        <label>Default spools per row<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+      {:else}
+        <label>{draft.arrangement === "boxes" ? "Default boxes" : "Default spools it holds"}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+      {/if}
+      <ButtonRoot type="submit" class="button secondary">Save type</ButtonRoot>
+    </form>
+    {#if custom.length}
+      <ul>
+        {#each custom as type (type.name)}
+          <li>
+            {type.name}: {describe(type)}
+            <ButtonRoot class="button secondary" aria-label={`Remove type ${type.name}`}
+              onclick={() => onRemoveType(type.name)}>Remove</ButtonRoot>
+          </li>
+        {/each}
+      </ul>
     {/if}
-    <button type="submit" class="button secondary">Save type</button>
-  </form>
-  {#if custom.length}
-    <ul>
-      {#each custom as type (type.name)}
-        <li>
-          {type.name}: {describe(type)}
-          <button type="button" class="button secondary" aria-label={`Remove type ${type.name}`}
-            onclick={() => onRemoveType(type.name)}>Remove</button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-</details>
+  </Collapsible.Panel>
+</Collapsible.Root>
 
 <style>
   form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 18px; }
@@ -126,8 +130,9 @@
   input, select { min-height: 38px; width: 10rem; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
   input[type="number"] { width: 6rem; }
   p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
-  details { margin-top: 14px; font-size: 13px; }
-  summary { cursor: pointer; }
+  :global(.storage-types) { margin-top: 14px; font-size: 13px; }
+  :global(.storage-types-trigger) { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 600; padding: 4px 0; text-align: start; }
+  :global(.storage-types-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   ul { padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 10px; padding-block: 4px; }
 </style>

@@ -238,7 +238,12 @@
       {#each suggestions.slice(0, visibleCount) as suggestion (suggestion.pair.join("|"))}
         {@const [left, right] = titles(suggestion)}
         <article class="suggestion-row">
-          <div class="suggestion-names"><strong>{left}</strong><span aria-hidden="true">↔</span><strong>{right}</strong><small>{suggestion.reasons.slice(0, 3).join(" · ")}</small></div>
+          <div class="suggestion-names">
+            <span class="suggestion-side"><strong>{left}</strong><small>{sourcesOf(suggestion.groupIds[0])}</small></span>
+            <span class="suggestion-arrow" aria-hidden="true">↔</span>
+            <span class="suggestion-side"><strong>{right}</strong><small>{sourcesOf(suggestion.groupIds[1])}</small></span>
+            <small class="suggestion-reasons">{suggestion.reasons.slice(0, 3).join(" · ")}</small>
+          </div>
           <div class="button-row"><ButtonRoot class="button" onclick={() => onDecide(suggestion, true)}>{tr("app.match.confirm")}</ButtonRoot><ButtonRoot class="button secondary" onclick={() => onDecide(suggestion, false)}>{tr("app.match.separate")}</ButtonRoot></div>
         </article>
       {/each}
@@ -262,8 +267,10 @@
   .bulk-answers { margin-block:8px 4px; }
   .suggestion-row { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--line); padding:14px 0; }
   .suggestion-names { display:grid; grid-template-columns:minmax(90px,1fr) 24px minmax(90px,1fr); align-items:center; gap:8px; font-size:13px; }
-  .suggestion-names small { grid-column:1/-1; margin:4px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
-  .suggestion-names > span, .review-pair > span { color:var(--orange); text-align:center; }
+  .suggestion-side { display:grid; gap:2px; min-width:0; }
+  .suggestion-side small, .suggestion-reasons { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
+  .suggestion-reasons { grid-column:1/-1; margin-top:2px; }
+  .suggestion-arrow, .review-pair > span { color:var(--orange); text-align:center; }
   .review-panel { display:grid; gap:6px; border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--muted-bg); padding:14px; }
   .review-panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
   .review-panel h3 { margin:0; font-size:17px; outline-offset:4px; }

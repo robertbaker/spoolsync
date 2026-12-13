@@ -85,6 +85,35 @@
     color: var(--ink);
     box-shadow: 0 24px 60px color-mix(in oklab, var(--ink) 22%, transparent);
     overflow: clip;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .shell-dialog[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .shell-dialog[open] {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .shell-dialog {
+      transform: translateY(6px) scale(0.985);
+    }
+    .shell-dialog[open] {
+      transform: translateY(0) scale(1);
+    }
+    @starting-style {
+      .shell-dialog[open] {
+        transform: translateY(6px) scale(0.985);
+      }
+    }
   }
 
   .shell-dialog.top {
@@ -92,27 +121,30 @@
   }
 
   .shell-dialog::backdrop {
-    background: rgb(0 0 0 / 0.28);
+    background: rgb(0 0 0 / 0);
     backdrop-filter: blur(2px);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .shell-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  @starting-style {
+    .shell-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
   }
 
   .shell-dialog-body {
     max-block-size: calc(100dvh - 2rem);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
     padding: 1.25rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .shell-dialog[open] {
-      animation: shell-dialog-in 160ms var(--ease-out, ease-out);
-    }
-  }
-
-  @keyframes shell-dialog-in {
-    from {
-      opacity: 0;
-      translate: 0 6px;
-    }
   }
 </style>

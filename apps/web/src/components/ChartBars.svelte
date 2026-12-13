@@ -112,8 +112,8 @@
   .bar-row { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr); align-items: center; gap: 10px; }
   .bar-label { overflow: hidden; color: var(--muted); font-size: 12px; text-align: end; text-overflow: ellipsis; white-space: nowrap; }
   .bar-hit { position: relative; min-inline-size: 0; padding-block: 4px; border-radius: 4px; }
-  .bar-track { display: flex; align-items: center; min-inline-size: 0; border-inline-start: 1px solid var(--line-strong); }
-  .bar-mark { flex: none; block-size: 16px; max-inline-size: calc(100% - 5.5rem); border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--chart-mark); }
+  .bar-track { display: flex; align-items: center; min-inline-size: 0; padding-inline-end: 5.25rem; border-inline-start: 1px solid var(--line-strong); }
+  .bar-mark { flex: none; block-size: 16px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--chart-mark); }
   .bar-value { flex: none; margin-inline-start: 8px; color: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .bar-tooltip { position: absolute; inset-inline-start: 0; inset-block-start: 100%; z-index: 2; display: none; margin-block-start: 2px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); padding: 4px 8px; color: var(--ink); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 14px oklch(0 0 0 / 12%); pointer-events: none; }
   .bar-hit:hover .bar-tooltip, .bar-hit:focus-visible .bar-tooltip { display: block; }
@@ -126,6 +126,11 @@
   tbody tr { border-block-start: 1px solid var(--line); }
   tbody th { font-weight: 600; }
   td { font-variant-numeric: tabular-nums; }
+  @media (max-width: 540px) {
+    .bar-row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: 4px; }
+    .bar-label { text-align: start; font-weight: 600; color: var(--ink); }
+    .bar-track { padding-inline-end: 4.75rem; }
+  }
   @media (forced-colors: active) {
     .bar-mark { forced-color-adjust: none; background: Highlight; }
     .bar-tooltip { border-color: CanvasText; }

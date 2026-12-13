@@ -66,7 +66,14 @@
 </script>
 
 <ShellDialog bind:open={shell.setupOpen} labelledby="setup-title" width="34rem" onopen={reset} onclose={dismissSetup}>
-  <p class="setup-progress" role="status">{tr("wizard.progress", { current: position + 1, total: steps.length })}</p>
+  <div class="setup-header">
+    <p class="setup-progress" role="status">{tr("wizard.progress", { current: position + 1, total: steps.length })}</p>
+    <ButtonRoot class="setup-close" aria-label={tr("app.common.close")} onclick={close}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </ButtonRoot>
+  </div>
   {#if step.kind === "choose"}
     <h2 id="setup-title" tabindex="-1" bind:this={heading}>{tr("wizard.choose.title")}</h2>
     <p class="setup-hint">{tr("app.setup.chooseHint")}</p>
@@ -122,13 +129,40 @@
 </ShellDialog>
 
 <style>
+  .setup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 0.5rem;
+  }
+
   .setup-progress {
-    margin: 0 0 0.5rem;
+    margin: 0;
     color: var(--muted);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  :global(.setup-close) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  :global(.setup-close:hover) {
+    border-color: var(--line);
+    background: var(--secondary);
+    color: var(--ink);
   }
 
   h2 {

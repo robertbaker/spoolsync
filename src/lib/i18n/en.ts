@@ -2105,6 +2105,58 @@ export const en = {
 
   // App cleanup
   "app.clean.and": " and ",
+
+  // App tour and shortcuts
+  "app.tour.position": "Tour · {current} of {total}",
+  "app.tour.skip": "Skip tour",
+  "app.tour.back": "Back",
+  "app.tour.next": "Next",
+  "app.tour.finish": "Finish",
+  "app.tour.welcome.title": "Welcome to SpoolSync",
+  "app.tour.welcome.body":
+    "Keep your filament inventories aligned across {word} tools. Everything runs in this browser tab, and nothing changes in a service until you apply or download updates.",
+  "app.tour.sources.title": "Add your sources",
+  "app.tour.sources.body":
+    "Drop export files from any supported service, several at once, or connect to a service directly. SpoolSync works out which service each file belongs to.",
+  "app.tour.browse.title": "Browse your inventory",
+  "app.tour.browse.body":
+    "Every loaded spool appears in one table. Search and filter it to find a spool quickly; press / to jump to the search field.",
+  "app.tour.sync.title": "Sync and apply",
+  "app.tour.sync.body":
+    "Confirm possible matches, then pick which value to keep for each difference. Apply writes the plan to {services}, or downloads updated files for services that import them.",
+  "app.tour.health.title": "Check inventory health",
+  "app.tour.health.body":
+    "Health finds missing weights, odd values, and spools running low, and lets you stage fixes in bulk before previewing them like any other change.",
+  "app.tour.insights.title": "Insights and Workshop",
+  "app.tour.insights.body":
+    "Insights charts your stock; Workshop holds the everyday utilities. On a phone they sit under More.",
+  "app.tour.settings.title": "Settings stay in this browser",
+  "app.tour.settings.body":
+    "Review sync history, saved rollbacks, and where your data is stored, or move your preferences to another browser.",
+  "app.tour.find.title": "Find anything fast",
+  "app.tour.find.body":
+    "Press Ctrl+K (Cmd+K on a Mac) to jump to a screen, run an action, or find a spool by name. Press ? for every shortcut.",
+  "app.keys.title": "Keyboard shortcuts",
+  "app.keys.then": "then",
+  "app.keys.note": "Letter shortcuts are off while you type in a field.",
+  "app.keys.close": "Close",
+  "app.keys.palette": "Open the command palette: jump to a screen, run an action, or find a spool",
+  "app.keys.help": "Show this list of shortcuts",
+  "app.keys.search": "Focus the search field on this screen",
+  "app.keys.inventory": "Go to Inventory",
+  "app.keys.insights": "Go to Insights",
+  "app.keys.review": "Go to Sync",
+  "app.keys.tools": "Go to Health",
+  "app.keys.workshop": "Go to Workshop",
+  "app.keys.settings": "Go to Settings",
+  "app.keys.load": "Add sources",
+  "app.keys.undo":
+    "Undo the last choice on Sync, Apply, and Health; add Shift (or use Ctrl + Y) to redo",
+  "app.keys.escape": "Close a dialog, menu, or the tour",
+  "app.pwa.offline":
+    "You’re offline. Loaded inventories still work; connections to your services need the network.",
+  "app.pwa.ready": "A new version of SpoolSync is ready.",
+  "app.pwa.reload": "Reload to update",
 } as const;
 
 export type MessageKey = keyof typeof en;

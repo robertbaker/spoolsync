@@ -1,14 +1,17 @@
-import { SERVICE_COUNT_WORD, SERVICE_VIEWS, joinNames } from "~/lib/services";
+import { getLocale, t, type MessageKey } from "~/lib/i18n";
+import { SERVICE_COUNT, SERVICE_COUNT_WORD, SERVICE_VIEWS } from "~/lib/services";
 
-const apiWriteNames = joinNames(
-  SERVICE_VIEWS.filter((service) => service.apiWriteInBrowser).map(
-    (service) => service.connectionName,
-  ),
+const apiWriteNames = SERVICE_VIEWS.filter((service) => service.apiWriteInBrowser).map(
+  (service) => service.connectionName,
 );
 
 export interface ShellTourStep {
-  title: string;
-  body: string;
+  /** Names the step's `app.tour.<id>.*` messages. */
+  id: string;
+  /** The step's heading in the current language. */
+  readonly title: string;
+  /** The step's text in the current language. */
+  readonly body: string;
   /** Hash route the step shows, without `#/`. */
   route: string;
   /**
@@ -21,55 +24,40 @@ export interface ShellTourStep {
 const nav = (id: string) => `[data-tour="nav-${id}"]`;
 const MORE = '[data-tour="nav-more"]';
 
+/** A step whose text is read in the current language each time it is shown. */
+function step(
+  id: string,
+  route: string,
+  targets: readonly string[],
+  params: () => Record<string, string | number> = () => ({}),
+): ShellTourStep {
+  return {
+    id,
+    route,
+    targets,
+    get title() {
+      return t(`app.tour.${id}.title` as MessageKey);
+    },
+    get body() {
+      return t(`app.tour.${id}.body` as MessageKey, params());
+    },
+  };
+}
+
 export const TOUR_STEPS: readonly ShellTourStep[] = [
-  {
-    title: "Welcome to SpoolSync",
-    body: `Keep your filament inventories aligned across ${SERVICE_COUNT_WORD} tools. Everything runs in this browser tab, and nothing changes in a service until you apply or download updates.`,
-    route: "inventory",
-    targets: [nav("inventory")],
-  },
-  {
-    title: "Add your sources",
-    body: "Drop export files from any supported service, several at once, or connect to a service directly. SpoolSync works out which service each file belongs to.",
-    route: "load",
-    targets: ['[data-tour="sources"]'],
-  },
-  {
-    title: "Browse your inventory",
-    body: "Every loaded spool appears in one table. Search and filter it to find a spool quickly; press / to jump to the search field.",
-    route: "inventory",
-    targets: ["#main-content input[type=search]", nav("inventory")],
-  },
-  {
-    title: "Sync and apply",
-    body: `Confirm possible matches, then pick which value to keep for each difference. Apply writes the plan to ${apiWriteNames}, or downloads updated files for services that import them.`,
-    route: "review",
-    targets: [nav("review")],
-  },
-  {
-    title: "Check inventory health",
-    body: "Health finds missing weights, odd values, and spools running low, and lets you stage fixes in bulk before previewing them like any other change.",
-    route: "tools",
-    targets: [nav("tools")],
-  },
-  {
-    title: "Insights and Workshop",
-    body: "Insights charts your stock; Workshop holds the everyday utilities. On a phone they sit under More.",
-    route: "insights",
-    targets: [nav("insights"), MORE],
-  },
-  {
-    title: "Settings stay in this browser",
-    body: "Review sync history, saved rollbacks, and where your data is stored, or move your preferences to another browser.",
-    route: "settings",
-    targets: [nav("settings")],
-  },
-  {
-    title: "Find anything fast",
-    body: "Press Ctrl+K (Cmd+K on a Mac) to jump to a screen, run an action, or find a spool by name. Press ? for every shortcut.",
-    route: "inventory",
-    targets: ['[data-tour="palette"]', MORE],
-  },
+  // English spells the number out, as the rest of the site does; other languages show digits.
+  step("welcome", "inventory", [nav("inventory")], () => ({
+    word: getLocale() === "en" ? SERVICE_COUNT_WORD : SERVICE_COUNT,
+  })),
+  step("sources", "load", ['[data-tour="sources"]']),
+  step("browse", "inventory", ["#main-content input[type=search]", nav("inventory")]),
+  step("sync", "review", [nav("review")], () => ({
+    services: new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(apiWriteNames),
+  })),
+  step("health", "tools", [nav("tools")]),
+  step("insights", "insights", [nav("insights"), MORE]),
+  step("settings", "settings", [nav("settings")]),
+  step("find", "inventory", ['[data-tour="palette"]', MORE]),
 ];
 
 /** Keeps a step number inside the tour, or null to end it. */

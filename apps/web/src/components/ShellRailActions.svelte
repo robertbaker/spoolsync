@@ -44,16 +44,16 @@
   :global(.rail-search) {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.375rem;
     min-block-size: 40px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--paper);
-    padding: 0 0.625rem;
+    padding: 0 0.5rem;
     color: var(--muted);
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
+    font-size: 12px;
     text-align: start;
   }
 

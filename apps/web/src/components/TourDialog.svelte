@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { currentLocale, tr } from "../lib/i18n";
   import { untrack } from "svelte";
 
   import { shell } from "../lib/shell-state.svelte";
@@ -98,20 +99,20 @@
 
 <dialog bind:this={dialog} class="tour" aria-labelledby="tour-title" aria-describedby="tour-body">
   {#if step && index !== null}
-    <p class="tour-position">Tour · {index + 1} of {TOUR_STEPS.length}</p>
-    <h2 id="tour-title">{step.title}</h2>
-    <p id="tour-body">{step.body}</p>
+    <p class="tour-position">{tr("app.tour.position", { current: index + 1, total: TOUR_STEPS.length })}</p>
+    <h2 id="tour-title">{(currentLocale(), step.title)}</h2>
+    <p id="tour-body">{(currentLocale(), step.body)}</p>
     <div class="tour-progress" aria-hidden="true">
-      {#each TOUR_STEPS as tourItem, position (tourItem.title)}
+      {#each TOUR_STEPS as tourItem, position (tourItem.id)}
         <span class:done={position <= index}></span>
       {/each}
     </div>
     <div class="tour-actions">
-      <ButtonRoot class="tour-skip" onclick={() => (shell.tourStep = null)}>Skip tour</ButtonRoot>
+      <ButtonRoot class="tour-skip" onclick={() => (shell.tourStep = null)}>{tr("app.tour.skip")}</ButtonRoot>
       <div class="button-row">
-        <ButtonRoot class="button secondary" disabled={index === 0} onclick={() => goTo(index - 1)}>Back</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={index === 0} onclick={() => goTo(index - 1)}>{tr("app.tour.back")}</ButtonRoot>
         <ButtonRoot ref={(el) => { next = el ?? undefined; }} class="button" onclick={() => goTo(last ? -1 : index + 1)}>
-          {last ? "Finish" : "Next"}
+          {last ? tr("app.tour.finish") : tr("app.tour.next")}
         </ButtonRoot>
       </div>
     </div>

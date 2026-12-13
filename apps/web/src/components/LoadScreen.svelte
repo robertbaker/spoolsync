@@ -668,6 +668,7 @@
   .dropzone p { color: var(--muted); font-size: .88rem; margin-block: .45rem 1.15rem; }
   :global(.secondary-action) { align-items: center; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .9rem; font-weight: 650; gap: .55rem; justify-content: center; min-height: 44px; padding: .65rem 1.1rem; text-decoration: none; background: var(--ink); border: 1px solid var(--ink); color: var(--paper); transition: opacity 120ms ease; }
   :global(.secondary-action:hover) { opacity: .88; }
+  :global(.secondary-action:disabled) { cursor: not-allowed; opacity: .55; background: var(--secondary); border-color: var(--line); color: var(--muted); }
   :global(.secondary-action:focus-visible), :global(.text-action:focus-visible), :global(.unload-action:focus-visible), :global(.choice-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .other-connections, .start-options { margin-block-start: 1.6rem; }
   .start-options { display: grid; gap: .5rem; justify-items: start; }

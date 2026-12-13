@@ -2119,4 +2119,56 @@ export const nl: Catalogue = {
   "app.ref.automatic": "Terug naar automatisch",
 
   "app.clean.and": " en ",
+
+  "app.tour.position": "Rondleiding · {current} van {total}",
+  "app.tour.skip": "Rondleiding overslaan",
+  "app.tour.back": "Terug",
+  "app.tour.next": "Volgende",
+  "app.tour.finish": "Klaar",
+  "app.tour.welcome.title": "Welkom bij SpoolSync",
+  "app.tour.welcome.body":
+    "Houd je filamentvoorraden gelijk over {word} tools. Alles draait in dit browsertabblad en er verandert niets in een dienst tot je updates toepast of downloadt.",
+  "app.tour.sources.title": "Voeg je bronnen toe",
+  "app.tour.sources.body":
+    "Zet exportbestanden van elke ondersteunde dienst neer, meerdere tegelijk, of maak direct verbinding met een dienst. SpoolSync bepaalt bij welke dienst elk bestand hoort.",
+  "app.tour.browse.title": "Blader door je voorraad",
+  "app.tour.browse.body":
+    "Alle geladen spoelen staan in één tabel. Zoek en filter om snel een spoel te vinden; druk op / om naar het zoekveld te gaan.",
+  "app.tour.sync.title": "Synchroniseren en toepassen",
+  "app.tour.sync.body":
+    "Bevestig mogelijke koppelingen en kies per verschil welke waarde je houdt. Toepassen schrijft het plan naar {services}, of downloadt bijgewerkte bestanden voor diensten die ze importeren.",
+  "app.tour.health.title": "Controleer de voorraadgezondheid",
+  "app.tour.health.body":
+    "Gezondheid vindt ontbrekende gewichten, vreemde waarden en spoelen die bijna op zijn, en laat je correcties in bulk klaarzetten voordat je ze bekijkt zoals elke andere wijziging.",
+  "app.tour.insights.title": "Inzichten en Werkplaats",
+  "app.tour.insights.body":
+    "Inzichten zet je voorraad in grafieken; Werkplaats bevat de dagelijkse hulpmiddelen. Op een telefoon staan ze onder Meer.",
+  "app.tour.settings.title": "Instellingen blijven in deze browser",
+  "app.tour.settings.body":
+    "Bekijk de synchronisatiegeschiedenis, opgeslagen terugdraaiacties en waar je gegevens staan, of zet je voorkeuren over naar een andere browser.",
+  "app.tour.find.title": "Vind alles snel",
+  "app.tour.find.body":
+    "Druk op Ctrl+K (Cmd+K op een Mac) om naar een scherm te gaan, een actie uit te voeren of een spoel op naam te vinden. Druk op ? voor alle sneltoetsen.",
+  "app.keys.title": "Sneltoetsen",
+  "app.keys.then": "dan",
+  "app.keys.note": "Lettersneltoetsen staan uit terwijl je in een veld typt.",
+  "app.keys.close": "Sluiten",
+  "app.keys.palette":
+    "Het opdrachtenpalet openen: naar een scherm gaan, een actie uitvoeren of een spoel vinden",
+  "app.keys.help": "Deze lijst met sneltoetsen tonen",
+  "app.keys.search": "Naar het zoekveld op dit scherm gaan",
+  "app.keys.inventory": "Naar Voorraad",
+  "app.keys.insights": "Naar Inzichten",
+  "app.keys.review": "Naar Sync",
+  "app.keys.tools": "Naar Gezondheid",
+  "app.keys.workshop": "Naar Werkplaats",
+  "app.keys.settings": "Naar Instellingen",
+  "app.keys.load": "Bronnen toevoegen",
+  "app.keys.undo":
+    "De laatste keuze in Sync, Toepassen en Gezondheid ongedaan maken; voeg Shift toe (of gebruik Ctrl + Y) om opnieuw te doen",
+  "app.keys.escape": "Een dialoog, menu of de rondleiding sluiten",
+  "app.pwa.offline":
+    "Je bent offline. Geladen voorraden werken nog; verbindingen met je diensten hebben het netwerk nodig.",
+  "app.pwa.ready": "Er staat een nieuwe versie van SpoolSync klaar.",
+  "app.pwa.reload": "Herladen om bij te werken",
 };

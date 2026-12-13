@@ -128,10 +128,10 @@
       {#each previewLabels as label (label.payload)}
         <LabelCard {label} {preset} />
       {/each}
-      {#if spools.length > PREVIEW_COUNT}
-        <p class="more">{tr("app.labels.more", { count: spools.length - PREVIEW_COUNT })}</p>
-      {/if}
     </div>
+    {#if spools.length > PREVIEW_COUNT}
+      <p class="more">{tr("app.labels.more", { count: spools.length - PREVIEW_COUNT })}</p>
+    {/if}
   {/if}
 
   <div class="button-row actions">

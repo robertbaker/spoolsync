@@ -113,7 +113,7 @@
       <section class="tool-card" aria-labelledby="reorder-title">
         <div class="tool-heading">
           <h2 class="section-heading" id="reorder-title">{tr("app.tools.runningLow")}</h2>
-          <span class="count-pill">{reorder.length}</span>
+          <span class="count-pill" class:urgent={reorder.length > 0}>{reorder.length}</span>
         </div>
         <p class="tool-description">
           {tr("app.tools.lowHint")}
@@ -169,8 +169,9 @@
   .tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tool-description { min-height: 42px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
   .health-pill, .count-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: var(--secondary); padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .health-pill { background: var(--orange-soft); color: var(--orange-dark); }
   .health-pill.good { background: color-mix(in oklab, var(--green) 14%, var(--paper)); color: var(--green); }
-  .count-pill { background: var(--orange-soft); color: var(--orange-dark); }
+  .count-pill.urgent { background: var(--orange-soft); color: var(--orange-dark); }
   .metric-list, .low-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
   .metric-list li, .low-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
   .metric-list a, .low-list a { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SHORTCUTS } from "../lib/shell-shortcuts";
   import { shell } from "../lib/shell-state.svelte";
   import ShellDialog from "./ShellDialog.svelte";
@@ -8,18 +9,18 @@
 </script>
 
 <ShellDialog bind:open={shell.shortcutsOpen} labelledby="shortcuts-title" width="32rem" onopen={() => close?.focus()}>
-  <h2 id="shortcuts-title" class="shortcuts-title">Keyboard shortcuts</h2>
+  <h2 id="shortcuts-title" class="shortcuts-title">{tr("app.keys.title")}</h2>
   <dl>
     {#each SHORTCUTS as [keys, description] (keys)}
       <div>
-        <dt><kbd>{keys}</kbd></dt>
-        <dd>{description}</dd>
+        <dt><kbd>{keys.replace(" then ", ` ${tr("app.keys.then")} `)}</kbd></dt>
+        <dd>{tr(description)}</dd>
       </div>
     {/each}
   </dl>
-  <p class="shortcuts-note">Letter shortcuts are off while you type in a field.</p>
+  <p class="shortcuts-note">{tr("app.keys.note")}</p>
   <div class="shortcuts-actions">
-    <ButtonRoot ref={(el) => { close = el ?? undefined; }} class="button secondary" onclick={() => (shell.shortcutsOpen = false)}>Close</ButtonRoot>
+    <ButtonRoot ref={(el) => { close = el ?? undefined; }} class="button secondary" onclick={() => (shell.shortcutsOpen = false)}>{tr("app.keys.close")}</ButtonRoot>
   </div>
 </ShellDialog>
 

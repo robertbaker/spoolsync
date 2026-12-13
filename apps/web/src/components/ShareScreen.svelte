@@ -135,6 +135,7 @@
       <a class="button" href="#/load">Add sources</a>
     </div>
   {:else}
+    <div class="share-layout" class:single={linked}>
     {#if !linked}
       <div class="controls card-panel">
         <fieldset>
@@ -147,7 +148,7 @@
         </fieldset>
         {#if kind === "filament"}
           <div class="fields">
-            <label>Search spools<input type="search" autocomplete="off" bind:value={search} /></label>
+            <label>Search spools<input type="search" autocomplete="off" placeholder="Brand, material, or color" bind:value={search} /></label>
             <label>
               Spool
               <select value={chosen ? spoolKey(chosen) : ""} onchange={(event) => (pickedSpool = event.currentTarget.value)}>
@@ -182,6 +183,7 @@
       </div>
     {/if}
 
+    <div class="share-output">
     <figure class="preview">
       <img src={svgDataUrl(card.svg)} width={card.width} height={card.height} alt={card.description} />
     </figure>
@@ -205,12 +207,19 @@
       A link holds the card’s contents after the <code>#</code>, which is not sent to a server. Anyone with the link can
       read it.{onThisComputer ? " This copy of SpoolSync runs on this computer, so its links only open here." : ""}
     </p>
+    </div>
+    </div>
   {/if}
 </section>
 
 <style>
   .share { display: grid; gap: 14px; }
-  .card-panel { display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; }
+  .share-layout { display: grid; gap: 20px; align-items: start; }
+  .share-output { display: grid; gap: 14px; min-inline-size: 0; }
+  @media (min-width: 960px) {
+    .share-layout:not(.single) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  }
+  .card-panel { display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; min-inline-size: 0; }
   fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
   legend, .fields label { font-size: 13.5px; font-weight: 650; }
   legend { margin-block-end: 6px; padding: 0; }

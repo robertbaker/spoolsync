@@ -85,6 +85,7 @@
   .text p {
     margin: 0;
     overflow: clip;
+    color: #000;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 2.6mm;
@@ -92,6 +93,7 @@
   }
 
   .text .brand {
+    color: #000;
     font-size: 3.2mm;
     font-weight: 700;
   }
