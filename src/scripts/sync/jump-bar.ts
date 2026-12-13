@@ -1,3 +1,5 @@
+import { t } from "~/lib/i18n";
+
 export interface JumpBarState {
   /** Changes ready to apply. */
   changes: number;
@@ -10,11 +12,8 @@ export interface JumpBarState {
 /** The sentence the bar shows for a state; changes-only reads exactly as it always has. */
 export function jumpBarSummary({ changes, services, pending }: JumpBarState): string {
   const parts: string[] = [];
-  if (pending > 0) parts.push(`Pending matches (${pending})`);
-  if (changes > 0)
-    parts.push(
-      `${changes} ${changes === 1 ? "change" : "changes"} ready across ${services} ${services === 1 ? "service" : "services"}`,
-    );
+  if (pending > 0) parts.push(t("sync.jump.pending", { count: pending }));
+  if (changes > 0) parts.push(t("sync.jump.changes", { changes, services }));
   return parts.join(" · ");
 }
 

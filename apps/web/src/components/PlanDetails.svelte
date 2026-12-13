@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { tick, untrack } from "svelte";
   import type { PlannedChange } from "@spoolsync/core/core/compare";
   import { previewPlanSelection } from "@spoolsync/core/workflow";
@@ -88,7 +89,8 @@
   {#if !spools.length}
     <p class="plan-empty">{includedOnly ? "No included spools match this view." : "No spools match this search."}</p>
   {:else if selection.visible.length > visibleCount}
-    <PreviewPager count={visibleCount} total={selection.visible.length} label="spools" more="Show more changes" onMore={() => visibleCount += pageSize} />
+    <PreviewPager count={visibleCount} total={selection.visible.length} more={tr("app.plan.more")}
+      status={tr("app.plan.pager", { shown: Math.min(visibleCount, selection.visible.length), total: selection.visible.length })} onMore={() => visibleCount += pageSize} />
   {/if}
   </Collapsible.Panel>
 </Collapsible.Root>

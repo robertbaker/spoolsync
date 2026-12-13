@@ -1,5 +1,7 @@
 import { pairKey, type MatchSuggestion } from "@spoolsync/core/core/match";
 
+import { t } from "~/lib/i18n";
+
 /** Stable identity of a suggestion across redraws and answers. */
 export function suggestionId(suggestion: MatchSuggestion): string {
   return pairKey(...suggestion.pair);
@@ -79,7 +81,12 @@ export class ReviewQueue {
 
 /** Screen reader text for the pair now showing. */
 export function pairAnnouncement(view: ReviewPosition, description: string): string {
-  return `Match ${view.position} of ${view.total}: ${description}. ${view.pending} pending.`;
+  return t("sync.queue.pair", {
+    position: view.position,
+    total: view.total,
+    description,
+    pending: view.pending,
+  });
 }
 
 /** Screen reader text after a key press, so the result is heard without looking at the page. */
@@ -89,16 +96,16 @@ export function resultAnnouncement(
 ): string {
   const prefix =
     action === "same"
-      ? "Marked as the same spool."
+      ? t("sync.queue.same")
       : action === "different"
-        ? "Marked as different spools."
+        ? t("sync.queue.different")
         : action === "skip"
-          ? "Skipped for now. It stays pending."
+          ? t("sync.queue.skip")
           : action === "undo"
-            ? "Undid the last change."
+            ? t("sync.queue.undo")
             : "";
   if (view.current) return prefix;
   if (view.pending > 0)
-    return `${prefix} Every remaining match was skipped. ${view.skipped} still pending.`.trim();
-  return `${prefix} All matches reviewed.`.trim();
+    return `${prefix} ${t("sync.queue.allSkipped", { count: view.skipped })}`.trim();
+  return `${prefix} ${t("sync.queue.allReviewed")}`.trim();
 }

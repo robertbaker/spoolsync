@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { currentLocale, tr } from "../lib/i18n";
   import { jumpBarSummary } from "~/scripts/sync/jump-bar";
   import { ButtonRoot } from "./starwind-primitives/button";
 
@@ -14,11 +15,11 @@
 </script>
 
 {#if pending || changes}
-  <div class="apply-sticky review-jump-bar" role="region" aria-label="Sync progress">
-    <p aria-live="polite">{jumpBarSummary({ pending, changes, services })}</p>
+  <div class="apply-sticky review-jump-bar" role="region" aria-label={tr("app.rev.jump")}>
+    <p aria-live="polite">{(currentLocale(), jumpBarSummary({ pending, changes, services }))}</p>
     <div class="button-row">
-      {#if pending}<ButtonRoot class="button secondary" onclick={onReviewMatches}>Review matches</ButtonRoot>{/if}
-      {#if changes}<ButtonRoot class="button" onclick={onReviewPlan}>Review plan</ButtonRoot>{/if}
+      {#if pending}<ButtonRoot class="button secondary" onclick={onReviewMatches}>{tr("app.rev.jump.matches")}</ButtonRoot>{/if}
+      {#if changes}<ButtonRoot class="button" onclick={onReviewPlan}>{tr("app.rev.jump.plan")}</ButtonRoot>{/if}
     </div>
   </div>
 {/if}

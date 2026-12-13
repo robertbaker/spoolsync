@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { GroupResolution } from "@spoolsync/core/core/compare";
   import type { SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
@@ -29,37 +30,37 @@
   }
 
   function resetChoices(): void {
-    session.checkpoint("resetting all choices");
+    session.checkpoint(tr("app.bulkAct.reset.act"));
     session.resolutions.clear();
     session.clearExclusions();
     session.persist();
-    status = "Reset all resolution choices.";
+    status = tr("app.bulkAct.reset.done");
     onChange();
   }
 </script>
 
 {#if sources.all.length > 1}
   <Collapsible.Root class="bulk-actions" data-print="hide">
-    <Collapsible.Trigger class="bulk-actions-trigger">Resolve in bulk</Collapsible.Trigger>
+    <Collapsible.Trigger class="bulk-actions-trigger">{tr("app.bulkAct.title")}</Collapsible.Trigger>
     <Collapsible.Panel class="bulk-actions-panel">
-      <p>Each action is one step you can undo with Undo Sync change.</p>
+      <p>{tr("app.bulkAct.hint")}</p>
       <div class="button-row">
         {#each sources.all as source (source)}
-          <ButtonRoot class="button secondary" onclick={() => bulk(`taking ${SOURCE_LABELS[source]}'s values`,
-            `Applied ${SOURCE_LABELS[source]}'s values across conflicts.`, (group, draft) => takeSourceValues(group, source, draft))}>
-            Take {SOURCE_LABELS[source]}'s values
+          <ButtonRoot class="button secondary" onclick={() => bulk(tr("app.bulkAct.take.act", { service: SOURCE_LABELS[source] }),
+            tr("app.bulkAct.take.done", { service: SOURCE_LABELS[source] }), (group, draft) => takeSourceValues(group, source, draft))}>
+            {tr("app.bulkAct.take", { service: SOURCE_LABELS[source] })}
           </ButtonRoot>
         {/each}
-        <ButtonRoot class="button secondary" onclick={() => bulk("taking the lowest remaining weights",
-          "Selected the lowest remaining weights across conflicts.", takeLowestRemaining)}>Take lowest remaining weight</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => bulk(tr("app.bulkAct.lowest.act"),
+          tr("app.bulkAct.lowest.done"), takeLowestRemaining)}>{tr("app.bulkAct.lowest")}</ButtonRoot>
         {#each sources.writable as source (source)}
           <ButtonRoot class="button secondary" onclick={() => {
             const pending = session.pendingGroupIds();
-            bulk(`adding all missing spools to ${SOURCE_LABELS[source]}`, `Marked all missing spools to add in ${SOURCE_LABELS[source]}.`,
+            bulk(tr("app.bulkAct.add.act", { service: SOURCE_LABELS[source] }), tr("app.bulkAct.add.done", { service: SOURCE_LABELS[source] }),
               (group, draft) => addMissingTo(group, source, draft, pending));
-          }}>Add all missing to {SOURCE_LABELS[source]}</ButtonRoot>
+          }}>{tr("app.bulkAct.add", { service: SOURCE_LABELS[source] })}</ButtonRoot>
         {/each}
-        <ButtonRoot class="button secondary" onclick={resetChoices}>Reset choices</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={resetChoices}>{tr("app.bulkAct.reset")}</ButtonRoot>
       </div>
       <p class="bulk-status" role="status">{status}</p>
     </Collapsible.Panel>

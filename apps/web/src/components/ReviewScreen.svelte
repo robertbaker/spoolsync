@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { tr } from "../lib/i18n";
+  import { fieldLabel, tr } from "../lib/i18n";
   import { tick } from "svelte";
-  import { compareGroup, FIELD_LABELS } from "@spoolsync/core/core/compare";
+  import { compareGroup } from "@spoolsync/core/core/compare";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
   import type { MatchSuggestion } from "@spoolsync/core/core/match";
   import { acceptedRecordEdits } from "../lib/cleanup-record-edits";
@@ -134,7 +134,7 @@
     if (!session.restoreHistoryPosition(position)) return;
     restoredEdits++;
     revision++;
-    historyMessage = `Returned to step ${position}.`;
+    historyMessage = tr("app.rev.returned", { position });
     await closeTimeline();
   }
 
@@ -149,7 +149,7 @@
     session.recompute();
     restoredEdits++;
     revision++;
-    historyMessage = `${direction === "undo" ? "Undid" : "Redid"} ${action}.`;
+    historyMessage = tr(direction === "undo" ? "app.rev.undid" : "app.rev.redid", { action });
     return true;
   }
 
@@ -173,8 +173,8 @@
 
   function decide(suggestion: MatchSuggestion, same: boolean): void {
     const titles = suggestion.groupIds.map((id) => groupsById.get(id)).filter((group) => group !== undefined).map(groupName);
-    const action = same ? "confirming a match" : "keeping spools separate";
-    session.decide(suggestion, same, titles.length ? `${action} for ${titles.join(" ↔ ")}` : action);
+    const action = tr(same ? "app.rev.act.confirm" : "app.rev.act.separate");
+    session.decide(suggestion, same, titles.length ? tr("app.rev.act.for", { action, target: titles.join(" ↔ ") }) : action);
     session.recompute();
     selectedId = "";
     changed();
@@ -195,13 +195,13 @@
 
   function resolve(field: ComparableField, index: number): void {
     if (!selected) return;
-    const action = index === -1 ? `leaving ${FIELD_LABELS[field]} unresolved` : `choosing ${FIELD_LABELS[field]}`;
-    if (session.resolveField(selected, field, index, `${action} for ${groupName(selected)}`)) changed();
+    const action = tr(index === -1 ? "app.rev.act.leave" : "app.rev.act.choose", { field: fieldLabel(field) });
+    if (session.resolveField(selected, field, index, tr("app.rev.act.for", { action, target: groupName(selected) }))) changed();
   }
 
   function toggleCreate(source: WritableSourceId, checked: boolean): void {
     if (!selected) return;
-    session.setCreation(selected, source, checked, `changing ${SOURCE_LABELS[source]} creation`);
+    session.setCreation(selected, source, checked, tr("app.rev.act.create", { service: SOURCE_LABELS[source] }));
     changed();
   }
 </script>
@@ -211,12 +211,12 @@
 {#if session.loaded.size < 1}
   <header>
     <h1 class="page-heading">{tr("app.page.sync")}</h1>
-    <p class="page-description">Compare matched spools, resolve conflicts, and stage edits.</p>
+    <p class="page-description">{tr("app.rev.emptyDesc")}</p>
   </header>
   <section class="empty-state" aria-labelledby="sync-empty-title">
-    <h2 class="section-heading" id="sync-empty-title">Load an inventory to get started</h2>
-    <p>Add one or more sources to compare spools, resolve differences, and prepare updates.</p>
-    <ButtonRoot class="button" onclick={onBack}>Load inventories</ButtonRoot>
+    <h2 class="section-heading" id="sync-empty-title">{tr("app.rev.emptyTitle")}</h2>
+    <p>{tr("app.rev.emptyText")}</p>
+    <ButtonRoot class="button" onclick={onBack}>{tr("app.page.loadInventories")}</ButtonRoot>
   </section>
 {:else}
   <div class="sync-review">
@@ -224,29 +224,29 @@
     <div>
       <h1 class="page-heading">{linkedGroup ? tr("app.page.correctSpool") : tr("app.page.reviewChanges")}</h1>
       {#if !linkedGroup}
-        <p class="page-description">Review matches and differences, or select a spool to correct its details.</p>
+        <p class="page-description">{tr("app.rev.desc")}</p>
       {/if}
     </div>
     <div class="button-row">
       {#if linkedGroup}
-        <a class="button secondary" href="#/inventory">Back to inventory</a>
+        <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
       {:else}
-        <ButtonRoot class="button secondary" onclick={onBack}>Manage sources</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={onBack}>{tr("app.rev.manage")}</ButtonRoot>
       {/if}
-      <ButtonRoot class="button" onclick={onContinue}>Preview plan</ButtonRoot>
+      <ButtonRoot class="button" onclick={onContinue}>{tr("app.rev.preview")}</ButtonRoot>
     </div>
   </header>
   <div class="review-history" bind:this={reviewHistory}>
     <div class="history-actions">
-    <SelectionHistoryControls label="Sync history" undoText="Undo Sync change" redoText="Redo Sync change"
+    <SelectionHistoryControls label={tr("app.rev.history")} undoText={tr("app.rev.undo")} redoText={tr("app.rev.redo")}
       canUndo={Boolean(historyState.undo)} canRedo={Boolean(historyState.redo)} onRestore={restoreHistory} />
-    <ButtonRoot class="button secondary" aria-expanded={historyOpen} onclick={() => historyOpen = !historyOpen}>View Sync decision history</ButtonRoot>
+    <ButtonRoot class="button secondary" aria-expanded={historyOpen} onclick={() => historyOpen = !historyOpen}>{tr("app.rev.viewHistory")}</ButtonRoot>
     </div>
     <p class="history-status" role="status">{historyMessage}</p>
     {#if historyState.saved === "limited"}
-      <p role="status">The browser saved only the most recent history. Keep this tab open to use older steps.</p>
+      <p role="status">{tr("app.rev.savedLimited")}</p>
     {:else if historyState.saved === "unavailable"}
-      <p role="status">The browser couldn’t save undo and redo. Keep this tab open to use the history.</p>
+      <p role="status">{tr("app.rev.savedUnavailable")}</p>
     {/if}
     {#if historyOpen}
       {#key revision}
@@ -262,51 +262,52 @@
 
   {#if problems.length}
     <div class="notice" role="status">
-      <strong>Conflicting IDs</strong>
+      <strong>{tr("app.rev.conflictingIds")}</strong>
       {#each problems as problem, index (index)}<p class="problem">{problem}</p>{/each}
     </div>
   {/if}
 
   {#if !linkedGroup && needsReview}
-    <section class="review-readiness" aria-label="Remaining review">
+    <section class="review-readiness" aria-label={tr("app.rev.remaining")}>
       <div class="review-progress-status" role="status">
-        <strong>Needs review</strong>
+        <strong>{tr("app.rev.needsReview")}</strong>
         <span>
-          {#if suggestions.length}{suggestions.length} possible {suggestions.length === 1 ? "match" : "matches"}{/if}
+          {#if suggestions.length}{tr("app.rev.possibleCount", { count: suggestions.length })}{/if}
           {#if suggestions.length && unresolvedConflictCount} · {/if}
-          {#if unresolvedConflictCount}{unresolvedConflictCount} unresolved {unresolvedConflictCount === 1 ? "field" : "fields"}{/if}
+          {#if unresolvedConflictCount}{tr("app.rev.unresolvedCount", { count: unresolvedConflictCount })}{/if}
         </span>
       </div>
       <div class="button-row review-progress-actions">
         {#if suggestions.length}
-          <ButtonRoot class="button secondary" onclick={() => void matches?.startReview()}>Start match review</ButtonRoot>
+          <ButtonRoot class="button secondary" onclick={() => void matches?.startReview()}>{tr("app.rev.startMatch")}</ButtonRoot>
         {/if}
         {#if unresolvedConflictCount}
-          <ButtonRoot class="button secondary" onclick={reviewUnresolvedFields}>Review unresolved fields</ButtonRoot>
+          <ButtonRoot class="button secondary" onclick={reviewUnresolvedFields}>{tr("app.rev.reviewFields")}</ButtonRoot>
         {/if}
       </div>
     </section>
   {:else if !linkedGroup && session.loaded.size > 1}
-    <div class="review-readiness ready" role="status"><strong>Review complete</strong><span>All possible matches have an answer and conflicting fields are resolved.</span></div>
+    <div class="review-readiness ready" role="status"><strong>{tr("app.rev.complete")}</strong><span>{tr("app.rev.completeText")}</span></div>
   {/if}
 
   {#if !linkedGroup && session.loaded.size < 2}
-    <div class="notice" role="status">You can correct spool details in this inventory. <a href="#/load">Add another source</a> to compare records across inventories.</div>
+    {@const [before, after] = tr("app.rev.single", { link: "\u0000" }).split("\u0000")}
+    <div class="notice" role="status">{before}<a href="#/load">{tr("app.rev.single.link")}</a>{after}</div>
   {/if}
 
   {#if !linkedGroup}
   <div class="review-toolbar section-block">
-    <div class="review-count"><strong>{groups.length}</strong><span>spool groups</span><span aria-hidden="true">·</span><span>{suggestions.length} possible matches to review</span><small class="source-summary">{sourceSummary}</small></div>
+    <div class="review-count"><strong>{groups.length}</strong><span>{tr("app.rev.groupsNoun")}</span><span aria-hidden="true">·</span><span>{tr("app.rev.toReview", { count: suggestions.length })}</span><small class="source-summary">{sourceSummary}</small></div>
     <div class="review-filters">
       <label>
-        <span class="sr-only">Filter spool groups</span>
+        <span class="sr-only">{tr("app.rev.filter")}</span>
         <select bind:value={filter} onchange={() => { visibleGroupCount = 80; selectedId = ""; }}>
-          <option value="all">All groups</option>
-          <option value="open">Unresolved fields</option>
-          <option value="missing">Missing from a source</option>
+          <option value="all">{tr("app.rev.filter.all")}</option>
+          <option value="open">{tr("app.rev.filter.open")}</option>
+          <option value="missing">{tr("app.rev.filter.missing")}</option>
         </select>
       </label>
-      <PreviewSearch label="Search spool groups" value={search} onSearch={searchGroups} />
+      <PreviewSearch label={tr("app.rev.search")} value={search} onSearch={searchGroups} />
     </div>
   </div>
   {/if}
@@ -324,8 +325,8 @@
   {#if groups.length}
     <div class="review-layout" class:focused={linkedGroup !== undefined}>
       {#if !linkedGroup}
-      <nav class="group-list" aria-label="Spool groups">
-        <h2 class="section-heading" tabindex="-1" bind:this={groupsHeading}>Spools</h2>
+      <nav class="group-list" aria-label={tr("app.rev.groupsNav")}>
+        <h2 class="section-heading" tabindex="-1" bind:this={groupsHeading}>{tr("app.rev.spools")}</h2>
         <div class="review-list">
           {#each groups.slice(0, visibleGroupCount) as group (group.id)}
             {@const differences = compareGroup(group)}
@@ -333,26 +334,26 @@
             <div class="review-item">
               {#if bulkEditOpen}
                 <label class="bulk-select"><input type="checkbox" checked={selectedGroups.has(group.id)}
-                  onchange={(event) => toggleSelected(group.id, event.currentTarget.checked)} /><span class="visually-hidden">Select {groupName(group)} for bulk edit</span></label>
+                  onchange={(event) => toggleSelected(group.id, event.currentTarget.checked)} /><span class="visually-hidden">{tr("app.rev.selectFor", { name: groupName(group) })}</span></label>
               {/if}
               <ToggleRoot class={`review-row${selected?.id === group.id ? " active" : ""}`} pressed={selected?.id === group.id} onPressedChange={() => selectGroup(group.id)}>
                 <span class="group-mark" class:conflict={Boolean(conflicts)} aria-hidden="true">{conflicts ? "!" : "✓"}</span>
-                <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? `${differences.length} differences` : Object.keys(group.members).length === 1 ? "Single source" : "Values agree"}</small></span>
+                <span class="group-label"><strong>{groupName(group)}</strong><small>{differences.length ? tr("app.rev.differences", { count: differences.length }) : Object.keys(group.members).length === 1 ? tr("app.rev.singleSource") : tr("app.rev.agree")}</small></span>
               </ToggleRoot>
             </div>
           {/each}
         </div>
-        <PreviewPager count={visibleGroupCount} total={groups.length} label="spool groups" more="Show 80 more"
-          suffix={search.trim() ? " matching your search" : ""} onMore={() => visibleGroupCount += 80}
+        <PreviewPager count={visibleGroupCount} total={groups.length} more={tr("app.rev.more80")}
+          status={tr(search.trim() ? "app.rev.pagerSearch" : "app.rev.pager", { shown: Math.min(visibleGroupCount, groups.length), total: groups.length })} onMore={() => visibleGroupCount += 80}
           onAll={() => visibleGroupCount = groups.length} />
       </nav>
       {/if}
 
       {#if selected && selectionResolution}
         {@const memberSources = SOURCE_IDS.filter((source) => selected.members[source])}
-        <section class="review-detail" aria-label={`Review ${groupName(selected)}`}>
-          <div class="detail-title"><div><h2 tabindex="-1" bind:this={detailsHeading}>{groupName(selected)}</h2><p>{memberSources.length > 1 ? `${memberSources.length} linked inventories` : SOURCE_LABELS[memberSources[0]!]}</p></div></div>
-          {#if !linkedGroup}<ButtonRoot class="button secondary back-to-groups" onclick={() => groupsHeading?.focus()}>Back to spool groups</ButtonRoot>{/if}
+        <section class="review-detail" aria-label={tr("app.rev.reviewName", { name: groupName(selected) })}>
+          <div class="detail-title"><div><h2 tabindex="-1" bind:this={detailsHeading}>{groupName(selected)}</h2><p>{memberSources.length > 1 ? tr("app.rev.linkedCount", { count: memberSources.length }) : SOURCE_LABELS[memberSources[0]!]}</p></div></div>
+          {#if !linkedGroup}<ButtonRoot class="button secondary back-to-groups" onclick={() => groupsHeading?.focus()}>{tr("app.rev.backGroups")}</ButtonRoot>{/if}
           <SyncFieldComparison group={selected} resolution={selectionResolution} onResolve={resolve} />
 
           {#key selected}
@@ -363,13 +364,13 @@
 
           {#if session.loaded.size > 1}
           <section class="create-targets" aria-labelledby="create-targets-heading">
-            <h3 id="create-targets-heading">Add this spool to</h3>
-            <p>Choose a writable loaded inventory. Suggestions never merge automatically.</p>
+            <h3 id="create-targets-heading">{tr("app.rev.addTo")}</h3>
+            <p>{tr("app.rev.addToHint")}</p>
             <div class="target-list">
               {#each session.missingSources(selected) as source}
                 <label><input type="checkbox" checked={selectionResolution.createIn.includes(source)} onchange={(event) => toggleCreate(source, event.currentTarget.checked)} /><span>{SOURCE_LABELS[source]}</span></label>
               {:else}
-                <span class="status">No missing writable inventory for this spool.</span>
+                <span class="status">{tr("app.rev.noMissing")}</span>
               {/each}
             </div>
           </section>
@@ -379,9 +380,9 @@
     </div>
   {:else}
     <div class="empty-state" role="status">
-      <p>No spool groups match this search.</p>
+      <p>{tr("app.rev.noMatch")}</p>
       {#if search.trim() || filter !== "all"}
-        <ButtonRoot class="button secondary" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>Reset filters</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>{tr("app.rev.reset")}</ButtonRoot>
       {/if}
     </div>
   {/if}

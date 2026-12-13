@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   let { label, value, onSearch }: {
     label: string;
     value: string;
@@ -8,7 +9,7 @@
 
 <label>
   <span class="sr-only">{label}</span>
-  <input type="search" placeholder="Search spools" {value} oninput={(event) => onSearch(event.currentTarget.value)} />
+  <input type="search" placeholder={tr("app.inv.search")} {value} oninput={(event) => onSearch(event.currentTarget.value)} />
 </label>
 
 <style>

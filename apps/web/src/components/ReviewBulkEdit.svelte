@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     BULK_EDIT_LIMITS,
     describeBulkEdit,
@@ -41,8 +42,8 @@
   function supportText(key: "location" | "note" | "tag"): string {
     const services = servicesSupporting(key).filter((source) => session.loaded.has(source));
     return services.length
-      ? `Written to ${services.map((source) => SOURCE_LABELS[source]).join(", ")}.`
-      : "None of the loaded services you can write to stores this.";
+      ? tr("app.bulk.writtenTo", { services: services.map((source) => SOURCE_LABELS[source]).join(", ") })
+      : tr("app.bulk.noService");
   }
 
   function select(ids: readonly string[], on: boolean): void {
@@ -61,74 +62,74 @@
     if ("error" in result) return report(result.error, true);
     const ids = [...session.selected()];
     if (!ids.length) return report(bulkEditResult(0, 0), true);
-    const changed = session.applyBulkEdit(ids, result.patch, `bulk edit: ${describeBulkEdit(result.patch)}`);
+    const changed = session.applyBulkEdit(ids, result.patch, tr("app.bulk.act.edit", { edit: describeBulkEdit(result.patch) }));
     const unreachable = session.match.groups.filter(
       (group) => session.selected().has(group.id) && !editReachesGroup(group, result.patch),
     ).length;
     report(bulkEditResult(changed, ids.length) +
-      (unreachable ? ` ${unreachable} of them have no service that can store it, so they will not change.` : ""));
+      (unreachable ? ` ${tr("app.bulk.unreachable", { count: unreachable })}` : ""));
     onChange();
   }
 
   function removeFromSelected(): void {
     const ids = [...session.selected()];
     if (!ids.length) return report(bulkEditResult(0, 0), true);
-    const cleared = session.clearBulkEdit(ids, undefined, "removing bulk edits");
+    const cleared = session.clearBulkEdit(ids, undefined, tr("app.bulk.act.remove"));
     report(cleared
-      ? `Removed bulk edits from ${cleared} ${cleared === 1 ? "spool" : "spools"}.`
-      : "None of the selected spools had a bulk edit.");
+      ? tr("app.bulk.removed", { count: cleared })
+      : tr("app.bulk.noneSelected"));
     onChange();
   }
 
   function clearAll(): void {
-    const cleared = session.clearBulkEdit([...session.bulkEdits().keys()], undefined, "clearing all bulk edits");
+    const cleared = session.clearBulkEdit([...session.bulkEdits().keys()], undefined, tr("app.bulk.act.clear"));
     report(cleared
-      ? `Removed bulk edits from ${cleared} ${cleared === 1 ? "spool" : "spools"}.`
-      : "There are no bulk edits to remove.");
+      ? tr("app.bulk.removed", { count: cleared })
+      : tr("app.bulk.noneToRemove"));
     onChange();
   }
 </script>
 
 <Collapsible.Root class="bulk-edit" bind:open data-print="hide">
-  <Collapsible.Trigger class="bulk-edit-trigger">Bulk edit</Collapsible.Trigger>
+  <Collapsible.Trigger class="bulk-edit-trigger">{tr("app.bulk.title")}</Collapsible.Trigger>
   <Collapsible.Panel class="bulk-body">
-    <p>Tick spools in the list, then set a location, a note, or a tag on all of them. Leave a box empty to leave that field alone. Edits appear in the plan preview, where you can leave them out.</p>
-    <div class="button-row selection-row" role="group" aria-label="Bulk edit selection">
-      <ButtonRoot class="button secondary" disabled={!shownIds.length} onclick={() => select(shownIds, true)}>Select shown</ButtonRoot>
-      <ButtonRoot class="button secondary" disabled={!matchingIds.length} onclick={() => select(matchingIds, true)}>Select all matching</ButtonRoot>
-      <ButtonRoot class="button secondary" disabled={!counts.selected} onclick={() => select([...session.selected()], false)}>Clear selection</ButtonRoot>
+    <p>{tr("app.bulk.intro")}</p>
+    <div class="button-row selection-row" role="group" aria-label={tr("app.bulk.selection")}>
+      <ButtonRoot class="button secondary" disabled={!shownIds.length} onclick={() => select(shownIds, true)}>{tr("app.bulk.selectShown")}</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!matchingIds.length} onclick={() => select(matchingIds, true)}>{tr("app.bulk.selectAll")}</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!counts.selected} onclick={() => select([...session.selected()], false)}>{tr("app.bulk.clearSel")}</ButtonRoot>
       <span class="count" aria-live="polite">{counts.selected} selected</span>
     </div>
     <form onsubmit={submit}>
       <div class="fields">
         <div class="field">
-          <label for="bulk-edit-location">Location</label>
+          <label for="bulk-edit-location">{tr("app.field.location")}</label>
           <input id="bulk-edit-location" type="text" bind:value={location} maxlength={BULK_EDIT_LIMITS.location}
             autocomplete="off" enterkeyhint="done" aria-describedby="bulk-edit-location-hint" />
           <small id="bulk-edit-location-hint">{supportText("location")}</small>
-          <label class="check"><input type="checkbox" bind:checked={clearLocation} /> Clear location</label>
+          <label class="check"><input type="checkbox" bind:checked={clearLocation} /> {tr("app.bulk.clearLocation")}</label>
         </div>
         <div class="field">
-          <label for="bulk-edit-note">Note (replaces the existing note)</label>
+          <label for="bulk-edit-note">{tr("app.bulk.note")}</label>
           <textarea id="bulk-edit-note" rows="2" bind:value={note} maxlength={BULK_EDIT_LIMITS.note}
             aria-describedby="bulk-edit-note-hint"></textarea>
           <small id="bulk-edit-note-hint">{supportText("note")}</small>
-          <label class="check"><input type="checkbox" bind:checked={clearNote} /> Clear note</label>
+          <label class="check"><input type="checkbox" bind:checked={clearNote} /> {tr("app.bulk.clearNote")}</label>
         </div>
         <div class="field">
-          <label for="bulk-edit-tag">Tag (added to the note as #tag)</label>
+          <label for="bulk-edit-tag">{tr("app.bulk.tag")}</label>
           <input id="bulk-edit-tag" type="text" bind:value={tag} maxlength={BULK_EDIT_LIMITS.tag} autocomplete="off"
             autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="bulk-edit-tag-hint" />
           <small id="bulk-edit-tag-hint">Services keep no separate tags, so it is stored in the note once. {supportText("tag")}</small>
         </div>
       </div>
       <div class="button-row">
-        <ButtonRoot class="button" type="submit" disabled={!counts.selected}>Add edit to selected</ButtonRoot>
-        <ButtonRoot class="button secondary" disabled={!counts.selected} onclick={removeFromSelected}>Remove edits from selected</ButtonRoot>
-        <ButtonRoot class="button secondary" disabled={!counts.edited} onclick={clearAll}>Clear all bulk edits</ButtonRoot>
+        <ButtonRoot class="button" type="submit" disabled={!counts.selected}>{tr("app.bulk.add")}</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={!counts.selected} onclick={removeFromSelected}>{tr("app.bulk.removeSel")}</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={!counts.edited} onclick={clearAll}>{tr("app.bulk.clearAll")}</ButtonRoot>
       </div>
     </form>
-    <p>{counts.edited ? `${counts.edited} ${counts.edited === 1 ? "spool has" : "spools have"} a bulk edit in the plan.` : "No bulk edits in the plan."}</p>
+    <p>{counts.edited ? tr("app.bulk.count", { count: counts.edited }) : tr("app.bulk.none")}</p>
     <p class="bulk-status" class:error role="status">{status}</p>
   </Collapsible.Panel>
 </Collapsible.Root>

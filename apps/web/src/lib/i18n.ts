@@ -1,3 +1,4 @@
+import type { ComparableField } from "@spoolsync/core/core/model";
 import type { HealthIssue } from "@spoolsync/core/workflow";
 import { createSubscriber } from "svelte/reactivity";
 
@@ -59,6 +60,11 @@ export function savedGroupLabel(id: string): string {
 
 export function savedGroupDescription(id: string): string {
   return tr(`app.saved.${id}.desc` as MessageKey);
+}
+
+/** A comparable field's label, such as "Remaining (g)". */
+export function fieldLabel(field: ComparableField): string {
+  return tr(`app.field.${field}`);
 }
 
 export function healthIssueLabel(issue: HealthIssue): string {

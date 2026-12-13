@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onDestroy, tick } from "svelte";
   import type { MatchSuggestion, SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_IDS, SOURCE_LABELS } from "@spoolsync/core/core/model";
@@ -55,7 +56,12 @@
 
   function titles(suggestion: MatchSuggestion): [string, string] {
     const [left, right] = suggestion.groupIds.map((id) => groupsById.get(id));
-    return [left ? groupName(left) : "Spool", right ? groupName(right) : "Spool"];
+    return [left ? groupName(left) : tr("app.match.spool"), right ? groupName(right) : tr("app.match.spool")];
+  }
+
+  function pairNames(suggestion: MatchSuggestion): string {
+    const [left, right] = titles(suggestion);
+    return tr("app.match.pairNames", { left, right });
   }
 
   function sourcesOf(id: string): string {
@@ -75,7 +81,7 @@
     clearTimeout(armTimer);
     armed = null;
     const count = onDecideAll(same);
-    answersStatus = `${same ? "Confirmed" : "Rejected"} ${count} possible ${count === 1 ? "match" : "matches"}.`;
+    answersStatus = tr(same ? "app.match.confirmed" : "app.match.rejected", { count });
     await tick();
     if (sectionHeading?.isConnected) sectionHeading.focus();
     else document.querySelector<HTMLElement>(".group-list .section-heading")?.focus();
@@ -83,7 +89,7 @@
 
   function resetAnswers(): void {
     const count = onResetAnswers();
-    answersStatus = `Forgot ${count} match ${count === 1 ? "answer" : "answers"}.`;
+    answersStatus = tr("app.match.forgot", { count });
   }
 
   /** Starts (or returns to) the one-at-a-time review. Called by the jump bar too. */
@@ -95,10 +101,10 @@
     await tick();
     reviewHeading?.scrollIntoView({ block: "nearest" });
     reviewHeading?.focus({ preventScroll: true });
-    if (view?.current && current) live = pairAnnouncement(view, titles(current).join(" and "));
+    if (view?.current && current) live = pairAnnouncement(view, pairNames(current));
   }
 
-  async function exitReview(message = "Left match review."): Promise<void> {
+  async function exitReview(message = tr("app.match.left")): Promise<void> {
     queue = null;
     reviewing = false;
     live = message;
@@ -112,7 +118,7 @@
     if (!queue) return;
     if (action === "undo") {
       if (!onUndo()) {
-        live = "Nothing to undo.";
+        live = tr("app.match.nothingUndo");
         return;
       }
     } else {
@@ -128,7 +134,7 @@
     const next = queue.view();
     const result = resultAnnouncement(action, next);
     if (next.pending === 0) return exitReview(result);
-    const pair = current ? pairAnnouncement(next, titles(current).join(" and ")) : "";
+    const pair = current ? pairAnnouncement(next, pairNames(current)) : "";
     live = `${result} ${pair}`.trim();
     reviewHeading?.focus({ preventScroll: true });
   }
@@ -168,7 +174,7 @@
 {#if answered}
   <div class="match-answers" data-print="hide">
     <p>{answersSummary(answers.same, answers.different)}</p>
-    <ButtonRoot class="button secondary" onclick={resetAnswers}>Reset my match answers</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={resetAnswers}>{tr("app.match.reset")}</ButtonRoot>
   </div>
 {/if}
 <p class="answers-status" role="status">{answersStatus}</p>
@@ -177,8 +183,8 @@
   <section class="suggestions section-block" aria-labelledby="possible-matches-heading">
     <div class="section-intro">
       <div>
-        <h2 class="section-heading" id="possible-matches-heading" tabindex="-1" bind:this={sectionHeading}>Possible matches</h2>
-        <p>These groups stay separate until you confirm they are the same spool.</p>
+        <h2 class="section-heading" id="possible-matches-heading" tabindex="-1" bind:this={sectionHeading}>{tr("app.match.title")}</h2>
+        <p>{tr("app.match.hint")}</p>
       </div>
     </div>
 
@@ -186,17 +192,17 @@
       <div class="review-panel">
         <div class="review-panel-head">
           <h3 tabindex="-1" bind:this={reviewHeading}>
-            {current ? `Match ${view.position} of ${view.total}` : "No matches left to look at"}
-            {#if view.skipped}<small>{view.skipped} skipped</small>{/if}
+            {current ? tr("app.match.position", { position: view.position, total: view.total }) : tr("app.match.noneLeft")}
+            {#if view.skipped}<small>{tr("app.match.skipped", { count: view.skipped })}</small>{/if}
           </h3>
-          <ButtonRoot class="button secondary" aria-keyshortcuts="Escape" onclick={() => void exitReview()}>Exit review</ButtonRoot>
+          <ButtonRoot class="button secondary" aria-keyshortcuts="Escape" onclick={() => void exitReview()}>{tr("app.match.exit")}</ButtonRoot>
         </div>
-        <p class="hint">Shortcuts: S same spool, D different spools, N skip for now (it stays pending), Z undo, Esc exit. They are off while you type in a field.</p>
-        <p class="hint swipe-hint">On a touch screen you can also swipe the card: right for same spool, left to skip for now. The buttons do the same.</p>
+        <p class="hint">{tr("app.match.shortcuts")}</p>
+        <p class="hint swipe-hint">{tr("app.match.swipe")}</p>
         {#if current}
           {@const [left, right] = titles(current)}
           {#key suggestionId(current)}
-            <article class="review-card" aria-label={`Possible match: ${left} and ${right}`} {@attach swipe}>
+            <article class="review-card" aria-label={tr("app.match.cardLabel", { left, right })} {@attach swipe}>
               <div class="review-pair">
                 <div><strong>{left}</strong><small>{sourcesOf(current.groupIds[0])}</small></div>
                 <span aria-hidden="true">↔</span>
@@ -204,24 +210,24 @@
               </div>
               <p class="reasons">{current.reasons.join(" · ")}</p>
               <div class="button-row review-actions">
-                <ButtonRoot class="button" aria-keyshortcuts="S" onclick={() => void act("same")}>Same spool</ButtonRoot>
-                <ButtonRoot class="button secondary" aria-keyshortcuts="D" onclick={() => void act("different")}>Different spools</ButtonRoot>
-                <ButtonRoot class="button secondary" aria-keyshortcuts="N" onclick={() => void act("skip")}>Skip for now</ButtonRoot>
-                <ButtonRoot class="button secondary" aria-keyshortcuts="Z" disabled={!canUndo} focusableWhenDisabled onclick={() => void act("undo")}>Undo</ButtonRoot>
+                <ButtonRoot class="button" aria-keyshortcuts="S" onclick={() => void act("same")}>{tr("app.match.same")}</ButtonRoot>
+                <ButtonRoot class="button secondary" aria-keyshortcuts="D" onclick={() => void act("different")}>{tr("app.match.different")}</ButtonRoot>
+                <ButtonRoot class="button secondary" aria-keyshortcuts="N" onclick={() => void act("skip")}>{tr("app.match.skip")}</ButtonRoot>
+                <ButtonRoot class="button secondary" aria-keyshortcuts="Z" disabled={!canUndo} focusableWhenDisabled onclick={() => void act("undo")}>{tr("app.match.undo")}</ButtonRoot>
               </div>
             </article>
           {/key}
         {:else}
           <div class="skipped-done">
-            <p>You skipped the remaining {view.skipped} {view.skipped === 1 ? "match" : "matches"}. They are still pending.</p>
-            <ButtonRoot class="button" onclick={() => void reviewSkipped()}>Review skipped again</ButtonRoot>
+            <p>{tr("app.match.skippedAll", { count: view.skipped })}</p>
+            <ButtonRoot class="button" onclick={() => void reviewSkipped()}>{tr("app.match.again")}</ButtonRoot>
           </div>
         {/if}
       </div>
     {:else}
       <div class="review-start" data-print="hide">
-        <ButtonRoot class="button secondary" aria-describedby="review-start-hint" ref={(element) => startButton = element ?? undefined} onclick={() => void startReview()}>Review one at a time</ButtonRoot>
-        <span id="review-start-hint">Step through the pairs with the keyboard: S same, D different, N skip, Z undo.</span>
+        <ButtonRoot class="button secondary" aria-describedby="review-start-hint" ref={(element) => startButton = element ?? undefined} onclick={() => void startReview()}>{tr("app.match.oneAtATime")}</ButtonRoot>
+        <span id="review-start-hint">{tr("app.match.startHint")}</span>
       </div>
       {#if suggestions.length > 1}
         <div class="bulk-answers button-row" data-print="hide">
@@ -233,10 +239,11 @@
         {@const [left, right] = titles(suggestion)}
         <article class="suggestion-row">
           <div class="suggestion-names"><strong>{left}</strong><span aria-hidden="true">↔</span><strong>{right}</strong><small>{suggestion.reasons.slice(0, 3).join(" · ")}</small></div>
-          <div class="button-row"><ButtonRoot class="button" onclick={() => onDecide(suggestion, true)}>Confirm match</ButtonRoot><ButtonRoot class="button secondary" onclick={() => onDecide(suggestion, false)}>Keep separate</ButtonRoot></div>
+          <div class="button-row"><ButtonRoot class="button" onclick={() => onDecide(suggestion, true)}>{tr("app.match.confirm")}</ButtonRoot><ButtonRoot class="button secondary" onclick={() => onDecide(suggestion, false)}>{tr("app.match.separate")}</ButtonRoot></div>
         </article>
       {/each}
-      <PreviewPager count={visibleCount} total={suggestions.length} label="possible matches" more="Show 8 more"
+      <PreviewPager count={visibleCount} total={suggestions.length} more={tr("app.match.more")}
+        status={tr("app.match.pager", { shown: Math.min(visibleCount, suggestions.length), total: suggestions.length })}
         onMore={() => visibleCount += 8} onAll={() => visibleCount = suggestions.length} />
     {/if}
   </section>

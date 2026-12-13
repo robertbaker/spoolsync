@@ -16,8 +16,7 @@ import {
 
 import { buildCliCommand, type CliCommand } from "~/scripts/sync/cli-command";
 
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count} ${count === 1 ? one : many}`;
+import { tr } from "./i18n";
 
 /** The address that opens the app's sample walkthrough directly. */
 export function appSampleLink(origin: string): string {
@@ -27,19 +26,19 @@ export function appSampleLink(origin: string): string {
 /** Saved match answers outlive the tab, so they are counted where they can be reset. */
 export function answersSummary(same: number, different: number): string {
   const total = same + different;
-  return `You have answered ${plural(total, "possible match", "possible matches")} (${same} same, ${different} different). Answers are remembered in this browser.`;
+  return tr("app.match.answers", { total, same, different });
 }
 
 /** Label of a bulk answer button, before and after its first (arming) click. */
 export function bulkAnswerLabel(same: boolean, count: number, armed: boolean): string {
-  if (armed) return `Click again to ${same ? "confirm" : "reject"} ${count} pairs`;
-  return same ? `All ${count} are the same spool` : `All ${count} are different`;
+  if (armed) return tr(same ? "app.match.armSame" : "app.match.armDifferent", { count });
+  return tr(same ? "app.match.allSame" : "app.match.allDifferent", { count });
 }
 
 /** Updates and new spools in a list of planned changes, as the Astro plan summary words them. */
 export function changeCounts(changes: readonly PlannedChange[]): string {
   const updates = changes.filter((change) => change.kind === "update").length;
-  return `${plural(updates, "update")}, ${changes.length - updates} new`;
+  return tr("app.plan.counts", { updates, created: changes.length - updates });
 }
 
 export interface PlanSummaryInput {
@@ -54,16 +53,12 @@ export interface PlanSummaryInput {
 export function planSummaryText({ outputs, unresolved, pending }: PlanSummaryInput): string {
   const total = outputs.reduce((sum, { included }) => sum + included.length, 0);
   return [
-    `SpoolSync plan: ${plural(total, "change")}`,
+    tr("app.plan.text.title", { count: total }),
     ...outputs
       .filter(({ included }) => included.length)
       .map(({ source, included }) => `- ${SOURCE_LABELS[source]}: ${changeCounts(included)}`),
-    ...(unresolved
-      ? [`${plural(unresolved, "spool has", "spools have")} open conflicts left as they are`]
-      : []),
-    ...(pending
-      ? [`${plural(pending, "possible match", "possible matches")} still to answer`]
-      : []),
+    ...(unresolved ? [tr("app.plan.text.unresolved", { count: unresolved })] : []),
+    ...(pending ? [tr("app.plan.text.pending", { count: pending })] : []),
   ].join("\n");
 }
 
