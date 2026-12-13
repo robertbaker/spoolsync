@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { fieldLabel, tr } from "../lib/i18n";
   import { onMount, tick, untrack } from "svelte";
-  import { changeParts, FIELD_LABELS } from "@spoolsync/core/core/compare";
+  import { changeParts } from "@spoolsync/core/core/compare";
   import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
   import { confirmDialog } from "~/scripts/confirm-dialog";
   import type { SyncSession } from "~/scripts/sync/session";
@@ -110,7 +111,7 @@
 
   async function refresh(): Promise<void> {
     busy = true;
-    message = "Checking current values in Spoolman…";
+    message = tr("app.rb.checking");
     try {
       preview = await loadHistoryRollbackPreview(rollback);
       selectionState ??= readRollbackSelection(rollback.id)
@@ -118,7 +119,7 @@
       message = "";
     } catch (error) {
       preview = undefined;
-      message = error instanceof Error ? error.message : "Could not check current Spoolman values.";
+      message = error instanceof Error ? error.message : tr("app.rb.checkFailed");
     } finally {
       busy = false;
     }
@@ -134,7 +135,7 @@
     const draftId = JSON.stringify([rollback.id, viewedAttempt.id]);
     const failures = failed;
     busy = true;
-    message = "Checking failed fields in Spoolman…";
+    message = tr("app.rb.checkingFailed");
     try {
       const fresh = await loadHistoryRollbackPreview(rollback);
       if (disposed) return;
@@ -147,11 +148,11 @@
       };
       selectionMessage = "";
       selectionStorage = "history";
-      message = retry.selected.size ? "" : "No failed fields are still eligible for restore.";
+      message = retry.selected.size ? "" : tr("app.rb.noneEligible");
       await tick();
       retryHeading?.focus();
     } catch (error) {
-      message = error instanceof Error ? error.message : "Could not check the failed fields.";
+      message = error instanceof Error ? error.message : tr("app.rb.checkFailedFields");
     } finally {
       busy = false;
     }
@@ -174,7 +175,7 @@
     if (!viewedAttempt || !hasUnverified || busy) return;
     const attempt = viewedAttempt;
     busy = true;
-    message = "Checking restore results in Spoolman…";
+    message = tr("app.rb.checkingResults");
     try {
       const fresh = await loadHistoryRollbackPreview(rollback);
       if (disposed) return;
@@ -188,7 +189,7 @@
       recordAttempt(verifyRollbackAttempt(attempt, fresh.inventory, new Date().toISOString(), automatic));
       message = "";
     } catch (error) {
-      message = error instanceof Error ? error.message : "Could not check the restore results.";
+      message = error instanceof Error ? error.message : tr("app.rb.checkResultsFailed");
     } finally {
       busy = false;
     }
@@ -223,13 +224,13 @@
           const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
           const spoolCount = changes.length;
           return confirmDialog({
-            title: "Restore these values in Spoolman?",
+            title: tr("app.rb.confirmTitle"),
             body: [
-              `${fieldCount} ${fieldCount === 1 ? "field" : "fields"} will be restored on ${spoolCount} ${spoolCount === 1 ? "spool" : "spools"} at ${details.target}.`,
-              ...(details.rollback ? ["A rollback file will be downloaded before the restore."] : []),
+              tr("app.rb.confirmBody", { fields: fieldCount, spools: spoolCount, target: details.target }),
+              ...(details.rollback ? [tr("app.rb.confirmFile")] : []),
             ],
             details: rollbackConfirmationDetails(changes),
-            confirmLabel: "Restore values",
+            confirmLabel: tr("app.rb.confirmLabel"),
             tone: "danger",
           });
         },
@@ -243,13 +244,13 @@
           preview = result.review;
         }
         message = retry
-          ? "Spoolman changed while you were reviewing. Check the updated retry preview before confirming again."
-          : "Spoolman changed while you were reviewing. Check the updated preview before confirming again.";
+          ? tr("app.rb.changedRetry")
+          : tr("app.rb.changed");
       } else if (result.kind === "recheck-failed") {
         if (!retryReview) preview = undefined;
-        message = result.error instanceof Error ? result.error.message : "Could not recheck the rollback.";
+        message = result.error instanceof Error ? result.error.message : tr("app.rb.recheckFailed");
       } else if (result.kind === "blocked") {
-        message = "The failed weight fields cannot be restored together safely.";
+        message = tr("app.rb.blocked");
       } else if (result.kind === "completed") {
         if (!retry && result.succeeded) updateSelection(newRollbackSelection(selection));
         status.replaceChildren();
@@ -263,15 +264,15 @@
 </script>
 
 <section class="rollback-preview" aria-labelledby="rollback-preview-heading">
-  <h3 id="rollback-preview-heading" tabindex="-1" bind:this={heading}>{saved ? "Rollback results" : "Rollback preview"}</h3>
+  <h3 id="rollback-preview-heading" tabindex="-1" bind:this={heading}>{saved ? tr("app.rb.resultsTitle") : tr("app.rb.previewTitle")}</h3>
   <p role="status">{message}</p>
   {#if viewedAttempt && !retryReview}
     {#if !reportSaved}
-      <p role="status">The browser couldn’t save the latest rollback results. Keep this view open to retain them.</p>
+      <p role="status">{tr("app.rb.notSaved")}</p>
     {/if}
     <div class="button-row">
       {#if attempts.length > 1}
-        <ToggleButton label="Compare attempts" pressed={comparing} disabled={busy}
+        <ToggleButton label={tr("app.rb.compareToggle")} pressed={comparing} disabled={busy}
           onclick={() => comparing = !comparing} />
       {/if}
       <RollbackReportDownload rollbackId={rollback.id} {attempts} />
@@ -280,31 +281,31 @@
       <RollbackAttemptComparison {attempts} currentId={viewedAttempt.id} />
     {:else}
       <label class="attempt-picker">
-        Rollback attempt
+        {tr("app.rb.attemptPicker")}
         <select value={viewedAttempt.id} onchange={(event) => viewedId = event.currentTarget.value} disabled={busy}>
           {#each attempts.toReversed() as attempt, index (attempt.id)}
             <option value={attempt.id}>{describeRollbackAttempt(attempt, attempts.length - index)}</option>
           {/each}
         </select>
       </label>
-      <p class="report-time">Last checked <time datetime={viewedAttempt.updatedAt}>{formatHistoryTime(viewedAttempt.updatedAt)}</time></p>
+      <p class="report-time">{tr("app.rb.lastChecked")} <time datetime={viewedAttempt.updatedAt}>{formatHistoryTime(viewedAttempt.updatedAt)}</time></p>
       {#if viewedAttempt.pending}
-        <p class="report-time">SpoolSync saved this attempt before the write. Check results again to verify any fields that are still unverified.</p>
+        <p class="report-time">{tr("app.rb.pending")}</p>
       {/if}
-      {#if !isLatest}<p class="report-time">Select the latest attempt to retry failed fields.</p>{/if}
+      {#if !isLatest}<p class="report-time">{tr("app.rb.selectLatest")}</p>{/if}
       <div class="result-panel" bind:this={resultPanel}>
         <RollbackResults outcomes={viewedAttempt.outcomes} messages={viewedAttempt.messages} />
       </div>
     {/if}
   {:else if selected && (retryReview || preview)}
-    {#if retryReview}<h4 tabindex="-1" bind:this={retryHeading}>Choose fields to retry</h4>{/if}
+    {#if retryReview}<h4 tabindex="-1" bind:this={retryHeading}>{tr("app.rb.chooseRetry")}</h4>{/if}
     {#if reviewableCount || !retryReview}
-      <p role="status">{selectedFieldCount} of {reviewableCount} fields selected across {selectedChanges.length} {selectedChanges.length === 1 ? "spool" : "spools"}.</p>
+      <p role="status">{tr("app.rb.selectedCount", { selected: selectedFieldCount, total: reviewableCount, count: selectedChanges.length })}</p>
     {/if}
     {#if selectionStorage === "selection"}
-      <p role="status">Your selections are saved. Keep this preview open to retain undo and redo.</p>
+      <p role="status">{tr("app.rb.selSaved")}</p>
     {:else if selectionStorage === "unavailable"}
-      <p role="status">The browser couldn’t save your latest selections. Keep this preview open to retain them.</p>
+      <p role="status">{tr("app.rb.selNotSaved")}</p>
     {/if}
     {#if reviewableCount}
       <RollbackSelection
@@ -321,17 +322,17 @@
     {#if conflicts.length}
       <ul role="status">
         {#each conflicts as conflict (conflict.sourceId)}
-          <li>Spool #{conflict.sourceId} · {conflict.reason}</li>
+          <li>{tr("app.rb.conflict", { id: conflict.sourceId, reason: conflict.reason })}</li>
         {/each}
       </ul>
     {/if}
     {#if retryReview && ineligibleRetryRows.length}
       <Collapsible.Root defaultOpen>
-        <Collapsible.Trigger class="rollback-trigger">{ineligibleRetryRows.length} {ineligibleRetryRows.length === 1 ? "field" : "fields"} unavailable to retry</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.unavailable", { count: ineligibleRetryRows.length })}</Collapsible.Trigger>
         <Collapsible.Panel>
           <ul>
             {#each ineligibleRetryRows as row (JSON.stringify([row.sourceId, row.field]))}
-              <li>{row.label} · #{row.sourceId} · {FIELD_LABELS[row.field]}. {row.reason}</li>
+              <li>{row.label} · #{row.sourceId} · {fieldLabel(row.field)}. {row.reason}</li>
             {/each}
           </ul>
         </Collapsible.Panel>
@@ -339,11 +340,11 @@
     {/if}
     {#if !retryReview && preview?.plan.skipped.length}
       <Collapsible.Root defaultOpen>
-        <Collapsible.Trigger class="rollback-trigger">{preview.plan.skipped.length} skipped</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.skippedCount", { count: preview.plan.skipped.length })}</Collapsible.Trigger>
         <Collapsible.Panel>
           <ul>
             {#each preview.plan.skipped as skip}
-              <li>{skip.label}{skip.field ? ` · ${FIELD_LABELS[skip.field]}` : ""} {skip.reason}</li>
+              <li>{skip.label}{skip.field ? ` · ${fieldLabel(skip.field)}` : ""} {skip.reason}</li>
             {/each}
           </ul>
         </Collapsible.Panel>
@@ -351,7 +352,7 @@
     {/if}
     {#if !retryReview && preview?.plan.creations.length}
       <Collapsible.Root>
-        <Collapsible.Trigger class="rollback-trigger">{preview.plan.creations.length} new spools kept</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.kept", { count: preview.plan.creations.length })}</Collapsible.Trigger>
         <Collapsible.Panel>
           <ul>{#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}</ul>
         </Collapsible.Panel>
@@ -362,23 +363,23 @@
   <div class="button-row">
     {#if retryReview}
       {#if reviewableCount}
-        <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>Review and confirm retry</ButtonRoot>
+        <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>{tr("app.rb.confirmRetry")}</ButtonRoot>
       {/if}
-      <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>Back to results</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>{tr("app.rb.backResults")}</ButtonRoot>
     {:else}
       {#if canReviewRetry}
-        <ButtonRoot class="button" disabled={busy} onclick={reviewRetry}>Retry failed fields</ButtonRoot>
+        <ButtonRoot class="button" disabled={busy} onclick={reviewRetry}>{tr("app.rb.retryFailed")}</ButtonRoot>
       {/if}
       {#if hasUnverified}
-        <ButtonRoot class="button secondary" disabled={busy} onclick={() => checkResults()}>Check results again</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={busy} onclick={() => checkResults()}>{tr("app.rb.checkAgain")}</ButtonRoot>
       {/if}
     {/if}
     {#if !finished && preview?.plan.fields}
-      <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>Review and confirm restore</ButtonRoot>
+      <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>{tr("app.rb.confirmRestore")}</ButtonRoot>
     {:else if !finished && !preview && !busy}
-      <ButtonRoot class="button secondary" onclick={refresh}>Retry preview</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={refresh}>{tr("app.rb.retryPreview")}</ButtonRoot>
     {/if}
-    <ButtonRoot class="button secondary" disabled={busy} onclick={onClose}>Close preview</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={onClose}>{tr("app.rb.closePreview")}</ButtonRoot>
   </div>
 </section>
 

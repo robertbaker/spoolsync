@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { rollbackOutcomeStatuses, type RollbackOutcome } from "@spoolsync/core/workflow";
-  import { describeRestoreField, rollbackOutcomeLabels } from "../lib/rollback-presentation";
+  import { describeRestoreField, rollbackOutcomeLabel } from "../lib/rollback-presentation";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
   let { outcomes, messages }: {
@@ -10,12 +11,12 @@
 
 </script>
 
-<h4 tabindex="-1">Restore results</h4>
+<h4 tabindex="-1">{tr("app.rb.results")}</h4>
 {#each rollbackOutcomeStatuses as status (status)}
   {@const rows = outcomes.filter((row) => row.status === status)}
   {#if rows.length}
     <section class="outcome-group" data-status={status} aria-labelledby={`rollback-${status}`}>
-      <h5 id={`rollback-${status}`}>{rollbackOutcomeLabels[status]} · {rows.length}</h5>
+      <h5 id={`rollback-${status}`}>{rollbackOutcomeLabel(status)} · {rows.length}</h5>
       <ul>
         {#each rows as row (JSON.stringify([row.sourceId, row.field]))}
           <li>
@@ -30,7 +31,7 @@
 {/each}
 {#if messages.length}
   <Collapsible.Root>
-    <Collapsible.Trigger class="messages-trigger">Spoolman messages</Collapsible.Trigger>
+    <Collapsible.Trigger class="messages-trigger">{tr("app.rb.messages")}</Collapsible.Trigger>
     <Collapsible.Panel>
       <ul>{#each messages as item}<li>{item}</li>{/each}</ul>
     </Collapsible.Panel>

@@ -14,6 +14,7 @@ import { loadSpoolmanConnection } from "~/lib/browser/storage";
 import type { WriteDetails } from "~/scripts/sync/apply-controller";
 import type { SyncSession } from "~/scripts/sync/session";
 
+import { tr } from "./i18n";
 import { createSyncSession } from "./sync-session";
 import { createWorkspaceApply } from "./workspace-apply";
 
@@ -26,16 +27,14 @@ export interface HistoryRollback {
 export async function loadHistoryRollbackPreview(rollback: HistoryRollback) {
   const connection = loadSpoolmanConnection();
   if (connection?.baseUrl !== rollback.identity) {
-    throw new Error(
-      "Connect to the original Spoolman server in Add sources to review this rollback.",
-    );
+    throw new Error(tr("app.rb.connectOriginal"));
   }
   const inventory = await loadSpoolman(connection, { signal: AbortSignal.timeout(15_000) });
   if (
     inventory.connectionId !== rollback.identity ||
     loadSpoolmanConnection()?.baseUrl !== rollback.identity
   ) {
-    throw new Error("The Spoolman connection changed. Reopen the rollback preview.");
+    throw new Error(tr("app.rb.connectionChanged"));
   }
   const plan = planRollback(rollback.document, inventory, { exact: true });
   return { inventory, plan };

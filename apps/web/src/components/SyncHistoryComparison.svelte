@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount, untrack } from "svelte";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import SyncHistoryChanges from "./SyncHistoryChanges.svelte";
@@ -27,22 +28,22 @@
 
 {#snippet options()}
   {#each steps as step (step.position)}
-    <option value={step.position}>Step {step.position} · {step.label || "Start of retained history"}{step.current ? " (current)" : ""}</option>
+    <option value={step.position}>{tr(step.current ? "app.hist.optionCurrent" : "app.hist.option", { position: step.position, label: step.label || tr("app.hist.start") })}</option>
   {/each}
 {/snippet}
 
 <section aria-labelledby={`${uid}-heading`}>
-  <h3 id={`${uid}-heading`} tabindex="-1" bind:this={heading}>Compare Sync steps</h3>
+  <h3 id={`${uid}-heading`} tabindex="-1" bind:this={heading}>{tr("app.hist.compare")}</h3>
   <div class="pickers">
-    <label>First step <select bind:value={first}>{@render options()}</select></label>
-    <label>Second step <select bind:value={second}>{@render options()}</select></label>
+    <label>{tr("app.hist.first")} <select bind:value={first}>{@render options()}</select></label>
+    <label>{tr("app.hist.second")} <select bind:value={second}>{@render options()}</select></label>
   </div>
   {#if changes}
-    {#if changes.length}<p role="status">{changes.length} {changes.length === 1 ? "change" : "changes"} between steps</p>{/if}
-    <SyncHistoryChanges {changes} firstLabel={`Step ${first}`} secondLabel={`Step ${second}`}
-      empty="These steps have the same Sync choices." />
+    {#if changes.length}<p role="status">{tr("app.hist.between", { count: changes.length })}</p>{/if}
+    <SyncHistoryChanges {changes} firstLabel={tr("app.hist.step", { position: first })} secondLabel={tr("app.hist.step", { position: second })}
+      empty={tr("app.hist.sameSteps")} />
   {:else}
-    <p role="status">Choose two different steps to compare.</p>
+    <p role="status">{tr("app.hist.chooseTwo")}</p>
   {/if}
 </section>
 

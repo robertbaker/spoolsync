@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { fieldLabel, tr } from "../lib/i18n";
   import { tick } from "svelte";
-  import { changeParts, FIELD_LABELS, type PlannedUpdate } from "@spoolsync/core/core/compare";
+  import { changeParts, type PlannedUpdate } from "@spoolsync/core/core/compare";
   import type { ComparableField } from "@spoolsync/core/core/model";
   import { filterRollbackChanges } from "@spoolsync/core/workflow";
   import { describeRestoreField, rollbackSpoolTitle } from "../lib/rollback-presentation";
@@ -28,7 +29,7 @@
   let restoreList = $state<HTMLUListElement>();
   let selectionPanel = $state<HTMLDivElement>();
   const fields = $derived([...new Set(changes.flatMap((change) => change.changes.map((item) => item.field)))]
-    .toSorted((a, b) => FIELD_LABELS[a].localeCompare(FIELD_LABELS[b])));
+    .toSorted((a, b) => fieldLabel(a).localeCompare(fieldLabel(b))));
   const activeField = $derived(field && fields.includes(field) ? field : "");
   const filtered = $derived(Boolean(search.trim() || activeField));
   const matching = $derived(filterRollbackChanges(changes, search, activeField));
@@ -80,7 +81,7 @@
 <div class="selection-panel" bind:this={selectionPanel}>
 <div class="button-row">
   <ToggleButton
-    label="Selected only"
+    label={tr("app.rb.selectedOnly")}
     bind:button={selectedViewButton}
     pressed={selectedOnly}
     {disabled}
@@ -93,32 +94,32 @@
 {#if !selectedOnly}
 <div class="filters">
   <label>
-    <span>Search spools</span>
-    <input type="search" bind:this={searchInput} bind:value={search} placeholder="Name or spool ID" {disabled} />
+    <span>{tr("app.rb.searchSpools")}</span>
+    <input type="search" bind:this={searchInput} bind:value={search} placeholder={tr("app.rb.searchPlaceholder")} {disabled} />
   </label>
   <label>
-    <span>Field</span>
+    <span>{tr("app.rb.field")}</span>
     <select value={activeField} onchange={(event) => field = fields.find((option) => option === event.currentTarget.value) ?? ""} {disabled}>
-      <option value="">All fields</option>
+      <option value="">{tr("app.rb.allFields")}</option>
       {#each fields as option (option)}
-        <option value={option}>{FIELD_LABELS[option]}</option>
+        <option value={option}>{fieldLabel(option)}</option>
       {/each}
     </select>
   </label>
   {#if filtered}
-    <ButtonRoot class="button secondary" {disabled} onclick={clearFilters}>Clear filters</ButtonRoot>
+    <ButtonRoot class="button secondary" {disabled} onclick={clearFilters}>{tr("app.rb.clearFilters")}</ButtonRoot>
   {/if}
 </div>
-<div class="button-row" role="group" aria-label="Restore selection">
-  <ButtonRoot class="button secondary" disabled={!canSelectMatching} focusableWhenDisabled onclick={() => canSelectMatching && onSelect(matchingKeys, true)}>{filtered ? `Select all matching (${matchingKeys.length})` : "Select all fields"}</ButtonRoot>
-  <ButtonRoot class="button secondary" disabled={!canDeselectMatching} focusableWhenDisabled onclick={() => canDeselectMatching && onSelect(matchingKeys, false)}>{filtered ? `Deselect matching (${matchingSelected})` : "Clear selection"}</ButtonRoot>
+<div class="button-row" role="group" aria-label={tr("app.rb.restoreSelection")}>
+  <ButtonRoot class="button secondary" disabled={!canSelectMatching} focusableWhenDisabled onclick={() => canSelectMatching && onSelect(matchingKeys, true)}>{filtered ? tr("app.rb.selectMatching", { count: matchingKeys.length }) : tr("app.rb.selectAllFields")}</ButtonRoot>
+  <ButtonRoot class="button secondary" disabled={!canDeselectMatching} focusableWhenDisabled onclick={() => canDeselectMatching && onSelect(matchingKeys, false)}>{filtered ? tr("app.rb.deselectMatching", { count: matchingSelected }) : tr("app.rb.clearSelection")}</ButtonRoot>
 </div>
 {#if filtered}
-  <p class="filter-status" role="status">{matchingKeys.length} {matchingKeys.length === 1 ? "matching change" : "matching changes"} · {selectedOutside} selected outside filters</p>
+  <p class="filter-status" role="status">{tr("app.rb.matchingStatus", { count: matchingKeys.length, outside: selectedOutside })}</p>
 {/if}
 {/if}
 {#if display.length}
-<ul class="restore-list" aria-label={selectedOnly ? "Selected restore changes" : "Available restore changes"} bind:this={restoreList}>
+<ul class="restore-list" aria-label={selectedOnly ? tr("app.rb.listSelected") : tr("app.rb.listAvailable")} bind:this={restoreList}>
   {#each display as change (change.groupId)}
     {@const keys = change.items.map(({ key }) => key)}
     {@const included = keys.filter((key) => selected.has(key)).length}
@@ -128,8 +129,8 @@
       <fieldset {disabled}>
         <legend>{title}</legend>
         <label class="spool-choice">
-          <input type="checkbox" checked={included === keys.length} indeterminate={included > 0 && included < keys.length} onchange={(event) => selectFields(keys, event.currentTarget)} aria-label={selectedOnly ? `Selected fields for ${title}` : `Select ${scope} fields for ${title}`} />
-          <span>{selectedOnly ? "Selected fields" : activeField ? "Matching fields" : "All fields"} · {included} of {keys.length} selected</span>
+          <input type="checkbox" checked={included === keys.length} indeterminate={included > 0 && included < keys.length} onchange={(event) => selectFields(keys, event.currentTarget)} aria-label={selectedOnly ? tr("app.rb.selectedFor", { title }) : tr(scope === "matching" ? "app.rb.selectMatchingFor" : "app.rb.selectAllFor", { title })} />
+          <span>{tr(`app.rb.scope.${scope}`, { included, total: keys.length })}</span>
         </label>
         <ul>
           {#each change.items as item (item.key)}
@@ -146,7 +147,7 @@
   {/each}
 </ul>
 {:else}
-  <p class="filter-status">{selectedOnly ? "No changes selected. Turn off Selected only to choose changes." : "No restore changes match these filters."}</p>
+  <p class="filter-status">{selectedOnly ? tr("app.rb.noneSelected") : tr("app.rb.noneMatch")}</p>
 {/if}
 </div>
 

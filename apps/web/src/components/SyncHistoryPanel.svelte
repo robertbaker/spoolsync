@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { onMount, tick } from "svelte";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { describeSyncHistoryChange } from "../lib/sync-history-presentation";
@@ -30,52 +31,52 @@
 
 <section class="history" aria-labelledby={`${uid}-heading`}>
   <header class="panel-header">
-    <h2 id={`${uid}-heading`} tabindex="-1" bind:this={heading}>Sync decision history</h2>
-    <ButtonRoot class="button secondary" onclick={onClose}>Close history</ButtonRoot>
+    <h2 id={`${uid}-heading`} tabindex="-1" bind:this={heading}>{tr("app.hist.title")}</h2>
+    <ButtonRoot class="button secondary" onclick={onClose}>{tr("app.hist.close")}</ButtonRoot>
   </header>
   {#if steps.length > 1}
     <div class="layout">
-      <ol aria-label="History steps">
+      <ol aria-label={tr("app.hist.steps")}>
         {#each latestFirst as step (step.position)}
           <li>
             {#if step.current}
-              <span class="step current" aria-current="step"><strong>{step.label || "Start of retained history"}</strong><small>Current step</small></span>
+              <span class="step current" aria-current="step"><strong>{step.label || tr("app.hist.start")}</strong><small>{tr("app.hist.current")}</small></span>
             {:else}
               <ToggleRoot class="step" pressed={selected === step.position} onPressedChange={() => select(step.position)}>
-                <strong>{step.label || "Start of retained history"}</strong><small>Step {step.position}</small>
+                <strong>{step.label || tr("app.hist.start")}</strong><small>{tr("app.hist.step", { position: step.position })}</small>
               </ToggleRoot>
             {/if}
           </li>
         {/each}
       </ol>
       <section class="preview" aria-labelledby={`${uid}-preview`}>
-        <h3 id={`${uid}-preview`} tabindex="-1" bind:this={previewHeading}>Preview step{selected === undefined ? "" : ` ${selected}`}</h3>
+        <h3 id={`${uid}-preview`} tabindex="-1" bind:this={previewHeading}>{selected === undefined ? tr("app.hist.preview") : tr("app.hist.previewN", { position: selected })}</h3>
         {#if selected === undefined}
-          <p>Choose a step to compare it with your current Sync choices.</p>
+          <p>{tr("app.hist.choose")}</p>
         {:else if changes}
           {#if changes.length}
-            <ul aria-label="Changes to Sync choices">
+            <ul aria-label={tr("app.hist.changesLabel")}>
               {#each changes as change (`${change.kind}:${change.key}`)}
                 {@const detail = describeSyncHistoryChange(change)}
                 <li>
                   <strong>{change.title}</strong>
                   <span>{detail.label}</span>
                   <dl>
-                    <div><dt>Current</dt><dd>{detail.from}</dd></div>
-                    <div><dt>At this step</dt><dd>{detail.to}</dd></div>
+                    <div><dt>{tr("app.hist.currentCol")}</dt><dd>{detail.from}</dd></div>
+                    <div><dt>{tr("app.hist.atStep")}</dt><dd>{detail.to}</dd></div>
                   </dl>
                 </li>
               {/each}
             </ul>
           {:else}
-            <p>This step has the same visible choices as your current plan.</p>
+            <p>{tr("app.hist.same")}</p>
           {/if}
-          <ButtonRoot class="button" onclick={() => onRestore(selected!)}>Return to this step</ButtonRoot>
+          <ButtonRoot class="button" onclick={() => onRestore(selected!)}>{tr("app.hist.return")}</ButtonRoot>
         {/if}
       </section>
     </div>
   {:else}
-    <p>Match decisions and field choices will appear here after you make a change.</p>
+    <p>{tr("app.hist.empty")}</p>
   {/if}
 </section>
 

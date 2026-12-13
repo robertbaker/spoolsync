@@ -1,9 +1,4 @@
-import {
-  FIELD_LABELS,
-  formatValue,
-  type FieldValue,
-  type PlannedUpdate,
-} from "@spoolsync/core/core/compare";
+import { formatValue, type FieldValue, type PlannedUpdate } from "@spoolsync/core/core/compare";
 import type { CommonSpool, ComparableField } from "@spoolsync/core/core/model";
 import type { RollbackOutcome } from "@spoolsync/core/workflow";
 
@@ -11,31 +6,30 @@ import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
 import { h } from "~/scripts/dom";
 import { spoolTitle } from "~/scripts/sync/spool-title";
 
+import { fieldLabel, tr } from "./i18n";
 import type { RollbackAttempt } from "./rollback-report-storage";
 
-export const rollbackOutcomeLabels = {
-  restored: "Restored",
-  skipped: "Skipped",
-  failed: "Failed",
-  unverified: "Unverified",
-} satisfies Record<RollbackOutcome["status"], string>;
+export function rollbackOutcomeLabel(status: RollbackOutcome["status"]): string {
+  return tr(`app.rb.status.${status}`);
+}
 
 export function rollbackSpoolTitle(spool: CommonSpool): string {
   return `${spoolTitle(spool)} · #${spool.sourceId}`;
 }
 
 export function describeRollbackAttempt(attempt: RollbackAttempt, number: number): string {
-  const kind =
+  const kind = tr(
     attempt.kind === "retry"
-      ? "Retry"
+      ? "app.rb.kind.retry"
       : attempt.kind === "earlier"
-        ? "Earlier saved report"
-        : "Rollback";
-  return `Attempt ${number} · ${kind} · ${formatHistoryTime(attempt.at)}`;
+        ? "app.rb.kind.earlier"
+        : "app.rb.kind.rollback",
+  );
+  return tr("app.rb.attempt", { number, kind, time: formatHistoryTime(attempt.at) });
 }
 
 function restoreValue(field: ComparableField, value: FieldValue): string {
-  if (value === null || value === undefined) return "Unset";
+  if (value === null || value === undefined) return tr("app.rb.unset");
   if (typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number") return String(value);
   return formatValue(field, value);
@@ -46,7 +40,7 @@ export function describeRestoreField({
   from,
   to,
 }: PlannedUpdate["changes"][number]): string {
-  return `${FIELD_LABELS[field]} · ${restoreValue(field, from)} → ${restoreValue(field, to)}`;
+  return `${fieldLabel(field)} · ${restoreValue(field, from)} → ${restoreValue(field, to)}`;
 }
 
 export function rollbackConfirmationDetails(changes: readonly PlannedUpdate[]): HTMLElement {
@@ -60,7 +54,7 @@ export function rollbackConfirmationDetails(changes: readonly PlannedUpdate[]): 
   return h(
     "section",
     { class: "rollback-confirmation-details" },
-    h("h3", {}, "Selected changes"),
-    h("div", { role: "region", "aria-label": "Selected changes", tabindex: "0" }, list),
+    h("h3", {}, tr("app.rb.selectedChanges")),
+    h("div", { role: "region", "aria-label": tr("app.rb.selectedChanges"), tabindex: "0" }, list),
   );
 }

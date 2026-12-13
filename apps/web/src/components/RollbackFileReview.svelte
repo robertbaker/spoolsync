@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { FIELD_LABELS, formatValue } from "@spoolsync/core/core/compare";
+  import { fieldLabel, tr } from "../lib/i18n";
+  import { formatValue } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type ApplyLogEntry } from "@spoolsync/core/core/model";
   import { parseRollback, planRollback, type RollbackDocument, type RollbackPlan } from "@spoolsync/core/workflow";
   import type { SyncSession } from "~/scripts/sync/session";
@@ -22,7 +23,7 @@
   const label = $derived(review ? SOURCE_LABELS[review.document.source] : "");
   const when = $derived(review?.document.createdAt
     ? new Date(review.document.createdAt).toLocaleString()
-    : "an earlier sync");
+    : tr("app.rbf.earlierSync"));
 
   function reset(): void {
     error = "";
@@ -74,40 +75,40 @@
 </script>
 
 <section class="rollback-file" aria-labelledby="rollback-file-title">
-  <h3 id="rollback-file-title">Review a rollback file</h3>
-  <p>Choose a rollback file saved before an earlier write. Load that service first, then review what would be put back. Fields changed since are never overwritten.</p>
-  <ButtonRoot class="secondary-button" disabled={busy} onclick={() => fileInput?.click()}>Choose rollback file</ButtonRoot>
-  <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label="Rollback file" onchange={readFile} />
+  <h3 id="rollback-file-title">{tr("app.rbf.title")}</h3>
+  <p>{tr("app.rbf.intro")}</p>
+  <ButtonRoot class="secondary-button" disabled={busy} onclick={() => fileInput?.click()}>{tr("app.rbf.choose")}</ButtonRoot>
+  <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label={tr("app.rbf.fileLabel")} onchange={readFile} />
 
   {#if error}
-    <p class="message error" role="alert">Cannot use that file. {error}</p>
+    <p class="message error" role="alert">{tr("app.rbf.cannotUse", { error })}</p>
   {:else if missingSource}
-    <p class="message" role="status">Load {missingSource} first. SpoolSync needs its current values to know what can safely be put back.</p>
+    <p class="message" role="status">{tr("app.rbf.loadFirst", { service: missingSource })}</p>
   {:else if review}
     {@const { plan } = review}
     <p class="message" role="status">
-      Rollback file for {label} from {when}: {plan.fields} {plan.fields === 1 ? "field" : "fields"} in {plan.changes.length} {plan.changes.length === 1 ? "spool" : "spools"} can be put back.
+      {tr("app.rbf.summary", { service: label, when, fields: plan.fields, spools: plan.changes.length })}
     </p>
     {#if plan.changes.length}
       <ul class="changes">
         {#each plan.changes.slice(0, PREVIEW_LIMIT) as change (change.spool.sourceId)}
           <li>
             <strong>{[change.spool.vendor, change.spool.material, change.spool.name ?? `#${change.spool.sourceId}`].filter(Boolean).join(" ")}</strong>:
-            {change.changes.map((item) => `${FIELD_LABELS[item.field]} ${formatValue(item.field, item.from)} → ${formatValue(item.field, item.to)}`).join("; ")}
+            {change.changes.map((item) => `${fieldLabel(item.field)} ${formatValue(item.field, item.from)} → ${formatValue(item.field, item.to)}`).join("; ")}
           </li>
         {/each}
         {#if plan.changes.length > PREVIEW_LIMIT}
-          <li class="muted">and {plan.changes.length - PREVIEW_LIMIT} more spools</li>
+          <li class="muted">{tr("app.rbf.more", { count: plan.changes.length - PREVIEW_LIMIT })}</li>
         {/if}
       </ul>
     {/if}
     {#if plan.skipped.length}
       <Collapsible.Root class="rollback-details">
-        <Collapsible.Trigger class="rollback-trigger">{plan.skipped.length} left alone</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">{tr("app.rbf.leftAlone", { count: plan.skipped.length })}</Collapsible.Trigger>
         <Collapsible.Panel class="rollback-panel">
           <ul>
             {#each plan.skipped.slice(0, 50) as item, index (index)}
-              <li>{item.label}{item.field ? `, ${FIELD_LABELS[item.field]}` : ""}: {item.reason}</li>
+              <li>{item.label}{item.field ? `, ${fieldLabel(item.field)}` : ""}: {item.reason}</li>
             {/each}
           </ul>
         </Collapsible.Panel>
@@ -115,9 +116,9 @@
     {/if}
     {#if plan.creations.length}
       <Collapsible.Root class="rollback-details">
-        <Collapsible.Trigger class="rollback-trigger">{plan.creations.length} {plan.creations.length === 1 ? "spool was" : "spools were"} created by that sync</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">{tr("app.rbf.created", { count: plan.creations.length })}</Collapsible.Trigger>
         <Collapsible.Panel class="rollback-panel">
-          <p>SpoolSync never deletes spools. To undo these, delete them in {label} yourself:</p>
+          <p>{tr("app.rbf.neverDeletes", { service: label })}</p>
           <ul>
             {#each plan.creations.slice(0, 50) as item, index (index)}<li>{item.label}</li>{/each}
           </ul>
@@ -126,15 +127,15 @@
     {/if}
     {#if review.writable}
       <ButtonRoot class="primary-button" disabled={busy || !plan.fields} onclick={() => void restore()}>
-        {busy ? "Restoring…" : plan.fields ? `Restore ${plan.fields} ${plan.fields === 1 ? "field" : "fields"} in ${label}` : "Nothing to restore"}
+        {busy ? tr("app.rbf.restoring") : plan.fields ? tr("app.rbf.restore", { count: plan.fields, service: label }) : tr("app.rbf.nothing")}
       </ButtonRoot>
     {:else if plan.fields}
-      <p class="message" role="status">Connect {label} in Add sources and fetch it from its server to restore these values.</p>
+      <p class="message" role="status">{tr("app.rbf.connect", { service: label })}</p>
     {/if}
   {/if}
   <div bind:this={applyStatus} aria-live="polite"></div>
   {#if logs.length}
-    <ul class="logs" aria-label="Restore results">
+    <ul class="logs" aria-label={tr("app.rbf.logs")}>
       {#each logs as entry, index (`${entry.groupId}-${index}`)}
         <li class:failed={!entry.ok}>{entry.ok ? "✓" : "!"} {entry.message}</li>
       {/each}

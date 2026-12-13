@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { download } from "~/scripts/sync/presentation";
   import { serializeRollbackReport } from "@spoolsync/core/workflow";
   import type { RollbackReport } from "@spoolsync/core/workflow";
@@ -16,5 +17,5 @@
 </script>
 
 <ButtonRoot class="button secondary" onclick={exportReport}>
-  Export rollback report
+  {tr("app.rb.export")}
 </ButtonRoot>

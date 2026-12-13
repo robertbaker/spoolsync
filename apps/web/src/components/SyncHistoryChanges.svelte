@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { SyncHistoryChange } from "@spoolsync/core/workflow";
   import { describeSyncHistoryChange } from "../lib/sync-history-presentation";
 
@@ -11,7 +12,7 @@
 </script>
 
 {#if changes.length}
-  <ul aria-label="Changes to Sync choices">
+  <ul aria-label={tr("app.hist.changesLabel")}>
     {#each changes as change (`${change.kind}:${change.key}`)}
       {@const detail = describeSyncHistoryChange(change)}
       <li>
