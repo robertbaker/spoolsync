@@ -1052,4 +1052,131 @@ export const es: Catalogue = {
   "app.log.cached":
     "No se pudo conectar con GitHub ({reason}). Se muestra la copia guardada el {date}.",
   "app.log.failed": "No se pudo conectar con GitHub: {reason}",
+
+  "app.load.intro":
+    "Suelta archivos exportados o conecta un servicio. Todo se queda en este navegador.",
+  "app.load.back": "Volver al inventario",
+  "app.load.review": "Revisar diferencias",
+  "app.load.file.title": "Importar un archivo exportado",
+  "app.load.file.hint":
+    "Funciona con todos los servicios compatibles. Los archivos se leen en esta pestaña.",
+  "app.load.drop.area": "Zona para soltar archivos de inventario",
+  "app.load.drop.title": "Suelta aquí los inventarios exportados",
+  "app.load.drop.limits": "Hasta {count} archivos a la vez · 20 MB máx. por archivo",
+  "app.load.drop.choose": "Elegir archivos",
+  "app.load.drop.input": "Elegir archivos de inventario exportados",
+  "app.load.spoolmanCard": "Conexión directa con Spoolman",
+  "app.load.autoFetch": "Obtener los servicios conectados al abrir esta página",
+  "app.load.autoFetchHint":
+    "Contacta con los servidores conectados (incluidos los de tu red local) cada vez que abres Cargar, con la dirección y la clave guardadas. Se omiten los servicios ya cargados.",
+  "app.load.start.title": "Otras formas de empezar",
+  "app.load.start.empty": "Empezar un inventario vacío",
+  "app.load.start.chooseService": "Elige un servicio",
+  "app.load.start.emptyButton": "Empezar vacío",
+  "app.load.start.emptyHint":
+    "Usa un inventario vacío como destino, añádele las bobinas que faltan en Sincronizar y descarga su archivo.",
+  "app.load.start.sampleActive": "Estás viendo datos de ejemplo.",
+  "app.load.start.clearSamples": "Quitar datos de ejemplo",
+  "app.load.start.trySamples": "Probar inventarios de ejemplo",
+  "app.load.start.samplesHint":
+    "Dos inventarios inventados que muestran coincidencias, conflictos y aplicación. Nada sale de tu navegador.",
+  "app.load.other.title": "Otros servicios",
+  "app.load.formats": "Formatos de exportación compatibles",
+  "app.load.queue.title": "Actividad de importación",
+  "app.load.queue.pending": "{count, plural, one {Falta # archivo} other {Faltan # archivos}}",
+  "app.load.queue.done": "Se han revisado los archivos elegidos",
+  "app.load.queue.clear": "Borrar actividad",
+  "app.load.queue.map": "Asignar columnas…",
+  "app.load.queue.which": "¿Qué servicio exportó este archivo?",
+  "app.load.status.queued": "Esperando revisión",
+  "app.load.status.reading": "Revisando exportación",
+  "app.load.status.choice": "Elige el origen",
+  "app.load.status.error": "No se pudo cargar",
+  "app.load.status.loaded":
+    "{count, plural, one {Se cargó # bobina} other {Se cargaron # bobinas}}",
+  "app.load.msg.reread": "No se pudo volver a leer el archivo. Elígelo otra vez.",
+  "app.load.msg.changed":
+    "{service} cambió mientras se leía este archivo. Vuelve a añadir el archivo para reemplazarlo.",
+  "app.load.msg.notes":
+    "{count, plural, one {# nota de importación} other {# notas de importación}}; revísalas antes de sincronizar.",
+  "app.load.msg.mapped": "Columnas asignadas y cargado como archivo de Spoolman.",
+  "app.load.msg.unreadable": "No se pudo leer esta exportación.",
+  "app.load.msg.noSave":
+    "El navegador no pudo guardar este inventario para revisarlo. Libera espacio del navegador e inténtalo de nuevo.",
+  "app.load.msg.tooBig":
+    "Las exportaciones deben ocupar 20 MB o menos. Comprueba que elegiste un inventario exportado.",
+  "app.load.msg.unknownMappable":
+    "No se detectó ningún formato de inventario compatible. Revisa el archivo o asigna sus columnas para cargarlo como archivo de Spoolman.",
+  "app.load.msg.unknown":
+    "No se detectó ningún formato de inventario compatible. Revisa el archivo e inténtalo de nuevo.",
+  "app.load.msg.ambiguous":
+    "Esta exportación podría ser de más de un servicio. Elige el servicio del que procede.",
+  "app.load.msg.batch":
+    "Solo se pueden procesar {count} archivos a la vez. Añade estos cuando terminen los actuales.",
+  "app.load.msg.emptyReady":
+    "Inventario vacío de {service} listo. Elige en Sincronizar las bobinas que faltan para añadirlas.",
+  "app.load.msg.emptyFailed": "No se pudo crear el inventario vacío.",
+  "app.load.msg.samplesOnlyEmpty":
+    "Los datos de ejemplo solo se ofrecen cuando no hay nada cargado.",
+  "app.load.msg.samplesNoSave":
+    "El navegador no pudo guardar los inventarios de ejemplo. Libera espacio del navegador e inténtalo de nuevo.",
+  "app.load.msg.samplesLoaded":
+    "Se cargaron dos inventarios de ejemplo. Abre Sincronizar para probar a emparejarlos y resolverlos.",
+  "app.load.msg.samplesCleared": "Datos de ejemplo quitados.",
+  "app.load.loaded.title": "Inventarios cargados",
+  "app.load.loaded.summary":
+    "{services, plural, one {# servicio} other {# servicios}} · {spools, plural, one {# bobina} other {# bobinas}}",
+  "app.load.loaded.check": "Revisar inventario",
+  "app.load.loaded.emptyTitle": "Aún no hay inventarios cargados",
+  "app.load.loaded.emptyHint":
+    "Empieza con un archivo exportado o conecta un servicio. SpoolSync identificará su formato cuando sea posible.",
+  "app.load.loaded.notes":
+    "{count, plural, one {# nota de importación} other {# notas de importación}}",
+  "app.load.loaded.unloadLabel": "Descargar el inventario de {service}",
+  "app.load.loaded.unload": "Descargar",
+  "app.load.svc.intro": "Elige un archivo para un servicio cuando ya sepas de dónde viene.",
+  "app.load.svc.search": "Buscar servicios",
+  "app.load.svc.placeholder": "Buscar servicios o formatos",
+  "app.load.svc.show": "Mostrar servicios",
+  "app.load.svc.filter.all": "Todos",
+  "app.load.svc.filter.loaded": "Cargados",
+  "app.load.svc.filter.api": "Conexión directa",
+  "app.load.svc.filter.readonly": "Solo lectura",
+  "app.load.svc.count": "{shown} de {total} mostrados",
+  "app.load.svc.inUse": "En uso",
+  "app.load.svc.howLabel": "Cómo exportar desde {service}",
+  "app.load.svc.how": "Cómo exportar",
+  "app.load.svc.chooseLabel": "Elegir un archivo de {service}",
+  "app.load.svc.choose": "Elegir archivo",
+  "app.load.svc.input": "Elegir archivo exportado de {service}",
+  "app.load.svc.none": "Ningún servicio coincide.",
+  "app.load.svc.showAll": "Mostrar todos los servicios",
+  "app.load.preview": "Vista previa",
+  "app.load.preview.notes": "{count, plural, one {# nota} other {# notas}}",
+  "app.load.preview.none": "Este archivo no tiene bobinas.",
+  "app.load.history.title": "Archivos que usaste la última vez",
+  "app.load.history.hint":
+    "Los navegadores no pueden volver a abrir archivos por ti, así que elígelos otra vez.",
+  "app.load.history.forgetLabel": "Olvidar el último archivo de {service}",
+  "app.load.history.forget": "Olvidar",
+  "app.report.summaryLabel": "Informe de importación",
+  "app.report.read": "{count, plural, one {# fila leída} other {# filas leídas}}",
+  "app.report.loaded": "{count} cargadas",
+  "app.report.skipped": "{count} omitidas",
+  "app.report.adjusted": "{count} ajustadas",
+  "app.report.skippedLead": "Filas omitidas (no se cargarían)",
+  "app.report.skippedRows": "Filas omitidas (no cargadas)",
+  "app.report.changedRows": "Valores ajustados al importar",
+  "app.report.readAs": "{file} se leyó como {service}.",
+  "app.report.clean": "Cada fila se cargó tal como estaba.",
+  "app.report.unlisted": "Las filas que no aparecen aquí se cargaron tal como estaban.",
+  "app.report.noWeightWould":
+    "{count, plural, one {# bobina se cargaría} other {# bobinas se cargarían}} sin peso restante.",
+  "app.report.noWeight":
+    "{count, plural, one {# bobina se cargó} other {# bobinas se cargaron}} sin peso restante.",
+  "app.report.where": "Dónde",
+  "app.report.why": "Por qué",
+  "app.report.more": "y {count} más en el informe descargado",
+  "app.report.notes": "Notas sobre el archivo",
+  "app.report.download": "Descargar informe (CSV)",
 };

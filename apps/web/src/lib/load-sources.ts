@@ -62,12 +62,8 @@ export function orderByRecent<T>(
 
 export type SourceFilter = NonNullable<Preferences["sourceFilter"]>;
 
-export const SOURCE_FILTERS: ReadonlyArray<{ value: SourceFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "loaded", label: "Loaded" },
-  { value: "api", label: "Direct connection" },
-  { value: "readonly", label: "Read-only" },
-];
+/** The filter chips in order; each one's words are `app.load.svc.filter.<value>`. */
+export const SOURCE_FILTERS: readonly SourceFilter[] = ["all", "loaded", "api", "readonly"];
 
 /** Whether a service row passes the search text and filter chip. */
 export function matchesSourceFilter(

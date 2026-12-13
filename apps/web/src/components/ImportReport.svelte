@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { importReportCsv, isCleanImport, type ImportReport, type ImportReportEntry } from "@spoolsync/core/workflow";
   import { download } from "~/scripts/sync/presentation";
-  import { plural } from "../lib/load-sources";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
@@ -11,7 +11,7 @@
    * about the file. Built from the importer's own warnings, so it agrees with what was loaded. A
    * caller that supplies `lead` (the column mapper's dry run) says what happened itself.
    */
-  let { report, fileName, lead, summaryLabel = "Import report", open = false }: {
+  let { report, fileName, lead, summaryLabel = tr("app.report.summaryLabel"), open = false }: {
     report: ImportReport;
     fileName: string;
     lead?: string;
@@ -23,16 +23,16 @@
   const VISIBLE_ROWS = 50;
 
   const summary = $derived.by(() => {
-    const parts = [`${plural(report.rowsRead, "row")} read`, `${report.spoolsLoaded} loaded`];
-    if (report.skipped.length) parts.push(`${report.skipped.length} skipped`);
-    if (report.changed.length) parts.push(`${report.changed.length} adjusted`);
+    const parts = [tr("app.report.read", { count: report.rowsRead }), tr("app.report.loaded", { count: report.spoolsLoaded })];
+    if (report.skipped.length) parts.push(tr("app.report.skipped", { count: report.skipped.length }));
+    if (report.changed.length) parts.push(tr("app.report.adjusted", { count: report.changed.length }));
     return parts.join(" · ");
   });
   const clean = $derived(isCleanImport(report));
   const tables = $derived(
     [
-      { caption: lead ? "Skipped rows (would not load)" : "Skipped rows (not loaded)", entries: report.skipped },
-      { caption: "Values adjusted on import", entries: report.changed },
+      { caption: lead ? tr("app.report.skippedLead") : tr("app.report.skippedRows"), entries: report.skipped },
+      { caption: tr("app.report.changedRows"), entries: report.changed },
     ].filter((table) => table.entries.length > 0),
   );
 
@@ -54,17 +54,17 @@
       {#if lead}
         {lead}
       {:else}
-        {fileName} was read as {SOURCE_LABELS[report.source]}. {clean ? "Every row was loaded as written." : "Rows not listed here were loaded as written."}
+        {tr("app.report.readAs", { file: fileName, service: SOURCE_LABELS[report.source] })} {clean ? tr("app.report.clean") : tr("app.report.unlisted")}
       {/if}
       {#if report.unknownWeight}
-        {plural(report.unknownWeight, "spool")} {lead ? "would load" : "loaded"} without a remaining weight.
+        {tr(lead ? "app.report.noWeightWould" : "app.report.noWeight", { count: report.unknownWeight })}
       {/if}
     </p>
     {#each tables as table (table.caption)}
       <div class="report-table">
         <table>
           <caption>{table.caption}</caption>
-          <thead><tr><th scope="col">Where</th><th scope="col">Why</th></tr></thead>
+          <thead><tr><th scope="col">{tr("app.report.where")}</th><th scope="col">{tr("app.report.why")}</th></tr></thead>
           <tbody>
             {#each shown(table.entries) as entry, index (index)}
               <tr><th scope="row">{entry.location}</th><td>{entry.reason}</td></tr>
@@ -72,17 +72,17 @@
           </tbody>
         </table>
         {#if table.entries.length > VISIBLE_ROWS}
-          <p class="more">and {table.entries.length - VISIBLE_ROWS} more in the downloaded report</p>
+          <p class="more">{tr("app.report.more", { count: table.entries.length - VISIBLE_ROWS })}</p>
         {/if}
       </div>
     {/each}
     {#if report.warnings.length}
-      <p class="notes-title">Notes about the file</p>
+      <p class="notes-title">{tr("app.report.notes")}</p>
       <ul>
         {#each report.warnings as warning, index (index)}<li>{warning}</li>{/each}
       </ul>
     {/if}
-    <ButtonRoot class="report-download" onclick={downloadReport}>Download report (CSV)</ButtonRoot>
+    <ButtonRoot class="report-download" onclick={downloadReport}>{tr("app.report.download")}</ButtonRoot>
   </Collapsible.Panel>
 </Collapsible.Root>
 

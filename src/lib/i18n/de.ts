@@ -1061,4 +1061,130 @@ export const de: Catalogue = {
   "app.log.cached":
     "GitHub war nicht erreichbar ({reason}). Es wird die am {date} gespeicherte Kopie gezeigt.",
   "app.log.failed": "GitHub war nicht erreichbar: {reason}",
+
+  "app.load.intro":
+    "Legen Sie Exportdateien ab oder verbinden Sie einen Dienst. Alles bleibt in diesem Browser.",
+  "app.load.back": "Zurück zum Inventar",
+  "app.load.review": "Unterschiede prüfen",
+  "app.load.file.title": "Exportdatei importieren",
+  "app.load.file.hint":
+    "Funktioniert mit jedem unterstützten Dienst. Dateien werden in diesem Tab gelesen.",
+  "app.load.drop.area": "Ablagebereich für Inventardateien",
+  "app.load.drop.title": "Inventarexporte hier ablegen",
+  "app.load.drop.limits": "Bis zu {count} Dateien auf einmal · max. 20 MB pro Datei",
+  "app.load.drop.choose": "Dateien wählen",
+  "app.load.drop.input": "Inventar-Exportdateien wählen",
+  "app.load.spoolmanCard": "Direkte Spoolman-Verbindung",
+  "app.load.autoFetch": "Verbundene Dienste beim Öffnen dieser Seite abrufen",
+  "app.load.autoFetchHint":
+    "Kontaktiert Ihre verbundenen Server (auch im lokalen Netz) bei jedem Öffnen von Laden, mit der gespeicherten Adresse und dem Schlüssel. Bereits geladene Dienste werden übersprungen.",
+  "app.load.start.title": "Weitere Startmöglichkeiten",
+  "app.load.start.empty": "Leeres Inventar beginnen",
+  "app.load.start.chooseService": "Dienst wählen",
+  "app.load.start.emptyButton": "Leer beginnen",
+  "app.load.start.emptyHint":
+    "Nutzen Sie ein leeres Inventar als Ziel, fügen Sie in Sync fehlende Spulen hinzu und laden Sie dessen Datei herunter.",
+  "app.load.start.sampleActive": "Sie sehen Beispieldaten.",
+  "app.load.start.clearSamples": "Beispieldaten entfernen",
+  "app.load.start.trySamples": "Beispielinventare ausprobieren",
+  "app.load.start.samplesHint":
+    "Zwei erfundene Inventare, die Zuordnen, Konflikte und Anwenden zeigen. Nichts verlässt Ihren Browser.",
+  "app.load.other.title": "Weitere Dienste",
+  "app.load.formats": "Unterstützte Exportformate",
+  "app.load.queue.title": "Importaktivität",
+  "app.load.queue.pending": "{count, plural, one {# Datei offen} other {# Dateien offen}}",
+  "app.load.queue.done": "Ihre gewählten Dateien wurden geprüft",
+  "app.load.queue.clear": "Aktivität leeren",
+  "app.load.queue.map": "Spalten zuordnen…",
+  "app.load.queue.which": "Welcher Dienst hat diese Datei exportiert?",
+  "app.load.status.queued": "Wartet auf Prüfung",
+  "app.load.status.reading": "Export wird geprüft",
+  "app.load.status.choice": "Quelle wählen",
+  "app.load.status.error": "Laden fehlgeschlagen",
+  "app.load.status.loaded": "{count, plural, one {# Spule} other {# Spulen}} geladen",
+  "app.load.msg.reread":
+    "Die Datei konnte nicht erneut gelesen werden. Wählen Sie sie noch einmal.",
+  "app.load.msg.changed":
+    "{service} hat sich geändert, während diese Datei gelesen wurde. Fügen Sie die Datei erneut hinzu, um es zu ersetzen.",
+  "app.load.msg.notes":
+    "{count, plural, one {# Importhinweis} other {# Importhinweise}}; prüfen Sie sie vor dem Synchronisieren.",
+  "app.load.msg.mapped": "Spalten zugeordnet und als Spoolman-Datei geladen.",
+  "app.load.msg.unreadable": "Dieser Export konnte nicht gelesen werden.",
+  "app.load.msg.noSave":
+    "Der Browser konnte dieses Inventar nicht zur Prüfung speichern. Geben Sie Browserspeicher frei und versuchen Sie es erneut.",
+  "app.load.msg.tooBig":
+    "Exporte dürfen höchstens 20 MB groß sein. Prüfen Sie, ob Sie einen Inventarexport gewählt haben.",
+  "app.load.msg.unknownMappable":
+    "Kein unterstütztes Inventarformat erkannt. Prüfen Sie die Datei oder ordnen Sie ihre Spalten zu, um sie als Spoolman-Datei zu laden.",
+  "app.load.msg.unknown":
+    "Kein unterstütztes Inventarformat erkannt. Prüfen Sie die Datei und versuchen Sie es erneut.",
+  "app.load.msg.ambiguous":
+    "Dieser Export könnte zu mehreren Diensten gehören. Wählen Sie den Dienst, aus dem er stammt.",
+  "app.load.msg.batch":
+    "Es können nur {count} Dateien auf einmal verarbeitet werden. Fügen Sie diese hinzu, wenn die aktuellen fertig sind.",
+  "app.load.msg.emptyReady":
+    "Leeres {service}-Inventar bereit. Wählen Sie in Sync fehlende Spulen, die hinzugefügt werden sollen.",
+  "app.load.msg.emptyFailed": "Das leere Inventar konnte nicht erstellt werden.",
+  "app.load.msg.samplesOnlyEmpty": "Beispieldaten werden nur angeboten, wenn nichts geladen ist.",
+  "app.load.msg.samplesNoSave":
+    "Der Browser konnte die Beispielinventare nicht speichern. Geben Sie Browserspeicher frei und versuchen Sie es erneut.",
+  "app.load.msg.samplesLoaded":
+    "Zwei Beispielinventare geladen. Öffnen Sie Sync, um Zuordnen und Auflösen auszuprobieren.",
+  "app.load.msg.samplesCleared": "Beispieldaten entfernt.",
+  "app.load.loaded.title": "Geladene Inventare",
+  "app.load.loaded.summary":
+    "{services, plural, one {# Dienst} other {# Dienste}} · {spools, plural, one {# Spule} other {# Spulen}}",
+  "app.load.loaded.check": "Inventar prüfen",
+  "app.load.loaded.emptyTitle": "Noch keine Inventare geladen",
+  "app.load.loaded.emptyHint":
+    "Beginnen Sie mit einer Exportdatei oder verbinden Sie einen Dienst. SpoolSync erkennt das Format, wenn möglich.",
+  "app.load.loaded.notes": "{count, plural, one {# Importhinweis} other {# Importhinweise}}",
+  "app.load.loaded.unloadLabel": "{service}-Inventar entladen",
+  "app.load.loaded.unload": "Entladen",
+  "app.load.svc.intro":
+    "Wählen Sie eine Datei für einen Dienst, wenn Sie schon wissen, woher sie stammt.",
+  "app.load.svc.search": "Dienste durchsuchen",
+  "app.load.svc.placeholder": "Dienste oder Formate durchsuchen",
+  "app.load.svc.show": "Dienste anzeigen",
+  "app.load.svc.filter.all": "Alle",
+  "app.load.svc.filter.loaded": "Geladen",
+  "app.load.svc.filter.api": "Direkte Verbindung",
+  "app.load.svc.filter.readonly": "Nur lesen",
+  "app.load.svc.count": "{shown} von {total} angezeigt",
+  "app.load.svc.inUse": "In Verwendung",
+  "app.load.svc.howLabel": "So exportieren Sie aus {service}",
+  "app.load.svc.how": "So exportieren",
+  "app.load.svc.chooseLabel": "{service}-Datei wählen",
+  "app.load.svc.choose": "Datei wählen",
+  "app.load.svc.input": "{service}-Exportdatei wählen",
+  "app.load.svc.none": "Keine Dienste passen.",
+  "app.load.svc.showAll": "Alle Dienste anzeigen",
+  "app.load.preview": "Vorschau",
+  "app.load.preview.notes": "{count, plural, one {# Hinweis} other {# Hinweise}}",
+  "app.load.preview.none": "Diese Datei enthält keine Spulen.",
+  "app.load.history.title": "Zuletzt verwendete Dateien",
+  "app.load.history.hint":
+    "Browser können Dateien nicht für Sie erneut öffnen, wählen Sie sie also erneut.",
+  "app.load.history.forgetLabel": "Letzte {service}-Datei vergessen",
+  "app.load.history.forget": "Vergessen",
+  "app.report.summaryLabel": "Importbericht",
+  "app.report.read": "{count, plural, one {# Zeile} other {# Zeilen}} gelesen",
+  "app.report.loaded": "{count} geladen",
+  "app.report.skipped": "{count} übersprungen",
+  "app.report.adjusted": "{count} angepasst",
+  "app.report.skippedLead": "Übersprungene Zeilen (würden nicht geladen)",
+  "app.report.skippedRows": "Übersprungene Zeilen (nicht geladen)",
+  "app.report.changedRows": "Beim Import angepasste Werte",
+  "app.report.readAs": "{file} wurde als {service} gelesen.",
+  "app.report.clean": "Jede Zeile wurde wie geschrieben geladen.",
+  "app.report.unlisted": "Hier nicht aufgeführte Zeilen wurden wie geschrieben geladen.",
+  "app.report.noWeightWould":
+    "{count, plural, one {# Spule würde} other {# Spulen würden}} ohne Restgewicht geladen.",
+  "app.report.noWeight":
+    "{count, plural, one {# Spule wurde} other {# Spulen wurden}} ohne Restgewicht geladen.",
+  "app.report.where": "Wo",
+  "app.report.why": "Warum",
+  "app.report.more": "und {count} weitere im heruntergeladenen Bericht",
+  "app.report.notes": "Hinweise zur Datei",
+  "app.report.download": "Bericht herunterladen (CSV)",
 };

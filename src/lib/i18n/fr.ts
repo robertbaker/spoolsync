@@ -1060,4 +1060,131 @@ export const fr: Catalogue = {
   "app.log.cached":
     "Impossible de joindre GitHub ({reason}). Affichage de la copie enregistrée le {date}.",
   "app.log.failed": "Impossible de joindre GitHub : {reason}",
+
+  "app.load.intro":
+    "Déposez des fichiers d’export ou connectez un service. Tout reste dans ce navigateur.",
+  "app.load.back": "Retour à l’inventaire",
+  "app.load.review": "Vérifier les différences",
+  "app.load.file.title": "Importer un fichier d’export",
+  "app.load.file.hint":
+    "Fonctionne avec tous les services pris en charge. Les fichiers sont lus dans cet onglet.",
+  "app.load.drop.area": "Zone de dépôt des fichiers d’inventaire",
+  "app.load.drop.title": "Déposez les exports d’inventaire ici",
+  "app.load.drop.limits": "Jusqu’à {count} fichiers à la fois · 20 Mo max. par fichier",
+  "app.load.drop.choose": "Choisir des fichiers",
+  "app.load.drop.input": "Choisir des fichiers d’export d’inventaire",
+  "app.load.spoolmanCard": "Connexion directe à Spoolman",
+  "app.load.autoFetch": "Récupérer les services connectés à l’ouverture de cette page",
+  "app.load.autoFetchHint":
+    "Contacte les serveurs connectés (y compris sur votre réseau local) à chaque ouverture de Charger, avec l’adresse et la clé enregistrées. Les services déjà chargés sont ignorés.",
+  "app.load.start.title": "Autres façons de commencer",
+  "app.load.start.empty": "Commencer un inventaire vide",
+  "app.load.start.chooseService": "Choisissez un service",
+  "app.load.start.emptyButton": "Commencer vide",
+  "app.load.start.emptyHint":
+    "Utilisez un inventaire vide comme cible, ajoutez-y les bobines manquantes dans Synchro et téléchargez son fichier.",
+  "app.load.start.sampleActive": "Vous consultez des données d’exemple.",
+  "app.load.start.clearSamples": "Effacer les données d’exemple",
+  "app.load.start.trySamples": "Essayer des inventaires d’exemple",
+  "app.load.start.samplesHint":
+    "Deux inventaires fictifs qui montrent la correspondance, les conflits et l’application. Rien ne quitte votre navigateur.",
+  "app.load.other.title": "Autres services",
+  "app.load.formats": "Formats d’export pris en charge",
+  "app.load.queue.title": "Activité d’import",
+  "app.load.queue.pending":
+    "{count, plural, one {# fichier à terminer} other {# fichiers à terminer}}",
+  "app.load.queue.done": "Vos fichiers sélectionnés ont été vérifiés",
+  "app.load.queue.clear": "Effacer l’activité",
+  "app.load.queue.map": "Associer les colonnes…",
+  "app.load.queue.which": "Quel service a exporté ce fichier ?",
+  "app.load.status.queued": "En attente de vérification",
+  "app.load.status.reading": "Vérification de l’export",
+  "app.load.status.choice": "Choisissez la source",
+  "app.load.status.error": "Échec du chargement",
+  "app.load.status.loaded": "{count, plural, one {# bobine chargée} other {# bobines chargées}}",
+  "app.load.msg.reread": "Impossible de relire le fichier. Choisissez-le à nouveau.",
+  "app.load.msg.changed":
+    "{service} a changé pendant la lecture de ce fichier. Ajoutez à nouveau le fichier pour le remplacer.",
+  "app.load.msg.notes":
+    "{count, plural, one {# note d’import} other {# notes d’import}} ; vérifiez-les avant de synchroniser.",
+  "app.load.msg.mapped": "Colonnes associées et chargé comme fichier Spoolman.",
+  "app.load.msg.unreadable": "Impossible de lire cet export.",
+  "app.load.msg.noSave":
+    "Le navigateur n’a pas pu enregistrer cet inventaire pour la vérification. Libérez de l’espace et réessayez.",
+  "app.load.msg.tooBig":
+    "Les exports doivent faire 20 Mo au maximum. Vérifiez que vous avez choisi un export d’inventaire.",
+  "app.load.msg.unknownMappable":
+    "Aucun format d’inventaire pris en charge n’a été détecté. Vérifiez le fichier ou associez ses colonnes pour le charger comme fichier Spoolman.",
+  "app.load.msg.unknown":
+    "Aucun format d’inventaire pris en charge n’a été détecté. Vérifiez le fichier et réessayez.",
+  "app.load.msg.ambiguous":
+    "Cet export pourrait venir de plusieurs services. Choisissez celui d’où il provient.",
+  "app.load.msg.batch":
+    "Seuls {count} fichiers peuvent être traités à la fois. Ajoutez ceux-ci quand les fichiers en cours seront terminés.",
+  "app.load.msg.emptyReady":
+    "Inventaire {service} vide prêt. Choisissez dans Synchro les bobines manquantes à y ajouter.",
+  "app.load.msg.emptyFailed": "Impossible de créer l’inventaire vide.",
+  "app.load.msg.samplesOnlyEmpty":
+    "Les données d’exemple ne sont proposées que si rien n’est chargé.",
+  "app.load.msg.samplesNoSave":
+    "Le navigateur n’a pas pu enregistrer les inventaires d’exemple. Libérez de l’espace et réessayez.",
+  "app.load.msg.samplesLoaded":
+    "Deux inventaires d’exemple chargés. Ouvrez Synchro pour essayer la correspondance et la résolution.",
+  "app.load.msg.samplesCleared": "Données d’exemple effacées.",
+  "app.load.loaded.title": "Inventaires chargés",
+  "app.load.loaded.summary":
+    "{services, plural, one {# service} other {# services}} · {spools, plural, one {# bobine} other {# bobines}}",
+  "app.load.loaded.check": "Vérifier l’inventaire",
+  "app.load.loaded.emptyTitle": "Aucun inventaire chargé pour l’instant",
+  "app.load.loaded.emptyHint":
+    "Commencez par un fichier d’export ou connectez un service. SpoolSync identifiera son format si possible.",
+  "app.load.loaded.notes": "{count, plural, one {# note d’import} other {# notes d’import}}",
+  "app.load.loaded.unloadLabel": "Décharger l’inventaire {service}",
+  "app.load.loaded.unload": "Décharger",
+  "app.load.svc.intro":
+    "Choisissez un fichier pour un service quand vous savez déjà d’où il vient.",
+  "app.load.svc.search": "Rechercher des services",
+  "app.load.svc.placeholder": "Rechercher des services ou formats",
+  "app.load.svc.show": "Afficher les services",
+  "app.load.svc.filter.all": "Tous",
+  "app.load.svc.filter.loaded": "Chargés",
+  "app.load.svc.filter.api": "Connexion directe",
+  "app.load.svc.filter.readonly": "Lecture seule",
+  "app.load.svc.count": "{shown} sur {total} affichés",
+  "app.load.svc.inUse": "Utilisé",
+  "app.load.svc.howLabel": "Comment exporter depuis {service}",
+  "app.load.svc.how": "Comment exporter",
+  "app.load.svc.chooseLabel": "Choisir un fichier {service}",
+  "app.load.svc.choose": "Choisir un fichier",
+  "app.load.svc.input": "Choisir le fichier d’export {service}",
+  "app.load.svc.none": "Aucun service ne correspond.",
+  "app.load.svc.showAll": "Afficher tous les services",
+  "app.load.preview": "Aperçu",
+  "app.load.preview.notes": "{count, plural, one {# note} other {# notes}}",
+  "app.load.preview.none": "Ce fichier ne contient aucune bobine.",
+  "app.load.history.title": "Fichiers utilisés la dernière fois",
+  "app.load.history.hint":
+    "Les navigateurs ne peuvent pas rouvrir les fichiers pour vous : choisissez-les à nouveau.",
+  "app.load.history.forgetLabel": "Oublier le dernier fichier {service}",
+  "app.load.history.forget": "Oublier",
+  "app.report.summaryLabel": "Rapport d’import",
+  "app.report.read": "{count, plural, one {# ligne lue} other {# lignes lues}}",
+  "app.report.loaded": "{count} chargées",
+  "app.report.skipped": "{count} ignorées",
+  "app.report.adjusted": "{count} ajustées",
+  "app.report.skippedLead": "Lignes ignorées (ne seraient pas chargées)",
+  "app.report.skippedRows": "Lignes ignorées (non chargées)",
+  "app.report.changedRows": "Valeurs ajustées à l’import",
+  "app.report.readAs": "{file} a été lu comme {service}.",
+  "app.report.clean": "Chaque ligne a été chargée telle quelle.",
+  "app.report.unlisted": "Les lignes non listées ici ont été chargées telles quelles.",
+  "app.report.noWeightWould":
+    "{count, plural, one {# bobine serait chargée} other {# bobines seraient chargées}} sans poids restant.",
+  "app.report.noWeight":
+    "{count, plural, one {# bobine chargée} other {# bobines chargées}} sans poids restant.",
+  "app.report.where": "Où",
+  "app.report.why": "Pourquoi",
+  "app.report.more": "et {count} de plus dans le rapport téléchargé",
+  "app.report.notes": "Notes sur le fichier",
+  "app.report.download": "Télécharger le rapport (CSV)",
 };

@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { buildImportReport } from "@spoolsync/core/workflow";
-  import { loadPreview, plural } from "../lib/load-sources";
+  import { loadPreview } from "../lib/load-sources";
   import ImportReport from "./ImportReport.svelte";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
@@ -13,7 +14,7 @@
 </script>
 
 <Collapsible.Root class="file-preview">
-  <Collapsible.Trigger class="file-preview-trigger">Preview{preview.noteCount ? ` · ${plural(preview.noteCount, "note")}` : ""}</Collapsible.Trigger>
+  <Collapsible.Trigger class="file-preview-trigger">{tr("app.load.preview")}{preview.noteCount ? ` · ${tr("app.load.preview.notes", { count: preview.noteCount })}` : ""}</Collapsible.Trigger>
   <Collapsible.Panel class="preview-body">
     {#if preview.spools.length}
       <ul>
@@ -26,9 +27,9 @@
         {/each}
       </ul>
     {:else}
-      <p>This file has no spools.</p>
+      <p>{tr("app.load.preview.none")}</p>
     {/if}
-    {#if preview.more}<p class="muted">and {preview.more} more</p>{/if}
+    {#if preview.more}<p class="muted">{tr("app.labels.more", { count: preview.more })}</p>{/if}
     {#each preview.notes as note, index (index)}<p>{note}</p>{/each}
   </Collapsible.Panel>
 </Collapsible.Root>

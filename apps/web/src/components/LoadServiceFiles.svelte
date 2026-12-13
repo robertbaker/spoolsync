@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { SourceId } from "@spoolsync/core/core/model";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import type { ServiceView } from "~/lib/services";
@@ -42,25 +43,25 @@
 </script>
 
 <div class="service-files">
-  <p class="intro">Choose a file for one service when you already know where it came from.</p>
+  <p class="intro">{tr("app.load.svc.intro")}</p>
   <search class="service-search">
     <label class="search-field">
-      <span class="visually-hidden">Search services</span>
+      <span class="visually-hidden">{tr("app.load.svc.search")}</span>
       <input
         type="search"
         bind:value={query}
-        placeholder="Search services or formats"
+        placeholder={tr("app.load.svc.placeholder")}
         autocomplete="off"
         onkeydown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); query = ""; } }}
       />
     </label>
-    <div class="chips" role="group" aria-label="Show services">
-      {#each SOURCE_FILTERS as chip (chip.value)}
-        <ToggleRoot class="chip" pressed={filter === chip.value} onPressedChange={() => chooseFilter(chip.value)}>{chip.label}</ToggleRoot>
+    <div class="chips" role="group" aria-label={tr("app.load.svc.show")}>
+      {#each SOURCE_FILTERS as chip (chip)}
+        <ToggleRoot class="chip" pressed={filter === chip} onPressedChange={() => chooseFilter(chip)}>{tr(`app.load.svc.filter.${chip}`)}</ToggleRoot>
       {/each}
     </div>
   </search>
-  <p class="count" role="status">{visible.length} of {services.length} shown</p>
+  <p class="count" role="status">{tr("app.load.svc.count", { shown: visible.length, total: services.length })}</p>
 
   {#if visible.length}
     <ul class="service-list">
@@ -71,16 +72,16 @@
               <strong>{service.name}</strong>
               <span class="formats">{service.formats.join(", ").toUpperCase()}</span>
             </span>
-            {#if loaded.has(service.id)}<span class="loaded-tag">In use</span>{/if}
+            {#if loaded.has(service.id)}<span class="loaded-tag">{tr("app.load.svc.inUse")}</span>{/if}
             <span class="row-actions">
               <ButtonRoot
                 class="row-button"
                 aria-expanded={openHelp === service.id}
                 aria-controls={`${service.id}-export-help`}
-                aria-label={`How to export from ${service.name}`}
+                aria-label={tr("app.load.svc.howLabel", { service: service.name })}
                 onclick={() => openHelp = openHelp === service.id ? null : service.id}
-              >How to export</ButtonRoot>
-              <ButtonRoot class="row-button strong" aria-label={`Choose a ${service.name} file`} onclick={() => inputs[service.id]?.click()}>Choose file</ButtonRoot>
+              >{tr("app.load.svc.how")}</ButtonRoot>
+              <ButtonRoot class="row-button strong" aria-label={tr("app.load.svc.chooseLabel", { service: service.name })} onclick={() => inputs[service.id]?.click()}>{tr("app.load.svc.choose")}</ButtonRoot>
             </span>
             <input
               bind:this={inputs[service.id]}
@@ -88,7 +89,7 @@
               type="file"
               tabindex="-1"
               accept={service.accept}
-              aria-label={`Choose ${service.name} export file`}
+              aria-label={tr("app.load.svc.input", { service: service.name })}
               onchange={(event) => onChange(service.id, event)}
             />
           </div>
@@ -99,7 +100,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="empty">No services match. <ButtonRoot class="link" onclick={clearSearch}>Show all services</ButtonRoot></p>
+    <p class="empty">{tr("app.load.svc.none")} <ButtonRoot class="link" onclick={clearSearch}>{tr("app.load.svc.showAll")}</ButtonRoot></p>
   {/if}
 </div>
 

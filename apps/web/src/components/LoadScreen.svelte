@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tr } from "../lib/i18n";
+  import { tr, trNumber } from "../lib/i18n";
   import { onMount } from "svelte";
   import {
     hasServiceCapability,
@@ -145,11 +145,8 @@
   }
 
   function statusText(task: ImportTask): string {
-    if (task.status === "queued") return "Waiting to check";
-    if (task.status === "reading") return "Checking export";
-    if (task.status === "choice") return "Choose the source";
-    if (task.status === "error") return "Could not load";
-    return `Loaded ${task.spoolCount ?? 0} ${task.spoolCount === 1 ? "spool" : "spools"}`;
+    if (task.status === "loaded") return tr("app.load.status.loaded", { count: task.spoolCount ?? 0 });
+    return tr(`app.load.status.${task.status}`);
   }
 
   async function loadAs(
@@ -160,7 +157,7 @@
   ): Promise<void> {
     const input = pendingInput.get(task.id);
     if (!input) {
-      updateTask(task.id, { status: "error", message: "The file could not be read again. Choose it once more." });
+      updateTask(task.id, { status: "error", message: tr("app.load.msg.reread") });
       return;
     }
 
@@ -174,7 +171,7 @@
       }
 
       if (started !== loads.foreignRevision(source) || !loads.claimFileStore(source, ticket)) {
-        throw new Error(`${SOURCE_LABELS[source]} changed while this file was being read. Add the file again to replace it.`);
+        throw new Error(tr("app.load.msg.changed", { service: SOURCE_LABELS[source] }));
       }
       storeInventory(result);
       // A reminder for next time: name, size, and count only, never the contents.
@@ -187,7 +184,7 @@
       fileHistory = readFileHistory();
       markSourceUsed(source);
       const notes = result.warnings.length
-        ? `${result.warnings.length} import ${result.warnings.length === 1 ? "note" : "notes"}; review them before syncing.`
+        ? tr("app.load.msg.notes", { count: result.warnings.length })
         : "";
       updateTask(task.id, {
         status: "loaded",
@@ -195,7 +192,7 @@
         spoolCount: result.spools.length,
         warningCount: result.warnings.length,
         result,
-        message: [mapped ? "Columns mapped and loaded as a Spoolman file." : "", notes].filter(Boolean).join(" ") || undefined,
+        message: [mapped ? tr("app.load.msg.mapped") : "", notes].filter(Boolean).join(" ") || undefined,
       });
     } catch (error) {
       if (!mounted) return;
@@ -216,7 +213,7 @@
     refreshInventories();
     reconcileHistory(inventories, browserHistoryStorage);
     if (!saved) {
-      throw new Error("The browser could not save this inventory for Review. Free some browser storage and try again.");
+      throw new Error(tr("app.load.msg.noSave"));
     }
   }
 
@@ -237,7 +234,7 @@
         if (task.file.size > MAX_FILE_BYTES) {
           updateTask(task.id, {
             status: "error",
-            message: "Exports must be 20 MB or smaller. Check that you chose an inventory export.",
+            message: tr("app.load.msg.tooBig"),
           });
           continue;
         }
@@ -260,8 +257,8 @@
               status: "error",
               mappable,
               message: mappable
-                ? "No supported inventory format was detected. Check the file, or map its columns to load it as a Spoolman file."
-                : "No supported inventory format was detected. Check the file and try again.",
+                ? tr("app.load.msg.unknownMappable")
+                : tr("app.load.msg.unknown"),
             });
             continue;
           }
@@ -271,7 +268,7 @@
             updateTask(task.id, {
               status: "choice",
               candidates,
-              message: "This export could belong to more than one service. Choose the service it came from.",
+              message: tr("app.load.msg.ambiguous"),
             });
             break;
           }
@@ -307,7 +304,7 @@
       ...(forcedSource ? { forcedSource, source: forcedSource } : {}),
       status: file.size > MAX_FILE_BYTES ? "error" : "queued",
       message: file.size > MAX_FILE_BYTES
-        ? "Exports must be 20 MB or smaller. Check that you chose an inventory export."
+        ? tr("app.load.msg.tooBig")
         : undefined,
     }));
     for (const file of rejected) {
@@ -315,7 +312,7 @@
         id: nextTaskId++,
         file,
         status: "error",
-        message: `Only ${MAX_FILES_PER_BATCH} files can be processed at once. Add these after the current files finish.`,
+        message: tr("app.load.msg.batch", { count: MAX_FILES_PER_BATCH }),
       });
     }
     imports = [...imports, ...tasks];
@@ -352,28 +349,28 @@
       if (!mounted || !loads.isCurrent(source, revision)) return;
       storeInventory(result);
       emptySource = "";
-      emptyStatus = `Empty ${SOURCE_LABELS[source]} inventory ready. Choose missing spools to add to it in Sync.`;
+      emptyStatus = tr("app.load.msg.emptyReady", { service: SOURCE_LABELS[source] });
     } catch (error) {
       if (!mounted || !loads.isCurrent(source, revision)) return;
-      emptyStatus = error instanceof Error ? error.message : "The empty inventory could not be created.";
+      emptyStatus = error instanceof Error ? error.message : tr("app.load.msg.emptyFailed");
     }
   }
 
   /** Loads the sample inventories, only when nothing is loaded so real data is never replaced. */
   async function loadSamples(): Promise<boolean> {
     if (inventories.length) {
-      sampleStatus = "Sample data is only offered when nothing is loaded.";
+      sampleStatus = tr("app.load.msg.samplesOnlyEmpty");
       return false;
     }
     const results = await sampleInventories();
     if (!mounted || inventories.length) return false;
     for (const result of results) loads.nextRevision(result.source);
     if (!saveSampleInventories(results)) {
-      sampleStatus = "The browser could not save the sample inventories. Free some browser storage and try again.";
+      sampleStatus = tr("app.load.msg.samplesNoSave");
       return false;
     }
     announceChange();
-    sampleStatus = "Loaded two sample inventories. Open Sync to try matching and resolving them.";
+    sampleStatus = tr("app.load.msg.samplesLoaded");
     return true;
   }
 
@@ -393,7 +390,7 @@
     for (const source of sources) loads.nextRevision(source);
     clearSampleData(sources);
     announceChange();
-    sampleStatus = "Sample data cleared.";
+    sampleStatus = tr("app.load.msg.samplesCleared");
   }
 
   /** Loads the column mapper's Spoolman CSV through the same revisioned path as any other file. */
@@ -421,12 +418,12 @@
   <header class="page-heading">
     <div>
       <h1 id="load-title">{tr("app.page.loadInventories")}</h1>
-      <p>Drop export files or connect a service. Everything stays in this browser.</p>
+      <p>{tr("app.load.intro")}</p>
     </div>
     <div class="button-row">
-      <a class="button secondary" href="#/inventory">Back to inventory</a>
+      <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
       {#if inventories.length >= 2}
-        <a class="button" href="#/review">Review differences</a>
+        <a class="button" href="#/review">{tr("app.load.review")}</a>
       {/if}
     </div>
   </header>
@@ -435,8 +432,8 @@
     <section class="intake-card file-choice" aria-labelledby="file-choice-title">
       <header class="choice-heading">
         <div>
-          <h2 id="file-choice-title">Import an export file</h2>
-          <p>Works with every supported service. Files are read in this tab.</p>
+          <h2 id="file-choice-title">{tr("app.load.file.title")}</h2>
+          <p>{tr("app.load.file.hint")}</p>
         </div>
       </header>
       <div
@@ -446,12 +443,12 @@
         ondragover={(event) => { event.preventDefault(); isDragging = true; }}
         ondragleave={() => isDragging = false}
         ondrop={onDrop}
-        aria-label="Inventory file drop area"
+        aria-label={tr("app.load.drop.area")}
       >
         <div class="drop-icon" aria-hidden="true">↑</div>
-        <h3>Drop inventory exports here</h3>
-        <p>Up to {MAX_FILES_PER_BATCH} files at a time · 20 MB max per file</p>
-        <ButtonRoot class="secondary-action" onclick={() => fileInput?.click()}>Choose files</ButtonRoot>
+        <h3>{tr("app.load.drop.title")}</h3>
+        <p>{tr("app.load.drop.limits", { count: MAX_FILES_PER_BATCH })}</p>
+        <ButtonRoot class="secondary-action" onclick={() => fileInput?.click()}>{tr("app.load.drop.choose")}</ButtonRoot>
         <input
           bind:this={fileInput}
           class="visually-hidden"
@@ -459,13 +456,13 @@
           multiple
           accept=".json,.csv,.xlsx,.ttag,.zip"
           onchange={onFileChange}
-          aria-label="Choose inventory export files"
+          aria-label={tr("app.load.drop.input")}
         />
       </div>
       <FileHistoryReminder history={fileHistory} loaded={loadedSources} onForget={forgetLastFile} />
     </section>
 
-    <section class="intake-card spoolman-choice" aria-label="Direct Spoolman connection">
+    <section class="intake-card spoolman-choice" aria-label={tr("app.load.spoolmanCard")}>
       <SpoolmanConnection
         autoFetch={shouldAutoFetch("spoolman", autoFetchAtOpen, loadedAtOpen)}
         onFetchStart={() => loads.nextRevision("spoolman")}
@@ -482,43 +479,43 @@
         aria-describedby="auto-fetch-hint"
         onchange={(event) => setAutoFetch(event.currentTarget.checked)}
       />
-      <span>Fetch connected services when this page opens</span>
+      <span>{tr("app.load.autoFetch")}</span>
     </label>
     <p id="auto-fetch-hint">
-      Contacts the servers you have connected (including ones on your local network) each time you open Load, using the saved address and key. Services already loaded are skipped.
+      {tr("app.load.autoFetchHint")}
     </p>
   </div>
 
   <section class="start-options" aria-labelledby="start-options-title">
-    <h2 id="start-options-title">Other ways to start</h2>
+    <h2 id="start-options-title">{tr("app.load.start.title")}</h2>
     {#if availableEmptyTargets.length}
       <form class="start-empty" onsubmit={(event) => { event.preventDefault(); void startEmpty(); }}>
         <label>
-          <span>Start an empty inventory</span>
+          <span>{tr("app.load.start.empty")}</span>
           <select bind:value={emptySource}>
-            <option value="">Choose a service</option>
+            <option value="">{tr("app.load.start.chooseService")}</option>
             {#each availableEmptyTargets as source (source)}
               <option value={source}>{SOURCE_LABELS[source]}</option>
             {/each}
           </select>
         </label>
-        <ButtonRoot class="secondary-action" type="submit" disabled={!emptySource}>Start empty</ButtonRoot>
+        <ButtonRoot class="secondary-action" type="submit" disabled={!emptySource}>{tr("app.load.start.emptyButton")}</ButtonRoot>
       </form>
-      <p class="start-hint">Use an empty inventory as a target, then add missing spools to it in Sync and download its file.</p>
+      <p class="start-hint">{tr("app.load.start.emptyHint")}</p>
     {/if}
     <p class="start-status" role="status">{emptyStatus}</p>
     {#if showingSamples}
-      <p class="start-hint">You are looking at sample data.</p>
-      <ButtonRoot class="secondary-action" onclick={removeSamples}>Clear sample data</ButtonRoot>
+      <p class="start-hint">{tr("app.load.start.sampleActive")}</p>
+      <ButtonRoot class="secondary-action" onclick={removeSamples}>{tr("app.load.start.clearSamples")}</ButtonRoot>
     {:else if inventories.length === 0}
-      <ButtonRoot class="secondary-action" onclick={() => void loadSamples()}>Try sample inventories</ButtonRoot>
-      <p class="start-hint">Two invented inventories that show matching, conflicts, and apply. Nothing leaves your browser.</p>
+      <ButtonRoot class="secondary-action" onclick={() => void loadSamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      <p class="start-hint">{tr("app.load.start.samplesHint")}</p>
     {/if}
     <p class="start-status" role="status">{sampleStatus}</p>
   </section>
 
   <section class="other-connections" aria-labelledby="other-connections-title">
-    <h2 id="other-connections-title">Other services</h2>
+    <h2 id="other-connections-title">{tr("app.load.other.title")}</h2>
     {#each otherConnections as entry (entry.source)}
       <Collapsible.Root class="supported-services connection-disclosure">
         <Collapsible.Trigger class="supported-services-trigger">
@@ -548,7 +545,7 @@
 
   <Collapsible.Root class="supported-services">
     <Collapsible.Trigger class="supported-services-trigger">
-      <span>Supported export formats</span>
+      <span>{tr("app.load.formats")}</span>
       <span class="disclosure-chevron" aria-hidden="true">▾</span>
     </Collapsible.Trigger>
     <Collapsible.Panel class="supported-services-panel">
@@ -560,11 +557,11 @@
     <section class="import-queue" aria-labelledby="queue-title">
       <div class="section-heading">
         <div>
-          <h2 id="queue-title">Import activity</h2>
-          <p role="status" aria-live="polite">{pendingCount ? `${pendingCount} file${pendingCount === 1 ? "" : "s"} to finish` : "Your selected files have been checked"}</p>
+          <h2 id="queue-title">{tr("app.load.queue.title")}</h2>
+          <p role="status" aria-live="polite">{pendingCount ? tr("app.load.queue.pending", { count: pendingCount }) : tr("app.load.queue.done")}</p>
         </div>
         {#if pendingCount === 0}
-          <ButtonRoot class="text-action" onclick={clearImportHistory}>Clear activity</ButtonRoot>
+          <ButtonRoot class="text-action" onclick={clearImportHistory}>{tr("app.load.queue.clear")}</ButtonRoot>
         {/if}
       </div>
       <ul class="activity-list">
@@ -577,7 +574,7 @@
               {#if task.message}<p>{task.message}</p>{/if}
               {#if task.status === "error" && task.mappable}
                 <div class="map-action">
-                  <ButtonRoot class="choice-button" onclick={() => mapperTask = task}>Map columns…</ButtonRoot>
+                  <ButtonRoot class="choice-button" onclick={() => mapperTask = task}>{tr("app.load.queue.map")}</ButtonRoot>
                 </div>
               {/if}
               {#if task.status === "loaded" && task.result}
@@ -585,7 +582,7 @@
               {/if}
               {#if task.status === "choice" && task.candidates}
                 <fieldset class="source-choice">
-                  <legend>Which service exported this file?</legend>
+                  <legend>{tr("app.load.queue.which")}</legend>
                   {#each task.candidates as candidate (candidate.source)}
                     <ButtonRoot
                       class="choice-button"
@@ -593,7 +590,7 @@
                       disabled={isProcessing}
                     >
                       <span>{SOURCE_LABELS[candidate.source]}</span>
-                      <span class="candidate-count">{candidate.spoolCount} {candidate.spoolCount === 1 ? "spool" : "spools"}</span>
+                      <span class="candidate-count">{trNumber(candidate.spoolCount)} {tr("app.ins.spoolsNoun", { count: candidate.spoolCount })}</span>
                     </ButtonRoot>
                   {/each}
                 </fieldset>
@@ -609,18 +606,18 @@
   <section class="loaded-section" aria-labelledby="loaded-title">
     <div class="section-heading">
       <div>
-        <h2 id="loaded-title">Loaded inventories</h2>
-        <p>{inventories.length} {inventories.length === 1 ? "service" : "services"} · {totalSpools} {totalSpools === 1 ? "spool" : "spools"}</p>
+        <h2 id="loaded-title">{tr("app.load.loaded.title")}</h2>
+        <p>{tr("app.load.loaded.summary", { services: inventories.length, spools: totalSpools })}</p>
       </div>
       {#if totalSpools}
-        <a class="text-action" href="#/tools">Check inventory <span aria-hidden="true">→</span></a>
+        <a class="text-action" href="#/tools">{tr("app.load.loaded.check")} <span aria-hidden="true">→</span></a>
       {/if}
     </div>
 
     {#if inventories.length === 0}
       <div class="empty-state">
-        <p>No inventories loaded yet</p>
-        <span>Start with an export file or connect a service. SpoolSync will identify its format when possible.</span>
+        <p>{tr("app.load.loaded.emptyTitle")}</p>
+        <span>{tr("app.load.loaded.emptyHint")}</span>
       </div>
     {:else}
       <ul class="inventory-list">
@@ -629,9 +626,9 @@
             <div class="service-mark" aria-hidden="true">{SOURCE_LABELS[inventory.source].slice(0, 1)}</div>
             <div class="inventory-name">
               <strong>{SOURCE_LABELS[inventory.source]}</strong>
-              <span>{inventory.spools.length} {inventory.spools.length === 1 ? "spool" : "spools"}{inventory.warnings.length ? ` · ${inventory.warnings.length} import ${inventory.warnings.length === 1 ? "note" : "notes"}` : ""}</span>
+              <span>{trNumber(inventory.spools.length)} {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}{inventory.warnings.length ? ` · ${tr("app.load.loaded.notes", { count: inventory.warnings.length })}` : ""}</span>
             </div>
-            <ButtonRoot class="unload-action" onclick={() => unload(inventory.source)} aria-label={`Unload ${SOURCE_LABELS[inventory.source]} inventory`}>Unload</ButtonRoot>
+            <ButtonRoot class="unload-action" onclick={() => unload(inventory.source)} aria-label={tr("app.load.loaded.unloadLabel", { service: SOURCE_LABELS[inventory.source] })}>{tr("app.load.loaded.unload")}</ButtonRoot>
           </li>
         {/each}
       </ul>

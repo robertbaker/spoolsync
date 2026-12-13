@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { tr, trNumber } from "../lib/i18n";
   import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
   import type { FileHistory } from "~/lib/browser/storage";
-  import { formatFileSize, formatLoadedDate, plural } from "../lib/load-sources";
+  import { formatFileSize, formatLoadedDate } from "../lib/load-sources";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   /**
@@ -24,17 +25,17 @@
 
 {#if entries.length}
   <section class="file-history" aria-labelledby="file-history-title">
-    <h3 id="file-history-title">Files you used last time</h3>
-    <p class="hint">Browsers cannot reopen files for you, so choose them again.</p>
+    <h3 id="file-history-title">{tr("app.load.history.title")}</h3>
+    <p class="hint">{tr("app.load.history.hint")}</p>
     <ul>
       {#each entries as entry (entry.source)}
         <li>
           <span class="entry">
             <span class="service">{SOURCE_LABELS[entry.source]}</span>
             <strong>{entry.name}</strong>
-            <span class="meta">{plural(entry.spools, "spool")}, {formatFileSize(entry.size)}, {formatLoadedDate(entry.loadedAt)}</span>
+            <span class="meta">{trNumber(entry.spools)} {tr("app.ins.spoolsNoun", { count: entry.spools })}, {formatFileSize(entry.size)}, {formatLoadedDate(entry.loadedAt)}</span>
           </span>
-          <ButtonRoot class="forget" aria-label={`Forget the last ${SOURCE_LABELS[entry.source]} file`} onclick={() => onForget(entry.source)}>Forget</ButtonRoot>
+          <ButtonRoot class="forget" aria-label={tr("app.load.history.forgetLabel", { service: SOURCE_LABELS[entry.source] })} onclick={() => onForget(entry.source)}>{tr("app.load.history.forget")}</ButtonRoot>
         </li>
       {/each}
     </ul>
