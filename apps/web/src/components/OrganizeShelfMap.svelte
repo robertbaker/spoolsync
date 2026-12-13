@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     organizeShelves,
     storageTypes,
@@ -45,7 +46,7 @@
   const selected = $derived(cards.find((card) => card.key === selectedKey));
 
   function title({ spool }: OrganizeCard): string {
-    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || "Unnamed spool";
+    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || tr("app.org.unnamed");
   }
 
   function fill(colors: readonly string[]): string {
@@ -83,37 +84,34 @@
   <div
     class="slot"
     role="group"
-    aria-label={location || "No location"}
+    aria-label={location || tr("app.org.noLocation")}
     ondragover={(event) => event.preventDefault()}
     ondrop={(event) => drop(event, location)}
   >
     <span class="slot-label">{label}</span>
     <div class="spools">{#each items as card (card.key)}{@render chip(card)}{/each}</div>
     {#if selected && selected.target !== location}
-      <ButtonRoot class="move" aria-label={`Move here: ${location || "No location"}`}
-        onclick={() => selected && move(selected.key, location)}>Move here</ButtonRoot>
+      <ButtonRoot class="move" aria-label={tr("app.org.moveHereAria", { location: location || tr("app.org.noLocation") })}
+        onclick={() => selected && move(selected.key, location)}>{tr("app.org.moveHere")}</ButtonRoot>
     {/if}
   </div>
 {/snippet}
 
-<p class="page-description">
-  Drag a spool to another slot, or tap it and then tap “Move here”. A moved spool needs checking
-  again. Green outline: in place. Red dashed: not available.
-</p>
+<p class="page-description">{tr("app.org.mapIntro")}</p>
 
 {#if selected}
   <div class="selected" role="status">
     <strong>{title(selected)} #{selected.spool.sourceId}</strong>
-    <span>{selected.target || "No location"}</span>
-    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>In place</ButtonRoot>
-    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>Not available</ButtonRoot>
-    <ButtonRoot class="button secondary" onclick={() => (selectedKey = null)}>Close</ButtonRoot>
+    <span>{selected.target || tr("app.org.noLocation")}</span>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>{tr("app.org.inPlace")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>{tr("app.org.notAvailable")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => (selectedKey = null)}>{tr("app.org.close")}</ButtonRoot>
   </div>
 {/if}
 
 {#if unplaced.length || selected}
-  <section class="shelf" aria-label="No location">
-    <h3>No location ({unplaced.length})</h3>
+  <section class="shelf" aria-label={tr("app.org.noLocation")}>
+    <h3>{tr("app.org.noLocationCount", { count: unplaced.length })}</h3>
     {@render cell("", "", unplaced)}
   </section>
 {/if}
@@ -124,13 +122,13 @@
       <h3>{shelf.unit}</h3>
       {#if progress.unitTypes[shelf.unit]}<span class="tier-label">{progress.unitTypes[shelf.unit]}</span>{/if}
       {#if shelf.tiers.every((tier) => tier.slots.every((slot) => !slot.cards.length))}
-        <ButtonRoot class="move" aria-label={`Remove ${shelf.unit}`} onclick={() => onRemoveStorage(shelf.unit)}>Remove</ButtonRoot>
+        <ButtonRoot class="move" aria-label={tr("app.org.removeAria", { name: shelf.unit })} onclick={() => onRemoveStorage(shelf.unit)}>{tr("app.org.remove")}</ButtonRoot>
       {/if}
     </header>
     {#each shelf.tiers as tier (tier.tier)}
       <div class="tier">
         <span class="tier-label">
-          {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tier.slots[0]!.cards.length} of {tier.capacity}{/if}
+          {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tr("app.org.ofCapacity", { count: tier.slots[0]!.cards.length, capacity: tier.capacity })}{/if}
         </span>
         <div class="slots">
           {#each tier.slots as slot (slot.slot)}
@@ -144,8 +142,8 @@
 
 
 <p class="arrange">
-  <ButtonRoot class="button secondary" onclick={onArrange}>Arrange spools</ButtonRoot>
-  Groups by material and color, with extra copies further back. Spools marked in place stay.
+  <ButtonRoot class="button secondary" onclick={onArrange}>{tr("app.org.arrange")}</ButtonRoot>
+  {tr("app.org.arrangeHint")}
 </p>
 
 <OrganizeStorageSetup

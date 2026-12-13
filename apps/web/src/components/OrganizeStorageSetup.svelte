@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { untrack } from "svelte";
   import { STORAGE_TEMPLATES, type StorageType } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -23,9 +24,9 @@
   } = $props();
 
   const ARRANGEMENTS = [
-    { id: "shelf", label: "Tiers and rows" },
-    { id: "boxes", label: "Numbered boxes" },
-    { id: "bin", label: "One open bin" },
+    { id: "shelf" },
+    { id: "boxes" },
+    { id: "bin" },
   ] as const;
 
   let template = $state(STORAGE_TEMPLATES[0]!.id);
@@ -54,9 +55,9 @@
   }
 
   function describe(type: StorageType): string {
-    if (type.arrangement === "bin") return `open bin, holds ${type.slots}`;
-    if (type.arrangement === "boxes") return `${type.slots} boxes`;
-    return `${type.tiers} tiers × ${type.rows} rows × ${type.slots}`;
+    if (type.arrangement === "bin") return tr("app.org.desc.bin", { count: type.slots });
+    if (type.arrangement === "boxes") return tr("app.org.desc.boxes", { count: type.slots });
+    return tr("app.org.desc.shelf", { tiers: type.tiers, rows: type.rows, slots: type.slots });
   }
 </script>
 
@@ -64,59 +65,59 @@
   event.preventDefault();
   onTemplate(template);
 }}>
-  <label>Start from a template
+  <label>{tr("app.org.template")}
     <select bind:value={template}>
       {#each STORAGE_TEMPLATES as item (item.id)}<option value={item.id}>{item.label}</option>{/each}
     </select>
   </label>
-  <ButtonRoot type="submit" class="button secondary">Use template</ButtonRoot>
-  <p>Replaces your storage units. Blank slate also clears assigned places. Undo brings them back.</p>
+  <ButtonRoot type="submit" class="button secondary">{tr("app.org.useTemplate")}</ButtonRoot>
+  <p>{tr("app.org.templateHint")}</p>
 </form>
 
 <form onsubmit={addStorage}>
-  <label>Storage name<input type="text" list="organize-units" bind:value={name} required /></label>
+  <label>{tr("app.org.storageName")}<input type="text" list="organize-units" bind:value={name} required /></label>
   <datalist id="organize-units">{#each units as unit (unit)}<option value={unit}></option>{/each}</datalist>
-  <label>Storage type
+  <label>{tr("app.org.storageType")}
     <select bind:value={typeName} onchange={chooseType}>
       {#each types as type (type.name)}<option value={type.name}>{type.name}</option>{/each}
     </select>
   </label>
   {#if size.arrangement === "shelf"}
-    <label>Tiers<input type="number" min="1" max="100" bind:value={size.tiers} /></label>
-    <label>Rows<input type="number" min="1" max="26" bind:value={size.rows} /></label>
-    <label>Spools per row<input type="number" min="1" max="100" bind:value={size.slots} /></label>
+    <label>{tr("app.org.tiers")}<input type="number" min="1" max="100" bind:value={size.tiers} /></label>
+    <label>{tr("app.org.rows")}<input type="number" min="1" max="26" bind:value={size.rows} /></label>
+    <label>{tr("app.org.perRow")}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
   {:else}
-      <label>{size.arrangement === "boxes" ? "Boxes" : "Spools it holds"}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
+      <label>{size.arrangement === "boxes" ? tr("app.org.boxes") : tr("app.org.holds")}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
   {/if}
-  <ButtonRoot type="submit" class="button secondary">Add or resize</ButtonRoot>
+  <ButtonRoot type="submit" class="button secondary">{tr("app.org.addResize")}</ButtonRoot>
 </form>
 
 <Collapsible.Root class="storage-types">
-  <Collapsible.Trigger class="storage-types-trigger">Your own storage types</Collapsible.Trigger>
+  <Collapsible.Trigger class="storage-types-trigger">{tr("app.org.ownTypes")}</Collapsible.Trigger>
   <Collapsible.Panel>
     <form onsubmit={saveType}>
-      <label>Type name<input type="text" bind:value={draft.name} required maxlength="60" /></label>
-      <label>Arrangement
+      <label>{tr("app.org.typeName")}<input type="text" bind:value={draft.name} required maxlength="60" /></label>
+      <label>{tr("app.org.arrangement")}
         <select bind:value={draft.arrangement}>
-          {#each ARRANGEMENTS as item (item.id)}<option value={item.id}>{item.label}</option>{/each}
+          {#each ARRANGEMENTS as item (item.id)}<option value={item.id}>{tr(`app.org.arr.${item.id}`)}</option>{/each}
         </select>
       </label>
       {#if draft.arrangement === "shelf"}
-        <label>Default tiers<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
-        <label>Default rows<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
-        <label>Default spools per row<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+        <label>{tr("app.org.defTiers")}<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
+        <label>{tr("app.org.defRows")}<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
+        <label>{tr("app.org.defPerRow")}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
       {:else}
-        <label>{draft.arrangement === "boxes" ? "Default boxes" : "Default spools it holds"}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+        <label>{draft.arrangement === "boxes" ? tr("app.org.defBoxes") : tr("app.org.defHolds")}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
       {/if}
-      <ButtonRoot type="submit" class="button secondary">Save type</ButtonRoot>
+      <ButtonRoot type="submit" class="button secondary">{tr("app.org.saveType")}</ButtonRoot>
     </form>
     {#if custom.length}
       <ul>
         {#each custom as type (type.name)}
           <li>
             {type.name}: {describe(type)}
-            <ButtonRoot class="button secondary" aria-label={`Remove type ${type.name}`}
-              onclick={() => onRemoveType(type.name)}>Remove</ButtonRoot>
+            <ButtonRoot class="button secondary" aria-label={tr("app.org.removeType", { name: type.name })}
+              onclick={() => onRemoveType(type.name)}>{tr("app.org.remove")}</ButtonRoot>
           </li>
         {/each}
       </ul>

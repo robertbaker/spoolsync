@@ -44,10 +44,10 @@
   const SWIPE_DISTANCE = 90;
   const VIEW_KEY = "spoolsync:organize-view";
   const VIEWS = [
-    { id: "cards", label: "One at a time" },
-    { id: "list", label: "List" },
-    { id: "grid", label: "Grid" },
-    { id: "shelves", label: "Shelves" },
+    { id: "cards" },
+    { id: "list" },
+    { id: "grid" },
+    { id: "shelves" },
   ] as const;
   type View = (typeof VIEWS)[number]["id"];
 
@@ -132,7 +132,7 @@
 
   function decide(target: OrganizeCard, status: OrganizeStatus): void {
     change(decideOrganizeCard(progress, target, status, new Date()));
-    message = `${title(target)}: ${status === "placed" ? "in place" : "not available"}.`;
+    message = tr(status === "placed" ? "app.org.decidedPlaced" : "app.org.decidedMissing", { name: title(target) });
   }
 
   function undo(): void {
@@ -140,12 +140,12 @@
     if (!previous) return;
     history = history.slice(0, -1);
     update(previous);
-    message = "Last change undone.";
+    message = tr("app.org.undone");
   }
 
   function move(key: string, location: string): void {
     change(moveOrganizeSpool(progress, key, location));
-    message = `Moved to ${location || "no location"}.`;
+    message = tr("app.org.moved", { location: location || tr("app.org.noLocationLower") });
   }
 
   function tryChange(apply: () => OrganizeState, done: string): boolean {
@@ -154,29 +154,29 @@
       message = done;
       return true;
     } catch (error) {
-      message = error instanceof Error ? error.message : "That change could not be made.";
+      message = error instanceof Error ? error.message : tr("app.org.failed");
       return false;
     }
   }
 
   const addUnit = (name: string, type: StorageType) =>
-    tryChange(() => addStorage(progress, name, type), `Saved ${name.trim()}.`);
+    tryChange(() => addStorage(progress, name, type), tr("app.org.savedUnit", { name: name.trim() }));
   const removeUnit = (unit: string) =>
-    void tryChange(() => removeStorage(progress, cards, unit), `Removed ${unit}.`);
+    void tryChange(() => removeStorage(progress, cards, unit), tr("app.org.removedUnit", { name: unit }));
   const saveType = (type: StorageType) =>
-    tryChange(() => saveStorageType(progress, type), `Saved the ${type.name.trim()} type.`);
+    tryChange(() => saveStorageType(progress, type), tr("app.org.savedType", { name: type.name.trim() }));
   const removeType = (name: string) =>
-    void tryChange(() => removeStorageType(progress, name), `Removed the ${name} type.`);
+    void tryChange(() => removeStorageType(progress, name), tr("app.org.removedType", { name }));
 
   const useTemplate = (id: string) =>
-    void tryChange(() => applyStorageTemplate(progress, id), "Template applied.");
+    void tryChange(() => applyStorageTemplate(progress, id), tr("app.org.templateApplied"));
 
   function arrange(): void {
     const { state: next, unplaced } = arrangeOrganizeSpools(progress, cards);
     change(next);
     message = unplaced
-      ? `Arranged. ${unplaced} spools did not fit; add more storage. Undo restores the old places.`
-      : "Arranged every spool. Undo restores the old places.";
+      ? tr("app.org.arrangedSome", { count: unplaced })
+      : tr("app.org.arrangedAll");
   }
 
   function chooseView(next: View): void {
@@ -186,11 +186,11 @@
 
   function skip(target: OrganizeCard): void {
     skipped = new Set([...skipped, target.key]);
-    message = `Skipped ${title(target)}.`;
+    message = tr("app.org.skipped", { name: title(target) });
   }
 
   function title({ spool }: OrganizeCard): string {
-    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || "Unnamed spool";
+    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || tr("app.org.unnamed");
   }
 
   function onKey(event: KeyboardEvent): void {
@@ -230,15 +230,15 @@
       if (kind === "plan") {
         const plan = parseOrganizePlan(text);
         update({ ...progress, plan });
-        message = `Loaded locations for ${Object.keys(plan).length} spools.`;
+        message = tr("app.org.planLoaded", { count: Object.keys(plan).length });
       } else {
         update(parseOrganizeState(text));
-        message = "Progress loaded.";
+        message = tr("app.org.progressLoaded");
       }
       skipped = new Set();
       history = [];
     } catch (error) {
-      message = error instanceof Error ? error.message : "That file could not be read.";
+      message = error instanceof Error ? error.message : tr("app.org.unreadable");
     } finally {
       input.value = "";
     }
@@ -261,14 +261,14 @@
 {#snippet answers(item: OrganizeCard)}
   <span class="answers">
     {#if item.status === "pending"}
-      <ButtonRoot class="button secondary" aria-label={`Not available: ${title(item)} #${item.spool.sourceId}`}
-        onclick={() => decide(item, "missing")}>Not available</ButtonRoot>
-      <ButtonRoot class="button secondary" aria-label={`In place: ${title(item)} #${item.spool.sourceId}`}
-        onclick={() => decide(item, "placed")}>In place</ButtonRoot>
+      <ButtonRoot class="button secondary" aria-label={tr("app.org.notAvailableAria", { name: `${title(item)} #${item.spool.sourceId}` })}
+        onclick={() => decide(item, "missing")}>{tr("app.org.notAvailable")}</ButtonRoot>
+      <ButtonRoot class="button secondary" aria-label={tr("app.org.inPlaceAria", { name: `${title(item)} #${item.spool.sourceId}` })}
+        onclick={() => decide(item, "placed")}>{tr("app.org.inPlace")}</ButtonRoot>
     {:else}
-      <ButtonRoot class="button secondary" aria-label={`Check ${title(item)} #${item.spool.sourceId} again`}
+      <ButtonRoot class="button secondary" aria-label={tr("app.org.checkAgainAria", { name: `${title(item)} #${item.spool.sourceId}` })}
         onclick={() => change(clearOrganizeDecision(progress, item.key))}>
-        {item.status === "missing" ? "Not available" : "In place"} · check again
+        {tr("app.org.checkAgain", { status: tr(item.status === "missing" ? "app.org.notAvailable" : "app.org.inPlace") })}
       </ButtonRoot>
     {/if}
   </span>
@@ -278,7 +278,7 @@
   <li>
     {@render swatch(item.spool.colors)}
     <span class="name">{title(item)} <span class="meta">#{item.spool.sourceId}</span></span>
-    <span class="where">{item.target || "No location"}</span>
+    <span class="where">{item.target || tr("app.org.noLocation")}</span>
     {@render answers(item)}
   </li>
 {/snippet}
@@ -287,37 +287,35 @@
   <header>
     <h1 class="page-heading" id="organize-title">{tr("app.nav.organize")}</h1>
     <p class="page-description">
-      Swipe right when the spool is where it belongs, left when it isn’t available. Arrow keys work
-      too. Swiping never changes your inventory; you choose when to write locations.
+      {tr("app.org.intro")}
     </p>
   </header>
 
   {#if !saved}
-    <p class="notice" role="status">This browser couldn’t save your answers. Download the progress file before leaving.</p>
+    <p class="notice" role="status">{tr("app.org.notSaved")}</p>
   {/if}
 
   {#if cards.length === 0}
     <section class="empty-state">
-      <h2 class="section-heading">Load an inventory to get started</h2>
-      <a class="button" href="#/load">Load inventories</a>
+      <h2 class="section-heading">{tr("app.rev.emptyTitle")}</h2>
+      <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
     </section>
   {:else}
     <p class="counts">
-      <strong>{summary.placed}</strong> in place · <strong>{summary.missing}</strong> not available ·
-      <strong>{summary.pending}</strong> to check
+      {#each tr("app.org.counts", { placed: "\u0000", missing: "\u0001", pending: "\u0002" }).split(/([\u0000-\u0002])/) as part, index (index)}{#if part === "\u0000"}<strong>{summary.placed}</strong>{:else if part === "\u0001"}<strong>{summary.missing}</strong>{:else if part === "\u0002"}<strong>{summary.pending}</strong>{:else}{part}{/if}{/each}
     </p>
-    <progress max={summary.total} value={summary.total - summary.pending} aria-label="Spools checked"></progress>
+    <progress max={summary.total} value={summary.total - summary.pending} aria-label={tr("app.org.checked")}></progress>
 
-    <div class="views" role="group" aria-label="View">
+    <div class="views" role="group" aria-label={tr("app.org.view")}>
       {#each VIEWS as item (item.id)}
         <ToggleRoot class="button secondary" pressed={view === item.id}
-          onPressedChange={() => chooseView(item.id)}>{item.label}</ToggleRoot>
+          onPressedChange={() => chooseView(item.id)}>{tr(`app.org.view.${item.id}`)}</ToggleRoot>
       {/each}
     </div>
-    <label class="visually-hidden" for="organize-find">Find a spool</label>
-    <input id="organize-find" type="search" bind:value={query} placeholder="Find by color, material, brand, id or shelf" />
+    <label class="visually-hidden" for="organize-find">{tr("app.org.find")}</label>
+    <input id="organize-find" type="search" bind:value={query} placeholder={tr("app.org.findHint")} />
     <div class="actions">
-      <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>Undo</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>{tr("app.match.undo")}</ButtonRoot>
     </div>
     <p class="status" role="status">{message}</p>
 
@@ -326,38 +324,38 @@
         {#if found.length}
           <ul class="list">{#each found.slice(0, 50) as item (item.key)}{@render row(item)}{/each}</ul>
         {:else}
-          <p class="status">No spools match.</p>
+          <p class="status">{tr("app.org.noMatch")}</p>
         {/if}
       {/if}
     {#if card}
-      <article class="card" aria-label="Spool to check" style:translate={`${drag}px 0`}
+      <article class="card" aria-label={tr("app.org.toCheck")} style:translate={`${drag}px 0`}
         style:rotate={`${drag / 40}deg`}
         data-swipe={drag >= SWIPE_DISTANCE ? "placed" : drag <= -SWIPE_DISTANCE ? "missing" : undefined}
         onpointerdown={startDrag} onpointermove={moveDrag}
         onpointerup={() => endDrag()} onpointercancel={() => endDrag(true)}>
-        <p class="target">{card.target || "No location set"}</p>
+        <p class="target">{card.target || tr("app.org.noLocationSet")}</p>
         {@render swatch(card.spool.colors)}
         <h2>{title(card)}</h2>
         <p class="meta">
-          #{card.spool.sourceId}{#if card.spool.remainingWeight !== null}{" · "}{Math.round(card.spool.remainingWeight)} g left{/if}
+          #{card.spool.sourceId}{#if card.spool.remainingWeight !== null}{" · "}{tr("app.org.left", { grams: Math.round(card.spool.remainingWeight) })}{/if}
         </p>
       </article>
       <div class="actions">
-        <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← Not available</ButtonRoot>
-        <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>Skip</ButtonRoot>
-        <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>In place →</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← {tr("app.org.notAvailable")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>{tr("app.org.skip")}</ButtonRoot>
+        <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>{tr("app.org.inPlace")} →</ButtonRoot>
       </div>
     {:else}
       <section class="empty-state">
-        <h2 class="section-heading">{summary.pending ? "Only skipped spools are left" : "Every spool is checked"}</h2>
+        <h2 class="section-heading">{summary.pending ? tr("app.org.onlySkipped") : tr("app.org.allChecked")}</h2>
         {#if summary.pending}
-          <ButtonRoot class="button" onclick={() => (skipped = new Set())}>Go through skipped spools</ButtonRoot>
+          <ButtonRoot class="button" onclick={() => (skipped = new Set())}>{tr("app.org.goSkipped")}</ButtonRoot>
         {/if}
       </section>
     {/if}
     {#if missing.length}
       <section class="section-block">
-        <h2 class="section-heading">Not available ({missing.length})</h2>
+        <h2 class="section-heading">{tr("app.org.notAvailableCount", { count: missing.length })}</h2>
         <ul class="list">{#each missing as item (item.key)}{@render row(item)}{/each}</ul>
       </section>
     {/if}
@@ -369,7 +367,7 @@
           <li data-status={item.status}>
             {@render swatch(item.spool.colors)}
             <span class="name">{title(item)}</span>
-            <span class="meta">#{item.spool.sourceId} · {item.target || "No location"}</span>
+            <span class="meta">#{item.spool.sourceId} · {item.target || tr("app.org.noLocation")}</span>
             {@render answers(item)}
           </li>
         {/each}
@@ -381,13 +379,12 @@
 
     {#each writes as { source, changes } (source)}
       <section class="section-block">
-        <h2 class="section-heading">Write locations to {SOURCE_LABELS[source]}</h2>
+        <h2 class="section-heading">{tr("app.org.writeTitle", { service: SOURCE_LABELS[source] })}</h2>
         <p class="page-description">
-          {changes.length} in-place {changes.length === 1 ? "spool has" : "spools have"} a different
-          saved location. A rollback file downloads before anything is written.
+          {tr("app.org.writeText", { count: changes.length })}
         </p>
         <Collapsible.Root class="preview-changes">
-          <Collapsible.Trigger class="preview-changes-trigger">Preview changes</Collapsible.Trigger>
+          <Collapsible.Trigger class="preview-changes-trigger">{tr("app.org.preview")}</Collapsible.Trigger>
           <Collapsible.Panel>
             <ul class="list">
               {#each changes as change, index (index)}
@@ -395,7 +392,7 @@
                   <li>
                     <span class="name">#{change.spool.sourceId}</span>
                     {#each change.changes as item (item.field)}
-                      <span class="where">{item.from || "(none)"} → {item.to}</span>
+                      <span class="where">{item.from || tr("app.org.none")} → {item.to}</span>
                     {/each}
                   </li>
                 {/if}
@@ -405,7 +402,7 @@
         </Collapsible.Root>
         <div class="actions">
           <ButtonRoot class="button" disabled={busy} onclick={() => writeLocations(source)}>
-            Write {changes.length} {changes.length === 1 ? "location" : "locations"}
+            {tr("app.org.write", { count: changes.length })}
           </ButtonRoot>
         </div>
       </section>
@@ -415,15 +412,14 @@
   {/if}
 
   <section class="section-block">
-    <h2 class="section-heading">Files</h2>
+    <h2 class="section-heading">{tr("app.org.files")}</h2>
     <p class="page-description">
-      A storage plan is a CSV with <code>ID</code> and <code>Location</code> columns. Without one, each
-      spool’s saved location is used. The progress file also works with <code>spoolsync organize</code>.
+      {#each tr("app.org.filesText", { id: "\u0000", location: "\u0001", command: "\u0002" }).split(/([\u0000-\u0002])/) as part, index (index)}{#if part === "\u0000"}<code>ID</code>{:else if part === "\u0001"}<code>Location</code>{:else if part === "\u0002"}<code>spoolsync organize</code>{:else}{part}{/if}{/each}
     </p>
     <div class="actions">
-      <label class="file">Storage plan (CSV)<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
-      <label class="file">Saved progress (JSON)<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
-      <ButtonRoot class="button secondary" onclick={downloadProgress}>Download progress</ButtonRoot>
+      <label class="file">{tr("app.org.planFile")}<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
+      <label class="file">{tr("app.org.progressFile")}<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
+      <ButtonRoot class="button secondary" onclick={downloadProgress}>{tr("app.org.download")}</ButtonRoot>
     </div>
   </section>
 </section>

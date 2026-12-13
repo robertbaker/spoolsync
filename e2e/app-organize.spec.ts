@@ -91,7 +91,7 @@ test("Organize switches views and rearranges spools on the shelf map", async ({ 
   await page.getByLabel("Default spools per row").fill("3");
   await page.getByRole("button", { name: "Save type" }).click();
   await page.getByLabel("Storage name").fill("Aisle");
-  await page.getByLabel("Storage type").selectOption("Narrow shelf");
+  await page.getByRole("combobox", { name: /^Storage type/ }).selectOption("Narrow shelf");
   await page.getByRole("button", { name: "Add or resize" }).click();
 
   const first = page.getByRole("group", { name: "Aisle - Tier 1, Slot 1" });
