@@ -67,6 +67,15 @@ test("previews a jump without saving and preserves the timeline after returning 
   expect(state.previewHistory(0)).toEqual([
     expect.objectContaining({ kind: "edit", field: "location", from: "Shelf C", to: undefined }),
   ]);
+  expect(state.compareHistory(1, 2)).toEqual([
+    expect.objectContaining({ kind: "edit", field: "location", from: "Shelf A", to: "Shelf B" }),
+  ]);
+  expect(state.compareHistory(2, 1)).toEqual([
+    expect.objectContaining({ kind: "edit", field: "location", from: "Shelf B", to: "Shelf A" }),
+  ]);
+  expect(state.compareHistory(2, 2)).toEqual([]);
+  expect(state.compareHistory(2, 4)).toBeUndefined();
+  expect(state.undoLabel()).toBe("third shelf");
   expect(decisionSaves).toBe(0);
   expect(state.bulkEdits().get(group)?.location).toBe("Shelf C");
   expect(state.restoreHistoryPosition(0)).toBe(true);
@@ -79,6 +88,10 @@ test("previews a jump without saving and preserves the timeline after returning 
     ["second shelf", false],
     ["third shelf", false],
   ]);
+  expect(reopened.compareHistory(1, 3)).toEqual([
+    expect.objectContaining({ kind: "edit", field: "location", from: "Shelf A", to: "Shelf C" }),
+  ]);
+  expect(reopened.undoLabel()).toBeNull();
   expect(reopened.restoreHistoryPosition(3)).toBe(true);
   expect(reopened.bulkEdits().get(group)?.location).toBe("Shelf C");
   expect(reopened.undo()).toBe("third shelf");

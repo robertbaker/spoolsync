@@ -68,6 +68,8 @@ Sync keeps a tab-local undo and redo history for match decisions and review choi
 inventory snapshots are loaded. The history survives refresh and navigation to Apply.
 The Sync decision timeline previews the changes between the current and selected steps before
 restoring a saved state. Returning to a step keeps the intervening steps available to redo.
+The comparison view can show differences between any two retained steps. It reads both snapshots
+independently of the current plan and history cursor.
 Apply uses the shared planner and shows per-source changes before file export or a confirmed write.
 Users can leave out individual fields, link IDs, or new records. File exports and remote writes use
 the selected plan. Apply remembers inclusion choices and undo and redo in the tab across refresh

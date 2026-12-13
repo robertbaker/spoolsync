@@ -2,19 +2,23 @@
   import { tr } from "../lib/i18n";
   import { onMount, tick } from "svelte";
   import type { SyncSession } from "@spoolsync/core/workflow";
-  import { describeSyncHistoryChange } from "../lib/sync-history-presentation";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
+  import SyncHistoryChanges from "./SyncHistoryChanges.svelte";
+  import SyncHistoryComparison from "./SyncHistoryComparison.svelte";
+  import ToggleButton from "./ToggleButton.svelte";
 
-  let { steps, preview, onRestore, onClose }: {
+  let { steps, preview, compare, onRestore, onClose }: {
     steps: ReturnType<SyncSession["historyTimeline"]>;
     preview: SyncSession["previewHistory"];
+    compare: SyncSession["compareHistory"];
     onRestore: (position: number) => void;
     onClose: () => void;
   } = $props();
 
   const uid = $props.id();
   let selected = $state<number>();
+  let comparing = $state(false);
   let heading = $state<HTMLHeadingElement>();
   let previewHeading = $state<HTMLHeadingElement>();
   const latestFirst = $derived(steps.toReversed());
@@ -32,9 +36,16 @@
 <section class="history" aria-labelledby={`${uid}-heading`}>
   <header class="panel-header">
     <h2 id={`${uid}-heading`} tabindex="-1" bind:this={heading}>{tr("app.hist.title")}</h2>
-    <ButtonRoot class="button secondary" onclick={onClose}>{tr("app.hist.close")}</ButtonRoot>
+    <div class="button-row">
+      {#if steps.length > 1}
+        <ToggleButton label={tr("app.hist.compare")} pressed={comparing} onclick={() => comparing = !comparing} />
+      {/if}
+      <ButtonRoot class="button secondary" onclick={onClose}>{tr("app.hist.close")}</ButtonRoot>
+    </div>
   </header>
-  {#if steps.length > 1}
+  {#if comparing && steps.length > 1}
+    <SyncHistoryComparison {steps} {compare} previewed={selected} />
+  {:else if steps.length > 1}
     <div class="layout">
       <ol aria-label={tr("app.hist.steps")}>
         {#each latestFirst as step (step.position)}
@@ -54,23 +65,8 @@
         {#if selected === undefined}
           <p>{tr("app.hist.choose")}</p>
         {:else if changes}
-          {#if changes.length}
-            <ul aria-label={tr("app.hist.changesLabel")}>
-              {#each changes as change (`${change.kind}:${change.key}`)}
-                {@const detail = describeSyncHistoryChange(change)}
-                <li>
-                  <strong>{change.title}</strong>
-                  <span>{detail.label}</span>
-                  <dl>
-                    <div><dt>{tr("app.hist.currentCol")}</dt><dd>{detail.from}</dd></div>
-                    <div><dt>{tr("app.hist.atStep")}</dt><dd>{detail.to}</dd></div>
-                  </dl>
-                </li>
-              {/each}
-            </ul>
-          {:else}
-            <p>{tr("app.hist.same")}</p>
-          {/if}
+          <SyncHistoryChanges {changes} firstLabel={tr("app.hist.currentCol")}
+            secondLabel={tr("app.hist.atStep")} empty={tr("app.hist.same")} />
           <ButtonRoot class="button" onclick={() => onRestore(selected!)}>{tr("app.hist.return")}</ButtonRoot>
         {/if}
       </section>
@@ -85,7 +81,7 @@
   .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 12px; }
   h2, h3 { margin: 0; font-size: 16px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
-  ol, ul { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
+  ol { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
   ol { max-block-size: 27rem; overflow-y: auto; scrollbar-gutter: stable; }
   ol li + li { margin-block-start: 4px; }
   :global(.step) { display: grid; inline-size: 100%; text-align: start; gap: 2px; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; background: var(--paper); color: var(--ink); }
@@ -93,17 +89,12 @@
   :global(button.step:hover), :global(button.step[aria-pressed="true"]) { background: var(--accent-soft); border-color: var(--primary); }
   .step.current { border-color: var(--line-strong); }
   :global(.step strong) { text-transform: capitalize; }
-  small, p, dt { color: var(--muted); }
+  small, p { color: var(--muted); }
   .preview { min-inline-size: 0; }
-  .preview ul { max-block-size: 23rem; overflow-y: auto; scrollbar-gutter: stable; margin-block: 8px 12px; }
-  .preview li { display: grid; gap: 4px; border-block-end: 1px solid var(--line); padding: 8px 0; }
-  .preview li > span { color: var(--muted); font-size: 13px; }
-  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
-  dt { font-size: 12px; }
-  dd { margin: 0; }
+  .preview :global(ul) { max-block-size: 23rem; overflow-y: auto; scrollbar-gutter: stable; }
   @media (max-width: 650px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     ol { max-block-size: 12rem; }
-    .preview ul { max-block-size: none; }
+    .preview :global(ul) { max-block-size: none; }
   }
 </style>

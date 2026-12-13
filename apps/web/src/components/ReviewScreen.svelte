@@ -251,6 +251,7 @@
     {#if historyOpen}
       {#key revision}
         <SyncHistoryPanel steps={historyState.steps} preview={(position) => session.previewHistory(position)}
+          compare={(first, second) => session.compareHistory(first, second)}
           onRestore={returnToStep} onClose={closeTimeline} />
       {/key}
     {/if}
