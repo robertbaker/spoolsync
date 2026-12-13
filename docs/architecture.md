@@ -1547,10 +1547,11 @@ app's Organize screen and `spoolsync organize`: card order (by target location),
 an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. An answer is
 asked again when the target changes. `organize-shelves.ts` draws the room by reading target names
 ("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
-web app's shelf map; the progress file keeps slot counts so empty slots stay, along with the
-user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
+web app's shelf map; the progress file keeps the slot counts of the storage the user added, so its
+empty slots stay (a move never changes them; an old location outside that storage shows only while a
+spool is there), along with the user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
-`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added; its rows and slots come from the saved layout only, never from old locations. Swiping never writes. `planOrganizeLocations` plans only the
+`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added; its rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`), never from old locations. Swiping never writes. `planOrganizeLocations` plans only the
 location of in-place spools that differ: the web app writes it for server inventories through the
 apply controller (rollback file always saved), and the CLI with `--write-locations --apply`.
 

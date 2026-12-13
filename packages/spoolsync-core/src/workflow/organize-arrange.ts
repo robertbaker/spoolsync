@@ -56,21 +56,24 @@ export function arrangeOrganizeSpools(
   cards: readonly OrganizeCard[],
 ): { state: OrganizeState; unplaced: number } {
   // Sizes come from the saved storage only: old locations outside it, whether another unit or a
-  // tier or slot past its size, never become destinations.
-  const rows: Row[] = Object.entries(state.layout).flatMap(([unit, tiers]) =>
-    Object.entries(tiers)
-      .toSorted(([a], [b]) => collator.compare(a, b))
-      .map(([tier, count]): Row => ({
-        unit,
-        tier,
-        free: Array.from({ length: count }, (_, i) => i + 1),
-        bin: !tier,
-        // A bin saved without a size has no limit.
-        room: !tier && count ? count : Infinity,
-        dry: !tier || tier === "Boxes",
-        depth: Math.max(0, (/, Row (\w)/.exec(tier)?.[1]?.charCodeAt(0) ?? 65) - 65),
-      })),
-  );
+  // tier or slot past its size, never become destinations. Units without a type were never added
+  // as storage; older versions saved them when a spool was moved.
+  const rows: Row[] = Object.entries(state.layout)
+    .filter(([unit]) => Object.hasOwn(state.unitTypes, unit))
+    .flatMap(([unit, tiers]) =>
+      Object.entries(tiers)
+        .toSorted(([a], [b]) => collator.compare(a, b))
+        .map(([tier, count]): Row => ({
+          unit,
+          tier,
+          free: Array.from({ length: count }, (_, i) => i + 1),
+          bin: !tier,
+          // A bin saved without a size has no limit.
+          room: !tier && count ? count : Infinity,
+          dry: !tier || tier === "Boxes",
+          depth: Math.max(0, (/, Row (\w)/.exec(tier)?.[1]?.charCodeAt(0) ?? 65) - 65),
+        })),
+    );
 
   const plan = { ...state.plan };
   const moving: OrganizeCard[] = [];

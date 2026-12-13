@@ -141,7 +141,7 @@
   }
 
   function move(key: string, location: string): void {
-    change(moveOrganizeSpool(progress, cards, key, location));
+    change(moveOrganizeSpool(progress, key, location));
     message = `Moved to ${location || "no location"}.`;
   }
 

@@ -98,18 +98,16 @@ export function organizeShelves(
     }));
 }
 
-/** Gives a spool a new target. The current shelf sizes are kept so its old slot stays visible. */
+/**
+ * Gives a spool a new target. The saved storage is left alone: an old location outside it shows on
+ * the map only while a spool is still there, and never becomes a place to arrange spools into.
+ */
 export function moveOrganizeSpool(
   state: OrganizeState,
-  cards: readonly OrganizeCard[],
   key: string,
   location: string,
 ): OrganizeState {
-  return {
-    ...state,
-    layout: shelfSizes(cards, state.layout),
-    plan: { ...state.plan, [key]: location },
-  };
+  return { ...state, plan: { ...state.plan, [key]: location } };
 }
 
 export const BUILTIN_STORAGE_TYPES: readonly StorageType[] = [

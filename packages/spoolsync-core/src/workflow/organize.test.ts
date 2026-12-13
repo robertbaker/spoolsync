@@ -82,7 +82,7 @@ describe("organize", () => {
   });
 });
 
-test("draws shelves and moves a spool without losing its old slot", () => {
+test("draws shelves, and a move leaves the saved storage alone", () => {
   let state = addStorage(emptyOrganizeState(), "Cart", {
     name: "Cart",
     arrangement: "shelf",
@@ -92,7 +92,6 @@ test("draws shelves and moves a spool without losing its old slot", () => {
   });
   state = { ...state, plan: { "1": "Wall - Tier 1, Slot 2", "2": "Dry - Box Set - Box 1" } };
   const spools = [spool("1"), spool("2")];
-  const cards = organizeCards(spools, state);
   const names = (next: typeof state) =>
     organizeShelves(organizeCards(spools, next), next.layout).flatMap((shelf) =>
       shelf.tiers.flatMap(({ slots }) =>
@@ -100,9 +99,12 @@ test("draws shelves and moves a spool without losing its old slot", () => {
       ),
     );
   expect(names(state)).toContain("Cart - Tier 1, Row B, Slot 2:0");
-  const moved = moveOrganizeSpool(state, cards, "spoolman:1", "Cart - Tier 1, Row A, Slot 1");
+  expect(names(state)).toContain("Wall - Tier 1, Slot 2:1");
+  const moved = moveOrganizeSpool(state, "spoolman:1", "Cart - Tier 1, Row A, Slot 1");
+  expect(moved.layout).toEqual(state.layout);
   expect(names(moved)).toContain("Cart - Tier 1, Row A, Slot 1:1");
-  expect(names(moved)).toContain("Wall - Tier 1, Slot 2:0");
+  // An old location outside the storage shows only while a spool is still there.
+  expect(names(moved).some((name) => name.startsWith("Wall"))).toBe(false);
   expect(names(moved)).toContain("Dry - Box Set - Box 1:1");
   expect(() => addStorage(state, " ", storageTypes(state)[0]!)).toThrow("name");
 });
@@ -203,4 +205,18 @@ test("never arranges into tiers or slots the saved storage does not have", () =>
     .filter(Boolean);
   expect(targets.toSorted()).toEqual(["S - Tier 1, Slot 1", "S - Tier 1, Slot 2"]);
   expect(result.unplaced).toBe(1);
+});
+
+test("does not arrange into units that were never added as storage", () => {
+  const one = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 1 } as const;
+  const state = {
+    ...addStorage(emptyOrganizeState(), "S", one),
+    // What older versions saved after a move: old locations as units without a type.
+    layout: { S: { "Tier 1": 1 }, Garage: { "": 0 } },
+  };
+  const spools = [spool("1", { location: "Garage" }), spool("2"), spool("3", { material: "TPU" })];
+  const result = arrangeOrganizeSpools(state, organizeCards(spools, state));
+  const targets = organizeCards(spools, result.state).map((card) => card.target);
+  expect(targets.filter(Boolean)).toEqual(["S - Tier 1, Slot 1"]);
+  expect(result.unplaced).toBe(2);
 });
