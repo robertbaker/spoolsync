@@ -103,11 +103,13 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 - Saved-view filters that need Insights data (duplicates, watched, missing price) apply without that
   part in Inventory; Insights lists those spools.
 - Drying dates are remembered per spool in the app (the Astro panel did not store them).
-- Language: the picker is in Settings → Preferences. Like the Astro pages, only part of the text is
-  translated: navigation and screen headings, preferences, the command palette, the setup guide,
-  spool details, data health, table columns, the column mapper and the reference data review. App
-  text lives under `app.*` keys in `src/lib/i18n/`; components read it through `tr()` in
-  `apps/web/src/lib/i18n.ts`, which redraws them when the language changes.
+- Language: the picker is in Settings → Preferences, and every screen, dialog and tour step follows
+  it. Text that comes from core, adapters or the CLI stays English: service names, service and
+  Spoolman messages, cleanup rule names and match, skip and conflict reasons, catalog notes, report
+  and export files, printed labels and shared card images. App text lives under `app.*` keys in
+  `src/lib/i18n/`; components read it through `tr()` in `apps/web/src/lib/i18n.ts`, which redraws
+  them when the language changes. The German, Spanish, French and Dutch text is machine-assisted and
+  needs a native speaker's review.
 - Reference catalogs are read from the website (`/reference/*`, CORS enabled) because the app's own
   origin serves its HTML for unknown paths. If that is blocked, providers fetch live.
 - The service worker registers only on production HTTPS hosts, never on loopback, where the CLI serves

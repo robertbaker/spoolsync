@@ -143,7 +143,7 @@
 
 <ShellDialog
   bind:open={shell.paletteOpen}
-  label="Command palette"
+  label={tr("palette.label")}
   width="36rem"
   placement="top"
   onopen={prepare}

@@ -26,9 +26,9 @@
   let { inventories, params }: { inventories: readonly LoadResult[]; params: URLSearchParams } = $props();
 
   const KINDS = [
-    { id: "filament", label: "Filament card" },
-    { id: "totals", label: "Inventory totals" },
-    { id: "detailed", label: "Detailed stats" },
+    { id: "filament" },
+    { id: "totals" },
+    { id: "detailed" },
   ] as const;
   const OPTION_LIMIT = 200;
 
@@ -81,7 +81,7 @@
     try {
       status = await run();
     } catch (error) {
-      status = error instanceof Error ? error.message : "That did not work.";
+      status = error instanceof Error ? error.message : tr("app.share.failed");
     }
   }
 
@@ -98,17 +98,17 @@
   const copyPng = () =>
     act(async () => {
       await copyImage(card!);
-      return "Image copied.";
+      return tr("app.share.copied");
     });
   const sendImage = () =>
-    act(async () => ((await shareImage(card!, `${filename}.png`)) ? "Shared." : ""));
+    act(async () => ((await shareImage(card!, `${filename}.png`)) ? tr("app.share.shared") : ""));
   const copyLink = () =>
     act(async () => {
       const encoded = encodeShare(data!);
-      if (encoded.length > MAX_SHARE_LENGTH) return "This card is too large for a link. Share the image instead.";
+      if (encoded.length > MAX_SHARE_LENGTH) return tr("app.share.tooLarge");
       const query = new URLSearchParams({ c: encoded, s: style });
       await navigator.clipboard.writeText(`${location.origin}${location.pathname}#/share?${query}`);
-      return "Link copied.";
+      return tr("app.share.linkCopied");
     });
 </script>
 
@@ -117,40 +117,40 @@
     <h1 class="page-heading" id="share-title">{linked ? tr("app.page.sharedCard") : tr("app.nav.share")}</h1>
     <p class="page-description">
       {linked
-        ? "Someone shared this with you. It is read from the link, in this browser."
-        : "Make a filament card or show off your shelf. Cards are drawn in this browser; nothing is uploaded."}
+        ? tr("app.share.receivedText")
+        : tr("app.share.intro")}
     </p>
   </header>
 
   {#if linked && !received}
     <div class="empty-state" role="alert">
-      <strong>This link could not be read</strong>
-      <p>It may be incomplete. Ask for it to be copied again.</p>
-      <a class="button" href="#/share">Make your own card</a>
+      <strong>{tr("app.share.badLink")}</strong>
+      <p>{tr("app.share.badLinkText")}</p>
+      <a class="button" href="#/share">{tr("app.share.makeOwnCard")}</a>
     </div>
   {:else if !card}
     <div class="empty-state">
-      <strong>No spools loaded</strong>
-      <p>Add an inventory first, then share any spool or your totals.</p>
-      <a class="button" href="#/load">Add sources</a>
+      <strong>{tr("app.share.noSpools")}</strong>
+      <p>{tr("app.share.noSpoolsText")}</p>
+      <a class="button" href="#/load">{tr("app.share.addSources")}</a>
     </div>
   {:else}
     <div class="share-layout" class:single={linked}>
     {#if !linked}
       <div class="controls card-panel">
         <fieldset>
-          <legend>What to share</legend>
+          <legend>{tr("app.share.what")}</legend>
           <div class="choices">
             {#each KINDS as option (option.id)}
-              <label><input type="radio" name="share-kind" value={option.id} bind:group={kind} />{option.label}</label>
+              <label><input type="radio" name="share-kind" value={option.id} bind:group={kind} />{tr(`app.share.kind.${option.id}`)}</label>
             {/each}
           </div>
         </fieldset>
         {#if kind === "filament"}
           <div class="fields">
-            <label>Search spools<input type="search" autocomplete="off" placeholder="Brand, material, or color" bind:value={search} /></label>
+            <label>{tr("app.share.search")}<input type="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search} /></label>
             <label>
-              Spool
+              {tr("app.share.spool")}
               <select value={chosen ? spoolKey(chosen) : ""} onchange={(event) => (pickedSpool = event.currentTarget.value)}>
                 {#each matches as spool (spoolKey(spool))}
                   <option value={spoolKey(spool)}>{spoolLabel(spool)} ({spool.sourceId})</option>
@@ -159,26 +159,26 @@
             </label>
           </div>
           <fieldset>
-            <legend>Card style</legend>
+            <legend>{tr("app.share.style")}</legend>
             <div class="choices">
               {#each CARD_STYLES as option (option.id)}
                 <label>
                   <input type="radio" name="share-style" value={option.id} checked={style === option.id} onchange={() => (pickedStyle = option.id)} />
-                  {option.label}
+                  {tr(`app.share.style.${option.id}`)}
                 </label>
               {/each}
             </div>
           </fieldset>
         {/if}
         <fieldset>
-          <legend>Privacy</legend>
+          <legend>{tr("app.share.privacy")}</legend>
           <div class="choices">
-            <label><input type="checkbox" bind:checked={showPrice} />{kind === "filament" ? "Include price" : "Include total spend"}</label>
+            <label><input type="checkbox" bind:checked={showPrice} />{kind === "filament" ? tr("app.share.price") : tr("app.share.spend")}</label>
             {#if kind === "detailed"}
-              <label><input type="checkbox" bind:checked={showBrands} />Include brand names</label>
+              <label><input type="checkbox" bind:checked={showBrands} />{tr("app.share.brands")}</label>
             {/if}
           </div>
-          <p class="hint">Locations, notes, lot numbers, and ids are never included.</p>
+          <p class="hint">{tr("app.share.never")}</p>
         </fieldset>
       </div>
     {/if}
@@ -189,23 +189,22 @@
     </figure>
 
     <div class="button-row">
-      <ButtonRoot class="button" onclick={downloadPng}>Download PNG</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={downloadSvg}>Download SVG</ButtonRoot>
+      <ButtonRoot class="button" onclick={downloadPng}>{tr("app.share.png")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={downloadSvg}>{tr("app.share.svg")}</ButtonRoot>
       {#if canCopyImage()}
-        <ButtonRoot class="button secondary" onclick={copyPng}>Copy image</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={copyPng}>{tr("app.share.copyImage")}</ButtonRoot>
       {/if}
       {#if canShareImage()}
-        <ButtonRoot class="button secondary" onclick={sendImage}>Share…</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={sendImage}>{tr("app.share.share")}</ButtonRoot>
       {/if}
-      <ButtonRoot class="button secondary" onclick={copyLink}>Copy link</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={copyLink}>{tr("app.share.copyLink")}</ButtonRoot>
       {#if linked}
-        <a class="button outline" href="#/share">Make your own</a>
+        <a class="button outline" href="#/share">{tr("app.share.makeOwn")}</a>
       {/if}
     </div>
     <p class="hint" role="status">{status}</p>
     <p class="hint">
-      A link holds the card’s contents after the <code>#</code>, which is not sent to a server. Anyone with the link can
-      read it.{onThisComputer ? " This copy of SpoolSync runs on this computer, so its links only open here." : ""}
+      {#each tr("app.share.linkNote", { hash: "\u0000" }).split("\u0000") as part, index (index)}{#if index}<code>#</code>{/if}{part}{/each}{onThisComputer ? tr("app.share.localNote") : ""}
     </p>
     </div>
     </div>

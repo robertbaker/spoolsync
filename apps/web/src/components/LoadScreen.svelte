@@ -199,7 +199,7 @@
       updateTask(task.id, {
         status: "error",
         source,
-        message: error instanceof Error ? error.message : "This export could not be read.",
+        message: error instanceof Error ? error.message : tr("app.load.msg.unreadable"),
       });
     } finally {
       pendingInput.delete(task.id);
@@ -278,7 +278,7 @@
         } catch (error) {
           updateTask(task.id, {
             status: "error",
-            message: error instanceof Error ? error.message : "This export could not be read.",
+            message: error instanceof Error ? error.message : tr("app.load.msg.unreadable"),
           });
         }
       }
