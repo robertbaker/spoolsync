@@ -154,9 +154,11 @@ export function inventoryShare(
     if (isRunningLow(spool, options.rule ?? DEFAULT_LOW_STOCK)) runningLow++;
     if (spool.remainingWeight === null) unknownWeights++;
     else {
-      remaining += spool.remainingWeight;
+      // An over-used spool (negative remaining) is empty; it must not lower the total.
+      const left = Math.max(0, spool.remainingWeight);
+      remaining += left;
       if (spool.initialWeight) {
-        const level = Math.floor((spool.remainingWeight / spool.initialWeight) * 5);
+        const level = Math.floor((left / spool.initialWeight) * 5);
         fill[Math.max(0, Math.min(4, level))]!++;
       }
     }

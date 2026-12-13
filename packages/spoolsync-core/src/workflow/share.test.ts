@@ -68,6 +68,17 @@ describe("share data", () => {
     expect(JSON.stringify(stats)).not.toContain("SECRET");
   });
 
+  test("an over-used spool counts as empty, not as negative grams", () => {
+    const stats = inventoryShare(
+      [load([spool(), spool({ sourceId: "2", remainingWeight: -40 })])],
+      decisions,
+      options,
+    );
+    expect(stats.remaining).toBe(900);
+    expect(stats.detail?.fill).toEqual([1, 0, 0, 0, 1]);
+    expect(stats.detail?.materials[0]?.grams).toBe(900);
+  });
+
   test("totals only, and brand names can be withheld", () => {
     const totals = inventoryShare([load([spool()])], decisions, { ...options, detailed: false });
     expect(totals.detail).toBeNull();

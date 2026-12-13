@@ -491,9 +491,12 @@ A new session starts with an example room of shelves, carts, printer stands, dry
 `--arrange` plans every spool into that storage: one material family per row, colors together,
 extra copies further back, moisture-sensitive materials in dryboxes and tubs. A tub holds only as many spools as its size says
 (12 by default); spools with no room are left without a place. Spools marked in place
-do not move. Add `--map` to see the result.
+do not move. Only the saved storage is used: an old location on a tier or slot that storage does
+not have is never a destination. Add `--map` to see the result. `--arrange` cannot be combined with
+`--write-locations`; arrange, check the spools, then write.
 
-Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`), or
+Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`; the
+blank slate forgets planned places, but keeps a `--plan` given in the same run), or
 define storage to match your own, then see it with `--map`:
 
 ```sh

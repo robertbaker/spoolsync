@@ -141,6 +141,10 @@ export function parseOrganizeArgs(
   }
   if (options.apply && !options.writeLocations)
     throw new Error("--apply only writes locations; add --write-locations.");
+  if (options.arrange && options.writeLocations)
+    throw new Error(
+      "--arrange plans new places and --write-locations writes confirmed ones; run them separately.",
+    );
   return options;
 }
 
@@ -277,10 +281,11 @@ export async function runOrganize(
   const saved = await readOptional(options.progress);
   let state: OrganizeState = saved === null ? defaultOrganizeState() : parseOrganizeState(saved);
   if (options.reset) state = { ...state, decisions: {} };
+  // The template goes first: the blank slate forgets planned places, but not a plan given now.
+  if (options.template) state = applyStorageTemplate(state, options.template);
   if (options.plan)
     state = { ...state, plan: parseOrganizePlan(await dependencies.cli.readText(options.plan)) };
   const save = () => dependencies.writeText(options.progress, serializeOrganizeState(state));
-  if (options.template) state = applyStorageTemplate(state, options.template);
   if (options.addType) state = saveStorageType(state, parseStorageType(options.addType));
   if (options.addStorage) state = addNamedStorage(state, options.addStorage);
   const setup = options.template || options.addType || options.addStorage;

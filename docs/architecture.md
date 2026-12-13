@@ -1550,7 +1550,7 @@ asked again when the target changes. `organize-shelves.ts` draws the room by rea
 web app's shelf map; the progress file keeps slot counts so empty slots stay, along with the
 user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
-`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added. Swiping never writes. `planOrganizeLocations` plans only the
+`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added; its rows and slots come from the saved layout only, never from old locations. Swiping never writes. `planOrganizeLocations` plans only the
 location of in-place spools that differ: the web app writes it for server inventories through the
 apply controller (rollback file always saved), and the CLI with `--write-locations --apply`.
 

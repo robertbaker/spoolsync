@@ -1,7 +1,7 @@
 /** Suggests a place for every spool: materials kept apart, colors together, extras further back. */
 import { colorFamily, type ColorFamily } from "../core/color";
 import type { OrganizeCard, OrganizeState } from "./organize";
-import { formatShelfPosition, parseShelfPosition, shelfSizes } from "./organize-shelves";
+import { formatShelfPosition, parseShelfPosition } from "./organize-shelves";
 
 const COLOR_ORDER: readonly ColorFamily[] = [
   "Red",
@@ -55,11 +55,10 @@ export function arrangeOrganizeSpools(
   state: OrganizeState,
   cards: readonly OrganizeCard[],
 ): { state: OrganizeState; unplaced: number } {
-  // Sizes come from the storage itself, so old locations outside it do not become destinations.
-  const units = Object.keys(state.layout);
-  const sizes = shelfSizes(cards, state.layout);
-  const rows: Row[] = units.flatMap((unit) =>
-    Object.entries(sizes[unit]!)
+  // Sizes come from the saved storage only: old locations outside it, whether another unit or a
+  // tier or slot past its size, never become destinations.
+  const rows: Row[] = Object.entries(state.layout).flatMap(([unit, tiers]) =>
+    Object.entries(tiers)
       .toSorted(([a], [b]) => collator.compare(a, b))
       .map(([tier, count]): Row => ({
         unit,

@@ -6,7 +6,7 @@ import path from "node:path";
 import { createFakeSpoolman } from "@spoolsync/core/adapters/spoolman/fake-server";
 import { parseOrganizeState } from "@spoolsync/core/workflow";
 
-import { runOrganize } from "./organize";
+import { parseOrganizeArgs, runOrganize } from "./organize";
 import { defaultDependencies, type CliOutput } from "./runtime";
 
 const spool = (id: number, location: string, name: string) => ({
@@ -116,6 +116,57 @@ test("previews location writes, then writes them after saving a rollback file", 
     );
   } finally {
     await server.stop(true);
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("refuses to arrange and write locations in one run", () => {
+  expect(() => parseOrganizeArgs(["--arrange", "--write-locations"], "p.json")).toThrow(
+    "run them separately",
+  );
+});
+
+test("keeps a plan given with the blank template", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const plan = path.join(directory, "plan.csv");
+    await writeFile(inventory, JSON.stringify([spool(1, "A", "Red")]));
+    await writeFile(plan, "ID,Location\n1,Shelf\n");
+    let written = "";
+    const output: CliOutput = {
+      log() {},
+      warn() {},
+      error() {},
+      setExitCode() {},
+      isTTY: false,
+    };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        path.join(directory, "p.json"),
+        "--plan",
+        plan,
+        "--template",
+        "blank",
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (_file, text) => {
+          written = text;
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const state = parseOrganizeState(written);
+    expect(state.plan).toEqual({ "1": "Shelf" });
+    expect(state.layout).toEqual({});
+  } finally {
     await rm(directory, { recursive: true, force: true });
   }
 });

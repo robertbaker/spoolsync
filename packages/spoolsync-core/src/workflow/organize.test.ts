@@ -180,3 +180,27 @@ test("fills a bin only to its capacity and draws it as one slot", () => {
   expect(tier).toMatchObject({ capacity: 2, slots: [{ location: "Tub" }] });
   expect(tier!.slots[0]!.cards).toHaveLength(2);
 });
+
+test("never arranges into tiers or slots the saved storage does not have", () => {
+  const two = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 2 } as const;
+  let state = addStorage(emptyOrganizeState(), "S", two);
+  const spools = [
+    spool("old", { location: "S - Tier 9, Slot 40" }),
+    spool("past", { location: "S - Tier 1, Slot 15" }),
+    spool("3"),
+    spool("4"),
+  ];
+  state = decideOrganizeCard(
+    state,
+    organizeCards(spools, state).find((card) => card.spool.sourceId === "past")!,
+    "placed",
+    new Date(0),
+  );
+  const result = arrangeOrganizeSpools(state, organizeCards(spools, state));
+  const targets = organizeCards(spools, result.state)
+    .filter((card) => card.spool.sourceId !== "past")
+    .map((card) => card.target)
+    .filter(Boolean);
+  expect(targets.toSorted()).toEqual(["S - Tier 1, Slot 1", "S - Tier 1, Slot 2"]);
+  expect(result.unplaced).toBe(1);
+});

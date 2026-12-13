@@ -130,7 +130,7 @@
     {#each shelf.tiers as tier (tier.tier)}
       <div class="tier">
         <span class="tier-label">
-          {tier.tier}{#if tier.capacity}{tier.slots[0]!.cards.length} of {tier.capacity}{/if}
+          {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tier.slots[0]!.cards.length} of {tier.capacity}{/if}
         </span>
         <div class="slots">
           {#each tier.slots as slot (slot.slot)}
