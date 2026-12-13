@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { loadLowStockPolicy, saveLowStockOverrides } from "~/lib/low-stock";
   import {
     RULE_PERCENTAGES,
-    SCOPE_LABEL,
+    scopeLabel,
     percentChoices,
     ruleEntries,
     scopeChoices,
@@ -35,7 +36,7 @@
 
   function save(next: typeof overrides, done: string): boolean {
     if (!saveLowStockOverrides(next)) {
-      message = "Could not save this rule in browser storage.";
+      message = tr("app.rules.saveFailed");
       return false;
     }
     message = done;
@@ -45,32 +46,32 @@
 
   function addRule(): void {
     if (!selectedItem) return;
-    save(withOverride(overrides, scope, selectedItem, Number(percent)), "Threshold rule saved.");
+    save(withOverride(overrides, scope, selectedItem, Number(percent)), tr("app.rules.saved"));
   }
 
   function changeRule(entryScope: RuleScope, key: string, value: string, select: HTMLSelectElement, previous: number): void {
     const ok = save(
       withOverride(overrides, entryScope, key, value ? Number(value) : null),
-      value ? "Threshold rule updated." : "Custom rule removed.",
+      value ? tr("app.rules.updated") : tr("app.rules.removed"),
     );
     if (!ok) select.value = String(previous);
   }
 </script>
 
 <section {id} class="rules-panel" aria-labelledby={`${id}-heading`}>
-  <h3 id={`${id}-heading`}>Custom thresholds</h3>
-  <p class="hint">A spool rule overrides its material rule, which overrides its brand rule, then the global threshold. A percentage also sets the fallback for spools without a full weight. These rules stay in this browser unless you include them in a settings export.</p>
+  <h3 id={`${id}-heading`}>{tr("app.rules.title")}</h3>
+  <p class="hint">{tr("app.rules.hint")}</p>
   <div class="rule-form">
     <label>
-      <span>Rule scope</span>
+      <span>{tr("app.rules.scope")}</span>
       <select bind:value={scope}>
-        <option value="brands">By brand</option>
-        <option value="materials">By material</option>
-        <option value="spools">By spool</option>
+        <option value="brands">{tr("app.rules.byBrand")}</option>
+        <option value="materials">{tr("app.rules.byMaterial")}</option>
+        <option value="spools">{tr("app.rules.bySpool")}</option>
       </select>
     </label>
     <label class="item">
-      <span>{SCOPE_LABEL[scope]}</span>
+      <span>{scopeLabel(scope)}</span>
       <select value={selectedItem} disabled={!choices.length} onchange={(event) => item = event.currentTarget.value}>
         {#each choices as [value, label] (value)}
           <option {value}>{label}</option>
@@ -78,35 +79,35 @@
       </select>
     </label>
     <label>
-      <span>Low at</span>
-      <select bind:value={percent} aria-label="Low-stock percentage">
+      <span>{tr("app.inv.lowAt")}</span>
+      <select bind:value={percent} aria-label={tr("app.rules.percentLabel")}>
         {#each RULE_PERCENTAGES as value (value)}
-          <option value={String(value)}>{value}%</option>
+          <option value={String(value)}>{tr("app.inv.percent", { percent: value })}</option>
         {/each}
       </select>
     </label>
-    <ButtonRoot class="button secondary" disabled={!choices.length} onclick={addRule}>Add rule</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!choices.length} onclick={addRule}>{tr("app.rules.add")}</ButtonRoot>
   </div>
   {#if entries.length}
     <ul class="rule-list">
       {#each entries as entry (`${entry.scope}:${entry.key}`)}
         <li>
-          <span><small>{SCOPE_LABEL[entry.scope]} · </small>{entry.label}</span>
+          <span><small>{scopeLabel(entry.scope)} · </small>{entry.label}</span>
           <select
-            aria-label={`Threshold for ${entry.label}`}
+            aria-label={tr("app.rules.thresholdFor", { label: entry.label })}
             value={String(entry.percent)}
             onchange={(event) => changeRule(entry.scope, entry.key, event.currentTarget.value, event.currentTarget, entry.percent)}
           >
-            <option value="">Use global</option>
+            <option value="">{tr("app.rules.useGlobal")}</option>
             {#each percentChoices(RULE_PERCENTAGES, entry.percent) as value (value)}
-              <option value={String(value)}>{value}%</option>
+              <option value={String(value)}>{tr("app.inv.percent", { percent: value })}</option>
             {/each}
           </select>
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="hint">No custom rules yet.</p>
+    <p class="hint">{tr("app.rules.none")}</p>
   {/if}
   <p class="hint" role="status">{message}</p>
 </section>

@@ -5,6 +5,8 @@ import {
   type LowStockOverrides,
 } from "@spoolsync/core/core/stock";
 
+import { tr } from "./i18n";
+
 /**
  * Choices and labels for the Inventory screen's low-stock rules editor. The rules themselves (how a
  * spool, material or brand rule resolves) stay in core `stock.ts`; storage stays in
@@ -16,11 +18,8 @@ export const RULE_PERCENTAGES = [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90] 
 
 export type RuleScope = keyof LowStockOverrides;
 
-export const SCOPE_LABEL: Record<RuleScope, string> = {
-  brands: "Brand",
-  materials: "Material",
-  spools: "Spool",
-};
+/** What a rule applies to, in the current language. */
+export const scopeLabel = (scope: RuleScope): string => tr(`app.rules.scope.${scope}`);
 
 /** The listed choices plus the saved value when a backup or import holds another percentage. */
 export function percentChoices(listed: readonly number[], saved: number | null): number[] {
@@ -87,7 +86,7 @@ export function ruleEntries(
   overrides: LowStockOverrides,
   spools: readonly CommonSpool[],
 ): RuleEntry[] {
-  return (Object.keys(SCOPE_LABEL) as RuleScope[])
+  return (["brands", "materials", "spools"] as const satisfies readonly RuleScope[])
     .flatMap((scope) =>
       Object.entries(overrides[scope]).map(([key, percent]) => ({
         scope,

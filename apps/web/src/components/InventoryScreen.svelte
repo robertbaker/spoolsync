@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { tr } from "../lib/i18n";
+  import { healthIssueLabel, tr } from "../lib/i18n";
   import { onMount, tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
-  import { HEALTH_LABELS, checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
+  import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { loadMatchDecisions } from "~/lib/browser/storage";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences, type SortKey } from "~/lib/preferences";
@@ -95,7 +95,7 @@
     if (shared.kind !== "none") {
       history.replaceState(null, "", `${location.pathname}${location.search}${shared.hash}`);
       if (shared.kind === "view") pendingShared = shared.settings;
-      else message = "That view link is damaged, so no filters were applied.";
+      else message = tr("app.inv.badLink");
     }
     const syncUnit = (): void => {
       unit = readDisplaySettings().weightUnit;
@@ -135,8 +135,8 @@
     sort = nextSort(sort, key);
     updatePreferences({ tableSort: sort ?? undefined });
     tableStatus = sort
-      ? `Sorted by ${label}, ${sort.direction === "asc" ? "ascending" : "descending"}, ${view.spools.length} spools`
-      : `Sorted in loaded order, ${view.spools.length} spools`;
+      ? tr("app.inv.sortedBy", { column: label, direction: tr(sort.direction === "asc" ? "app.inv.ascending" : "app.inv.descending"), count: view.spools.length })
+      : tr("app.inv.loadedOrder", { count: view.spools.length });
   }
 
   function ariaSort(key: SortKey | undefined): "ascending" | "descending" | "none" | undefined {
@@ -149,7 +149,7 @@
     const focusIndex = windowed.shown;
     windowState = { signature, limit: all ? windowed.total : nextLimit(limit, windowed.total) };
     await tick();
-    tableStatus = `Showing ${windowed.shown} of ${windowed.total} spools`;
+    tableStatus = tr("table.window.status", { shown: windowed.shown, total: windowed.total });
     tableRegion?.querySelectorAll<HTMLElement>("[data-open-spool]")[focusIndex]?.focus();
   }
 
@@ -174,26 +174,26 @@
 
   function exportView(format: "csv" | "json"): void {
     if (!view.spools.length) {
-      message = "There are no spools in this view to export.";
+      message = tr("app.inv.exportNone");
       return;
     }
     const now = new Date();
     downloadTextFile(format === "csv" ? viewCsvFile(view.spools, now) : viewJsonFile(view.spools, now));
-    message = `Exported ${view.spools.length} ${view.spools.length === 1 ? "spool" : "spools"}.`;
+    message = tr("app.inv.exported", { count: view.spools.length });
   }
 
   function downloadAll(): void {
     downloadTextFile(combinedCsvFile(inventories, new Date()));
-    message = `Downloaded ${rows.length} ${rows.length === 1 ? "spool" : "spools"} as CSV.`;
+    message = tr("app.inv.downloaded", { count: rows.length });
   }
 
   async function copyReorderList(): Promise<void> {
     const items = reorderItems(inventories, loadMatchDecisions(), policy);
     try {
       await navigator.clipboard.writeText(formatReorderList(items));
-      message = `Copied ${items.length} ${items.length === 1 ? "spool" : "spools"} to reorder.`;
+      message = tr("app.inv.copiedReorder", { count: items.length });
     } catch {
-      message = "Could not copy the list.";
+      message = tr("app.inv.copyFailed");
     }
   }
 
@@ -215,69 +215,69 @@
     opener = null;
   }
 
-  const spoolLabel = (spool: CommonSpool): string => spool.name || "Unlabelled spool";
+  const spoolLabel = (spool: CommonSpool): string => spool.name || tr("app.inv.unlabelled");
 </script>
 
 <header class="inventory-heading">
   <div>
     <h1 class="page-heading">{tr("app.nav.inventory")}</h1>
     {#if inventories.length}
-      <p class="page-description">{rows.length} {rows.length === 1 ? "spool" : "spools"} across {inventories.length} {inventories.length === 1 ? "source" : "sources"}</p>
+      <p class="page-description">{tr("app.inv.summary", { spools: rows.length, sources: inventories.length })}</p>
     {/if}
   </div>
-  {#if inventories.length}<a class="button" href="#/load">Add sources</a>{/if}
+  {#if inventories.length}<a class="button" href="#/load">{tr("app.page.load")}</a>{/if}
 </header>
 
 {#if inventories.length}
-  <section class="inventory-actions" aria-label="Inventory tasks">
+  <section class="inventory-actions" aria-label={tr("app.inv.tasks")}>
     {#if rows.length}
       <div class="inventory-action">
         <div class="action-icon health"><WorkspaceIcon name="health" size={22} /></div>
         <div class="action-content">
-          <h2>Fix inventory</h2>
-          <p>{affectedSpools ? affectedSpools + (affectedSpools === 1 ? " spool with issues" : " spools with issues") : "No spool issues found"}</p>
+          <h2>{tr("app.inv.fix")}</h2>
+          <p>{affectedSpools ? tr("app.inv.issues", { count: affectedSpools }) : tr("app.inv.noIssues")}</p>
         </div>
-        <a class="button outline" href="#/tools">Check inventory</a>
+        <a class="button outline" href="#/tools">{tr("app.inv.check")}</a>
       </div>
     {/if}
     <div class="inventory-action">
       <div class="action-icon"><WorkspaceIcon name="compare" size={22} /></div>
       <div class="action-content">
-        <h2>Sync sources</h2>
-        <p>{inventories.length > 1 ? "Compare spools and resolve differences." : "Add a second source to compare spool records."}</p>
+        <h2>{tr("app.inv.sync")}</h2>
+        <p>{inventories.length > 1 ? tr("app.inv.syncMany") : tr("app.inv.syncOne")}</p>
       </div>
       {#if inventories.length > 1}
-        <a class="button outline" href="#/review">Review differences</a>
+        <a class="button outline" href="#/review">{tr("app.inv.reviewDiffs")}</a>
       {:else}
-        <a class="button outline" href="#/load">Add another source</a>
+        <a class="button outline" href="#/load">{tr("app.inv.addAnother")}</a>
       {/if}
     </div>
   </section>
   {#if stagedFixCount}
-    <section class="staged-fixes" aria-label="Staged fixes">
+    <section class="staged-fixes" aria-label={tr("app.inv.staged")}>
       <div>
-        <strong>{stagedFixCount} {stagedFixCount === 1 ? "fix" : "fixes"} staged</strong>
-        <p>Review the changes before downloading or writing them.</p>
+        <strong>{tr("app.inv.stagedCount", { count: stagedFixCount })}</strong>
+        <p>{tr("app.inv.stagedHint")}</p>
       </div>
-      <a class="button" href="#/apply?from=health">Preview fixes</a>
+      <a class="button" href="#/apply?from=health">{tr("app.inv.previewFixes")}</a>
     </section>
   {/if}
 {/if}
 
 <section class="spool-panel" aria-labelledby={inventories.length ? "spools-title" : "empty-inventory-title"}>
-  {#if inventories.length}<header><h2 id="spools-title">Spools</h2></header>{/if}
+  {#if inventories.length}<header><h2 id="spools-title">{tr("app.inv.spools")}</h2></header>{/if}
   {#if rows.length}
     <div class="spool-content">
       <div class="spool-toolbar">
         <label class="search">
-          <span class="sr-only">Search spools</span>
+          <span class="sr-only">{tr("app.inv.search")}</span>
           <WorkspaceIcon name="search" size={19} />
-          <input type="search" placeholder="Search spools" bind:value={search} />
+          <input type="search" placeholder={tr("app.inv.search")} bind:value={search} />
         </label>
         <label>
-          <span class="sr-only">Filter by source</span>
+          <span class="sr-only">{tr("app.inv.filterSource")}</span>
           <select bind:value={source}>
-            <option value="">All sources</option>
+            <option value="">{tr("app.inv.allSources")}</option>
             {#each inventories as inventory (inventory.source)}
               <option value={inventory.source}>{SOURCE_LABELS[inventory.source]}</option>
             {/each}
@@ -285,11 +285,11 @@
         </label>
         {#if materials.length > 1 || material}
           <label>
-            <span class="sr-only">Filter by material</span>
+            <span class="sr-only">{tr("app.inv.filterMaterial")}</span>
             <select bind:value={material}>
-              <option value="">All materials</option>
+              <option value="">{tr("app.inv.allMaterials")}</option>
               {#if material && !materials.includes(material)}
-                <option value={material}>Material contains “{material}”</option>
+                <option value={material}>{tr("app.inv.materialContains", { material })}</option>
               {/if}
               {#each materials as item (item)}
                 <option value={item}>{item}</option>
@@ -298,35 +298,35 @@
           </label>
         {/if}
         {#if issue}
-          <a class="issue-filter" href="#/inventory" aria-label={`Clear filter: ${HEALTH_LABELS[issue]}`}>{HEALTH_LABELS[issue]} <span aria-hidden="true">×</span></a>
+          <a class="issue-filter" href="#/inventory" aria-label={tr("app.inv.clearFilter", { label: healthIssueLabel(issue) })}>{healthIssueLabel(issue)} <span aria-hidden="true">×</span></a>
         {/if}
       </div>
 
-      <div class="tools-row" role="group" aria-label="Table tools">
+      <div class="tools-row" role="group" aria-label={tr("app.inv.tableTools")}>
         <label class="inline-field">
-          <span>Low at</span>
-          <select value={String(lowPercent)} onchange={(event) => changeThreshold(event.currentTarget.value)} aria-label="Low-stock threshold">
+          <span>{tr("app.inv.lowAt")}</span>
+          <select value={String(lowPercent)} onchange={(event) => changeThreshold(event.currentTarget.value)} aria-label={tr("app.prefs.lowStock")}>
             {#each thresholdChoices as value (value)}
-              <option value={String(value)}>{value}%</option>
+              <option value={String(value)}>{tr("app.inv.percent", { percent: value })}</option>
             {/each}
           </select>
         </label>
-        <ButtonRoot class="tool-button" aria-expanded={rulesOpen} aria-controls="low-stock-rules" onclick={() => rulesOpen = !rulesOpen}>Custom rules</ButtonRoot>
+        <ButtonRoot class="tool-button" aria-expanded={rulesOpen} aria-controls="low-stock-rules" onclick={() => rulesOpen = !rulesOpen}>{tr("app.inv.customRules")}</ButtonRoot>
         {#if lowCount > 0}
-          <ToggleRoot class="tool-button low" pressed={lowActive} onPressedChange={toggleLowOnly}>Running low ({lowCount})</ToggleRoot>
+          <ToggleRoot class="tool-button low" pressed={lowActive} onPressedChange={toggleLowOnly}>{tr("app.inv.runningLow", { count: lowCount })}</ToggleRoot>
         {/if}
         <fieldset class="unit-toggle">
-          <legend class="sr-only">Weight unit</legend>
-          <label><input type="radio" name="inventory-weight-unit" value="g" checked={unit === "g"} onchange={() => changeUnit("g")} /><span>Grams</span></label>
-          <label><input type="radio" name="inventory-weight-unit" value="oz" checked={unit === "oz"} onchange={() => changeUnit("oz")} /><span>Ounces</span></label>
+          <legend class="sr-only">{tr("app.inv.weightUnit")}</legend>
+          <label><input type="radio" name="inventory-weight-unit" value="g" checked={unit === "g"} onchange={() => changeUnit("g")} /><span>{tr("app.inv.grams")}</span></label>
+          <label><input type="radio" name="inventory-weight-unit" value="oz" checked={unit === "oz"} onchange={() => changeUnit("oz")} /><span>{tr("app.inv.ounces")}</span></label>
         </fieldset>
         <InventoryColumns {columns} onChange={changeColumns} />
-        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("csv")}>Export view (CSV)</ButtonRoot>
-        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("json")}>Export view (JSON)</ButtonRoot>
-        <span id="export-view-hint" class="sr-only">Exports the spools shown now, in table order, with weights in grams.</span>
-        <ButtonRoot class="tool-button" onclick={downloadAll}>Download all as CSV</ButtonRoot>
+        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("csv")}>{tr("table.export.csv")}</ButtonRoot>
+        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("json")}>{tr("table.export.json")}</ButtonRoot>
+        <span id="export-view-hint" class="sr-only">{tr("table.export.hint")}</span>
+        <ButtonRoot class="tool-button" onclick={downloadAll}>{tr("app.inv.downloadAll")}</ButtonRoot>
         {#if lowCount > 0}
-          <ButtonRoot class="tool-button" onclick={copyReorderList}>Copy reorder list</ButtonRoot>
+          <ButtonRoot class="tool-button" onclick={copyReorderList}>{tr("app.inv.copyReorder")}</ButtonRoot>
         {/if}
       </div>
 
@@ -335,7 +335,7 @@
       {/if}
 
       <Collapsible.Root class="views-details">
-        <Collapsible.Trigger class="views-trigger">Saved views and more filters</Collapsible.Trigger>
+        <Collapsible.Trigger class="views-trigger">{tr("app.inv.moreFilters")}</Collapsible.Trigger>
         <Collapsible.Panel class="views-panel">
           <InventoryViews bind:this={viewsPanel} current={settings} onApply={applySettings} />
         </Collapsible.Panel>
@@ -343,7 +343,7 @@
 
       <p class="message" role="status">{message}</p>
       <p class="summary">
-        {hasActiveFilters ? `Showing ${view.spools.length} of ${rows.length} spools (${counts})` : counts}
+        {hasActiveFilters ? tr("app.inv.showingOf", { shown: view.spools.length, total: rows.length, counts }) : counts}
       </p>
 
       {#if view.spools.length}
@@ -385,15 +385,15 @@
                             {/if}
                             <div>
                               <a href={`#/review?spool=${encodeURIComponent(key)}`}>{spoolLabel(spool)}</a>
-                              {#if spool.archived}<small>Archived</small>{/if}
-                              {#if !columns.includes("vendor")}<small>{spool.vendor || "Unknown brand"}</small>{/if}
+                              {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
+                              {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{/if}
                               <ButtonRoot
                                 class="details-button"
                                 data-open-spool={key}
                                 aria-haspopup="dialog"
-                                aria-label={`Details for ${spoolLabel(spool)} (${SOURCE_LABELS[spool.source]} ${spool.sourceId})`}
+                                aria-label={tr("app.inv.detailsFor", { spool: spoolLabel(spool), service: SOURCE_LABELS[spool.source], id: spool.sourceId })}
                                 onclick={(event) => openSpool(key, event)}
-                              >Details</ButtonRoot>
+                              >{tr("app.inv.details")}</ButtonRoot>
                             </div>
                           </div>
                         </td>
@@ -419,8 +419,8 @@
                       {:else if column === "remaining"}
                         <td class="remaining-cell">
                           {formatWeight(spool.remainingWeight, unit)}
-                          {#if spool.initialWeight !== null}<small>of {formatWeight(spool.initialWeight, unit)}</small>{/if}
-                          {#if low}<span class="low-pill">Low</span>{/if}
+                          {#if spool.initialWeight !== null}<small>{tr("app.inv.of", { weight: formatWeight(spool.initialWeight, unit) })}</small>{/if}
+                          {#if low}<span class="low-pill">{tr("app.inv.low")}</span>{/if}
                         </td>
                       {:else if column === "location"}
                         <td>{spool.location || "—"}</td>
@@ -435,31 +435,31 @@
           </table>
         </div>
         <footer class="spool-window">
-          <span>Showing {windowed.shown} of {windowed.total} spools</span>
+          <span>{tr("table.window.status", { shown: windowed.shown, total: windowed.total })}</span>
           {#if windowed.shown < windowed.total}
             <div class="button-row">
-              <ButtonRoot class="button secondary" onclick={() => showMore(false)}>Show {Math.min(WINDOW_STEP, windowed.total - windowed.shown)} more</ButtonRoot>
-              <ButtonRoot class="button secondary" onclick={() => showMore(true)}>Show all</ButtonRoot>
+              <ButtonRoot class="button secondary" onclick={() => showMore(false)}>{tr("table.window.more", { count: Math.min(WINDOW_STEP, windowed.total - windowed.shown) })}</ButtonRoot>
+              <ButtonRoot class="button secondary" onclick={() => showMore(true)}>{tr("table.window.all")}</ButtonRoot>
             </div>
           {/if}
         </footer>
         <p class="sr-only" role="status" aria-live="polite">{tableStatus}</p>
       {:else}
         <div class="spool-empty" role="status">
-          <p>No spools match these filters.</p>
+          <p>{tr("app.inv.noMatch")}</p>
           {#if hasActiveFilters}
-            <ButtonRoot class="button secondary" onclick={clearFilters}>Clear filters</ButtonRoot>
+            <ButtonRoot class="button secondary" onclick={clearFilters}>{tr("app.inv.clearFilters")}</ButtonRoot>
           {/if}
         </div>
       {/if}
     </div>
   {:else if inventories.length}
-    <p class="spool-empty">The loaded sources contain no spools.</p>
+    <p class="spool-empty">{tr("app.inv.noSpools")}</p>
   {:else}
     <div class="spool-empty">
-      <h2 id="empty-inventory-title">Add your first inventory</h2>
-      <p>Import an export file or connect a service to see your spools here.</p>
-      <a class="button" href="#/load">Add sources</a>
+      <h2 id="empty-inventory-title">{tr("app.inv.emptyTitle")}</h2>
+      <p>{tr("app.inv.emptyHint")}</p>
+      <a class="button" href="#/load">{tr("app.page.load")}</a>
     </div>
   {/if}
 </section>

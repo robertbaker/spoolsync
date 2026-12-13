@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { isTypingTarget } from "~/scripts/shortcuts";
   import {
     EMPTY_VIEW,
     MAX_VIEW_NAME,
     VIEW_GROUPS,
-    VIEW_GROUP_LABELS,
+    viewGroupLabel,
     addView,
     cycleView,
     deleteView,
@@ -59,14 +60,14 @@
   });
 
   function persist(): void {
-    if (!saveViews(views)) status = "Could not save views in this browser; they last until you leave the page.";
+    if (!saveViews(views)) status = tr("views.saveFailed");
   }
 
   /** Applies a view, noting a narrowing filter this screen does not offer. */
   function apply(settings: ViewSettings, message: string): void {
     onApply(settings);
     const dropped = settings.insight !== null && !supportedInsight(settings);
-    status = dropped ? `${message} The "${insightLabel(settings.insight!)}" filter is not available here, so it was left out.` : message;
+    status = dropped ? tr("views.dropped", { message, filter: insightLabel(settings.insight!) }) : message;
   }
 
   function finish(result: ViewResult, message: string): void {
@@ -92,14 +93,14 @@
       return;
     }
     name = view.name;
-    apply(view, `Applied "${view.name}": ${describeSettings(view, insightLabel)}.`);
+    apply(view, tr("views.applied", { name: view.name, description: describeSettings(view, insightLabel) }));
   }
 
   function applyRange(): void {
     const low = parseGrams(minText);
     const high = parseGrams(maxText);
     if (low === "invalid" || high === "invalid") {
-      rangeError = "Enter weights as plain numbers of grams, from 0 up (or leave a box empty).";
+      rangeError = tr("views.badRange");
       return;
     }
     rangeError = "";
@@ -113,22 +114,22 @@
     selectedId = "";
     name = "";
     persist();
-    status = `Deleted "${view.name}".`;
+    status = tr("views.deleted", { name: view.name });
     select?.focus();
   }
 
   function clear(): void {
     onApply(EMPTY_VIEW);
     rangeError = "";
-    status = "Filters cleared.";
+    status = tr("views.cleared");
   }
 
   async function share(): Promise<void> {
     try {
       await navigator.clipboard.writeText(inventoryShareUrl(location.href, current));
-      status = "Link copied. Anyone who opens it sees these filters on their own inventory.";
+      status = tr("views.linkCopied");
     } catch {
-      status = "Could not copy the link.";
+      status = tr("views.linkFailed");
     }
   }
 
@@ -146,7 +147,7 @@
     selectedId = "";
     name = "";
     rangeError = "";
-    apply(settings, `Applied a shared view: ${describeSettings(settings, insightLabel)}.`);
+    apply(settings, tr("views.appliedShared", { description: describeSettings(settings, insightLabel) }));
   }
 </script>
 
@@ -155,34 +156,34 @@
 <div class="views">
   <div class="views-row">
     <label class="field">
-      <span>View</span>
+      <span>{tr("views.view")}</span>
       <select bind:this={select} value={selectedId} onchange={(event) => choose(event.currentTarget.value)} aria-keyshortcuts="[ ]">
-        <option value="">{views.length ? "Current filters" : "No saved views yet"}</option>
+        <option value="">{views.length ? tr("views.current") : tr("views.none")}</option>
         {#each views as view (view.id)}
           <option value={view.id}>{view.name}</option>
         {/each}
       </select>
     </label>
     <label class="field grow">
-      <span>View name</span>
-      <input bind:this={nameInput} type="text" maxlength={MAX_VIEW_NAME} placeholder="e.g. PLA under 200 g" bind:value={name} />
+      <span>{tr("views.name")}</span>
+      <input bind:this={nameInput} type="text" maxlength={MAX_VIEW_NAME} placeholder={tr("views.namePlaceholder")} bind:value={name} />
     </label>
   </div>
   <div class="button-row">
-    <ButtonRoot class="button secondary" onclick={() => finish(addView(views, name, current), `Saved "${name.trim()}".`)}>Save as new view</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(views, selected.id, current), `Updated "${selected.name}".`)}>Update view</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(views, selected.id, name), `Renamed to "${name.trim()}".`)}>Rename</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => finish(addView(views, name, current), tr("views.saved", { name: name.trim() }))}>{tr("views.save")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(views, selected.id, current), tr("views.updated", { name: selected.name }))}>{tr("views.update")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(views, selected.id, name), tr("views.renamed", { name: name.trim() }))}>{tr("views.rename")}</ButtonRoot>
     <AlertDialog.Root bind:open={confirmingDelete}>
-      <AlertDialog.Trigger class="button secondary" disabled={!selected}>Delete</AlertDialog.Trigger>
+      <AlertDialog.Trigger class="button secondary" disabled={!selected}>{tr("views.delete")}</AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop />
         <AlertDialog.Viewport>
           <AlertDialog.Popup>
-            <AlertDialog.Title>Delete the view "{selected?.name}"?</AlertDialog.Title>
-            <AlertDialog.Description>The saved filters and sort are removed. Your inventory is not changed.</AlertDialog.Description>
+            <AlertDialog.Title>{tr("views.deleteTitle", { name: selected?.name ?? "" })}</AlertDialog.Title>
+            <AlertDialog.Description>{tr("views.deleteHint")}</AlertDialog.Description>
             <div class="alert-dialog-actions">
-              <AlertDialog.Close class="button secondary">Keep view</AlertDialog.Close>
-              <AlertDialog.Close class="button" onclick={remove}>Delete view</AlertDialog.Close>
+              <AlertDialog.Close class="button secondary">{tr("views.keep")}</AlertDialog.Close>
+              <AlertDialog.Close class="button" onclick={remove}>{tr("views.deleteConfirm")}</AlertDialog.Close>
             </div>
           </AlertDialog.Popup>
         </AlertDialog.Viewport>
@@ -191,14 +192,14 @@
   </div>
 
   <fieldset class="views-row">
-    <legend>More filters</legend>
+    <legend>{tr("views.more")}</legend>
     <label class="field">
-      <span>Left at least (g)</span>
+      <span>{tr("views.atLeast")}</span>
       <input
         type="text"
         class="grams"
         inputmode="decimal"
-        placeholder="min"
+        placeholder={tr("views.min")}
         bind:value={minText}
         aria-invalid={minInvalid}
         aria-describedby={minInvalid ? "view-range-error" : undefined}
@@ -208,12 +209,12 @@
       />
     </label>
     <label class="field">
-      <span>Left at most (g)</span>
+      <span>{tr("views.atMost")}</span>
       <input
         type="text"
         class="grams"
         inputmode="decimal"
-        placeholder="max"
+        placeholder={tr("views.max")}
         bind:value={maxText}
         aria-invalid={maxInvalid}
         aria-describedby={maxInvalid ? "view-range-error" : undefined}
@@ -223,22 +224,22 @@
       />
     </label>
     <label class="field">
-      <span>Group spools</span>
+      <span>{tr("views.group")}</span>
       <select value={current.group} onchange={(event) => onApply({ ...current, group: event.currentTarget.value as ViewGroup })}>
         {#each VIEW_GROUPS as group (group)}
-          <option value={group}>{VIEW_GROUP_LABELS[group]}</option>
+          <option value={group}>{viewGroupLabel(group)}</option>
         {/each}
       </select>
     </label>
   </fieldset>
   <p id="view-range-error" class="error" role="alert">{rangeError}</p>
   <div class="button-row">
-    <ButtonRoot class="button secondary" disabled={isEmpty} onclick={clear}>Clear filters</ButtonRoot>
-    <ButtonRoot class="button secondary" onclick={share}>Copy link</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={isEmpty} onclick={clear}>{tr("app.inv.clearFilters")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={share}>{tr("views.copyLink")}</ButtonRoot>
   </div>
   <p class="status" role="status">{status}</p>
-  {#if selected && modified}<p class="status">"{selected.name}" has unsaved changes.</p>{/if}
-  <p class="hint">Press <kbd>[</kbd> or <kbd>]</kbd> outside a text box to step through saved views.</p>
+  {#if selected && modified}<p class="status">{tr("views.unsaved", { name: selected.name })}</p>{/if}
+  <p class="hint">{tr("views.keysBefore")} <kbd>[</kbd> {tr("views.keysOr")} <kbd>]</kbd> {tr("views.keysAfter")}</p>
 </div>
 
 <style>

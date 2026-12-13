@@ -2,6 +2,7 @@ import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
 import { HEALTH_ISSUES } from "@spoolsync/core/workflow";
 
 import { local, read, write } from "./browser/storage/access";
+import { t } from "./i18n";
 import type { SortKey } from "./preferences";
 
 /**
@@ -20,13 +21,8 @@ export const MAX_GRAMS = 100_000;
 export const VIEW_GROUPS = ["none", "source", "vendor", "material", "location"] as const;
 export type ViewGroup = (typeof VIEW_GROUPS)[number];
 
-export const VIEW_GROUP_LABELS: Record<ViewGroup, string> = {
-  none: "No grouping",
-  source: "By service",
-  vendor: "By brand",
-  material: "By material",
-  location: "By location",
-};
+/** A grouping's name in the page language. */
+export const viewGroupLabel = (group: ViewGroup): string => t(`views.group.${group}`);
 
 const SORT_KEYS: readonly SortKey[] = [
   "source",
@@ -156,10 +152,10 @@ export type ViewResult =
 
 function checkName(views: readonly SavedView[], name: string, exceptId?: string): string | null {
   const clean = cleanText(name, MAX_VIEW_NAME + 1);
-  if (!clean) return "Give the view a name.";
-  if (clean.length > MAX_VIEW_NAME) return `Use at most ${MAX_VIEW_NAME} characters for the name.`;
+  if (!clean) return t("views.err.name");
+  if (clean.length > MAX_VIEW_NAME) return t("views.err.long", { max: MAX_VIEW_NAME });
   if (views.some((view) => view.id !== exceptId && sameName(view.name, clean)))
-    return `A view named "${clean}" already exists.`;
+    return t("views.err.exists", { name: clean });
   return null;
 }
 
@@ -179,7 +175,7 @@ export function addView(
   const error = checkName(views, name);
   if (error) return { ok: false, error };
   if (views.length >= MAX_VIEWS)
-    return { ok: false, error: `You can keep at most ${MAX_VIEWS} views. Delete one first.` };
+    return { ok: false, error: t("views.err.tooMany", { max: MAX_VIEWS }) };
   const view: SavedView = {
     id: newId(),
     name: cleanText(name, MAX_VIEW_NAME),
@@ -190,7 +186,7 @@ export function addView(
 
 export function renameView(views: readonly SavedView[], id: string, name: string): ViewResult {
   const current = views.find((view) => view.id === id);
-  if (!current) return { ok: false, error: "That view no longer exists." };
+  if (!current) return { ok: false, error: t("views.err.gone") };
   const error = checkName(views, name, id);
   if (error) return { ok: false, error };
   const view = { ...current, name: cleanText(name, MAX_VIEW_NAME) };
@@ -204,7 +200,7 @@ export function updateView(
   settings: ViewSettings,
 ): ViewResult {
   const current = views.find((view) => view.id === id);
-  if (!current) return { ok: false, error: "That view no longer exists." };
+  if (!current) return { ok: false, error: t("views.err.gone") };
   const view = { id, name: current.name, ...sanitizeSettings(settings) };
   return { ok: true, views: views.map((v) => (v.id === id ? view : v)), view };
 }
@@ -238,13 +234,6 @@ export interface SpoolGroupSection {
   spools: CommonSpool[];
 }
 
-const UNKNOWN_LABEL: Record<Exclude<ViewGroup, "none">, string> = {
-  source: "Unknown service",
-  vendor: "No brand",
-  material: "No material",
-  location: "No location",
-};
-
 const NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 /**
@@ -254,7 +243,7 @@ const NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivi
 export function groupSpools(spools: readonly CommonSpool[], group: ViewGroup): SpoolGroupSection[] {
   if (group === "none") return [{ label: "", spools: [...spools] }];
   const sections = new Map<string, SpoolGroupSection>();
-  const blank: SpoolGroupSection = { label: UNKNOWN_LABEL[group], spools: [] };
+  const blank: SpoolGroupSection = { label: t(`views.blank.${group}`), spools: [] };
   for (const spool of spools) {
     const value = group === "source" ? SOURCE_LABELS[spool.source] : spool[group]?.trim();
     if (!value) {
@@ -278,17 +267,22 @@ export function describeSettings(
   insightLabel?: (id: string) => string,
 ): string {
   const parts: string[] = [];
-  if (settings.search) parts.push(`search "${settings.search}"`);
-  if (settings.material) parts.push(`material "${settings.material}"`);
+  if (settings.search) parts.push(t("views.desc.search", { text: settings.search }));
+  if (settings.material) parts.push(t("views.desc.material", { text: settings.material }));
   if (settings.minGrams !== null && settings.maxGrams !== null)
-    parts.push(`${settings.minGrams}–${settings.maxGrams} g left`);
-  else if (settings.minGrams !== null) parts.push(`at least ${settings.minGrams} g left`);
-  else if (settings.maxGrams !== null) parts.push(`under ${settings.maxGrams} g left`);
-  if (settings.lowOnly) parts.push("running low");
+    parts.push(t("views.desc.range", { min: settings.minGrams, max: settings.maxGrams }));
+  else if (settings.minGrams !== null)
+    parts.push(t("views.desc.atLeast", { min: settings.minGrams }));
+  else if (settings.maxGrams !== null)
+    parts.push(t("views.desc.under", { max: settings.maxGrams }));
+  if (settings.lowOnly) parts.push(t("views.desc.low"));
   if (settings.insight) parts.push(insightLabel?.(settings.insight) ?? settings.insight);
-  if (settings.sort) parts.push(`sorted by ${settings.sort.key} ${settings.sort.direction}`);
-  if (settings.group !== "none") parts.push(VIEW_GROUP_LABELS[settings.group].toLowerCase());
-  return parts.length ? parts.join(", ") : "all spools";
+  if (settings.sort)
+    parts.push(
+      t("views.desc.sorted", { key: settings.sort.key, direction: settings.sort.direction }),
+    );
+  if (settings.group !== "none") parts.push(viewGroupLabel(settings.group).toLocaleLowerCase());
+  return parts.length ? parts.join(", ") : t("views.desc.all");
 }
 
 // ---- Sharing and cycling ----------------------------------------------------------------------

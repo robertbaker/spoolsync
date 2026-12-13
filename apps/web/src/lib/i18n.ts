@@ -1,3 +1,4 @@
+import type { HealthIssue } from "@spoolsync/core/workflow";
 import { createSubscriber } from "svelte/reactivity";
 
 import {
@@ -48,6 +49,11 @@ export function trDate(
 ): string {
   track();
   return formatDate(value, options);
+}
+
+/** A health check's short name, such as "No brand". */
+export function healthIssueLabel(issue: HealthIssue): string {
+  return tr(`health.factor.${issue}`);
 }
 
 /** Applies the stored language to `<html lang>` and follows changes made in other tabs. */

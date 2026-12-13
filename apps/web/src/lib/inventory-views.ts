@@ -8,6 +8,8 @@ import {
   type ViewSettings,
 } from "~/lib/saved-views";
 
+import { healthIssueLabel, tr } from "./i18n";
+
 /**
  * Saved-view glue for the app's hash routes. The view rules (validation, naming, encoding) live in
  * `~/lib/saved-views`; this only maps them onto `#/inventory?…` addresses and the filters the app
@@ -19,13 +21,11 @@ export const isHealthIssue = (value: unknown): value is HealthIssue =>
 
 /** The status-line wording for a view's narrowing filter. */
 export const insightLabel = (id: string): string =>
-  id === "duplicates"
-    ? "possible duplicates"
-    : id === "watched"
-      ? "watched"
-      : id === "missing-price"
-        ? "no price"
-        : ((HEALTH_LABELS as Record<string, string>)[id] ?? id);
+  id === "duplicates" || id === "watched" || id === "missing-price"
+    ? tr(`views.insight.${id}`)
+    : id in HEALTH_LABELS
+      ? healthIssueLabel(id as HealthIssue)
+      : id;
 
 /**
  * The Inventory screen filters by health checks only. A view saved on the website with the

@@ -3,13 +3,13 @@ import { HEALTH_LABELS } from "@spoolsync/core/workflow";
 import {
   EMPTY_VIEW,
   VIEW_GROUPS,
-  VIEW_GROUP_LABELS,
   VIEW_PARAM,
   addView,
   cycleView,
   decodeViewParam,
   deleteView,
   describeSettings,
+  viewGroupLabel,
   parseGrams,
   readViews,
   renameView,
@@ -102,7 +102,7 @@ export function wireViewsPanel(root: HTMLElement, table: ViewTable, hasData: () 
   const group = h(
     "select",
     { id: "view-group", class: `${INPUT} w-auto`, "aria-label": "Group spools" },
-    ...VIEW_GROUPS.map((value) => h("option", { value }, VIEW_GROUP_LABELS[value])),
+    ...VIEW_GROUPS.map((value) => h("option", { value }, viewGroupLabel(value))),
   );
   const status = h("p", {
     class: "mt-2 min-h-5 text-xs text-muted-foreground",
