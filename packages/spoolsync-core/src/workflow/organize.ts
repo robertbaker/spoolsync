@@ -4,7 +4,6 @@
  * file, so a session can move between them.
  */
 import Papa from "papaparse";
-import { z } from "zod";
 
 import { SOURCE_FIELDS } from "../core/comparison/fields";
 import { buildPlan } from "../core/comparison/plan";
@@ -18,6 +17,7 @@ import {
   type LoadResult,
   type SourceId,
 } from "../core/model";
+import { z } from "../zod";
 import { spoolKey } from "./spool-key";
 
 export type OrganizeStatus = "placed" | "missing";
@@ -37,7 +37,7 @@ const storageTypeSchema = z.object({
   arrangement: z.enum(["shelf", "boxes", "bin"]),
   tiers: count,
   rows: z.number().int().min(1).max(26),
-  /** Spools per row, or the number of boxes. */
+  /** Spools per row, the number of boxes, or how many spools a bin holds. */
   slots: count,
 });
 

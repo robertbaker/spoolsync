@@ -488,6 +488,11 @@ spoolsync organize --spoolman-url http://localhost:7912 --map
 ```
 
 A new session starts with an example room of shelves, carts, printer stands, dryboxes and tubs.
+`--arrange` plans every spool into that storage: one material family per row, colors together,
+extra copies further back, moisture-sensitive materials in dryboxes and tubs. A tub holds only as many spools as its size says
+(12 by default); spools with no room are left without a place. Spools marked in place
+do not move. Add `--map` to see the result.
+
 Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`), or
 define storage to match your own, then see it with `--map`:
 

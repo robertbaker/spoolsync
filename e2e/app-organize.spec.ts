@@ -81,6 +81,8 @@ test("Organize switches views and rearranges spools on the shelf map", async ({ 
   if (await guide.isVisible()) await guide.click();
 
   await page.getByRole("button", { name: "Shelves", exact: true }).click();
+  await page.getByRole("button", { name: "Arrange spools" }).click();
+  await expect(page.getByText("Arranged every spool.")).toBeVisible();
   await page.getByLabel("Start from a template").selectOption("blank");
   await page.getByRole("button", { name: "Use template" }).click();
   await expect(page.locator(".shelf h3")).toHaveText(["No location (8)"]);

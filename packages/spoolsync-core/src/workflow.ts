@@ -181,6 +181,7 @@ export {
   organizeShelves,
   parseShelfPosition,
 } from "./workflow/organize-shelves";
+export { arrangeOrganizeSpools } from "./workflow/organize-arrange";
 export type { Shelf, ShelfPosition, ShelfSlot } from "./workflow/organize-shelves";
 export type {
   OrganizeCard,

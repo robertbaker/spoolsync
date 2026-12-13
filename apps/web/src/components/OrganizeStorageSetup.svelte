@@ -52,7 +52,7 @@
   }
 
   function describe(type: StorageType): string {
-    if (type.arrangement === "bin") return "open bin";
+    if (type.arrangement === "bin") return `open bin, holds ${type.slots}`;
     if (type.arrangement === "boxes") return `${type.slots} boxes`;
     return `${type.tiers} tiers × ${type.rows} rows × ${type.slots}`;
   }
@@ -83,8 +83,8 @@
     <label>Tiers<input type="number" min="1" max="100" bind:value={size.tiers} /></label>
     <label>Rows<input type="number" min="1" max="26" bind:value={size.rows} /></label>
     <label>Spools per row<input type="number" min="1" max="100" bind:value={size.slots} /></label>
-  {:else if size.arrangement === "boxes"}
-    <label>Boxes<input type="number" min="1" max="100" bind:value={size.slots} /></label>
+  {:else}
+      <label>{size.arrangement === "boxes" ? "Boxes" : "Spools it holds"}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
   {/if}
   <button type="submit" class="button secondary">Add or resize</button>
 </form>
@@ -102,8 +102,8 @@
       <label>Default tiers<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
       <label>Default rows<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
       <label>Default spools per row<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
-    {:else if draft.arrangement === "boxes"}
-      <label>Default boxes<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+    {:else}
+      <label>{draft.arrangement === "boxes" ? "Default boxes" : "Default spools it holds"}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
     {/if}
     <button type="submit" class="button secondary">Save type</button>
   </form>

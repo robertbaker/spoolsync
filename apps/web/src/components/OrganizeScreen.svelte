@@ -7,6 +7,7 @@
   import {
     addStorage,
     applyStorageTemplate,
+    arrangeOrganizeSpools,
     clearOrganizeDecision,
     decideOrganizeCard,
     defaultOrganizeState,
@@ -164,6 +165,14 @@
 
   const useTemplate = (id: string) =>
     void tryChange(() => applyStorageTemplate(progress, id), "Template applied.");
+
+  function arrange(): void {
+    const { state: next, unplaced } = arrangeOrganizeSpools(progress, cards);
+    change(next);
+    message = unplaced
+      ? `Arranged. ${unplaced} spools did not fit; add more storage. Undo restores the old places.`
+      : "Arranged every spool. Undo restores the old places.";
+  }
 
   function chooseView(next: View): void {
     view = next;
@@ -368,7 +377,7 @@
       </ul>
     {:else}
       <OrganizeShelfMap {cards} {progress} {matches} onMove={move} onDecide={decide}
-        onAddStorage={addUnit} onRemoveStorage={removeUnit} onSaveType={saveType} onRemoveType={removeType} onTemplate={useTemplate} />
+        onAddStorage={addUnit} onRemoveStorage={removeUnit} onSaveType={saveType} onRemoveType={removeType} onTemplate={useTemplate} onArrange={arrange} />
     {/if}
 
     {#each writes as { source, changes } (source)}

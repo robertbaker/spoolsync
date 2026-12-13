@@ -42,7 +42,8 @@ export interface ShelfSlot {
 
 export interface Shelf {
   unit: string;
-  tiers: Array<{ tier: string; slots: ShelfSlot[] }>;
+  /** `capacity` is how many spools a bin holds; 0 where slots or no limit apply. */
+  tiers: Array<{ tier: string; capacity: number; slots: ShelfSlot[] }>;
 }
 
 /** Slot counts by unit and tier: what was saved, grown to hold every card. */
@@ -85,8 +86,9 @@ export function organizeShelves(
         .toSorted(([a], [b]) => collator.compare(a, b))
         .map(([tier, count]) => ({
           tier,
+          capacity: tier ? 0 : count,
           // Slot 0 holds spools whose location names no slot.
-          slots: Array.from({ length: count + 1 }, (_, slot): ShelfSlot => {
+          slots: Array.from({ length: tier ? count + 1 : 1 }, (_, slot): ShelfSlot => {
             const location = formatShelfPosition({ unit, tier, slot });
             return { slot, location, cards: byLocation.get(location) ?? [] };
           }).filter(({ slot, cards }) =>
@@ -114,7 +116,7 @@ export const BUILTIN_STORAGE_TYPES: readonly StorageType[] = [
   { name: "Shelf", arrangement: "shelf", tiers: 3, rows: 1, slots: 10 },
   { name: "Rolling cart", arrangement: "shelf", tiers: 3, rows: 2, slots: 10 },
   { name: "Dryboxes", arrangement: "boxes", tiers: 1, rows: 1, slots: 4 },
-  { name: "Tub or bin", arrangement: "bin", tiers: 1, rows: 1, slots: 1 },
+  { name: "Tub or bin", arrangement: "bin", tiers: 1, rows: 1, slots: 12 },
 ];
 
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -154,7 +156,7 @@ export function addStorage(state: OrganizeState, name: string, type: StorageType
   if (!size.success) throw new Error("Storage needs 1 to 100 tiers and spools, and 1 to 26 rows.");
   const { arrangement, tiers, rows, slots } = size.data;
   const added: Record<string, number> = {};
-  if (arrangement === "bin") added[""] = 0;
+  if (arrangement === "bin") added[""] = slots;
   else if (arrangement === "boxes") added[BOXES] = slots;
   else
     for (let tier = 1; tier <= tiers; tier++)
@@ -205,8 +207,8 @@ const EXAMPLE_ROOM: readonly TemplateUnit[] = [
   ["Drybox - DEEPLEE 4-Pack", "Dryboxes", 1, 1, 4],
   ["Drybox - YSJOMJHYS 2-Pack", "Dryboxes", 1, 1, 2],
   ["Drybox - YOOPAI Basic 8-Pack", "Dryboxes", 1, 1, 8],
-  ["Weatherseal Tub 1", "Tub or bin", 1, 1, 1],
-  ["Weatherseal Tub 2", "Tub or bin", 1, 1, 1],
+  ["Weatherseal Tub 1", "Tub or bin", 1, 1, 12],
+  ["Weatherseal Tub 2", "Tub or bin", 1, 1, 12],
 ];
 
 export interface StorageTemplate {
@@ -216,7 +218,7 @@ export interface StorageTemplate {
 }
 
 const tubs = (count: number): TemplateUnit[] =>
-  Array.from({ length: count }, (_, i): TemplateUnit => [`Tub ${i + 1}`, "Tub or bin", 1, 1, 1]);
+  Array.from({ length: count }, (_, i): TemplateUnit => [`Tub ${i + 1}`, "Tub or bin", 1, 1, 12]);
 
 /** Starting points to adjust. The first is what a new session opens with. */
 export const STORAGE_TEMPLATES: readonly StorageTemplate[] = [

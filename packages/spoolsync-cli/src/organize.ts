@@ -10,6 +10,7 @@ import { isWritableSource } from "@spoolsync/core/core/model";
 import {
   addStorage,
   applyStorageTemplate,
+  arrangeOrganizeSpools,
   STORAGE_TEMPLATES,
   clearOrganizeDecision,
   decideOrganizeCard,
@@ -44,6 +45,7 @@ export interface OrganizeOptions {
   find?: string;
   missing: boolean;
   map: boolean;
+  arrange: boolean;
   types: boolean;
   addType?: string;
   addStorage?: string;
@@ -77,9 +79,10 @@ or --spoolman-url <url>.
   --map               Print each shelf slot by slot
   --template <id>     Replace your storage with a starting point:
                       ${STORAGE_TEMPLATES.map((item) => item.id).join(", ")}
+  --arrange           Plan every spool into your storage by material and color
   --types             List the storage types
   --add-type <name,shelf|boxes|bin[,tiers,rows,spools]>
-                      Define your own storage type (boxes: spools is the box count)
+                      Define your own storage type (spools: per row, the box count, or what a bin holds)
   --add-storage <name,type>
                       Add a storage unit of that type, or resize the one so named
   --reset             Forget earlier answers
@@ -98,6 +101,7 @@ export function parseOrganizeArgs(
     progress: defaultProgress,
     missing: false,
     map: false,
+    arrange: false,
     types: false,
     reset: false,
     writeLocations: false,
@@ -116,7 +120,8 @@ export function parseOrganizeArgs(
       const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
       if (!value) throw new Error(`${flag} needs a value.`);
       options.template = value;
-    } else if (arg === "--types") options.types = true;
+    } else if (arg === "--arrange") options.arrange = true;
+    else if (arg === "--types") options.types = true;
     else if (flag === "--rollback-dir") {
       const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
       if (!value) throw new Error(`${flag} needs a value.`);
@@ -283,17 +288,29 @@ export async function runOrganize(
   if (options.types) {
     for (const type of storageTypes(state))
       output.log(
-        `${type.name}: ${type.arrangement === "shelf" ? `${type.tiers} tiers x ${type.rows} rows x ${type.slots}` : type.arrangement === "boxes" ? `${type.slots} boxes` : "open bin"}`,
+        `${type.name}: ${type.arrangement === "shelf" ? `${type.tiers} tiers x ${type.rows} rows x ${type.slots}` : type.arrangement === "boxes" ? `${type.slots} boxes` : `open bin, holds ${type.slots}`}`,
       );
   }
   // Setting up storage is a task of its own; the cards start on a plain run.
-  if ((setup || options.types) && !options.map) return;
+  if ((setup || options.types) && !options.map && !options.arrange) return;
 
   if (options.writeLocations) {
     await writeLocations(options, inputs, state, loaded, services, output, dependencies.cli);
     return;
   }
   const cards = () => organizeCards(spools, state);
+
+  if (options.arrange) {
+    const arranged = arrangeOrganizeSpools(state, cards());
+    state = arranged.state;
+    await save();
+    output.log(
+      arranged.unplaced
+        ? `Arranged; ${arranged.unplaced} spools did not fit. Add more storage.`
+        : "Arranged every spool.",
+    );
+    if (!options.map) return;
+  }
   const palette = createPalette(Boolean(output.isTTY));
   if (options.map) {
     for (const shelf of organizeShelves(cards(), state.layout)) {

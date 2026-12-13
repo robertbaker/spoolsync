@@ -12,6 +12,7 @@ import {
   parseOrganizeState,
   serializeOrganizeState,
 } from "./organize";
+import { arrangeOrganizeSpools } from "./organize-arrange";
 import {
   addStorage,
   applyStorageTemplate,
@@ -133,4 +134,49 @@ test("swaps in each template, and the blank slate forgets assigned places", () =
     expect(next.plan).toEqual(template.id === "blank" ? {} : planned.plan);
   }
   expect(() => applyStorageTemplate(planned, "nope")).toThrow("Unknown template");
+});
+
+test("arranges by material and color, keeping PETG apart and placed spools still", () => {
+  const two = { name: "Shelf", arrangement: "shelf", tiers: 3, rows: 1, slots: 2 } as const;
+  const boxes = { name: "Dryboxes", arrangement: "boxes", tiers: 1, rows: 1, slots: 1 } as const;
+  let state = addStorage(addStorage(emptyOrganizeState(), "Wall", two), "Dry", boxes);
+  const spools = [
+    spool("white", { material: "PLA", colors: ["FFFFFF"] }),
+    spool("red", { material: "PLA+", colors: ["FF0000"] }),
+    spool("petg", { material: "PETG", colors: ["FF0000"] }),
+    spool("tpu", { material: "TPU", colors: ["FF0000"] }),
+    spool("kept", { material: "PETG", location: "Wall - Tier 3, Slot 1" }),
+  ];
+  const before = organizeCards(spools, state);
+  state = decideOrganizeCard(
+    state,
+    before.find((c) => c.spool.sourceId === "kept")!,
+    "placed",
+    new Date(0),
+  );
+  const result = arrangeOrganizeSpools(state, organizeCards(spools, state));
+  const where = Object.fromEntries(
+    organizeCards(spools, result.state).map((card) => [card.spool.sourceId, card.target]),
+  );
+  expect(where).toEqual({
+    red: "Wall - Tier 1, Slot 1",
+    white: "Wall - Tier 1, Slot 2",
+    petg: "Wall - Tier 3, Slot 2",
+    kept: "Wall - Tier 3, Slot 1",
+    tpu: "Dry - Box 1",
+  });
+  expect(result.unplaced).toBe(0);
+  expect(arrangeOrganizeSpools(emptyOrganizeState(), before).unplaced).toBe(5);
+});
+
+test("fills a bin only to its capacity and draws it as one slot", () => {
+  const bin = { name: "Tub", arrangement: "bin", tiers: 1, rows: 1, slots: 2 } as const;
+  const state = addStorage(emptyOrganizeState(), "Tub", bin);
+  const spools = [spool("1"), spool("2"), spool("3")];
+  const result = arrangeOrganizeSpools(state, organizeCards(spools, state));
+  expect(result.unplaced).toBe(1);
+  const [tier] = organizeShelves(organizeCards(spools, result.state), result.state.layout)[0]!
+    .tiers;
+  expect(tier).toMatchObject({ capacity: 2, slots: [{ location: "Tub" }] });
+  expect(tier!.slots[0]!.cards).toHaveLength(2);
 });

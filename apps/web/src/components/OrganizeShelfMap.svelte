@@ -21,6 +21,7 @@
     onSaveType,
     onRemoveType,
     onTemplate,
+    onArrange,
   }: {
     cards: readonly OrganizeCard[];
     progress: OrganizeState;
@@ -33,6 +34,7 @@
     onSaveType: (type: StorageType) => boolean;
     onRemoveType: (name: string) => void;
     onTemplate: (id: string) => void;
+    onArrange: () => void;
   } = $props();
 
   let selectedKey = $state<string | null>(null);
@@ -127,7 +129,9 @@
     </header>
     {#each shelf.tiers as tier (tier.tier)}
       <div class="tier">
-        <span class="tier-label">{tier.tier}</span>
+        <span class="tier-label">
+          {tier.tier}{#if tier.capacity}{tier.slots[0]!.cards.length} of {tier.capacity}{/if}
+        </span>
         <div class="slots">
           {#each tier.slots as slot (slot.slot)}
             {@render cell(slot.location, slot.slot ? String(slot.slot) : "", slot.cards)}
@@ -138,6 +142,11 @@
   </section>
 {/each}
 
+
+<p class="arrange">
+  <button type="button" class="button secondary" onclick={onArrange}>Arrange spools</button>
+  Groups by material and color, with extra copies further back. Spools marked in place stay.
+</p>
 
 <OrganizeStorageSetup
   types={storageTypes(progress)}
@@ -150,6 +159,7 @@
 />
 
 <style>
+  .arrange { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--muted); }
   .shelf { margin-top: 18px; padding: 12px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--paper); }
   .shelf header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .shelf h3 { margin: 0; font-size: 14px; }
