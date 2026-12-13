@@ -113,4 +113,9 @@ test("Organize switches views and rearranges spools on the shelf map", async ({ 
   await page.getByRole("searchbox", { name: "Find a spool" }).fill("slot 2");
   await page.getByRole("button", { name: /^In place: / }).click();
   await expect(page.getByRole("button", { name: /again$/ })).toBeVisible();
+  const progress = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download progress" }).click();
+  const file = await progress;
+  expect(file.suggestedFilename()).toBe("spoolsync-organize.json");
+  expect(await file.failure()).toBeNull();
 });
