@@ -10,7 +10,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@spoolsync/core": "workspace:*",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "zod": "^4.6.7"
   }
 }
