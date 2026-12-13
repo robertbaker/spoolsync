@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import {
     PALETTES,
-    THEME_LABELS,
     THEME_MODES,
     applyPaletteChoice,
     applyTheme,
@@ -20,42 +20,42 @@
   function chooseTheme(mode: ThemeMode): void {
     theme = mode;
     applyTheme(mode, document.documentElement);
-    status = saveTheme(mode) ? "" : "Browser storage is blocked, so this choice lasts until the page reloads.";
+    status = saveTheme(mode) ? "" : tr("app.theme.blocked");
   }
 
   function choosePalette(id: PaletteId): void {
     palette = id;
     applyPaletteChoice(id, document.documentElement);
-    status = savePaletteChoice(id) ? "" : "Browser storage is blocked, so this choice lasts until the page reloads.";
+    status = savePaletteChoice(id) ? "" : tr("app.theme.blocked");
   }
 </script>
 
 <section class="settings-section" aria-labelledby="appearance-title">
   <div class="section-intro">
-    <h2 id="appearance-title">Appearance</h2>
-    <p>Choose light or dark, or follow your device. The accent color tints buttons, links, and highlights.</p>
+    <h2 id="appearance-title">{tr("app.theme.title")}</h2>
+    <p>{tr("app.theme.hint")}</p>
   </div>
 
   <fieldset class="choice-group">
-    <legend>Theme</legend>
+    <legend>{tr("app.theme.theme")}</legend>
     <div class="segmented">
       {#each THEME_MODES as mode (mode)}
         <label class="segment">
           <input type="radio" name="app-theme" value={mode} checked={theme === mode} onchange={() => chooseTheme(mode)} />
-          <span>{THEME_LABELS[mode]}</span>
+          <span>{tr(`app.theme.mode.${mode}`)}</span>
         </label>
       {/each}
     </div>
   </fieldset>
 
   <fieldset class="choice-group">
-    <legend>Accent color</legend>
+    <legend>{tr("app.theme.accent")}</legend>
     <div class="swatches">
       {#each PALETTES as option (option.id)}
-        <label class="swatch" title={option.label}>
+        <label class="swatch" title={tr(`app.palette.${option.id}`)}>
           <input type="radio" name="app-palette" value={option.id} checked={palette === option.id} onchange={() => choosePalette(option.id)} />
           <span class="dot" style:background={option.swatch} aria-hidden="true"></span>
-          <span class="swatch-label">{option.label}</span>
+          <span class="swatch-label">{tr(`app.palette.${option.id}`)}</span>
         </label>
       {/each}
     </div>

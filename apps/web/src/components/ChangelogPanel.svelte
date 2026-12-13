@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr, trDate } from "../lib/i18n";
   import { onDestroy } from "svelte";
 
   import { CHANGELOG_PAGE_URL, countItems, filterReleases, shortHash } from "~/lib/changelog";
@@ -45,12 +46,15 @@
       const reason = describeChangelogFailure(error);
       failed = !cached;
       notice = cached
-        ? `Could not reach GitHub (${reason}) Showing the copy saved on ${new Date(cached.fetchedAt).toLocaleDateString()}.`
-        : `Could not reach GitHub: ${reason}`;
+        ? tr("app.log.cached", { reason, date: trDate(cached.fetchedAt) })
+        : tr("app.log.failed", { reason });
     } finally {
       if (id === revision) loading = false;
     }
   }
+
+  // The version sits in <strong>, so the sentence is split around it.
+  const hintParts = $derived(tr("app.log.hint", { version: "\u0000" }).split("\u0000"));
 
   function show(): void {
     open = true;
@@ -71,21 +75,21 @@
 
 <section class="settings-section" aria-labelledby="changelog-title">
   <div class="section-intro">
-    <h2 id="changelog-title">What’s new</h2>
-    <p>You are running SpoolSync <strong>v{APP_VERSION}</strong>. Release notes are read from SpoolSync’s changelog on GitHub, with a saved copy for when you are offline.</p>
+    <h2 id="changelog-title">{tr("app.log.title")}</h2>
+    <p>{hintParts[0]}<strong>v{APP_VERSION}</strong>{hintParts[1]}</p>
   </div>
   <div class="changelog-actions">
     {#if open}
-      <ButtonRoot class="secondary-button" onclick={hide} aria-expanded="true" aria-controls="changelog-body">Hide release notes</ButtonRoot>
-      <ButtonRoot class="secondary-button" disabled={loading} onclick={() => void load()}>Check again</ButtonRoot>
+      <ButtonRoot class="secondary-button" onclick={hide} aria-expanded="true" aria-controls="changelog-body">{tr("app.log.hide")}</ButtonRoot>
+      <ButtonRoot class="secondary-button" disabled={loading} onclick={() => void load()}>{tr("app.log.again")}</ButtonRoot>
     {:else}
-      <ButtonRoot class="secondary-button" onclick={show} aria-expanded="false" aria-controls="changelog-body">Show release notes</ButtonRoot>
+      <ButtonRoot class="secondary-button" onclick={show} aria-expanded="false" aria-controls="changelog-body">{tr("app.log.show")}</ButtonRoot>
     {/if}
   </div>
 
   <div id="changelog-body" hidden={!open}>
     {#if open}
-      <p class="changelog-note"><a class="changelog-link" href={CHANGELOG_PAGE_URL} target="_blank" rel="noopener noreferrer">Full changelog on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      <p class="changelog-note"><a class="changelog-link" href={CHANGELOG_PAGE_URL} target="_blank" rel="noopener noreferrer">{tr("app.log.full")}<span class="visually-hidden">{tr("app.log.newTab")}</span></a></p>
       <p class="changelog-status" class:error={failed} role="status">
         {#if loading && !view}Loading release notes…{:else}{notice}{/if}
       </p>
@@ -94,18 +98,18 @@
         {#if view.newVersions.size}
           <p class="changelog-note">{view.newVersions.size} {view.newVersions.size === 1 ? "release" : "releases"} new since v{seen}.</p>
         {/if}
-        <label class="field-label" for="changelog-search">Search release notes</label>
+        <label class="field-label" for="changelog-search">{tr("app.log.search")}</label>
         <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query} />
         {#if shown.length}
-          <ol class="release-list" aria-label="Releases">
+          <ol class="release-list" aria-label={tr("app.log.releases")}>
             {#each shown as release, index (release.version)}
               <li>
                 <Collapsible.Root open={index < OPEN_BY_DEFAULT || query.trim() !== ""}>
                   <Collapsible.Trigger class="release-trigger">
                     <span class="release-version">v{release.version}</span>
                     {#if release.date}<time datetime={release.date}>{release.date}</time>{/if}
-                    {#if release.version === APP_VERSION}<span class="pill current">You are here</span>{/if}
-                    {#if view.newVersions.has(release.version)}<span class="pill new">New</span>{/if}
+                    {#if release.version === APP_VERSION}<span class="pill current">{tr("app.log.here")}</span>{/if}
+                    {#if view.newVersions.has(release.version)}<span class="pill new">{tr("app.log.new")}</span>{/if}
                     <span class="release-count">{countItems(release)} {countItems(release) === 1 ? "change" : "changes"}</span>
                   </Collapsible.Trigger>
                   <Collapsible.Panel>
@@ -133,10 +137,10 @@
             {/each}
           </ol>
           {#if view.truncated && !query.trim()}
-            <p class="changelog-note">Older releases are in the full changelog on GitHub.</p>
+            <p class="changelog-note">{tr("app.log.older")}</p>
           {/if}
         {:else}
-          <p class="changelog-note">No release notes match “{query}”.</p>
+          <p class="changelog-note">{tr("app.log.noMatch", { query })}</p>
         {/if}
       {/if}
     {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { tick } from "svelte";
 
   import { backupFilename, createBackup, inspectBackup, restoreBackup, type BackupInspection } from "~/lib/saved-data";
@@ -34,9 +35,9 @@
     try {
       const now = new Date();
       download(backupFilename(now), createBackup(now), "application/json");
-      say("Backup downloaded. It never includes connections, tokens, loaded inventories, or sync history.");
+      say(tr("app.set.backup.downloaded"));
     } catch {
-      say("Could not create the backup file.", "error");
+      say(tr("app.set.backup.createFailed"), "error");
     }
   }
 
@@ -54,13 +55,13 @@
       text = await file.text();
       inspection = inspectBackup(text);
     } catch (error) {
-      if (id === revision) say(error instanceof Error ? error.message : "Could not read that file.", "error");
+      if (id === revision) say(error instanceof Error ? error.message : tr("app.set.backup.readFailed"), "error");
       return;
     }
     if (id !== revision) return;
     pending = { name: file.name, text, inspection };
     if (!inspection.accepted.length) {
-      say("Nothing in that file can be restored.", "error");
+      say(tr("app.set.backup.nothing"), "error");
       return;
     }
     say(describeInspection(file.name, inspection));
@@ -77,7 +78,7 @@
       say(describeRestore(result), "ok");
       onRestored();
     } catch (error) {
-      say(error instanceof Error ? error.message : "Could not restore the backup.", "error");
+      say(error instanceof Error ? error.message : tr("app.set.backup.restoreFailed"), "error");
     }
   }
 
@@ -90,26 +91,26 @@
 
 <section class="settings-section" aria-labelledby="backup-title">
   <div class="section-intro">
-    <h2 id="backup-title">Backup and restore</h2>
-    <p>One file with your preferences, saved views, file history, watchlist, trend history, match answers, and weigh-in values. It never includes connections, tokens, loaded inventories, or sync history.</p>
+    <h2 id="backup-title">{tr("app.set.backup.title")}</h2>
+    <p>{tr("app.set.backup.hint")}</p>
   </div>
   <div class="backup-actions">
-    <ButtonRoot class="secondary-button" onclick={save}>Download backup</ButtonRoot>
-    <ButtonRoot class="secondary-button" onclick={() => fileInput?.click()}>Restore from backup…</ButtonRoot>
-    <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label="Backup file to restore" onchange={choose} />
+    <ButtonRoot class="secondary-button" onclick={save}>{tr("app.set.backup.download")}</ButtonRoot>
+    <ButtonRoot class="secondary-button" onclick={() => fileInput?.click()}>{tr("app.set.backup.restore")}</ButtonRoot>
+    <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label={tr("app.set.backup.file")} onchange={choose} />
     {#if restored}
-      <ButtonRoot class="secondary-button" onclick={() => location.reload()}>Reload the app</ButtonRoot>
+      <ButtonRoot class="secondary-button" onclick={() => location.reload()}>{tr("app.set.reload")}</ButtonRoot>
     {/if}
   </div>
   <p class="backup-status" class:ok={tone === "ok"} class:error={tone === "error"} role="status">{status}</p>
 
   {#if pending}
     <div class="backup-review" aria-labelledby="backup-review-title" role="group">
-      <p class="review-title" id="backup-review-title">Review {pending.name}</p>
+      <p class="review-title" id="backup-review-title">{tr("app.set.backup.review", { name: pending.name })}</p>
       {#if pending.inspection.accepted.length}
         <ul class="review-groups">
           {#each acceptedGroups(pending.inspection) as entry (entry.group)}
-            <li><span>{entry.group}</span><span>{entry.count} {entry.count === 1 ? "entry" : "entries"}</span></li>
+            <li><span>{entry.group}</span><span>{tr("app.set.entries", { count: entry.count })}</span></li>
           {/each}
         </ul>
       {/if}
@@ -127,13 +128,13 @@
       {/if}
       {#if pending.inspection.accepted.length}
         <fieldset class="restore-mode">
-          <legend>How to restore</legend>
-          <label><input type="radio" name="backup-mode" value="merge" bind:group={mode} /> Merge: keep settings the backup does not mention</label>
-          <label><input type="radio" name="backup-mode" value="replace" bind:group={mode} /> Replace: make my settings exactly the backup</label>
+          <legend>{tr("app.set.backup.how")}</legend>
+          <label><input type="radio" name="backup-mode" value="merge" bind:group={mode} /> {tr("app.set.backup.merge")}</label>
+          <label><input type="radio" name="backup-mode" value="replace" bind:group={mode} /> {tr("app.set.backup.replace")}</label>
         </fieldset>
         <div class="backup-actions">
-          <ButtonRoot class="button" ref={(element) => { confirmButton = element ?? undefined; }} onclick={restore}>Restore now</ButtonRoot>
-          <ButtonRoot class="secondary-button" onclick={cancel}>Cancel</ButtonRoot>
+          <ButtonRoot class="button" ref={(element) => { confirmButton = element ?? undefined; }} onclick={restore}>{tr("app.set.backup.now")}</ButtonRoot>
+          <ButtonRoot class="secondary-button" onclick={cancel}>{tr("app.set.cancel")}</ButtonRoot>
         </div>
       {/if}
     </div>

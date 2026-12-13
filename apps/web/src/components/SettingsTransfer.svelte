@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import { exportSettings, importSettings } from "~/lib/saved-data";
   import { download } from "~/scripts/sync/presentation";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -12,7 +13,7 @@
   function exportFile(): void {
     download(`spoolsync-settings-${new Date().toISOString().slice(0, 10)}.json`, exportSettings(), "application/json");
     failed = false;
-    status = "Settings exported. Import the file in the other browser or address.";
+    status = tr("app.set.transfer.exported");
   }
 
   async function importFile(event: Event): Promise<void> {
@@ -24,26 +25,26 @@
       const outcome = importSettings(await file.text());
       failed = false;
       const count = outcome.imported.length;
-      status = `Imported ${count} ${count === 1 ? "setting" : "settings"}` +
-        (outcome.skipped.length ? `; skipped ${outcome.skipped.length} that could not be used (such as credentials)` : "") +
-        (count ? ". Reload the app to use them." : ".");
+      status = tr("app.set.transfer.imported", { count }) +
+        (outcome.skipped.length ? tr("app.set.transfer.skipped", { count: outcome.skipped.length }) : "") +
+        (count ? tr("app.set.reloadToUse") : ".");
       if (count) onImported?.();
     } catch (error) {
       failed = true;
-      status = error instanceof Error ? error.message : "The settings file could not be imported.";
+      status = error instanceof Error ? error.message : tr("app.set.transfer.failed");
     }
   }
 </script>
 
 <section class="settings-section" aria-labelledby="transfer-title">
   <div class="section-intro">
-    <h2 id="transfer-title">Move to another browser</h2>
-    <p>Export your preferences, file history, and match answers, then import them elsewhere. This is also how to bring settings over from the SpoolSync website’s older inventory pages. Connections and tokens are never included.</p>
+    <h2 id="transfer-title">{tr("app.set.transfer.title")}</h2>
+    <p>{tr("app.set.transfer.hint")}</p>
   </div>
   <div class="transfer-actions">
-    <ButtonRoot class="secondary-button" onclick={exportFile}>Export settings</ButtonRoot>
-    <ButtonRoot class="secondary-button" onclick={() => fileInput?.click()}>Import settings</ButtonRoot>
-    <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label="Settings file to import" onchange={importFile} />
+    <ButtonRoot class="secondary-button" onclick={exportFile}>{tr("app.set.transfer.export")}</ButtonRoot>
+    <ButtonRoot class="secondary-button" onclick={() => fileInput?.click()}>{tr("app.set.transfer.import")}</ButtonRoot>
+    <input bind:this={fileInput} class="visually-hidden" type="file" accept=".json,application/json" aria-label={tr("app.set.transfer.file")} onchange={importFile} />
   </div>
   <p class="transfer-status" class:error={failed} role="status">{status}</p>
 </section>

@@ -52,6 +52,15 @@ export function trDate(
 }
 
 /** A health check's short name, such as "No brand". */
+/** A saved-data group's name and description, by its id (`app.saved.<id>`). */
+export function savedGroupLabel(id: string): string {
+  return tr(`app.saved.${id}` as MessageKey);
+}
+
+export function savedGroupDescription(id: string): string {
+  return tr(`app.saved.${id}.desc` as MessageKey);
+}
+
 export function healthIssueLabel(issue: HealthIssue): string {
   return tr(`health.factor.${issue}`);
 }

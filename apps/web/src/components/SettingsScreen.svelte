@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tr } from "../lib/i18n";
+  import { tr, trNumber } from "../lib/i18n";
   import { onMount, tick } from "svelte";
 
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
@@ -73,11 +73,13 @@
     }
   }
 
+  // The address sits in <code>, so the sentence is split around it.
+  const originParts = $derived(tr("app.set.storage.origin", { origin: "\u0000" }).split("\u0000"));
+
   function openRollback(id: string, trigger: HTMLButtonElement, showResults = false): void {
     const result = showResults ? readRollbackReport(id) : null;
     const saved = showResults ? result?.rollback : readHistoryRollback(id);
-    rollbackMessage = saved ? "" : showResults ? "The saved rollback results are unavailable." :
-      "The saved rollback is unavailable. Use the rollback file if you downloaded one.";
+    rollbackMessage = saved ? "" : showResults ? tr("app.set.hist.noResults") : tr("app.set.hist.noRollback");
     if (!saved) return;
     rollbackTrigger = trigger;
     selectedReport = result?.report;
@@ -112,10 +114,10 @@
       announceChange();
       confirmingClear = false;
       refresh();
-      status = "Loaded inventories cleared from this tab.";
+      status = tr("app.set.inv.cleared");
     } catch {
       confirmingClear = false;
-      status = "The browser could not clear every inventory. Some may remain; try again.";
+      status = tr("app.set.inv.clearFailed");
       refresh();
     }
   }
@@ -130,7 +132,7 @@
   <header class="settings-header">
     <div>
       <h1 class="page-heading" id="settings-title">{tr("app.nav.settings")}</h1>
-      <p class="page-description">Appearance, preferences, saved browser data, backups, and sync history.</p>
+      <p class="page-description">{tr("app.set.intro")}</p>
     </div>
   </header>
 
@@ -141,23 +143,23 @@
 
   <section class="settings-section" aria-labelledby="storage-title">
     <div class="section-intro">
-      <h2 id="storage-title">Where your data stays</h2>
-      <p>This app works in your browser. Your inventory data is not sent to SpoolSync.</p>
+      <h2 id="storage-title">{tr("app.set.storage.title")}</h2>
+      <p>{tr("app.set.storage.hint")}</p>
     </div>
 
     <dl class="storage-list">
       <div>
-        <dt>This tab · session storage</dt>
-        <dd>Loaded inventories, health drafts, and preview choices survive a refresh in this tab.</dd>
+        <dt>{tr("app.set.storage.tab")}</dt>
+        <dd>{tr("app.set.storage.tabHint")}</dd>
       </div>
       <div>
-        <dt>This browser · local storage</dt>
-        <dd>Preferences and match answers can stay in this browser between visits. Connection details use local or session storage according to their “remember” choice.</dd>
+        <dt>{tr("app.set.storage.browser")}</dt>
+        <dd>{tr("app.set.storage.browserHint")}</dd>
       </div>
     </dl>
 
     <p class="origin-note">
-      This app’s browser data belongs to <code>{origin || "this app’s local address"}</code>. It is separate from the hosted site and from other local app addresses.
+      {originParts[0]}<code>{origin || tr("app.set.storage.localAddress")}</code>{originParts[1]}
     </p>
   </section>
 
@@ -167,15 +169,15 @@
 
   <section class="settings-section inventory-settings" aria-labelledby="inventory-title">
     <div class="section-intro">
-      <h2 id="inventory-title">Loaded inventories</h2>
-      <p>Clear the inventory snapshots used by Inventory, Sync, and Health. Saved preferences and connection settings will stay as they are.</p>
+      <h2 id="inventory-title">{tr("app.set.inv.title")}</h2>
+      <p>{tr("app.set.inv.hint")}</p>
     </div>
 
     {#if storageAvailable}
       <p class="inventory-summary" aria-live="polite">
-        <strong>{inventories.length}</strong> {inventories.length === 1 ? "service" : "services"}
+        <strong>{trNumber(inventories.length)}</strong> {tr("app.set.inv.services", { count: inventories.length })}
         <span aria-hidden="true">·</span>
-        <strong>{spoolCount}</strong> {spoolCount === 1 ? "spool" : "spools"}
+        <strong>{trNumber(spoolCount)}</strong> {tr("app.ins.spoolsNoun", { count: spoolCount })}
       </p>
       <AlertDialog.Root bind:open={confirmingClear}>
         <AlertDialog.Trigger
@@ -183,41 +185,41 @@
           disabled={inventories.length === 0 || selected !== null}
           onclick={() => { status = ""; }}
         >
-          Clear loaded inventories
+          {tr("app.set.inv.clear")}
         </AlertDialog.Trigger>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop />
           <AlertDialog.Viewport>
             <AlertDialog.Popup>
-              <AlertDialog.Title>Clear {inventories.length} {inventories.length === 1 ? "inventory" : "inventories"}?</AlertDialog.Title>
+              <AlertDialog.Title>{tr("app.set.inv.confirmTitle", { count: inventories.length })}</AlertDialog.Title>
               <AlertDialog.Description>
-                This clears the inventory snapshots and their health drafts from this tab. You can load the exports again later.
+                {tr("app.set.inv.confirmText")}
               </AlertDialog.Description>
               <div class="alert-dialog-actions">
-                <AlertDialog.Close class="secondary-button">Keep inventories</AlertDialog.Close>
-                <AlertDialog.Close class="clear-button confirm-clear" onclick={clearLoadedInventories}>Clear inventories</AlertDialog.Close>
+                <AlertDialog.Close class="secondary-button">{tr("app.set.inv.keep")}</AlertDialog.Close>
+                <AlertDialog.Close class="clear-button confirm-clear" onclick={clearLoadedInventories}>{tr("app.set.inv.confirm")}</AlertDialog.Close>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Viewport>
         </AlertDialog.Portal>
       </AlertDialog.Root>
     {:else}
-      <p class="storage-warning" role="status">Browser session storage is unavailable, so this app cannot read or clear loaded inventories.</p>
+      <p class="storage-warning" role="status">{tr("app.set.inv.noStorage")}</p>
     {/if}
 
     <p class="status-message" role="status" aria-live="polite">{status}</p>
     {#if inventories.length}
-      <ul class="inventory-list" aria-label="Loaded inventories to be cleared">
+      <ul class="inventory-list" aria-label={tr("app.set.inv.list")}>
         {#each inventories as inventory (inventory.source)}
-          <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{inventory.spools.length} {inventory.spools.length === 1 ? "spool" : "spools"}</span></li>
+          <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{trNumber(inventory.spools.length)} {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}</span></li>
         {/each}
       </ul>
     {/if}
   </section>
   <section class="settings-section" aria-labelledby="activity-title">
     <div class="section-intro">
-      <h2 id="activity-title">Sync history</h2>
-      <p>Completed downloads and write attempts are saved in this browser. Recent Spoolman writes can retain their earlier field values for rollback.</p>
+      <h2 id="activity-title">{tr("app.set.hist.title")}</h2>
+      <p>{tr("app.set.hist.hint")}</p>
     </div>
     <RollbackFileReview {session} onApplied={afterRestore} />
     <p role="status">{rollbackMessage}</p>
@@ -234,10 +236,10 @@
               {#if rollbacks.has(id) || reports.has(id)}
                 <div class="activity-action button-row">
                   {#if rollbacks.has(id)}
-                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>Preview rollback</ButtonRoot>
+                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>{tr("app.set.hist.preview")}</ButtonRoot>
                   {/if}
                   {#if reports.has(id)}
-                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget, true)}>View rollback results</ButtonRoot>
+                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget, true)}>{tr("app.set.hist.results")}</ButtonRoot>
                   {/if}
                 </div>
               {/if}
@@ -246,7 +248,7 @@
         {/each}
       </ol>
     {:else}
-      <p class="status-message">No writes or downloads recorded.</p>
+      <p class="status-message">{tr("app.set.hist.none")}</p>
     {/if}
   </section>
 

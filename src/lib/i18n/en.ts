@@ -889,6 +889,167 @@ export const en = {
   "app.dry.none": "No drying recorded",
   "app.dry.yesterday": "Dried yesterday",
   "app.dry.daysAgo": "Dried {days} days ago",
+
+  // App settings
+  "app.set.intro": "Appearance, preferences, saved browser data, backups, and sync history.",
+  "app.set.storage.title": "Where your data stays",
+  "app.set.storage.hint":
+    "This app works in your browser. Your inventory data is not sent to SpoolSync.",
+  "app.set.storage.tab": "This tab · session storage",
+  "app.set.storage.tabHint":
+    "Loaded inventories, health drafts, and preview choices survive a refresh in this tab.",
+  "app.set.storage.browser": "This browser · local storage",
+  "app.set.storage.browserHint":
+    "Preferences and match answers can stay in this browser between visits. Connection details use local or session storage according to their “remember” choice.",
+  "app.set.storage.origin":
+    "This app’s browser data belongs to {origin}. It is separate from the hosted site and from other local app addresses.",
+  "app.set.storage.localAddress": "this app’s local address",
+  "app.set.inv.title": "Loaded inventories",
+  "app.set.inv.hint":
+    "Clear the inventory snapshots used by Inventory, Sync, and Health. Saved preferences and connection settings will stay as they are.",
+  "app.set.inv.services": "{count, plural, one {service} other {services}}",
+  "app.set.inv.clear": "Clear loaded inventories",
+  "app.set.inv.confirmTitle": "Clear {count, plural, one {# inventory} other {# inventories}}?",
+  "app.set.inv.confirmText":
+    "This clears the inventory snapshots and their health drafts from this tab. You can load the exports again later.",
+  "app.set.inv.keep": "Keep inventories",
+  "app.set.inv.confirm": "Clear inventories",
+  "app.set.inv.noStorage":
+    "Browser session storage is unavailable, so this app cannot read or clear loaded inventories.",
+  "app.set.inv.list": "Loaded inventories to be cleared",
+  "app.set.inv.cleared": "Loaded inventories cleared from this tab.",
+  "app.set.inv.clearFailed":
+    "The browser could not clear every inventory. Some may remain; try again.",
+  "app.set.hist.title": "Sync history",
+  "app.set.hist.hint":
+    "Completed downloads and write attempts are saved in this browser. Recent Spoolman writes can retain their earlier field values for rollback.",
+  "app.set.hist.preview": "Preview rollback",
+  "app.set.hist.results": "View rollback results",
+  "app.set.hist.none": "No writes or downloads recorded.",
+  "app.set.hist.noResults": "The saved rollback results are unavailable.",
+  "app.set.hist.noRollback":
+    "The saved rollback is unavailable. Use the rollback file if you downloaded one.",
+  "app.set.transfer.title": "Move to another browser",
+  "app.set.transfer.hint":
+    "Export your preferences, file history, and match answers, then import them elsewhere. This is also how to bring settings over from the SpoolSync website’s older inventory pages. Connections and tokens are never included.",
+  "app.set.transfer.export": "Export settings",
+  "app.set.transfer.import": "Import settings",
+  "app.set.transfer.file": "Settings file to import",
+  "app.set.transfer.exported":
+    "Settings exported. Import the file in the other browser or address.",
+  "app.set.transfer.imported": "Imported {count, plural, one {# setting} other {# settings}}",
+  "app.set.transfer.skipped": "; skipped {count} that could not be used (such as credentials)",
+  "app.set.reloadToUse": ". Reload the app to use them.",
+  "app.set.transfer.failed": "The settings file could not be imported.",
+  "app.set.backup.title": "Backup and restore",
+  "app.set.backup.hint":
+    "One file with your preferences, saved views, file history, watchlist, trend history, match answers, and weigh-in values. It never includes connections, tokens, loaded inventories, or sync history.",
+  "app.set.backup.download": "Download backup",
+  "app.set.backup.restore": "Restore from backup…",
+  "app.set.backup.file": "Backup file to restore",
+  "app.set.reload": "Reload the app",
+  "app.set.backup.downloaded":
+    "Backup downloaded. It never includes connections, tokens, loaded inventories, or sync history.",
+  "app.set.backup.createFailed": "Could not create the backup file.",
+  "app.set.backup.readFailed": "Could not read that file.",
+  "app.set.backup.nothing": "Nothing in that file can be restored.",
+  "app.set.backup.restoreFailed": "Could not restore the backup.",
+  "app.set.backup.review": "Review {name}",
+  "app.set.entries": "{count, plural, one {# entry} other {# entries}}",
+  "app.set.backup.how": "How to restore",
+  "app.set.backup.merge": "Merge: keep settings the backup does not mention",
+  "app.set.backup.replace": "Replace: make my settings exactly the backup",
+  "app.set.backup.now": "Restore now",
+  "app.set.cancel": "Cancel",
+  "app.set.backup.other": "Other",
+  "app.set.backup.contains": "{file}{saved} contains {summary}.",
+  "app.set.backup.savedAt": " (saved {date})",
+  "app.set.backup.restored": "Restored {count, plural, one {# setting} other {# settings}}",
+  "app.set.backup.removed": ", removed {count} that the backup did not have",
+  "app.set.backup.skipped": "; skipped {count} that could not be used",
+  "app.set.backup.willSkip": "{count, plural, one {# entry} other {# entries}} will be skipped",
+  "app.set.saved.title": "Saved in this browser",
+  "app.set.saved.hint":
+    "SpoolSync remembers these so things are ready when you come back. They never leave this browser. Forget a group to remove just that part.",
+  "app.set.saved.total": "{count, plural, one {# group} other {# groups}} · {size}",
+  "app.set.saved.list": "Saved data groups",
+  "app.set.saved.forgetLabel": "Forget {group}",
+  "app.set.saved.forget": "Forget",
+  "app.set.saved.empty": "Nothing is saved.",
+  "app.set.saved.forgetAll": "Forget everything",
+  "app.set.saved.confirmTitle": "Forget everything SpoolSync saved?",
+  "app.set.saved.confirmText":
+    "This removes connections, preferences, history, match answers, and the inventories loaded in this tab. It cannot be undone; download a backup first if you may want them back.",
+  "app.set.saved.keepAll": "Keep everything",
+  "app.set.saved.forgot": "Forgot {group} ({count, plural, one {# entry} other {# entries}}).",
+  "app.set.saved.forgotAll":
+    "Forgot everything SpoolSync saved in this browser ({count, plural, one {# entry} other {# entries}}).",
+  "app.saved.organize": "Storage check",
+  "app.saved.organize.desc": "Your Organize answers and the storage plan you loaded.",
+  "app.saved.connections": "Connections",
+  "app.saved.connections.desc":
+    "Spoolman and other server addresses, tokens you chose to keep, and your TigerTag sign-in.",
+  "app.saved.preferences": "Preferences",
+  "app.saved.preferences.desc":
+    "Table sort, filters, low-stock threshold and rules, auto-fetch, open panels, chart views, label options, saved table views, cleanup and reference-data settings, recently used services, and accent color.",
+  "app.saved.reference-cache": "Reference data cache",
+  "app.saved.reference-cache.desc":
+    "A catalog from a reference service (such as the Open Filament Database or FilamentColors) with its credit line, kept so it is not downloaded again; the records are in this browser's database and a short description is listed here. Kept on this device only and never exported.",
+  "app.saved.files": "File history",
+  "app.saved.files.desc":
+    "The name, size, and date of the last file used for each service. Never the contents.",
+  "app.saved.snapshots": "Previous inventory summaries",
+  "app.saved.snapshots.desc":
+    "For each service, the id, remaining weight, and name of every spool in the last file you loaded, so the next load can show what changed, plus a short copy of that comparison for the Since your last visit panel. Kept on this device only and never exported.",
+  "app.saved.watchlist": "Watchlist",
+  "app.saved.watchlist.desc":
+    "The spools you pinned to watch for weight drops (service and id only).",
+  "app.saved.history": "Stock history",
+  "app.saved.history.desc":
+    "The total remaining weight and spool count of each service at each load, and the data health score at each load, for the trend charts. Never names or contents.",
+  "app.saved.sync-history": "Sync history",
+  "app.saved.sync-history.desc":
+    "When each apply or download happened, with counts per service and any error text. Never spool details. Kept on this device only and never exported.",
+  "app.saved.reference-ruled-out": "Reference matches ruled out",
+  "app.saved.reference-ruled-out.desc":
+    "Spools you said no reference record fits, by service and id only, so the question is not asked again. Kept on this device only and never exported.",
+  "app.saved.answers": "Match answers",
+  "app.saved.answers.desc": "Which possible matches you confirmed or rejected.",
+  "app.saved.inventories": "Loaded inventories (this tab only)",
+  "app.saved.inventories.desc":
+    "Spools you loaded and the choices made on the Sync page. They clear when the tab closes.",
+  "app.theme.title": "Appearance",
+  "app.theme.hint":
+    "Choose light or dark, or follow your device. The accent color tints buttons, links, and highlights.",
+  "app.theme.theme": "Theme",
+  "app.theme.mode.system": "Match system",
+  "app.theme.mode.light": "Light",
+  "app.theme.mode.dark": "Dark",
+  "app.theme.accent": "Accent color",
+  "app.theme.blocked": "Browser storage is blocked, so this choice lasts until the page reloads.",
+  "app.palette.filament": "Filament",
+  "app.palette.ocean": "Ocean",
+  "app.palette.teal": "Teal",
+  "app.palette.forest": "Forest",
+  "app.palette.violet": "Violet",
+  "app.palette.rose": "Rose",
+  "app.palette.crimson": "Crimson",
+  "app.log.title": "What’s new",
+  "app.log.hint":
+    "You are running SpoolSync {version}. Release notes are read from SpoolSync’s changelog on GitHub, with a saved copy for when you are offline.",
+  "app.log.hide": "Hide release notes",
+  "app.log.again": "Check again",
+  "app.log.show": "Show release notes",
+  "app.log.full": "Full changelog on GitHub",
+  "app.log.newTab": " (opens in a new tab)",
+  "app.log.search": "Search release notes",
+  "app.log.releases": "Releases",
+  "app.log.here": "You are here",
+  "app.log.new": "New",
+  "app.log.older": "Older releases are in the full changelog on GitHub.",
+  "app.log.noMatch": "No release notes match “{query}”.",
+  "app.log.cached": "Could not reach GitHub ({reason}) Showing the copy saved on {date}.",
+  "app.log.failed": "Could not reach GitHub: {reason}",
 } as const;
 
 export type MessageKey = keyof typeof en;

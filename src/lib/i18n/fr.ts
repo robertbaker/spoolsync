@@ -894,4 +894,170 @@ export const fr: Catalogue = {
   "app.dry.none": "Aucun séchage enregistré",
   "app.dry.yesterday": "Séchée hier",
   "app.dry.daysAgo": "Séchée il y a {days} jours",
+
+  "app.set.intro":
+    "Apparence, préférences, données enregistrées dans le navigateur, sauvegardes et historique de synchro.",
+  "app.set.storage.title": "Où restent vos données",
+  "app.set.storage.hint":
+    "Cette application fonctionne dans votre navigateur. Vos données d’inventaire ne sont pas envoyées à SpoolSync.",
+  "app.set.storage.tab": "Cet onglet · stockage de session",
+  "app.set.storage.tabHint":
+    "Les inventaires chargés, brouillons de qualité et choix d’aperçu survivent à un rechargement dans cet onglet.",
+  "app.set.storage.browser": "Ce navigateur · stockage local",
+  "app.set.storage.browserHint":
+    "Les préférences et réponses de correspondance peuvent rester dans ce navigateur entre les visites. Les détails de connexion utilisent le stockage local ou de session selon leur choix « mémoriser ».",
+  "app.set.storage.origin":
+    "Les données de navigateur de cette application appartiennent à {origin}. Elles sont séparées du site hébergé et des autres adresses locales.",
+  "app.set.storage.localAddress": "l’adresse locale de cette application",
+  "app.set.inv.title": "Inventaires chargés",
+  "app.set.inv.hint":
+    "Effacez les instantanés d’inventaire utilisés par Inventaire, Synchro et Qualité. Les préférences et connexions enregistrées restent telles quelles.",
+  "app.set.inv.services": "{count, plural, one {service} other {services}}",
+  "app.set.inv.clear": "Effacer les inventaires chargés",
+  "app.set.inv.confirmTitle": "Effacer {count, plural, one {# inventaire} other {# inventaires}} ?",
+  "app.set.inv.confirmText":
+    "Cela efface les instantanés d’inventaire et leurs brouillons de qualité de cet onglet. Vous pourrez recharger les exports plus tard.",
+  "app.set.inv.keep": "Garder les inventaires",
+  "app.set.inv.confirm": "Effacer les inventaires",
+  "app.set.inv.noStorage":
+    "Le stockage de session n’est pas disponible : cette application ne peut ni lire ni effacer les inventaires chargés.",
+  "app.set.inv.list": "Inventaires chargés à effacer",
+  "app.set.inv.cleared": "Inventaires chargés effacés de cet onglet.",
+  "app.set.inv.clearFailed":
+    "Le navigateur n’a pas pu effacer tous les inventaires. Certains peuvent rester ; réessayez.",
+  "app.set.hist.title": "Historique de synchro",
+  "app.set.hist.hint":
+    "Les téléchargements terminés et les tentatives d’écriture sont enregistrés dans ce navigateur. Les écritures Spoolman récentes peuvent garder leurs anciennes valeurs pour une annulation.",
+  "app.set.hist.preview": "Voir l’annulation",
+  "app.set.hist.results": "Voir les résultats de l’annulation",
+  "app.set.hist.none": "Aucune écriture ni aucun téléchargement enregistré.",
+  "app.set.hist.noResults": "Les résultats d’annulation enregistrés ne sont pas disponibles.",
+  "app.set.hist.noRollback":
+    "L’annulation enregistrée n’est pas disponible. Utilisez le fichier d’annulation si vous en avez téléchargé un.",
+  "app.set.transfer.title": "Passer à un autre navigateur",
+  "app.set.transfer.hint":
+    "Exportez vos préférences, l’historique des fichiers et vos réponses de correspondance, puis importez-les ailleurs. C’est aussi ainsi qu’on reprend les réglages des anciennes pages d’inventaire du site SpoolSync. Les connexions et jetons ne sont jamais inclus.",
+  "app.set.transfer.export": "Exporter les réglages",
+  "app.set.transfer.import": "Importer les réglages",
+  "app.set.transfer.file": "Fichier de réglages à importer",
+  "app.set.transfer.exported":
+    "Réglages exportés. Importez le fichier dans l’autre navigateur ou à l’autre adresse.",
+  "app.set.transfer.imported":
+    "{count, plural, one {# réglage importé} other {# réglages importés}}",
+  "app.set.transfer.skipped": " ; {count} ignorés car inutilisables (comme les identifiants)",
+  "app.set.reloadToUse": ". Rechargez l’application pour les utiliser.",
+  "app.set.transfer.failed": "Impossible d’importer le fichier de réglages.",
+  "app.set.backup.title": "Sauvegarde et restauration",
+  "app.set.backup.hint":
+    "Un fichier avec vos préférences, vues enregistrées, historique des fichiers, liste de suivi, historique des tendances, réponses de correspondance et valeurs de pesée. Il n’inclut jamais les connexions, jetons, inventaires chargés ni l’historique de synchro.",
+  "app.set.backup.download": "Télécharger la sauvegarde",
+  "app.set.backup.restore": "Restaurer depuis une sauvegarde…",
+  "app.set.backup.file": "Fichier de sauvegarde à restaurer",
+  "app.set.reload": "Recharger l’application",
+  "app.set.backup.downloaded":
+    "Sauvegarde téléchargée. Elle n’inclut jamais les connexions, jetons, inventaires chargés ni l’historique de synchro.",
+  "app.set.backup.createFailed": "Impossible de créer le fichier de sauvegarde.",
+  "app.set.backup.readFailed": "Impossible de lire ce fichier.",
+  "app.set.backup.nothing": "Rien dans ce fichier ne peut être restauré.",
+  "app.set.backup.restoreFailed": "Impossible de restaurer la sauvegarde.",
+  "app.set.backup.review": "Vérifier {name}",
+  "app.set.entries": "{count, plural, one {# entrée} other {# entrées}}",
+  "app.set.backup.how": "Mode de restauration",
+  "app.set.backup.merge": "Fusionner : garder les réglages que la sauvegarde ne mentionne pas",
+  "app.set.backup.replace": "Remplacer : rendre mes réglages identiques à la sauvegarde",
+  "app.set.backup.now": "Restaurer maintenant",
+  "app.set.cancel": "Annuler",
+  "app.set.backup.other": "Autres",
+  "app.set.backup.contains": "{file}{saved} contient {summary}.",
+  "app.set.backup.savedAt": " (enregistré le {date})",
+  "app.set.backup.restored":
+    "{count, plural, one {# réglage restauré} other {# réglages restaurés}}",
+  "app.set.backup.removed": ", {count} retirés car absents de la sauvegarde",
+  "app.set.backup.skipped": " ; {count} ignorés car inutilisables",
+  "app.set.backup.willSkip":
+    "{count, plural, one {# entrée sera ignorée} other {# entrées seront ignorées}}",
+  "app.set.saved.title": "Enregistré dans ce navigateur",
+  "app.set.saved.hint":
+    "SpoolSync retient ces éléments pour que tout soit prêt à votre retour. Ils ne quittent jamais ce navigateur. Oubliez un groupe pour ne retirer que cette partie.",
+  "app.set.saved.total": "{count, plural, one {# groupe} other {# groupes}} · {size}",
+  "app.set.saved.list": "Groupes de données enregistrées",
+  "app.set.saved.forgetLabel": "Oublier {group}",
+  "app.set.saved.forget": "Oublier",
+  "app.set.saved.empty": "Rien n’est enregistré.",
+  "app.set.saved.forgetAll": "Tout oublier",
+  "app.set.saved.confirmTitle": "Oublier tout ce que SpoolSync a enregistré ?",
+  "app.set.saved.confirmText":
+    "Cela supprime les connexions, préférences, historiques, réponses de correspondance et les inventaires chargés dans cet onglet. C’est irréversible ; téléchargez d’abord une sauvegarde si vous pourriez en avoir besoin.",
+  "app.set.saved.keepAll": "Tout garder",
+  "app.set.saved.forgot": "{group} oublié ({count, plural, one {# entrée} other {# entrées}}).",
+  "app.set.saved.forgotAll":
+    "Tout ce que SpoolSync avait enregistré dans ce navigateur a été oublié ({count, plural, one {# entrée} other {# entrées}}).",
+  "app.saved.organize": "Vérification du rangement",
+  "app.saved.organize.desc": "Vos réponses d’Organisation et le plan de rangement chargé.",
+  "app.saved.connections": "Connexions",
+  "app.saved.connections.desc":
+    "Adresses de Spoolman et d’autres serveurs, jetons que vous avez choisi de garder et votre connexion TigerTag.",
+  "app.saved.preferences": "Préférences",
+  "app.saved.preferences.desc":
+    "Tri du tableau, filtres, seuil et règles de stock bas, récupération automatique, panneaux ouverts, vues des graphiques, options d’étiquette, vues de tableau enregistrées, réglages de nettoyage et de données de référence, services récents et couleur d’accent.",
+  "app.saved.reference-cache": "Cache des données de référence",
+  "app.saved.reference-cache.desc":
+    "Un catalogue d’un service de référence (comme l’Open Filament Database ou FilamentColors) avec sa mention de source, gardé pour ne pas le retélécharger ; les fiches sont dans la base de données du navigateur et une courte description figure ici. Gardé sur cet appareil uniquement, jamais exporté.",
+  "app.saved.files": "Historique des fichiers",
+  "app.saved.files.desc":
+    "Le nom, la taille et la date du dernier fichier utilisé pour chaque service. Jamais le contenu.",
+  "app.saved.snapshots": "Résumés d’inventaire précédents",
+  "app.saved.snapshots.desc":
+    "Pour chaque service, l’identifiant, le poids restant et le nom de chaque bobine du dernier fichier chargé, pour que le chargement suivant montre ce qui a changé, plus une courte copie de cette comparaison pour le panneau Depuis votre dernière visite. Gardé sur cet appareil uniquement, jamais exporté.",
+  "app.saved.watchlist": "Liste de suivi",
+  "app.saved.watchlist.desc":
+    "Les bobines épinglées pour surveiller les baisses de poids (service et identifiant uniquement).",
+  "app.saved.history": "Historique du stock",
+  "app.saved.history.desc":
+    "Le poids restant total et le nombre de bobines de chaque service à chaque chargement, et le score de qualité à chaque chargement, pour les graphiques d’évolution. Jamais de noms ni de contenu.",
+  "app.saved.sync-history": "Historique de synchro",
+  "app.saved.sync-history.desc":
+    "Quand chaque application ou téléchargement a eu lieu, avec les nombres par service et les éventuels messages d’erreur. Jamais le détail des bobines. Gardé sur cet appareil uniquement, jamais exporté.",
+  "app.saved.reference-ruled-out": "Correspondances de référence écartées",
+  "app.saved.reference-ruled-out.desc":
+    "Bobines pour lesquelles vous avez indiqué qu’aucune fiche de référence ne convient, par service et identifiant uniquement, pour ne plus poser la question. Gardé sur cet appareil uniquement, jamais exporté.",
+  "app.saved.answers": "Réponses de correspondance",
+  "app.saved.answers.desc": "Les correspondances possibles que vous avez confirmées ou rejetées.",
+  "app.saved.inventories": "Inventaires chargés (cet onglet uniquement)",
+  "app.saved.inventories.desc":
+    "Les bobines chargées et les choix faits sur la page Synchro. Ils sont effacés à la fermeture de l’onglet.",
+  "app.theme.title": "Apparence",
+  "app.theme.hint":
+    "Choisissez clair ou sombre, ou suivez votre appareil. La couleur d’accent teinte les boutons, liens et surlignages.",
+  "app.theme.theme": "Thème",
+  "app.theme.mode.system": "Comme le système",
+  "app.theme.mode.light": "Clair",
+  "app.theme.mode.dark": "Sombre",
+  "app.theme.accent": "Couleur d’accent",
+  "app.theme.blocked":
+    "Le stockage du navigateur est bloqué : ce choix dure jusqu’au rechargement de la page.",
+  "app.palette.filament": "Filament",
+  "app.palette.ocean": "Océan",
+  "app.palette.teal": "Sarcelle",
+  "app.palette.forest": "Forêt",
+  "app.palette.violet": "Violet",
+  "app.palette.rose": "Rose",
+  "app.palette.crimson": "Cramoisi",
+  "app.log.title": "Nouveautés",
+  "app.log.hint":
+    "Vous utilisez SpoolSync {version}. Les notes de version sont lues dans le journal des modifications de SpoolSync sur GitHub, avec une copie enregistrée pour le mode hors ligne.",
+  "app.log.hide": "Masquer les notes de version",
+  "app.log.again": "Vérifier à nouveau",
+  "app.log.show": "Afficher les notes de version",
+  "app.log.full": "Journal complet sur GitHub",
+  "app.log.newTab": " (s’ouvre dans un nouvel onglet)",
+  "app.log.search": "Rechercher dans les notes de version",
+  "app.log.releases": "Versions",
+  "app.log.here": "Vous êtes ici",
+  "app.log.new": "Nouveau",
+  "app.log.older": "Les versions plus anciennes sont dans le journal complet sur GitHub.",
+  "app.log.noMatch": "Aucune note de version ne correspond à « {query} ».",
+  "app.log.cached":
+    "Impossible de joindre GitHub ({reason}). Affichage de la copie enregistrée le {date}.",
+  "app.log.failed": "Impossible de joindre GitHub : {reason}",
 };

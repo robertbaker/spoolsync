@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { savedGroupDescription, savedGroupLabel, tr } from "../lib/i18n";
   import { tick } from "svelte";
 
   import { forgetEverything, forgetGroup, formatBytes, listSavedData, type SavedItem } from "~/lib/saved-data";
@@ -49,7 +50,7 @@
     const removed = forgetGroup(item.group.id);
     announce([item.group.id]);
     read();
-    status = `Forgot ${item.group.label} (${removed} ${removed === 1 ? "entry" : "entries"}).`;
+    status = tr("app.set.saved.forgot", { group: savedGroupLabel(item.group.id), count: removed });
     await tick();
     const buttons = list?.querySelectorAll<HTMLButtonElement>("button[data-forget-group]");
     const next = buttons?.[Math.min(index, buttons.length - 1)];
@@ -61,7 +62,7 @@
     const removed = forgetEverything();
     announce("all");
     read();
-    status = `Forgot everything SpoolSync saved in this browser (${removed} ${removed === 1 ? "entry" : "entries"}).`;
+    status = tr("app.set.saved.forgotAll", { count: removed });
     await tick();
     heading?.focus();
   }
@@ -69,43 +70,43 @@
 
 <section class="settings-section" aria-labelledby="saved-data-title">
   <div class="section-intro">
-    <h2 id="saved-data-title" tabindex="-1" bind:this={heading}>Saved in this browser</h2>
-    <p>SpoolSync remembers these so things are ready when you come back. They never leave this browser. Forget a group to remove just that part.</p>
+    <h2 id="saved-data-title" tabindex="-1" bind:this={heading}>{tr("app.set.saved.title")}</h2>
+    <p>{tr("app.set.saved.hint")}</p>
   </div>
 
   {#if items.length}
-    <p class="saved-total">{items.length} {items.length === 1 ? "group" : "groups"} · {formatBytes(totalBytes)}</p>
-    <ul class="saved-list" bind:this={list} aria-label="Saved data groups">
+    <p class="saved-total">{tr("app.set.saved.total", { count: items.length, size: formatBytes(totalBytes) })}</p>
+    <ul class="saved-list" bind:this={list} aria-label={tr("app.set.saved.list")}>
       {#each items as item, index (item.group.id)}
         <li>
           <div class="saved-text">
-            <p class="saved-label">{item.group.label}</p>
-            <p class="saved-description">{item.group.description}</p>
-            <p class="saved-size">{item.keys.length} {item.keys.length === 1 ? "entry" : "entries"} · {formatBytes(item.bytes)}</p>
+            <p class="saved-label">{savedGroupLabel(item.group.id)}</p>
+            <p class="saved-description">{savedGroupDescription(item.group.id)}</p>
+            <p class="saved-size">{tr("app.set.entries", { count: item.keys.length })} · {formatBytes(item.bytes)}</p>
           </div>
-          <ButtonRoot class="secondary-button" data-forget-group={item.group.id} aria-label={`Forget ${item.group.label}`} onclick={() => forget(item, index)}>Forget</ButtonRoot>
+          <ButtonRoot class="secondary-button" data-forget-group={item.group.id} aria-label={tr("app.set.saved.forgetLabel", { group: savedGroupLabel(item.group.id) })} onclick={() => forget(item, index)}>{tr("app.set.saved.forget")}</ButtonRoot>
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="saved-empty">Nothing is saved.</p>
+    <p class="saved-empty">{tr("app.set.saved.empty")}</p>
   {/if}
 
   <div class="saved-actions">
     {#if items.length}
       <AlertDialog.Root bind:open={confirmingAll}>
-        <AlertDialog.Trigger class="clear-button">Forget everything</AlertDialog.Trigger>
+        <AlertDialog.Trigger class="clear-button">{tr("app.set.saved.forgetAll")}</AlertDialog.Trigger>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop />
           <AlertDialog.Viewport>
             <AlertDialog.Popup>
-              <AlertDialog.Title>Forget everything SpoolSync saved?</AlertDialog.Title>
+              <AlertDialog.Title>{tr("app.set.saved.confirmTitle")}</AlertDialog.Title>
               <AlertDialog.Description>
-                This removes connections, preferences, history, match answers, and the inventories loaded in this tab. It cannot be undone; download a backup first if you may want them back.
+                {tr("app.set.saved.confirmText")}
               </AlertDialog.Description>
               <div class="alert-dialog-actions">
-                <AlertDialog.Close class="secondary-button">Keep everything</AlertDialog.Close>
-                <AlertDialog.Close class="clear-button confirm-clear" onclick={forgetAll}>Forget everything</AlertDialog.Close>
+                <AlertDialog.Close class="secondary-button">{tr("app.set.saved.keepAll")}</AlertDialog.Close>
+                <AlertDialog.Close class="clear-button confirm-clear" onclick={forgetAll}>{tr("app.set.saved.forgetAll")}</AlertDialog.Close>
               </div>
             </AlertDialog.Popup>
           </AlertDialog.Viewport>
@@ -113,7 +114,7 @@
       </AlertDialog.Root>
     {/if}
     {#if changed}
-      <ButtonRoot class="secondary-button" onclick={() => location.reload()}>Reload the app</ButtonRoot>
+      <ButtonRoot class="secondary-button" onclick={() => location.reload()}>{tr("app.set.reload")}</ButtonRoot>
     {/if}
   </div>
   <p class="saved-status" role="status">{status}{changed ? " Reload the app so every screen forgets it too." : ""}</p>

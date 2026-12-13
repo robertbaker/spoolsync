@@ -1,7 +1,13 @@
 import type { BackupInspection, RestoreResult } from "~/lib/saved-data";
+import { SAVED_GROUPS } from "~/lib/saved-data/groups";
 
-const plural = (count: number, one: string, many = `${one}s`): string =>
-  `${count} ${count === 1 ? one : many}`;
+import { savedGroupLabel, tr, trDate } from "./i18n";
+
+/** A backup entry names its group by the English label; show it in the chosen language. */
+const groupName = (label: string | null): string => {
+  const id = label === null ? undefined : SAVED_GROUPS.find((group) => group.label === label)?.id;
+  return id ? savedGroupLabel(id) : (label ?? tr("app.set.backup.other"));
+};
 
 export interface BackupGroupCount {
   group: string;
@@ -12,7 +18,7 @@ export interface BackupGroupCount {
 export function acceptedGroups(inspection: BackupInspection): BackupGroupCount[] {
   const counts = new Map<string, number>();
   for (const entry of inspection.accepted) {
-    const name = entry.group ?? "Other";
+    const name = groupName(entry.group);
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([group, count]) => ({ group, count }));
@@ -21,29 +27,33 @@ export function acceptedGroups(inspection: BackupInspection): BackupGroupCount[]
 /** "Preferences: 3 entries; File history: 1 entry" */
 export function acceptedSummary(inspection: BackupInspection): string {
   return acceptedGroups(inspection)
-    .map(({ group, count }) => `${group}: ${plural(count, "entry", "entries")}`)
+    .map(({ group, count }) => `${group}: ${tr("app.set.entries", { count })}`)
     .join("; ");
 }
 
 /** The line shown after a file was read, before anything is restored. */
 export function describeInspection(fileName: string, inspection: BackupInspection): string {
   const saved = inspection.exportedAt
-    ? ` (saved ${new Date(inspection.exportedAt).toLocaleString()})`
+    ? tr("app.set.backup.savedAt", {
+        date: trDate(inspection.exportedAt, { dateStyle: "medium", timeStyle: "short" }),
+      })
     : "";
-  return `${fileName}${saved} contains ${acceptedSummary(inspection)}.`;
+  return tr("app.set.backup.contains", {
+    file: fileName,
+    saved,
+    summary: acceptedSummary(inspection),
+  });
 }
 
 /** The line shown after a restore. */
 export function describeRestore(result: RestoreResult): string {
   return (
-    `Restored ${plural(result.accepted.length, "setting")}` +
-    (result.removed.length
-      ? `, removed ${result.removed.length} that the backup did not have`
-      : "") +
-    (result.skipped.length ? `; skipped ${result.skipped.length} that could not be used` : "") +
-    ". Reload the app to use them."
+    tr("app.set.backup.restored", { count: result.accepted.length }) +
+    (result.removed.length ? tr("app.set.backup.removed", { count: result.removed.length }) : "") +
+    (result.skipped.length ? tr("app.set.backup.skipped", { count: result.skipped.length }) : "") +
+    tr("app.set.reloadToUse")
   );
 }
 
 export const skippedHeading = (inspection: BackupInspection): string =>
-  `${plural(inspection.skipped.length, "entry", "entries")} will be skipped`;
+  tr("app.set.backup.willSkip", { count: inspection.skipped.length });

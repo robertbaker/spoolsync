@@ -880,4 +880,168 @@ export const nl: Catalogue = {
   "app.dry.none": "Geen droging vastgelegd",
   "app.dry.yesterday": "Gisteren gedroogd",
   "app.dry.daysAgo": "{days} dagen geleden gedroogd",
+
+  "app.set.intro":
+    "Weergave, voorkeuren, opgeslagen browsergegevens, back-ups en synchronisatiegeschiedenis.",
+  "app.set.storage.title": "Waar je gegevens blijven",
+  "app.set.storage.hint":
+    "Deze app werkt in je browser. Je voorraadgegevens worden niet naar SpoolSync gestuurd.",
+  "app.set.storage.tab": "Dit tabblad · sessieopslag",
+  "app.set.storage.tabHint":
+    "Geladen voorraden, kwaliteitsconcepten en voorbeeldkeuzes blijven bewaard bij verversen in dit tabblad.",
+  "app.set.storage.browser": "Deze browser · lokale opslag",
+  "app.set.storage.browserHint":
+    "Voorkeuren en koppelantwoorden kunnen tussen bezoeken in deze browser blijven. Verbindingsgegevens gebruiken lokale of sessieopslag volgens hun keuze om te onthouden.",
+  "app.set.storage.origin":
+    "De browsergegevens van deze app horen bij {origin}. Ze staan los van de gehoste site en andere lokale app-adressen.",
+  "app.set.storage.localAddress": "het lokale adres van deze app",
+  "app.set.inv.title": "Geladen voorraden",
+  "app.set.inv.hint":
+    "Wis de voorraadmomentopnamen die Voorraad, Sync en Kwaliteit gebruiken. Opgeslagen voorkeuren en verbindingen blijven zoals ze zijn.",
+  "app.set.inv.services": "{count, plural, one {dienst} other {diensten}}",
+  "app.set.inv.clear": "Geladen voorraden wissen",
+  "app.set.inv.confirmTitle": "{count, plural, one {# voorraad} other {# voorraden}} wissen?",
+  "app.set.inv.confirmText":
+    "Dit wist de voorraadmomentopnamen en hun kwaliteitsconcepten uit dit tabblad. Je kunt de exports later opnieuw laden.",
+  "app.set.inv.keep": "Voorraden houden",
+  "app.set.inv.confirm": "Voorraden wissen",
+  "app.set.inv.noStorage":
+    "Sessieopslag van de browser is niet beschikbaar, dus deze app kan geladen voorraden niet lezen of wissen.",
+  "app.set.inv.list": "Geladen voorraden die gewist worden",
+  "app.set.inv.cleared": "Geladen voorraden gewist uit dit tabblad.",
+  "app.set.inv.clearFailed":
+    "De browser kon niet alle voorraden wissen. Sommige kunnen er nog zijn; probeer het opnieuw.",
+  "app.set.hist.title": "Synchronisatiegeschiedenis",
+  "app.set.hist.hint":
+    "Voltooide downloads en schrijfpogingen worden in deze browser bewaard. Recente Spoolman-schrijfacties kunnen hun eerdere veldwaarden bewaren om terug te draaien.",
+  "app.set.hist.preview": "Terugdraaien bekijken",
+  "app.set.hist.results": "Resultaten van terugdraaien bekijken",
+  "app.set.hist.none": "Geen schrijfacties of downloads vastgelegd.",
+  "app.set.hist.noResults": "De opgeslagen resultaten van het terugdraaien zijn niet beschikbaar.",
+  "app.set.hist.noRollback":
+    "Het opgeslagen terugdraaien is niet beschikbaar. Gebruik het terugdraaibestand als je er een hebt gedownload.",
+  "app.set.transfer.title": "Naar een andere browser verhuizen",
+  "app.set.transfer.hint":
+    "Exporteer je voorkeuren, bestandsgeschiedenis en koppelantwoorden en importeer ze elders. Zo neem je ook instellingen over van de oudere voorraadpagina's op de SpoolSync-website. Verbindingen en tokens zitten er nooit in.",
+  "app.set.transfer.export": "Instellingen exporteren",
+  "app.set.transfer.import": "Instellingen importeren",
+  "app.set.transfer.file": "Instellingenbestand om te importeren",
+  "app.set.transfer.exported":
+    "Instellingen geëxporteerd. Importeer het bestand in de andere browser of op het andere adres.",
+  "app.set.transfer.imported":
+    "{count, plural, one {# instelling} other {# instellingen}} geïmporteerd",
+  "app.set.transfer.skipped":
+    "; {count} overgeslagen die niet bruikbaar waren (zoals inloggegevens)",
+  "app.set.reloadToUse": ". Herlaad de app om ze te gebruiken.",
+  "app.set.transfer.failed": "Het instellingenbestand kon niet worden geïmporteerd.",
+  "app.set.backup.title": "Back-up en herstel",
+  "app.set.backup.hint":
+    "Eén bestand met je voorkeuren, opgeslagen weergaven, bestandsgeschiedenis, volglijst, trendgeschiedenis, koppelantwoorden en weegwaarden. Het bevat nooit verbindingen, tokens, geladen voorraden of synchronisatiegeschiedenis.",
+  "app.set.backup.download": "Back-up downloaden",
+  "app.set.backup.restore": "Herstellen vanuit back-up…",
+  "app.set.backup.file": "Back-upbestand om te herstellen",
+  "app.set.reload": "App herladen",
+  "app.set.backup.downloaded":
+    "Back-up gedownload. Die bevat nooit verbindingen, tokens, geladen voorraden of synchronisatiegeschiedenis.",
+  "app.set.backup.createFailed": "Het back-upbestand kon niet worden gemaakt.",
+  "app.set.backup.readFailed": "Dat bestand kon niet worden gelezen.",
+  "app.set.backup.nothing": "Niets in dat bestand kan worden hersteld.",
+  "app.set.backup.restoreFailed": "De back-up kon niet worden hersteld.",
+  "app.set.backup.review": "{name} controleren",
+  "app.set.entries": "{count, plural, one {# item} other {# items}}",
+  "app.set.backup.how": "Hoe herstellen",
+  "app.set.backup.merge": "Samenvoegen: instellingen houden die de back-up niet noemt",
+  "app.set.backup.replace": "Vervangen: mijn instellingen precies gelijk maken aan de back-up",
+  "app.set.backup.now": "Nu herstellen",
+  "app.set.cancel": "Annuleren",
+  "app.set.backup.other": "Overig",
+  "app.set.backup.contains": "{file}{saved} bevat {summary}.",
+  "app.set.backup.savedAt": " (opgeslagen op {date})",
+  "app.set.backup.restored": "{count, plural, one {# instelling} other {# instellingen}} hersteld",
+  "app.set.backup.removed": ", {count} verwijderd die niet in de back-up stonden",
+  "app.set.backup.skipped": "; {count} overgeslagen die niet bruikbaar waren",
+  "app.set.backup.willSkip":
+    "{count, plural, one {# item wordt} other {# items worden}} overgeslagen",
+  "app.set.saved.title": "Opgeslagen in deze browser",
+  "app.set.saved.hint":
+    "SpoolSync onthoudt deze zodat alles klaarstaat als je terugkomt. Ze verlaten deze browser nooit. Vergeet een groep om alleen dat deel te verwijderen.",
+  "app.set.saved.total": "{count, plural, one {# groep} other {# groepen}} · {size}",
+  "app.set.saved.list": "Groepen opgeslagen gegevens",
+  "app.set.saved.forgetLabel": "{group} vergeten",
+  "app.set.saved.forget": "Vergeten",
+  "app.set.saved.empty": "Er is niets opgeslagen.",
+  "app.set.saved.forgetAll": "Alles vergeten",
+  "app.set.saved.confirmTitle": "Alles vergeten wat SpoolSync heeft opgeslagen?",
+  "app.set.saved.confirmText":
+    "Dit verwijdert verbindingen, voorkeuren, geschiedenis, koppelantwoorden en de voorraden die in dit tabblad geladen zijn. Dit kan niet ongedaan worden; download eerst een back-up als je ze misschien terug wilt.",
+  "app.set.saved.keepAll": "Alles houden",
+  "app.set.saved.forgot": "{group} vergeten ({count, plural, one {# item} other {# items}}).",
+  "app.set.saved.forgotAll":
+    "Alles vergeten wat SpoolSync in deze browser had opgeslagen ({count, plural, one {# item} other {# items}}).",
+  "app.saved.organize": "Opslagcontrole",
+  "app.saved.organize.desc": "Je antwoorden bij Ordenen en het opslagplan dat je hebt geladen.",
+  "app.saved.connections": "Verbindingen",
+  "app.saved.connections.desc":
+    "Adressen van Spoolman en andere servers, tokens die je wilde bewaren en je TigerTag-aanmelding.",
+  "app.saved.preferences": "Voorkeuren",
+  "app.saved.preferences.desc":
+    "Tabelsortering, filters, drempel en regels voor bijna op, automatisch ophalen, open panelen, grafiekweergaven, labelopties, opgeslagen tabelweergaven, opschoon- en referentie-instellingen, recent gebruikte diensten en accentkleur.",
+  "app.saved.reference-cache": "Cache van referentiegegevens",
+  "app.saved.reference-cache.desc":
+    "Een catalogus van een referentiedienst (zoals de Open Filament Database of FilamentColors) met bronvermelding, bewaard zodat hij niet opnieuw wordt gedownload; de records staan in de database van deze browser en hier staat een korte beschrijving. Alleen op dit apparaat, nooit geëxporteerd.",
+  "app.saved.files": "Bestandsgeschiedenis",
+  "app.saved.files.desc":
+    "Naam, grootte en datum van het laatst gebruikte bestand per dienst. Nooit de inhoud.",
+  "app.saved.snapshots": "Eerdere voorraadsamenvattingen",
+  "app.saved.snapshots.desc":
+    "Per dienst de id, het resterende gewicht en de naam van elke spoel in het laatst geladen bestand, zodat de volgende keer laden laat zien wat er veranderde, plus een korte kopie van die vergelijking voor het paneel Sinds je laatste bezoek. Alleen op dit apparaat, nooit geëxporteerd.",
+  "app.saved.watchlist": "Volglijst",
+  "app.saved.watchlist.desc":
+    "De spoelen die je hebt vastgezet om gewichtsdalingen te volgen (alleen dienst en id).",
+  "app.saved.history": "Voorraadgeschiedenis",
+  "app.saved.history.desc":
+    "Het totale resterende gewicht en aantal spoelen per dienst bij elke keer laden, en de kwaliteitsscore bij elke keer laden, voor de trendgrafieken. Nooit namen of inhoud.",
+  "app.saved.sync-history": "Synchronisatiegeschiedenis",
+  "app.saved.sync-history.desc":
+    "Wanneer elke toepassing of download plaatsvond, met aantallen per dienst en eventuele fouttekst. Nooit spoeldetails. Alleen op dit apparaat, nooit geëxporteerd.",
+  "app.saved.reference-ruled-out": "Uitgesloten referentiekoppelingen",
+  "app.saved.reference-ruled-out.desc":
+    "Spoelen waarvan je zei dat geen referentierecord past, alleen op dienst en id, zodat de vraag niet opnieuw komt. Alleen op dit apparaat, nooit geëxporteerd.",
+  "app.saved.answers": "Koppelantwoorden",
+  "app.saved.answers.desc": "Welke mogelijke koppelingen je hebt bevestigd of afgewezen.",
+  "app.saved.inventories": "Geladen voorraden (alleen dit tabblad)",
+  "app.saved.inventories.desc":
+    "Geladen spoelen en de keuzes op de Sync-pagina. Ze worden gewist als het tabblad sluit.",
+  "app.theme.title": "Weergave",
+  "app.theme.hint":
+    "Kies licht of donker, of volg je apparaat. De accentkleur kleurt knoppen, links en markeringen.",
+  "app.theme.theme": "Thema",
+  "app.theme.mode.system": "Zoals systeem",
+  "app.theme.mode.light": "Licht",
+  "app.theme.mode.dark": "Donker",
+  "app.theme.accent": "Accentkleur",
+  "app.theme.blocked": "Browseropslag is geblokkeerd, dus deze keuze geldt tot de pagina herlaadt.",
+  "app.palette.filament": "Filament",
+  "app.palette.ocean": "Oceaan",
+  "app.palette.teal": "Blauwgroen",
+  "app.palette.forest": "Bos",
+  "app.palette.violet": "Violet",
+  "app.palette.rose": "Roze",
+  "app.palette.crimson": "Karmijn",
+  "app.log.title": "Wat is er nieuw",
+  "app.log.hint":
+    "Je gebruikt SpoolSync {version}. Release-opmerkingen worden gelezen uit de changelog van SpoolSync op GitHub, met een opgeslagen kopie voor als je offline bent.",
+  "app.log.hide": "Release-opmerkingen verbergen",
+  "app.log.again": "Opnieuw controleren",
+  "app.log.show": "Release-opmerkingen tonen",
+  "app.log.full": "Volledige changelog op GitHub",
+  "app.log.newTab": " (opent in een nieuw tabblad)",
+  "app.log.search": "Release-opmerkingen doorzoeken",
+  "app.log.releases": "Releases",
+  "app.log.here": "Je bent hier",
+  "app.log.new": "Nieuw",
+  "app.log.older": "Oudere releases staan in de volledige changelog op GitHub.",
+  "app.log.noMatch": "Geen release-opmerkingen passen bij ‘{query}’.",
+  "app.log.cached": "GitHub was niet bereikbaar ({reason}). De kopie van {date} wordt getoond.",
+  "app.log.failed": "GitHub was niet bereikbaar: {reason}",
 };
