@@ -26,6 +26,7 @@
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import { WRITABLE_API_SOURCES } from "../lib/server-connections";
   import { applySelectionId, readApplySelection, saveApplySelection } from "../lib/apply-selection";
+  import { extraDownloadActions, sourceActionNote } from "../lib/apply-source-actions";
   import { describeSelectionRestore } from "../lib/selection-presentation";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import { createWorkspaceApply, createWorkspaceDownload } from "../lib/workspace-apply";
@@ -163,20 +164,21 @@
 
   function selectionShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    if (!outputs.length || isTypingTarget(event.target)) return;
+    if (!outputs.length || isTypingTarget(event.target) || document.querySelector("dialog[open]")) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreSelection(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreSelection("redo")) event.preventDefault();
   }
 
-  async function download(source: WritableSourceId): Promise<void> {
+  async function download(source: WritableSourceId, alternateIndex?: number): Promise<void> {
     if (applyDisabled || !exportStatus) return;
     const loaded = session.loaded.get(source);
     const changes = outputs.find((entry) => entry.source === source)?.included;
     if (!loaded || !changes?.length) return;
+    if (source === "bambuddy" && loaded.origin !== "api" && !changes.some((c) => c.kind === "create")) return;
     busy = true;
     try {
-      await downloads.run(source, () => loaded, changes, exportStatus);
+      await downloads.run(source, () => loaded, changes, exportStatus, alternateIndex);
     } finally {
       busy = false;
     }
@@ -305,11 +307,14 @@
             {creations}
             action={remote ? (busy ? tr("app.apply.applying") : tr("app.apply.writeTo", { service: SOURCE_LABELS[source] })) : (busy ? tr("app.apply.preparingFile") : tr("app.apply.downloadFile"))}
             {remote}
-            disabled={applyDisabled || !included.length}
+            disabled={applyDisabled || !included.length || (source === "bambuddy" && !remote && !creations)}
             selectionDisabled={busy}
             corrections={Boolean(healthCorrections)}
             options={remote && included.length ? writeSafety : undefined}
+            extraActions={extraDownloadActions(source, session.loaded.get(source), included, applyDisabled)}
+            note={sourceActionNote(source, session.loaded.get(source))}
             onAction={() => remote ? void applyToServer(source) : void download(source)}
+            onExtraDownload={(alternateIndex) => void download(source, alternateIndex)}
             onSelection={selectChange}
           />
         {/each}
