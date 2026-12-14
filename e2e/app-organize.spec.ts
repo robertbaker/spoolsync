@@ -59,6 +59,8 @@ test("Organize remembers answers and writes in-place locations after a rollback 
     mimeType: "text/csv",
     buffer: Buffer.from("id,location\n1,Shelf A\n2,Shelf B\n"),
   });
+  await expect(page.getByText("1 of 2 to check")).toBeVisible();
+  await expect(page.getByText("Pick up from Box")).toBeVisible();
   await page.getByRole("button", { name: "In place →" }).click();
   await page.getByRole("button", { name: "← Not available" }).click();
   await page.reload();
@@ -118,4 +120,88 @@ test("Organize switches views and rearranges spools on the shelf map", async ({ 
   const file = await progress;
   expect(file.suggestedFilename()).toBe("spoolsync-organize.json");
   expect(await file.failure()).toBeNull();
+});
+
+test("Organize supports status filters, batch confirmation, swapping, and CSV plan export", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByRole("link", { name: /2 sources/ })).toBeVisible();
+  await page.goto(`${APP_URL}#/organize`);
+  const guide = page.getByRole("button", { name: "Don’t show again" });
+  if (await guide.isVisible()) await guide.click();
+
+  // Open the collapsible organizer guide.
+  await page.getByRole("button", { name: "How the organizer works" }).click();
+  await expect(page.getByText(/1\. Map your room in Shelves/)).toBeVisible();
+
+  // Switch to Shelves, arrange spools, and swap two spools between slots.
+  await page.getByRole("button", { name: "Shelves", exact: true }).click();
+  await page.getByRole("button", { name: "Arrange spools" }).click();
+  await expect(page.getByText("Arranged every spool.")).toBeVisible();
+
+  // Verify the mini visual slot locator appears on the flashcard.
+  await page.getByRole("button", { name: "One at a time", exact: true }).click();
+  await expect(page.locator(".mini-shelf")).toBeVisible();
+  await expect(page.locator(".mini-slot[data-target='true']")).toBeVisible();
+  await page.getByRole("button", { name: "Shelves", exact: true }).click();
+
+  const spools = page.locator(".spool");
+  const firstLabel = await spools.nth(0).getAttribute("aria-label");
+  await spools.nth(0).click();
+  await page
+    .getByRole("button", { name: /^Swap with / })
+    .first()
+    .click();
+  await expect(page.getByRole("status").first()).toContainText("Swapped");
+
+  // Confirm all spools in the first shelf at once, then filter by Moves and In place in List view.
+  await page
+    .getByRole("button", { name: /^Mark shelf in place/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await page.getByRole("button", { name: /^Moves \(/ }).click();
+  await expect(page.locator(".where").first()).toContainText("→");
+  await page.getByRole("button", { name: /^In place \(/ }).click();
+  await expect(page.getByRole("button", { name: /again$/ }).first()).toBeVisible();
+
+  // Empty a shelf from Shelves view and undo it, then rename a shelf.
+  await page.getByRole("button", { name: "Shelves", exact: true }).click();
+  await page.getByRole("button", { name: "Empty shelf" }).first().click();
+  await expect(page.getByRole("status").first()).toContainText("Emptied");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Rename" }).first().click();
+  await page.locator(".rename-form input").fill("Main Rack");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").first()).toContainText("Renamed to Main Rack.");
+  await page.getByRole("button", { name: "Duplicate" }).first().click();
+  await expect(page.getByRole("status").first()).toContainText("Duplicated");
+  await page
+    .getByRole("button", { name: /^Move .* later$/ })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: "Print spool stickers" })).toBeVisible();
+  await expect(page.getByLabel("Keep spools marked in place")).toBeChecked();
+
+  // Reset answers and clear planned moves.
+  await page.getByRole("button", { name: "Reset answers" }).click();
+  await expect(page.getByText("Cleared all check-off answers.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear planned moves" }).click();
+  await expect(page.getByText("Cleared planned moves.")).toBeVisible();
+
+  // Test inline location change on the flashcard.
+  await page.getByRole("button", { name: "One at a time", exact: true }).click();
+  await page.getByRole("button", { name: "Change location" }).click();
+  await page.getByLabel("Change location").fill("Custom Shelf - Tier 1, Slot 1");
+  await page.getByRole("button", { name: "Set location" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Custom Shelf - Tier 1, Slot 1");
+
+  // Download storage plan CSV.
+  const planDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download storage plan (CSV)" }).click();
+  const planFile = await planDownload;
+  expect(planFile.suggestedFilename()).toBe("spoolsync-storage-plan.csv");
+  expect(await planFile.failure()).toBeNull();
+  expect(firstLabel).toBeTruthy();
 });

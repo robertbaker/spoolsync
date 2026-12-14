@@ -1,4 +1,4 @@
-import type { CommonSpool } from "../../core/model";
+import type { CommonSpool, ComparableField } from "../../core/model";
 import {
   toNumber,
   toNonNegativeNumber,
@@ -7,8 +7,15 @@ import {
   uniqueHexes,
 } from "../../core/normalize";
 import { commonFinish } from "../shared/finish";
-import { aspectLabel, brandName, diameterFromId, materialLabel } from "./reference";
-import { FILAMENT_TYPE, type TtagRecord, type TigertagRaw } from "./schema";
+import { rackLocation } from "./rack";
+import {
+  aspectLabel,
+  brandName,
+  containerWeight,
+  diameterFromId,
+  materialLabel,
+} from "./reference";
+import { FILAMENT_TYPE, type TigertagRack, type TigertagRaw, type TtagRecord } from "./schema";
 
 function rgbHex(record: TtagRecord, suffix: "" | "2" | "3"): string | null {
   const channels = ["color_r", "color_g", "color_b"].map((name) => record[`${name}${suffix}`]);
@@ -39,6 +46,7 @@ export function grams(record: TtagRecord): number | null {
   const measureGr = toPositiveNumber(record["measure_gr"]);
   if (measureGr !== null) return measureGr;
   const measure = toPositiveNumber(record["measure"]);
+  if (measure !== null && record["id_unit"] === 10) return measure / 1000;
   if (measure !== null && record["id_unit"] === 21) return measure;
   if (measure !== null && record["id_unit"] === 35) return measure * 1000;
   return toPositiveNumber(record["capacity"]);
@@ -76,7 +84,15 @@ function finishOf(record: TtagRecord): string | null {
   return commonFinish(labels);
 }
 
-export function tigertagToCommon(records: TtagRecord[]): CommonSpool {
+export interface TigertagMapOptions {
+  racksById?: ReadonlyMap<string, TigertagRack>;
+  unavailable?: readonly ComparableField[];
+}
+
+export function tigertagToCommon(
+  records: TtagRecord[],
+  options: TigertagMapOptions = {},
+): CommonSpool {
   const record = records[0]!;
   const spoolmanId = toNumber(record["spoolmanId"]);
   return {
@@ -99,8 +115,9 @@ export function tigertagToCommon(records: TtagRecord[]): CommonSpool {
     upc: toText(record["barcode"]) ?? toText(record["sku"]),
     initialWeight: grams(record),
     remainingWeight: toNumber(record["weight_available"]),
-    emptySpoolWeight: toNonNegativeNumber(record["container_weight"]),
-    location: null,
+    emptySpoolWeight:
+      toNonNegativeNumber(record["container_weight"]) ?? containerWeight(record["container_id"]),
+    location: rackLocation(record, options.racksById),
     price: null,
     purchasedOn: null,
     lotNr: null,
@@ -108,6 +125,7 @@ export function tigertagToCommon(records: TtagRecord[]): CommonSpool {
     td: toPositiveNumber(record["TD"]),
     comment: toText(record["message"]),
     archived: false,
+    ...(options.unavailable?.length ? { unavailable: options.unavailable } : {}),
     raw: { records } satisfies TigertagRaw,
   };
 }
@@ -157,7 +175,10 @@ function groupTwins(records: TtagRecord[]): TtagRecord[][] {
 }
 
 /** Filament records that are not deleted, as spools (twins paired), with warnings for the rest. */
-export function recordsToSpools(records: TtagRecord[]): {
+export function recordsToSpools(
+  records: TtagRecord[],
+  options: { racks?: readonly TigertagRack[]; unavailable?: readonly ComparableField[] } = {},
+): {
   spools: CommonSpool[];
   warnings: string[];
 } {
@@ -183,5 +204,13 @@ export function recordsToSpools(records: TtagRecord[]): {
     }
     return true;
   });
-  return { spools: groupTwins(usable).map(tigertagToCommon), warnings };
+  const racksById = options.racks?.length
+    ? new Map(options.racks.map((rack) => [rack.id, rack]))
+    : undefined;
+  return {
+    spools: groupTwins(usable).map((group) =>
+      tigertagToCommon(group, { racksById, unavailable: options.unavailable }),
+    ),
+    warnings,
+  };
 }

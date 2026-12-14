@@ -53,6 +53,12 @@ const stateSchema = z.object({
   types: z.array(storageTypeSchema).default([]),
   /** The type each added storage unit was made from. */
   unitTypes: z.record(z.string(), z.string()).default({}),
+  /** Slot locations locked against auto-arrange and placement. */
+  lockedSlots: z.array(z.string()).default([]),
+  /** Extra material families to prioritize for dryboxes. */
+  dryMaterials: z.array(z.string().trim().min(1).max(32)).default([]),
+  /** Custom display order for storage units; unlisted units sort after in natural order. */
+  unitOrder: z.array(z.string()).default([]),
 });
 
 export type OrganizeDecision = z.infer<typeof decisionSchema>;
@@ -69,7 +75,17 @@ export interface OrganizeCard {
 }
 
 export function emptyOrganizeState(): OrganizeState {
-  return { version: 1, plan: {}, decisions: {}, layout: {}, types: [], unitTypes: {} };
+  return {
+    version: 1,
+    plan: {},
+    decisions: {},
+    layout: {},
+    types: [],
+    unitTypes: {},
+    lockedSlots: [],
+    dryMaterials: [],
+    unitOrder: [],
+  };
 }
 
 export function parseOrganizeState(text: string): OrganizeState {
@@ -86,6 +102,21 @@ export function parseOrganizeState(text: string): OrganizeState {
 
 export function serializeOrganizeState(state: OrganizeState): string {
   return `${JSON.stringify(state, null, 2)}\n`;
+}
+
+/** Exports the current storage plan as a CSV that `parseOrganizePlan` can read back. */
+export function serializeOrganizePlan(cards: readonly OrganizeCard[]): string {
+  const rows = cards.map(({ spool, target, status }) => ({
+    Service: spool.source,
+    ID: spool.sourceId,
+    Brand: spool.vendor ?? "",
+    Material: spool.material ?? "",
+    Name: spool.name ?? "",
+    "Current Location": spool.location?.trim() ?? "",
+    "Target Location": target,
+    Status: status,
+  }));
+  return `${Papa.unparse(rows, { newline: "\n" })}\n`;
 }
 
 const ID_HEADERS = ["id", "spool id"];
@@ -154,13 +185,23 @@ export function decideOrganizeCard(
   status: OrganizeStatus,
   now: Date,
 ): OrganizeState {
-  return {
-    ...state,
-    decisions: {
-      ...state.decisions,
-      [card.key]: { status, location: card.target, at: now.toISOString() },
-    },
-  };
+  return decideOrganizeCards(state, [card], status, now);
+}
+
+/** Records the same status for a group of spools in one undoable step. */
+export function decideOrganizeCards(
+  state: OrganizeState,
+  cards: readonly Pick<OrganizeCard, "key" | "target">[],
+  status: OrganizeStatus,
+  now: Date,
+): OrganizeState {
+  if (cards.length === 0) return state;
+  const at = now.toISOString();
+  const decisions = { ...state.decisions };
+  for (const card of cards) {
+    decisions[card.key] = { status, location: card.target, at };
+  }
+  return { ...state, decisions };
 }
 
 export function clearOrganizeDecision(state: OrganizeState, key: string): OrganizeState {
@@ -168,10 +209,63 @@ export function clearOrganizeDecision(state: OrganizeState, key: string): Organi
   return { ...state, decisions };
 }
 
+/** Clears all check-off answers while keeping the storage layout and planned moves. */
+export function resetOrganizeDecisions(state: OrganizeState): OrganizeState {
+  return { ...state, decisions: {} };
+}
+
+/** Clears all planned location overrides while keeping the storage layout and check-off answers. */
+export function clearOrganizePlan(state: OrganizeState): OrganizeState {
+  return { ...state, plan: {} };
+}
+
 export function organizeSummary(cards: readonly OrganizeCard[]) {
   const summary = { total: cards.length, placed: 0, missing: 0, pending: 0 };
   for (const card of cards) summary[card.status]++;
   return summary;
+}
+
+/**
+ * Remaining filament length in meters from remaining weight (g), density (g/cm³), and diameter
+ * (mm).
+ */
+export function estimatedFilamentMeters(
+  spool: Pick<CommonSpool, "remainingWeight" | "density" | "diameter">,
+): number | null {
+  if (spool.remainingWeight == null || spool.remainingWeight <= 0) return null;
+  const density = spool.density != null && spool.density > 0 ? spool.density : 1.24;
+  const diameter = spool.diameter != null && spool.diameter > 0 ? spool.diameter : 1.75;
+  const radius = diameter / 2;
+  const area = Math.PI * radius * radius;
+  return Math.round(spool.remainingWeight / density / area);
+}
+
+/** Remaining percentage (0-100) relative to initial weight (defaulting to 1000 g when unknown). */
+export function spoolFillPercent(
+  spool: Pick<CommonSpool, "remainingWeight" | "initialWeight">,
+): number | null {
+  if (spool.remainingWeight == null || spool.remainingWeight < 0) return null;
+  const capacity =
+    spool.initialWeight != null && spool.initialWeight > 0 ? spool.initialWeight : 1000;
+  return Math.max(0, Math.min(100, Math.round((spool.remainingWeight / capacity) * 100)));
+}
+
+/** True when the card's target location differs from the spool's saved inventory location. */
+export function isOrganizeMove(card: Pick<OrganizeCard, "spool" | "target">): boolean {
+  return Boolean(card.target && card.target !== (card.spool.location?.trim() ?? ""));
+}
+
+/** Formats planned spool moves as a plain-text checklist for walking the filament room. */
+export function formatOrganizeMoves(cards: readonly OrganizeCard[]): string {
+  return cards
+    .filter((card) => isOrganizeMove(card))
+    .map(({ spool, target }) => {
+      const name =
+        [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || "Unnamed spool";
+      const from = spool.location?.trim() || "(none)";
+      return `[ ] #${spool.sourceId} ${name}: ${from} -> ${target}`;
+    })
+    .join("\n");
 }
 
 /** Cards whose brand, material, name, color, id or location contain every search word. */

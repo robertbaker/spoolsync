@@ -53,14 +53,14 @@ describe("record edits in the plan", () => {
   });
 
   test("fields the service does not store are not planned", () => {
-    const tiger = makeSpool("tigertag", "T", { crossIds: { spoolmanId: 1 } });
+    const tiger = makeSpool("tigertag", "T", { crossIds: { spoolmanId: 1 }, location: "Shelf A" });
     const { groups, suggestions } = matchSpools([spoolman, tiger]);
     const result = planSync(
       groups,
       new Map(),
       suggestions,
       new Map(),
-      new Map([["tigertag:T", { location: "Shelf B", price: 12.5 }]]),
+      new Map([["tigertag:T", { purchasedOn: "2026-01-01", price: 12.5 }]]),
     );
     expect(
       (result.get("tigertag") ?? []).flatMap((change) =>

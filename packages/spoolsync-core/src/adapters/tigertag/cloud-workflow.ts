@@ -6,15 +6,19 @@ import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
 import { structuralEqual } from "./firestore";
 import type { TigertagInventoryClient } from "./inventory-client";
 import { recordsToSpools } from "./map";
-import { aspectWarnings, createdRecord, updatedRecords } from "./records";
+import { racksByNameMap } from "./rack";
+import { aspectWarnings, createdRecord, locationWarnings, updatedRecords } from "./records";
 import type { TigertagLoadResult, TigertagRaw } from "./schema";
 
 export async function loadTigertagCloud(
-  cloud: Pick<TigertagInventoryClient, "uid" | "listInventory">,
+  cloud: Pick<TigertagInventoryClient, "uid" | "listInventory" | "listRacks">,
   runtime: AdapterRuntime = systemRuntime,
 ): Promise<TigertagLoadResult> {
-  const records = await cloud.listInventory();
-  const { spools, warnings } = recordsToSpools(records);
+  const [records, racks] = await Promise.all([
+    cloud.listInventory(),
+    cloud.listRacks ? cloud.listRacks() : Promise.resolve([]),
+  ]);
+  const { spools, warnings } = recordsToSpools(records, { racks });
   return {
     source: "tigertag",
     origin: "api",
@@ -22,6 +26,7 @@ export async function loadTigertagCloud(
     spools,
     warnings,
     loadedAt: new Date(runtime.now()).toISOString(),
+    ...(racks.length ? { racks } : {}),
     // As if exported by this account, so a .ttag download restores in place too.
     file: { format: "tigertag", kind: "ttag", version: 1, exportedBy: cloud.uid, records },
   };
@@ -46,12 +51,19 @@ function changedFields(
  * documents.
  */
 export async function applyToTigertagCloud(
-  cloud: Pick<TigertagInventoryClient, "writeDocument">,
+  cloud: Pick<TigertagInventoryClient, "writeDocument" | "listRacks">,
   changes: PlannedChange[],
   onProgress?: (done: number, total: number) => void,
   runtime: AdapterRuntime = systemRuntime,
 ): Promise<ApplyLogEntry[]> {
   validateTargetChanges("tigertag", changes);
+  const touchesLocation = changes.some((change) =>
+    change.kind === "create"
+      ? change.values.location != null
+      : change.changes.some((item) => item.field === "location"),
+  );
+  const racksByName =
+    touchesLocation && cloud.listRacks ? racksByNameMap(await cloud.listRacks()) : undefined;
   // Whether the change being written has already saved one chip of a twin, for its failure message.
   let savedChip = false;
   return applyEachChange(
@@ -65,9 +77,15 @@ export async function applyToTigertagCloud(
             ? change.values.finish
             : change.changes.find((item) => item.field === "finish")?.to;
         if (typeof finish === "string") for (const text of aspectWarnings(finish)) note(text);
+        const location =
+          change.kind === "create"
+            ? change.values.location
+            : change.changes.find((item) => item.field === "location")?.to;
+        if (location !== undefined)
+          for (const text of locationWarnings(location, racksByName)) note(text);
         if (change.kind === "update") {
           const { records: originals } = change.spool.raw as TigertagRaw;
-          const updated = updatedRecords(change);
+          const updated = updatedRecords(change, racksByName);
           // A twin loads from its first chip, so that one goes last: if a write fails, the next load
           // still shows the difference and a second sync finishes the job.
           for (const [index, record] of updated.entries().toArray().reverse()) {
@@ -85,7 +103,11 @@ export async function applyToTigertagCloud(
         }
         // One instant for the whole document, so its timestamps agree.
         const now = runtime.now();
-        const record = createdRecord(change, { now: () => now, randomUUID: runtime.randomUUID });
+        const record = createdRecord(
+          change,
+          { now: () => now, randomUUID: runtime.randomUUID },
+          racksByName,
+        );
         await cloud.writeDocument(record.uid, { ...record, last_update: now }, { create: true });
         return `Created ${record.uid}`;
       },

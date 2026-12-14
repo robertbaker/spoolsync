@@ -156,15 +156,23 @@ export {
 export { spoolKey } from "./workflow/spool-key";
 export {
   clearOrganizeDecision,
+  clearOrganizePlan,
   decideOrganizeCard,
+  decideOrganizeCards,
   emptyOrganizeState,
+  estimatedFilamentMeters,
   findOrganizeCards,
+  formatOrganizeMoves,
+  isOrganizeMove,
   organizeCards,
   organizeSummary,
   parseOrganizePlan,
   parseOrganizeState,
   planOrganizeLocations,
+  resetOrganizeDecisions,
+  serializeOrganizePlan,
   serializeOrganizeState,
+  spoolFillPercent,
 } from "./workflow/organize";
 export {
   addStorage,
@@ -172,17 +180,30 @@ export {
   STORAGE_TEMPLATES,
   BUILTIN_STORAGE_TYPES,
   defaultOrganizeState,
+  duplicateStorage,
+  emptyStorage,
+  importTigertagRacks,
+  moveStorageUnit,
   removeStorage,
   removeStorageType,
+  renameStorage,
   saveStorageType,
   storageTypes,
   formatShelfPosition,
   moveOrganizeSpool,
   organizeShelves,
   parseShelfPosition,
+  shelfStats,
+  swapOrganizeSpools,
+  toggleLockedSlot,
 } from "./workflow/organize-shelves";
-export { arrangeOrganizeSpools } from "./workflow/organize-arrange";
-export type { Shelf, ShelfPosition, ShelfSlot } from "./workflow/organize-shelves";
+export {
+  arrangeOrganizeSpools,
+  type ArrangeOptions,
+  type ArrangeStrategy,
+} from "./workflow/organize-arrange";
+export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize-labels";
+export type { Shelf, ShelfPosition, ShelfSlot, ShelfStats } from "./workflow/organize-shelves";
 export type {
   OrganizeCard,
   OrganizeDecision,
@@ -197,7 +218,11 @@ export {
   type SyncHistory,
   type SyncHistoryEntry,
 } from "./workflow/sync-session";
-export type { SyncHistoryChange } from "./workflow/sync-history-preview";
+export {
+  filterSyncHistoryChanges,
+  type SyncHistoryChange,
+  type SyncHistoryFilter,
+} from "./workflow/sync-history-preview";
 export {
   buildWorkspacePlan,
   previewPlanSelection,

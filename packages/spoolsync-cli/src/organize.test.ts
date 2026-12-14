@@ -6,7 +6,7 @@ import path from "node:path";
 import { createFakeSpoolman } from "@spoolsync/core/adapters/spoolman/fake-server";
 import { parseOrganizeState } from "@spoolsync/core/workflow";
 
-import { parseOrganizeArgs, runOrganize } from "./organize";
+import { parseOrganizeArgs, runOrganize, type OrganizeDependencies } from "./organize";
 import { defaultDependencies, type CliOutput } from "./runtime";
 
 const spool = (id: number, location: string, name: string) => ({
@@ -166,6 +166,430 @@ test("keeps a plan given with the blank template", async () => {
     const state = parseOrganizeState(written);
     expect(state.plan).toEqual({ "1": "Shelf" });
     expect(state.layout).toEqual({});
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("exports the current storage plan as CSV with --export-plan", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const outPlan = path.join(directory, "out.csv");
+    await writeFile(inventory, JSON.stringify([spool(1, "Shelf A", "Red")]));
+    const files = new Map<string, string>();
+    const logs: string[] = [];
+    const output: CliOutput = {
+      log: (text: string) => logs.push(text),
+      warn() {},
+      error() {},
+      setExitCode() {},
+      isTTY: false,
+    };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        path.join(directory, "p.json"),
+        "--export-plan",
+        outPlan,
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (file, text) => {
+          files.set(file, text);
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const csv = files.get(outPlan) ?? "";
+    expect(csv).toContain("Target Location");
+    expect(csv).toContain("Shelf A");
+    expect(logs.some((entry) => entry.includes(outPlan))).toBe(true);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("renames and empties storage units via CLI flags", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "Bookshelf - Tier 1, Slot 1", "Red")]));
+    let written = "";
+    const output: CliOutput = {
+      log() {},
+      warn() {},
+      error() {},
+      setExitCode() {},
+      isTTY: false,
+    };
+    const deps: OrganizeDependencies = {
+      cli: defaultDependencies,
+      writeText: async (_file, text) => {
+        written = text;
+        await writeFile(progress, text);
+      },
+      readKey: async () => "q",
+      interactive: false,
+    };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--template",
+        "shelf",
+        "--rename-storage",
+        "Bookshelf,Main Rack",
+      ],
+      output,
+      deps,
+    );
+    let state = parseOrganizeState(written);
+    expect(state.layout["Main Rack"]).toBeDefined();
+    expect(state.layout["Bookshelf"]).toBeUndefined();
+
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--empty-storage",
+        "Bookshelf",
+      ],
+      output,
+      deps,
+    );
+    state = parseOrganizeState(written);
+    expect(state.plan["spoolman:1"]).toBe("");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("parses --skip-empty, --rearrange-all, and --export-moves", () => {
+  const parsed = parseOrganizeArgs(
+    ["--arrange", "--skip-empty", "--rearrange-all", "--export-moves", "moves.txt"],
+    "p.json",
+  );
+  expect(parsed.arrange).toBe(true);
+  expect(parsed.skipEmpty).toBe(true);
+  expect(parsed.rearrangeAll).toBe(true);
+  expect(parsed.exportMoves).toBe("moves.txt");
+  expect(() => parseOrganizeArgs(["--export-moves"], "p.json")).toThrow(
+    "--export-moves needs a value.",
+  );
+});
+
+test("skips empty spools when arranging with --skip-empty", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(
+      inventory,
+      JSON.stringify([
+        { ...spool(1, "", "Empty Red"), remaining_weight: 0 },
+        spool(2, "", "Full Blue"),
+      ]),
+    );
+    let written = "";
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--template",
+        "shelf",
+        "--arrange",
+        "--skip-empty",
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (_file, text) => {
+          written = text;
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const state = parseOrganizeState(written);
+    expect(state.plan["spoolman:1"]).toBe("");
+    expect(state.plan["spoolman:2"]).toBeTruthy();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("moves confirmed spools when arranging with --rearrange-all", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "Bookshelf - Tier 3, Slot 1", "Red")]));
+    await writeFile(
+      progress,
+      JSON.stringify({
+        version: 1,
+        plan: { "spoolman:1": "Bookshelf - Tier 3, Slot 1" },
+        decisions: {
+          "spoolman:1": {
+            status: "placed",
+            location: "Bookshelf - Tier 3, Slot 1",
+            at: "2026-01-01",
+          },
+        },
+      }),
+    );
+    let written = "";
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--template",
+        "shelf",
+        "--arrange",
+        "--rearrange-all",
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (_file, text) => {
+          written = text;
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const state = parseOrganizeState(written);
+    expect(state.plan["spoolman:1"]).toBe("Bookshelf - Tier 1, Slot 1");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("exports planned moves as a plain-text checklist with --export-moves", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    const outMoves = path.join(directory, "moves.txt");
+    await writeFile(inventory, JSON.stringify([spool(1, "Old Bin", "Red")]));
+    await writeFile(
+      progress,
+      JSON.stringify({
+        version: 1,
+        plan: { "spoolman:1": "Shelf A" },
+        decisions: {},
+      }),
+    );
+    const files = new Map<string, string>();
+    const logs: string[] = [];
+    const output: CliOutput = {
+      log: (text: string) => logs.push(text),
+      warn() {},
+      error() {},
+      setExitCode() {},
+      isTTY: false,
+    };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--export-moves",
+        outMoves,
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (file, text) => {
+          files.set(file, text);
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const moves = files.get(outMoves) ?? "";
+    expect(moves).toBe("[ ] #1 PLA Red: Old Bin -> Shelf A");
+    expect(logs.some((entry) => entry.includes(outMoves))).toBe(true);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("parses --strategy, --dry-materials, and --export-labels, and rejects invalid --strategy", () => {
+  const parsed = parseOrganizeArgs(
+    [
+      "--arrange",
+      "--strategy",
+      "weight-asc",
+      "--dry-materials",
+      " petg , abs, PETG ",
+      "--export-labels",
+      "labels.html",
+    ],
+    "p.json",
+  );
+  expect(parsed.strategy).toBe("weight-asc");
+  expect(parsed.dryMaterials).toEqual(["PETG", "ABS"]);
+  expect(parsed.exportLabels).toBe("labels.html");
+
+  expect(() => parseOrganizeArgs(["--strategy", "random"], "p.json")).toThrow(
+    "--strategy must be one of: material-color, brand-material, weight-asc.",
+  );
+  expect(() => parseOrganizeArgs(["--strategy"], "p.json")).toThrow("--strategy needs a value.");
+  expect(() => parseOrganizeArgs(["--dry-materials"], "p.json")).toThrow(
+    "--dry-materials needs a value.",
+  );
+  expect(() => parseOrganizeArgs(["--export-labels"], "p.json")).toThrow(
+    "--export-labels needs a value.",
+  );
+});
+
+test("arranges spools using --strategy weight-asc", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(
+      inventory,
+      JSON.stringify([
+        { ...spool(1, "", "Heavy"), remaining_weight: 900 },
+        { ...spool(2, "", "Light"), remaining_weight: 100 },
+      ]),
+    );
+    let written = "";
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--template",
+        "shelf",
+        "--arrange",
+        "--strategy",
+        "weight-asc",
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (_file, text) => {
+          written = text;
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const state = parseOrganizeState(written);
+    expect(state.plan["spoolman:2"]).toBe("Bookshelf - Tier 1, Slot 1");
+    expect(state.plan["spoolman:1"]).toBe("Bookshelf - Tier 1, Slot 2");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("normalizes and persists --dry-materials", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "", "Red")]));
+    let written = "";
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--dry-materials",
+        " petg , abs ",
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (_file, text) => {
+          written = text;
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const state = parseOrganizeState(written);
+    expect(state.dryMaterials).toEqual(["PETG", "ABS"]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("exports printable HTML shelf labels with --export-labels", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    const outLabels = path.join(directory, "labels.html");
+    await writeFile(inventory, JSON.stringify([spool(1, "Bookshelf - Tier 1, Slot 1", "Red")]));
+    const files = new Map<string, string>();
+    const logs: string[] = [];
+    const output: CliOutput = {
+      log: (text: string) => logs.push(text),
+      warn() {},
+      error() {},
+      setExitCode() {},
+      isTTY: false,
+    };
+    await runOrganize(
+      [
+        "--spoolman",
+        inventory,
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--template",
+        "shelf",
+        "--export-labels",
+        outLabels,
+      ],
+      output,
+      {
+        cli: defaultDependencies,
+        writeText: async (file, text) => {
+          files.set(file, text);
+        },
+        readKey: async () => "q",
+        interactive: false,
+      },
+    );
+    const html = files.get(outLabels) ?? "";
+    expect(html).toContain("<!doctype html>");
+    expect(html).toContain("Bookshelf");
+    expect(html).toContain("PLA");
+    expect(logs.some((entry) => entry.includes(outLabels))).toBe(true);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

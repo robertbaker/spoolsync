@@ -3,7 +3,7 @@ import { FIRESTORE } from "./cloud-config";
 import { TigertagCloudError, conflictError, googleError, isWriteConflict } from "./cloud-errors";
 import { decodeFields, encodeLike, type FirestoreValue } from "./firestore";
 import type { TigertagInventoryClient } from "./inventory-client";
-import type { TtagRecord } from "./schema";
+import type { TigertagRack, TtagRecord } from "./schema";
 import { defaultFetch, type FetchLike, type TigertagSession } from "./session";
 
 /** Field paths in an update mask need backticks unless they are plain identifiers. */
@@ -80,6 +80,10 @@ export class TigertagCloud implements TigertagInventoryClient {
     return docId === undefined ? base : `${base}/${encodeURIComponent(docId)}`;
   }
 
+  private racksUrl(): string {
+    return `${FIRESTORE}/users/${encodeURIComponent(this.session.uid)}/racks`;
+  }
+
   /** Every inventory document, each with its Firestore id in `__docId`. */
   async listInventory(): Promise<TtagRecord[]> {
     const records: TtagRecord[] = [];
@@ -127,6 +131,78 @@ export class TigertagCloud implements TigertagInventoryClient {
     } while (pageToken);
     this.loaded = loaded;
     return records;
+  }
+
+  /** Storage racks in `users/{uid}/racks`. Returns an empty list if none exist or access is denied. */
+  async listRacks(): Promise<TigertagRack[]> {
+    const racks: TigertagRack[] = [];
+    const pageTokens = new Set<string>();
+    let pageToken: string | undefined;
+    try {
+      do {
+        const url = new URL(this.racksUrl());
+        url.searchParams.set("pageSize", "100");
+        if (pageToken) url.searchParams.set("pageToken", pageToken);
+        const body = (await (await this.request(url.toString())).json()) as {
+          documents?: Array<{
+            name: string;
+            fields?: Record<string, FirestoreValue>;
+          }>;
+          nextPageToken?: string;
+        };
+        for (const document of body.documents ?? []) {
+          const id = decodeURIComponent(document.name.split("/").at(-1)!);
+          const fields = decodeFields(document.fields ?? {});
+          const name =
+            typeof fields["name"] === "string" && fields["name"].trim()
+              ? fields["name"].trim()
+              : id;
+          const level =
+            typeof fields["level"] === "number" && fields["level"] >= 1
+              ? Math.round(fields["level"])
+              : 1;
+          const position =
+            typeof fields["position"] === "number" && fields["position"] >= 1
+              ? Math.round(fields["position"])
+              : 1;
+          const depth =
+            typeof fields["depth"] === "number" && fields["depth"] > 1
+              ? Math.round(fields["depth"])
+              : undefined;
+          const labels = (raw: unknown): string[] | undefined =>
+            Array.isArray(raw) && raw.every((item) => typeof item === "string")
+              ? (raw as string[])
+              : undefined;
+          const levelLabels = labels(fields["levelLabels"]);
+          const positionLabels = labels(fields["positionLabels"]);
+          const printer =
+            fields["printer"] &&
+            typeof fields["printer"] === "object" &&
+            !Array.isArray(fields["printer"])
+              ? (fields["printer"] as Record<string, unknown>)
+              : undefined;
+          racks.push({
+            id,
+            name,
+            level,
+            position,
+            ...(depth !== undefined ? { depth } : {}),
+            ...(levelLabels ? { levelLabels } : {}),
+            ...(positionLabels ? { positionLabels } : {}),
+            ...(printer ? { printer } : {}),
+          });
+        }
+        pageToken = body.nextPageToken;
+        if (pageToken) {
+          if (pageTokens.has(pageToken)) break;
+          pageTokens.add(pageToken);
+        }
+      } while (pageToken);
+    } catch (error) {
+      if (error instanceof TigertagCloudError && error.code === "PERMISSION_DENIED") return [];
+      throw error;
+    }
+    return racks;
   }
 
   /**

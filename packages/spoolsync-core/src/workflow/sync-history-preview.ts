@@ -9,12 +9,16 @@ import {
   type FieldValue,
   type WritableSourceId,
 } from "../core/model";
+import { matchesSpoolSearch, spoolFilterKey } from "./spool-filters";
 import { syncGroupTitle } from "./sync-preview";
 import type { SyncHistoryEntry } from "./sync-session";
 
 type MatchChoice = "confirmed" | "separate" | "undecided";
 
-export type SyncHistoryChange =
+type SearchableSpool = Parameters<typeof matchesSpoolSearch>[0];
+export type SyncHistoryFilter = "all" | "match" | "field";
+
+export type SyncHistoryChange = { spools: readonly SearchableSpool[] } & (
   | { kind: "match"; key: string; title: string; from: MatchChoice; to: MatchChoice }
   | {
       kind: "field";
@@ -39,7 +43,26 @@ export type SyncHistoryChange =
       field: BulkEditKey;
       from?: string | number | null;
       to?: string | number | null;
-    };
+    }
+);
+
+export function filterSyncHistoryChanges(
+  changes: readonly SyncHistoryChange[],
+  search: string,
+  filter: SyncHistoryFilter,
+): readonly SyncHistoryChange[] {
+  const query = spoolFilterKey(search);
+  if (!query && filter === "all") return changes;
+  return changes.filter(
+    (change) =>
+      (filter === "all" || change.kind === filter) &&
+      (!query ||
+        (query.startsWith("#")
+          ? change.spools.some(({ sourceId }) => `#${spoolFilterKey(sourceId)}` === query)
+          : spoolFilterKey(change.title).includes(query) ||
+            change.spools.some((spool) => matchesSpoolSearch(spool, query)))),
+  );
+}
 
 function matchChoices(decisions: MatchDecisions): Map<string, MatchChoice> {
   return new Map([
@@ -62,17 +85,26 @@ export function compareSyncHistory(
   const changes: SyncHistoryChange[] = [];
   const previousMatches = matchChoices(current.decisions);
   const nextMatches = matchChoices(target.decisions);
-  const names = new Map(spools.map((spool) => [recordKey(spool), recordTitle(spool)]));
+  const records = new Map(spools.map((spool) => [recordKey(spool), spool]));
   for (const pair of new Set([...previousMatches.keys(), ...nextMatches.keys()])) {
     const from = previousMatches.get(pair) ?? "undecided";
     const to = nextMatches.get(pair) ?? "undecided";
     if (from === to) continue;
     const keys = splitPairKey(pair);
-    const title = keys?.map((key) => names.get(key) ?? key).join(" ↔ ") ?? pair;
-    changes.push({ kind: "match", key: pair, title, from, to });
+    const title =
+      keys
+        ?.map((key) => {
+          const spool = records.get(key);
+          return spool ? recordTitle(spool) : key;
+        })
+        .join(" ↔ ") ?? pair;
+    const members = (keys ?? [])
+      .map((key) => records.get(key))
+      .filter((spool) => spool !== undefined);
+    changes.push({ kind: "match", key: pair, title, from, to, spools: members });
   }
 
-  const groupNames = new Map(groups.map((group) => [group.id, syncGroupTitle(group)]));
+  const groupsById = new Map(groups.map((group) => [group.id, group]));
   const changedGroups = new Set([
     ...current.resolutions.keys(),
     ...target.resolutions.keys(),
@@ -80,7 +112,9 @@ export function compareSyncHistory(
     ...target.bulkEdits.keys(),
   ]);
   for (const id of changedGroups) {
-    const title = groupNames.get(id) ?? id;
+    const group = groupsById.get(id);
+    const title = group ? syncGroupTitle(group) : id;
+    const members = group ? Object.values(group.members) : [];
     const previous = current.resolutions.get(id);
     const next = target.resolutions.get(id);
     for (const field of COMPARABLE_FIELDS) {
@@ -88,7 +122,15 @@ export function compareSyncHistory(
       const to = next?.values[field];
       if (from === undefined || to === undefined ? from === to : strictValuesEqual(from, to))
         continue;
-      changes.push({ kind: "field", key: JSON.stringify([id, field]), title, field, from, to });
+      changes.push({
+        kind: "field",
+        key: JSON.stringify([id, field]),
+        title,
+        field,
+        from,
+        to,
+        spools: members,
+      });
     }
     const sources = new Set([...(previous?.createIn ?? []), ...(next?.createIn ?? [])]);
     for (const source of sources) {
@@ -99,6 +141,7 @@ export function compareSyncHistory(
           kind: "create",
           key: JSON.stringify([id, source]),
           title,
+          spools: members,
           source,
           from,
           to,
@@ -112,6 +155,7 @@ export function compareSyncHistory(
           kind: "edit",
           key: JSON.stringify([id, "edit", field]),
           title,
+          spools: members,
           field,
           from,
           to,

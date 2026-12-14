@@ -26,6 +26,10 @@ const FINISH_WORDS: ReadonlyArray<readonly [word: string, aliases: readonly stri
   ["Tricolor", ["Tri Color", "Tricolour", "Tri-Color"]],
   ["Dual Color", ["Bicolor", "Bi Color", "Bicolour", "Dual Colour", "Bi-Color"]],
   ["Fiber", ["Fibre"]],
+  ["Lithophane", []],
+  ["Thermochromic", ["Thermoreactif"]],
+  ["Stone", []],
+  ["Pastel", []],
 ];
 
 /** Words that mean "no particular finish" in a service's own vocabulary. */

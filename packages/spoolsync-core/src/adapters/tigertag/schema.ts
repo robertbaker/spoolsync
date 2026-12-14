@@ -21,8 +21,20 @@ export const TtagFileSchema = z.looseObject({
 export type TtagFile = z.infer<typeof TtagFileSchema>;
 export type TtagRecord = TtagFile["records"][number] & Record<string, unknown>;
 
+export interface TigertagRack {
+  id: string;
+  name: string;
+  level: number;
+  position: number;
+  depth?: number;
+  levelLabels?: string[];
+  positionLabels?: string[];
+  printer?: Record<string, unknown>;
+}
+
 export interface TigertagLoadResult extends LoadResult {
   file: TtagFile;
+  racks?: TigertagRack[];
 }
 
 /** A spool's raw data: one record, or two for a twin (one material, two chips). */

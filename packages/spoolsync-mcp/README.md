@@ -41,8 +41,8 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
 - `webapp_start`, `webapp_status`, `webapp_stop`: manage or inspect the Vite app on loopback.
   Stop only terminates a server started by this MCP process.
 - `webapp_open`, `webapp_inspect`, `webapp_navigate`, `webapp_wait`, `webapp_click`, `webapp_fill`,
-  `webapp_select`, `webapp_set_checkbox`, `webapp_upload`, `webapp_download`,
-  `webapp_screenshot`, `webapp_close`:
+  `webapp_select`, `webapp_set_checkbox`, `webapp_press_key`, `webapp_load_sample`,
+  `webapp_upload`, `webapp_download`, `webapp_screenshot`, `webapp_close`:
   control a persistent, headless Chromium tab for the Svelte app (`inventory`, `insights`, `load`,
   `review`, `apply`, `tools`, `workshop`, `organize`, `share`, `settings`). `webapp_inspect` returns
   the active route, heading, modal dialog state, visible text, and interactive controls without

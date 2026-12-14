@@ -93,13 +93,13 @@ describe("planning with bulk edits", () => {
     const [group] = groupOf(
       makeSpool("spoolman", "1", { location: "Old" }),
       linked("spoolio", "a", { location: null }),
-      linked("tigertag", "t"),
+      linked("tigertag", "t", { unavailable: ["location"] }),
     );
     const plan = planSync([group!], new Map(), [], new Map([[group!.id, { location: "Shelf" }]]));
     expect(plan.get("spoolman")?.[0]).toMatchObject({
       changes: [{ field: "location", from: "Old", to: "Shelf" }],
     });
-    // Spoolio and TigerTag have no place for a location.
+    // Spoolio has no place for a location, and .ttag records mark location unavailable.
     expect(plan.get("spoolio")?.some((c) => c.kind === "update" && c.changes.length)).toBeFalsy();
     expect(plan.get("tigertag")?.some((c) => c.kind === "update" && c.changes.length)).toBeFalsy();
   });
@@ -174,10 +174,13 @@ describe("planning with bulk edits", () => {
 describe("edit support and reconciliation", () => {
   test("reports which services take each kind of edit", () => {
     expect(servicesSupporting("location")).toContain("spoolman");
-    expect(servicesSupporting("location")).not.toContain("tigertag");
+    expect(servicesSupporting("location")).toContain("tigertag");
+    expect(servicesSupporting("location")).not.toContain("spoolio");
     expect(servicesSupporting("note", ["filadex", "spoolman"])).toEqual(["spoolman"]);
     const [onlyTigertag] = groupOf(makeSpool("tigertag", "t"));
-    expect(editReachesGroup(onlyTigertag!, { location: "x" })).toBe(false);
+    const [onlySpoolio] = groupOf(makeSpool("spoolio", "s"));
+    expect(editReachesGroup(onlyTigertag!, { location: "x" })).toBe(true);
+    expect(editReachesGroup(onlySpoolio!, { location: "x" })).toBe(false);
     expect(editReachesGroup(onlyTigertag!, { tag: "x" })).toBe(true);
   });
 

@@ -10,6 +10,7 @@
     "./planner": "./src/planner.ts",
     "./cli-choices": "./src/cli-choices.ts",
     "./apply": "./src/apply.ts",
+    "./assistant": "./src/assistant.ts",
     "./import-mapper/fields": "./src/workflow/import-mapper/fields.ts",
     "./import-mapper/mappings": "./src/workflow/import-mapper/mappings.ts",
     "./import-mapper/convert": "./src/workflow/import-mapper/convert.ts",

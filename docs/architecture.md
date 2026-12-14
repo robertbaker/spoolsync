@@ -70,6 +70,8 @@ The Sync decision timeline previews the changes between the current and selected
 restoring a saved state. Returning to a step keeps the intervening steps available to redo.
 The comparison view can show differences between any two retained steps. It reads both snapshots
 independently of the current plan and history cursor.
+Search matches any spool linked to a comparison row. Users can combine search with a match
+decision or field choice filter while keeping both steps selected.
 Apply uses the shared planner and shows per-source changes before file export or a confirmed write.
 Users can leave out individual fields, link IDs, or new records. File exports and remote writes use
 the selected plan. Apply remembers inclusion choices and undo and redo in the tab across refresh
@@ -112,6 +114,7 @@ The web app shares the browser download and write controllers with the compatibi
 | `packages/spoolsync-core/src/workflow.ts`       | Public workflow entry point                                            |
 | `packages/spoolsync-core/src/planner.ts`        | Resolutions and planned updates or creations                           |
 | `packages/spoolsync-core/src/apply.ts`          | Remote writes and inventory refresh                                    |
+| `packages/spoolsync-core/src/assistant/`        | Provider-neutral AI assistant loop, wire formats, and tool specs       |
 | `packages/spoolsync-cli/src/`                   | Arguments, reports, output staging, and CLI execution                  |
 | `packages/spoolsync-mcp/src/`                   | MCP stdio server, documentation resources, and local app controls      |
 | `e2e/`                                          | Browser workflow tests                                                 |
@@ -124,9 +127,17 @@ The optional `spoolsync-mcp` workspace package exposes the repository's contribu
 as MCP resources, with list/read/search tools. It reports CLI inputs from the shared service registry
 and runs the existing CLI; writes require `allowWrites: true` on the MCP call and explicit CLI write
 options. Its browser controls launch a dedicated Chromium session against the loopback Vite app and
-can upload inventory exports, operate workflow controls, inspect page text, and collect downloads.
-This session is separate from the user's personal browser. Start it from the repository root with
-`bun run spoolsync:mcp` using an MCP client's stdio server configuration.
+can upload inventory exports, operate workflow controls, press keyboard shortcuts, load sample
+inventories, inspect page text, and collect downloads. This session is separate from the user's
+personal browser. Start it from the repository root with `bun run spoolsync:mcp` using an MCP
+client's stdio server configuration.
+
+The Svelte app also includes an optional, browser-local AI Assistant (`Alt+A` or the draggable
+floating button) backed by `@spoolsync/core/assistant`. Users configure their own provider
+(OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, or a custom OpenAI-compatible endpoint) in
+Settings; API keys stay in `localStorage` and are excluded from settings exports. Mutating
+assistant tools (staging health fixes, updating settings, loading samples, accepting sync
+suggestions, clearing inventories) always prompt for explicit user confirmation before executing.
 
 The browser entry scripts compose smaller UI modules. `load.ts` wires the load state, status
 view, inventory table, file sources, and remote sources. `LoadState` receives an `InventoryStorage`

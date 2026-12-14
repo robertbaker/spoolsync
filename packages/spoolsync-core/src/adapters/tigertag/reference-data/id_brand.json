@@ -4,6 +4,14 @@
     "name": "Atome3D"
   },
   {
+    "id": 500,
+    "name": "Hobby Lobby"
+  },
+  {
+    "id": 628,
+    "name": "Buddy3D"
+  },
+  {
     "id": 1068,
     "name": "SainSmart"
   },
@@ -16,6 +24,10 @@
     "name": "3DJake"
   },
   {
+    "id": 1621,
+    "name": "DoPro 3D"
+  },
+  {
     "id": 2049,
     "name": "Inslogic"
   },
@@ -24,12 +36,20 @@
     "name": "Smart Materials 3D"
   },
   {
+    "id": 2542,
+    "name": "Recycling Fabrik"
+  },
+  {
     "id": 2833,
     "name": "Xstrand"
   },
   {
     "id": 3132,
     "name": "Hatchbox"
+  },
+  {
+    "id": 3308,
+    "name": "American Filament"
   },
   {
     "id": 3575,
@@ -64,8 +84,20 @@
     "name": "Filforme"
   },
   {
+    "id": 4742,
+    "name": "Insignia"
+  },
+  {
     "id": 5048,
     "name": "Marswork"
+  },
+  {
+    "id": 5942,
+    "name": "Filamix"
+  },
+  {
+    "id": 6112,
+    "name": "NextShapes"
   },
   {
     "id": 6305,
@@ -86,6 +118,10 @@
   {
     "id": 7980,
     "name": "Fillamentum"
+  },
+  {
+    "id": 8163,
+    "name": "Sakata3D"
   },
   {
     "id": 8182,
@@ -156,6 +192,10 @@
     "name": "3D4Makers"
   },
   {
+    "id": 11474,
+    "name": "FilamentOn"
+  },
+  {
     "id": 11501,
     "name": "InnovateFil"
   },
@@ -168,12 +208,20 @@
     "name": "MakerBot"
   },
   {
+    "id": 12373,
+    "name": "ZYLtech"
+  },
+  {
     "id": 12498,
     "name": "Forshape"
   },
   {
     "id": 12635,
     "name": "Snapmaker"
+  },
+  {
+    "id": 13061,
+    "name": "GratKit"
   },
   {
     "id": 13667,
@@ -184,8 +232,16 @@
     "name": "Jessie (Printed Solid)"
   },
   {
+    "id": 14896,
+    "name": "Figutech"
+  },
+  {
     "id": 14982,
     "name": "3D-Fuel"
+  },
+  {
+    "id": 15248,
+    "name": "3DK Berlin"
   },
   {
     "id": 15899,
@@ -196,12 +252,28 @@
     "name": "Anycubic"
   },
   {
+    "id": 16433,
+    "name": "3DKordo (Everfil)"
+  },
+  {
+    "id": 17095,
+    "name": "Sting3D"
+  },
+  {
+    "id": 17689,
+    "name": "Professional Lab"
+  },
+  {
     "id": 18629,
     "name": "PrintoMax 3D"
   },
   {
     "id": 19265,
     "name": "CC3D"
+  },
+  {
+    "id": 19868,
+    "name": "3DPower"
   },
   {
     "id": 19961,
@@ -212,8 +284,28 @@
     "name": "Raise3D"
   },
   {
+    "id": 20644,
+    "name": "Filamatrix"
+  },
+  {
     "id": 20851,
     "name": "Tronxy"
+  },
+  {
+    "id": 20922,
+    "name": "Unveil Form"
+  },
+  {
+    "id": 21210,
+    "name": "Spool-Craft"
+  },
+  {
+    "id": 21492,
+    "name": "Eolas Prints"
+  },
+  {
+    "id": 22239,
+    "name": "Aurapol"
   },
   {
     "id": 22652,
@@ -228,6 +320,10 @@
     "name": "Monoprice"
   },
   {
+    "id": 24147,
+    "name": "Cookiecad"
+  },
+  {
     "id": 24363,
     "name": "Tecbears"
   },
@@ -238,6 +334,10 @@
   {
     "id": 26379,
     "name": "Formlabs"
+  },
+  {
+    "id": 26380,
+    "name": "Unger"
   },
   {
     "id": 26595,
@@ -272,6 +372,10 @@
     "name": "IIIDMAX"
   },
   {
+    "id": 31367,
+    "name": "3D Printing Canada"
+  },
+  {
     "id": 31438,
     "name": "Wondermaker"
   },
@@ -300,6 +404,10 @@
     "name": "Verbatim"
   },
   {
+    "id": 34409,
+    "name": "3DTrcek"
+  },
+  {
     "id": 34567,
     "name": "Push Plastic"
   },
@@ -322,6 +430,10 @@
   {
     "id": 35882,
     "name": "Phrozen"
+  },
+  {
+    "id": 36366,
+    "name": "LDO"
   },
   {
     "id": 36702,
@@ -352,6 +464,26 @@
     "name": "3DXTech"
   },
   {
+    "id": 39851,
+    "name": "3DFILS"
+  },
+  {
+    "id": 40403,
+    "name": "Filament2Print"
+  },
+  {
+    "id": 40853,
+    "name": "Subink"
+  },
+  {
+    "id": 41444,
+    "name": "Make Market"
+  },
+  {
+    "id": 41564,
+    "name": "XYZprinting"
+  },
+  {
     "id": 41847,
     "name": "OneFil"
   },
@@ -364,8 +496,20 @@
     "name": "UltiMaker"
   },
   {
+    "id": 43431,
+    "name": "Das Filament"
+  },
+  {
+    "id": 43488,
+    "name": "Devil Design"
+  },
+  {
     "id": 44630,
     "name": "NIT"
+  },
+  {
+    "id": 45589,
+    "name": "iBOSS"
   },
   {
     "id": 45670,
@@ -374,6 +518,10 @@
   {
     "id": 45678,
     "name": "Atomic Filament"
+  },
+  {
+    "id": 45993,
+    "name": "U3Print"
   },
   {
     "id": 46010,
@@ -388,6 +536,10 @@
     "name": "Prusament"
   },
   {
+    "id": 46915,
+    "name": "SunDots"
+  },
+  {
     "id": 47122,
     "name": "Zimple3D"
   },
@@ -397,7 +549,7 @@
   },
   {
     "id": 47930,
-    "name": "eSun"
+    "name": "eSUN"
   },
   {
     "id": 48261,
@@ -412,12 +564,20 @@
     "name": "GIANTARM"
   },
   {
+    "id": 50187,
+    "name": "3DHoJor"
+  },
+  {
     "id": 50266,
     "name": "IEMAI"
   },
   {
     "id": 50311,
     "name": "G3D Pro"
+  },
+  {
+    "id": 50600,
+    "name": "Bavaria Filaments"
   },
   {
     "id": 50604,
@@ -442,6 +602,10 @@
   {
     "id": 52222,
     "name": "ColorFabb"
+  },
+  {
+    "id": 52300,
+    "name": "Swissfil"
   },
   {
     "id": 52467,
@@ -472,6 +636,14 @@
     "name": "Kexcelled"
   },
   {
+    "id": 54744,
+    "name": "HERZ"
+  },
+  {
+    "id": 55195,
+    "name": "CR-3D"
+  },
+  {
     "id": 55229,
     "name": "Filament PM"
   },
@@ -500,8 +672,16 @@
     "name": "ELEGOO"
   },
   {
+    "id": 57839,
+    "name": "ALL3DP"
+  },
+  {
     "id": 58231,
     "name": "IC3D"
+  },
+  {
+    "id": 58351,
+    "name": "CCTREE"
   },
   {
     "id": 58410,
@@ -528,8 +708,28 @@
     "name": "Recreus"
   },
   {
+    "id": 62276,
+    "name": "SmartPrint"
+  },
+  {
     "id": 62436,
     "name": "Ambrosia"
+  },
+  {
+    "id": 62674,
+    "name": "OVV3D"
+  },
+  {
+    "id": 62754,
+    "name": "Fusion Filament"
+  },
+  {
+    "id": 62835,
+    "name": "Epelay"
+  },
+  {
+    "id": 62968,
+    "name": "3D Saga"
   },
   {
     "id": 63024,
@@ -542,6 +742,10 @@
   {
     "id": 63757,
     "name": "Copper3D"
+  },
+  {
+    "id": 64457,
+    "name": "YXPOLYER"
   },
   {
     "id": 65178,

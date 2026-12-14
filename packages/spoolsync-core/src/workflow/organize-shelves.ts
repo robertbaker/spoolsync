@@ -18,6 +18,23 @@ export interface ShelfPosition {
 const BOXES = "Boxes";
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
+function buildUnitOrderMap(unitOrder: readonly string[]): Map<string, number> {
+  const order = new Map<string, number>();
+  for (const unit of unitOrder) {
+    if (!order.has(unit)) order.set(unit, order.size);
+  }
+  return order;
+}
+
+function compareUnits(a: string, b: string, order: ReadonlyMap<string, number>): number {
+  const ia = order.get(a);
+  const ib = order.get(b);
+  if (ia !== undefined && ib !== undefined) return ia - ib;
+  if (ia !== undefined) return -1;
+  if (ib !== undefined) return 1;
+  return collator.compare(a, b);
+}
+
 /** Reads "Unit - Tier 1, Row A, Slot 3" or "Unit - Box 2"; any other text is a unit of its own. */
 export function parseShelfPosition(location: string): ShelfPosition {
   const box = /^(.+) - Box (\d+)$/.exec(location);
@@ -37,6 +54,7 @@ export function formatShelfPosition({ unit, tier, slot }: ShelfPosition): string
 export interface ShelfSlot {
   slot: number;
   location: string;
+  locked?: boolean;
   cards: OrganizeCard[];
 }
 
@@ -44,6 +62,65 @@ export interface Shelf {
   unit: string;
   /** `capacity` is how many spools a bin holds; 0 where slots or no limit apply. */
   tiers: Array<{ tier: string; capacity: number; slots: ShelfSlot[] }>;
+}
+
+export interface ShelfStats {
+  units: number;
+  totalSlots: number;
+  lockedSlots: number;
+  lockedEmpty: number;
+  usableSlots: number;
+  filledSlots: number;
+  freeSlots: number;
+  fillPercent: number;
+  depletedCount: number;
+}
+
+/**
+ * Computes global capacity and occupancy metrics across all shelves, matching TigerTag's
+ * usable-capacity model (locked empty slots reduce usable capacity; locked filled slots count as
+ * occupied).
+ */
+export function shelfStats(shelves: readonly Shelf[], cards: readonly OrganizeCard[]): ShelfStats {
+  let totalSlots = 0;
+  let lockedSlots = 0;
+  let lockedEmpty = 0;
+  let filledSlots = 0;
+  for (const shelf of shelves) {
+    for (const tier of shelf.tiers) {
+      if (tier.capacity > 0) {
+        totalSlots += tier.capacity;
+        filledSlots += tier.slots[0]?.cards.length ?? 0;
+        continue;
+      }
+      for (const slot of tier.slots) {
+        if (slot.slot <= 0) continue;
+        totalSlots++;
+        if (slot.locked) {
+          lockedSlots++;
+          if (slot.cards.length === 0) lockedEmpty++;
+        }
+        if (slot.cards.length > 0) filledSlots++;
+      }
+    }
+  }
+  const usableSlots = Math.max(0, totalSlots - lockedEmpty);
+  const freeSlots = Math.max(0, usableSlots - filledSlots);
+  const fillPercent = usableSlots > 0 ? Math.round((filledSlots / usableSlots) * 100) : 0;
+  const depletedCount = cards.filter(
+    ({ spool }) => spool.remainingWeight !== null && spool.remainingWeight <= 0,
+  ).length;
+  return {
+    units: shelves.length,
+    totalSlots,
+    lockedSlots,
+    lockedEmpty,
+    usableSlots,
+    filledSlots,
+    freeSlots,
+    fillPercent,
+    depletedCount,
+  };
 }
 
 /** Slot counts by unit and tier: what was saved, grown to hold every card. */
@@ -70,7 +147,11 @@ export function shelfSizes(
 export function organizeShelves(
   cards: readonly OrganizeCard[],
   layout: OrganizeState["layout"],
+  lockedSlots: readonly string[] = [],
+  unitOrder: readonly string[] = [],
 ): Shelf[] {
+  const order = buildUnitOrderMap(unitOrder);
+  const locked = new Set(lockedSlots.map((loc) => formatShelfPosition(parseShelfPosition(loc))));
   const byLocation = new Map<string, OrganizeCard[]>();
   for (const card of cards) {
     if (!card.target) continue;
@@ -79,7 +160,7 @@ export function organizeShelves(
     byLocation.set(location, [...(byLocation.get(location) ?? []), card]);
   }
   return Object.entries(shelfSizes(cards, layout))
-    .toSorted(([a], [b]) => collator.compare(a, b))
+    .toSorted(([a], [b]) => compareUnits(a, b, order))
     .map(([unit, tiers]) => ({
       unit,
       tiers: Object.entries(tiers)
@@ -90,12 +171,57 @@ export function organizeShelves(
           // Slot 0 holds spools whose location names no slot.
           slots: Array.from({ length: tier ? count + 1 : 1 }, (_, slot): ShelfSlot => {
             const location = formatShelfPosition({ unit, tier, slot });
-            return { slot, location, cards: byLocation.get(location) ?? [] };
+            return {
+              slot,
+              location,
+              ...(slot > 0 && locked.has(location) ? { locked: true } : {}),
+              cards: byLocation.get(location) ?? [],
+            };
           }).filter(({ slot, cards }) =>
             tier === BOXES || tier ? slot > 0 || cards.length : true,
           ),
         })),
     }));
+}
+
+/** Toggles whether a shelf slot is locked against auto-arrange. */
+export function toggleLockedSlot(state: OrganizeState, location: string): OrganizeState {
+  const normalized = formatShelfPosition(parseShelfPosition(location));
+  if (!normalized || parseShelfPosition(normalized).slot <= 0) return state;
+  const set = new Set(state.lockedSlots.map((loc) => formatShelfPosition(parseShelfPosition(loc))));
+  if (set.has(normalized)) set.delete(normalized);
+  else set.add(normalized);
+  return { ...state, lockedSlots: [...set].toSorted((a, b) => collator.compare(a, b)) };
+}
+
+/** Imports TigerTag storage racks (ignoring printer feed-bay racks) into the organize layout. */
+export function importTigertagRacks(
+  state: OrganizeState,
+  racks: readonly {
+    name: string;
+    level: number;
+    position: number;
+    depth?: number;
+    printer?: unknown;
+  }[],
+): OrganizeState {
+  let next = state;
+  for (const rack of racks) {
+    if (rack.printer) continue;
+    const name = rack.name.trim();
+    if (!name || parseShelfPosition(name).unit !== name) continue;
+    const rows = Math.min(26, Math.max(1, Math.round(rack.depth ?? 1)));
+    const tiers = Math.min(100, Math.max(1, Math.round(rack.level)));
+    const slots = Math.min(100, Math.max(1, Math.round(rack.position)));
+    next = addStorage(next, name, {
+      name: rows > 1 ? "Rolling cart" : "Shelf",
+      arrangement: "shelf",
+      tiers,
+      rows,
+      slots,
+    });
+  }
+  return next;
 }
 
 /**
@@ -108,6 +234,23 @@ export function moveOrganizeSpool(
   location: string,
 ): OrganizeState {
   return { ...state, plan: { ...state.plan, [key]: location } };
+}
+
+/** Swaps the target locations of two spools in a single undoable step. */
+export function swapOrganizeSpools(
+  state: OrganizeState,
+  first: Pick<OrganizeCard, "key" | "target">,
+  second: Pick<OrganizeCard, "key" | "target">,
+): OrganizeState {
+  if (first.key === second.key) return state;
+  return {
+    ...state,
+    plan: {
+      ...state.plan,
+      [first.key]: second.target,
+      [second.key]: first.target,
+    },
+  };
 }
 
 export const BUILTIN_STORAGE_TYPES: readonly StorageType[] = [
@@ -177,7 +320,115 @@ export function removeStorage(
     throw new Error(`Move the spools out of ${unit} before removing it.`);
   const { [unit]: _layout, ...layout } = state.layout;
   const { [unit]: _type, ...unitTypes } = state.unitTypes;
-  return { ...state, layout, unitTypes };
+  const unitOrder = state.unitOrder.filter((item) => item !== unit);
+  const lockedSlots = state.lockedSlots.filter((loc) => parseShelfPosition(loc).unit !== unit);
+  return { ...state, layout, unitTypes, unitOrder, lockedSlots };
+}
+
+/** Unplaces every spool currently assigned to `unit` in a single undoable step. */
+export function emptyStorage(
+  state: OrganizeState,
+  cards: readonly OrganizeCard[],
+  unit: string,
+): OrganizeState {
+  const plan = { ...state.plan };
+  let changed = false;
+  for (const card of cards) {
+    if (card.target && parseShelfPosition(card.target).unit === unit) {
+      plan[card.key] = "";
+      changed = true;
+    }
+  }
+  return changed ? { ...state, plan } : state;
+}
+
+/** Renames a storage unit and updates any planned targets inside it. */
+export function renameStorage(
+  state: OrganizeState,
+  oldUnit: string,
+  newUnit: string,
+): OrganizeState {
+  const next = newUnit.trim();
+  if (!next || parseShelfPosition(next).unit !== next)
+    throw new Error("Give the storage a name that does not end like a tier or box position.");
+  if (oldUnit === next) return state;
+  if (Object.hasOwn(state.layout, next)) throw new Error(`${next} already exists.`);
+  if (!Object.hasOwn(state.layout, oldUnit)) throw new Error(`Unknown storage unit: ${oldUnit}.`);
+
+  const { [oldUnit]: oldTiers, ...restLayout } = state.layout;
+  const layout = { ...restLayout, [next]: oldTiers! };
+
+  const { [oldUnit]: oldType, ...restTypes } = state.unitTypes;
+  const unitTypes = oldType ? { ...restTypes, [next]: oldType } : restTypes;
+
+  const plan: Record<string, string> = {};
+  for (const [key, location] of Object.entries(state.plan)) {
+    if (!location) {
+      plan[key] = location;
+      continue;
+    }
+    const parsed = parseShelfPosition(location);
+    plan[key] = parsed.unit === oldUnit ? formatShelfPosition({ ...parsed, unit: next }) : location;
+  }
+  const unitOrder = state.unitOrder.map((item) => (item === oldUnit ? next : item));
+  const lockedSlots = state.lockedSlots.map((loc) => {
+    const parsed = parseShelfPosition(loc);
+    return parsed.unit === oldUnit ? formatShelfPosition({ ...parsed, unit: next }) : loc;
+  });
+  return { ...state, layout, unitTypes, plan, unitOrder, lockedSlots };
+}
+
+/** Moves a storage unit one step earlier (-1) or later (+1) in the display order. */
+export function moveStorageUnit(
+  state: OrganizeState,
+  unit: string,
+  direction: -1 | 1,
+  currentUnits?: readonly string[],
+): OrganizeState {
+  const order = buildUnitOrderMap(state.unitOrder);
+  const units = currentUnits
+    ? [...currentUnits]
+    : Object.keys(state.layout).toSorted((a, b) => compareUnits(a, b, order));
+  const index = units.indexOf(unit);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= units.length) return state;
+  [units[index], units[target]] = [units[target]!, units[index]!];
+  return { ...state, unitOrder: units };
+}
+
+/** Clones a storage unit's layout and type into a new unit placed right after it. */
+export function duplicateStorage(
+  state: OrganizeState,
+  unit: string,
+  newName?: string,
+): OrganizeState {
+  if (!Object.hasOwn(state.layout, unit)) throw new Error(`Unknown storage unit: ${unit}.`);
+  let next: string;
+  if (newName !== undefined) {
+    next = newName.trim();
+    if (!next || parseShelfPosition(next).unit !== next)
+      throw new Error("Give the storage a name that does not end like a tier or box position.");
+    if (Object.hasOwn(state.layout, next)) throw new Error(`${next} already exists.`);
+  } else {
+    next = `${unit} (copy)`;
+    let suffix = 2;
+    while (Object.hasOwn(state.layout, next)) {
+      next = `${unit} (copy ${suffix++})`;
+    }
+  }
+
+  const layout = { ...state.layout, [next]: { ...state.layout[unit]! } };
+  const unitType = state.unitTypes[unit];
+  const unitTypes = unitType ? { ...state.unitTypes, [next]: unitType } : state.unitTypes;
+
+  const order = buildUnitOrderMap(state.unitOrder);
+  const base = state.unitOrder.includes(unit)
+    ? [...state.unitOrder]
+    : Object.keys(state.layout).toSorted((a, b) => compareUnits(a, b, order));
+  const index = base.indexOf(unit);
+  const unitOrder = [...base.slice(0, index + 1), next, ...base.slice(index + 1)];
+
+  return { ...state, layout, unitTypes, unitOrder };
 }
 
 type TemplateUnit = readonly [

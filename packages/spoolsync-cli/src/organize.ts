@@ -15,16 +15,22 @@ import {
   clearOrganizeDecision,
   decideOrganizeCard,
   defaultOrganizeState,
+  emptyStorage,
   findOrganizeCards,
+  formatOrganizeMoves,
   organizeCards,
   organizeShelves,
   organizeSummary,
   parseOrganizePlan,
   parseOrganizeState,
+  renameStorage,
   saveStorageType,
   storageTypes,
   planOrganizeLocations,
+  serializeOrganizePlan,
   serializeOrganizeState,
+  formatShelfLabelsHtml,
+  type ArrangeStrategy,
   type OrganizeCard,
   type OrganizeState,
   type StorageType,
@@ -41,14 +47,23 @@ import { userConfigPath, writeTextAtomic } from "./user-config";
 
 export interface OrganizeOptions {
   plan?: string;
+  exportPlan?: string;
+  exportMoves?: string;
+  exportLabels?: string;
   progress: string;
   find?: string;
   missing: boolean;
   map: boolean;
   arrange: boolean;
+  strategy?: ArrangeStrategy;
+  dryMaterials?: string[];
+  skipEmpty: boolean;
+  rearrangeAll: boolean;
   types: boolean;
   addType?: string;
   addStorage?: string;
+  renameStorage?: string;
+  emptyStorage?: string;
   template?: string;
   reset: boolean;
   writeLocations: boolean;
@@ -73,6 +88,9 @@ The inventory is only read unless you add --write-locations --apply. Inputs are 
 or --spoolman-url <url>.
 
   --plan <file>       CSV with ID and Location columns saying where spools belong
+  --export-plan <file>  Write the current storage plan as a CSV
+  --export-moves <file>  Write planned spool moves as a plain-text checklist
+  --export-labels <file>  Write printable HTML shelf labels
   --progress <file>   Answers file, shared with the web app (default: beside your settings)
   --find <words>      Show where matching spools are, without starting the cards
   --missing           List the spools marked not available
@@ -80,11 +98,21 @@ or --spoolman-url <url>.
   --template <id>     Replace your storage with a starting point:
                       ${STORAGE_TEMPLATES.map((item) => item.id).join(", ")}
   --arrange           Plan every spool into your storage by material and color
+  --strategy <material-color|brand-material|weight-asc>
+                      With --arrange, choose how spools are ordered (default: material-color)
+  --dry-materials <list>
+                      Comma-separated material families to route to dryboxes first (e.g. PETG,ABS)
+  --skip-empty        With --arrange, leave empty spools unplaced
+  --rearrange-all     With --arrange, also move spools already confirmed in place
   --types             List the storage types
   --add-type <name,shelf|boxes|bin[,tiers,rows,spools]>
                       Define your own storage type (spools: per row, the box count, or what a bin holds)
   --add-storage <name,type>
                       Add a storage unit of that type, or resize the one so named
+  --rename-storage <old,new>
+                      Rename a storage unit and update planned locations inside it
+  --empty-storage <name>
+                      Unplace every spool currently assigned to that storage unit
   --reset             Forget earlier answers
   --write-locations   Preview saving locations of in-place spools to the inventory
   --apply             With --write-locations, write them (a rollback file is saved first)
@@ -92,6 +120,12 @@ or --spoolman-url <url>.
 
 Keys: right or y = in place, left or n = not available, down or s = skip,
 u = undo, q = quit. Every answer is saved as you go.`;
+
+const ARRANGE_STRATEGIES = [
+  "material-color",
+  "brand-material",
+  "weight-asc",
+] as const satisfies readonly ArrangeStrategy[];
 
 export function parseOrganizeArgs(
   args: readonly string[],
@@ -102,6 +136,8 @@ export function parseOrganizeArgs(
     missing: false,
     map: false,
     arrange: false,
+    skipEmpty: false,
+    rearrangeAll: false,
     types: false,
     reset: false,
     writeLocations: false,
@@ -112,24 +148,51 @@ export function parseOrganizeArgs(
     const arg = args[i]!;
     const eq = arg.startsWith("--") ? arg.indexOf("=") : -1;
     const flag = eq > 0 ? arg.slice(0, eq) : arg;
-    if (flag === "--add-type" || flag === "--add-storage") {
+    const readValue = (): string => {
       const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
       if (!value) throw new Error(`${flag} needs a value.`);
-      options[flag === "--add-type" ? "addType" : "addStorage"] = value;
+      return value;
+    };
+    if (flag === "--add-type" || flag === "--add-storage" || flag === "--rename-storage") {
+      options[
+        flag === "--add-type"
+          ? "addType"
+          : flag === "--add-storage"
+            ? "addStorage"
+            : "renameStorage"
+      ] = readValue();
+    } else if (flag === "--empty-storage") {
+      options.emptyStorage = readValue();
     } else if (flag === "--template") {
-      const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
-      if (!value) throw new Error(`${flag} needs a value.`);
-      options.template = value;
+      options.template = readValue();
+    } else if (flag === "--strategy") {
+      const value = readValue();
+      if (!(ARRANGE_STRATEGIES as readonly string[]).includes(value))
+        throw new Error(`--strategy must be one of: ${ARRANGE_STRATEGIES.join(", ")}.`);
+      options.strategy = value as ArrangeStrategy;
+    } else if (flag === "--dry-materials") {
+      options.dryMaterials = [
+        ...new Set(
+          readValue()
+            .split(",")
+            .map((item) => item.trim().toUpperCase())
+            .filter(Boolean),
+        ),
+      ];
     } else if (arg === "--arrange") options.arrange = true;
+    else if (arg === "--skip-empty") options.skipEmpty = true;
+    else if (arg === "--rearrange-all") options.rearrangeAll = true;
     else if (arg === "--types") options.types = true;
     else if (flag === "--rollback-dir") {
-      const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
-      if (!value) throw new Error(`${flag} needs a value.`);
-      options.rollbackDir = value;
+      options.rollbackDir = readValue();
+    } else if (flag === "--export-plan") {
+      options.exportPlan = readValue();
+    } else if (flag === "--export-moves") {
+      options.exportMoves = readValue();
+    } else if (flag === "--export-labels") {
+      options.exportLabels = readValue();
     } else if (flag === "--plan" || flag === "--progress" || flag === "--find") {
-      const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
-      if (!value) throw new Error(`${flag} needs a value.`);
-      options[flag.slice(2) as "plan" | "progress" | "find"] = value;
+      options[flag.slice(2) as "plan" | "progress" | "find"] = readValue();
     } else if (arg === "--missing") options.missing = true;
     else if (arg === "--map") options.map = true;
     else if (arg === "--reset") options.reset = true;
@@ -288,7 +351,25 @@ export async function runOrganize(
   const save = () => dependencies.writeText(options.progress, serializeOrganizeState(state));
   if (options.addType) state = saveStorageType(state, parseStorageType(options.addType));
   if (options.addStorage) state = addNamedStorage(state, options.addStorage);
-  const setup = options.template || options.addType || options.addStorage;
+  if (options.renameStorage) {
+    const [oldName = "", newName = ""] = options.renameStorage.split(",");
+    if (!oldName.trim() || !newName.trim())
+      throw new Error("--rename-storage needs old,new names.");
+    state = renameStorage(state, oldName.trim(), newName.trim());
+  }
+  if (options.emptyStorage) {
+    state = emptyStorage(state, organizeCards(spools, state), options.emptyStorage.trim());
+  }
+  if (options.dryMaterials !== undefined) {
+    state = { ...state, dryMaterials: options.dryMaterials };
+  }
+  const setup =
+    options.template ||
+    options.addType ||
+    options.addStorage ||
+    options.renameStorage ||
+    options.emptyStorage ||
+    options.dryMaterials !== undefined;
   if (options.plan || options.reset || setup) await save();
   if (options.types) {
     for (const type of storageTypes(state))
@@ -297,7 +378,15 @@ export async function runOrganize(
       );
   }
   // Setting up storage is a task of its own; the cards start on a plain run.
-  if ((setup || options.types) && !options.map && !options.arrange) return;
+  if (
+    (setup || options.types) &&
+    !options.map &&
+    !options.arrange &&
+    !options.exportPlan &&
+    !options.exportMoves &&
+    !options.exportLabels
+  )
+    return;
 
   if (options.writeLocations) {
     await writeLocations(options, inputs, state, loaded, services, output, dependencies.cli);
@@ -306,7 +395,11 @@ export async function runOrganize(
   const cards = () => organizeCards(spools, state);
 
   if (options.arrange) {
-    const arranged = arrangeOrganizeSpools(state, cards());
+    const arranged = arrangeOrganizeSpools(state, cards(), {
+      skipEmpty: options.skipEmpty,
+      keepPlaced: !options.rearrangeAll,
+      strategy: options.strategy,
+    });
     state = arranged.state;
     await save();
     output.log(
@@ -314,11 +407,52 @@ export async function runOrganize(
         ? `Arranged; ${arranged.unplaced} spools did not fit. Add more storage.`
         : "Arranged every spool.",
     );
-    if (!options.map) return;
+    if (!options.map && !options.exportPlan && !options.exportMoves && !options.exportLabels)
+      return;
+  }
+  if (options.exportPlan) {
+    await dependencies.writeText(options.exportPlan, serializeOrganizePlan(cards()));
+    output.log(`Saved storage plan to ${options.exportPlan}`);
+    if (
+      !options.map &&
+      !options.exportMoves &&
+      !options.exportLabels &&
+      options.find === undefined &&
+      !options.missing
+    )
+      return;
+  }
+  if (options.exportMoves) {
+    const moves = formatOrganizeMoves(cards());
+    await dependencies.writeText(options.exportMoves, moves);
+    output.log(
+      moves
+        ? `Saved move checklist to ${options.exportMoves}`
+        : `No moves to save; wrote empty checklist to ${options.exportMoves}`,
+    );
+    if (!options.map && !options.exportLabels && options.find === undefined && !options.missing)
+      return;
+  }
+  if (options.exportLabels) {
+    const currentCards = cards();
+    await dependencies.writeText(
+      options.exportLabels,
+      formatShelfLabelsHtml(
+        organizeShelves(currentCards, state.layout, state.lockedSlots, state.unitOrder),
+        currentCards,
+      ),
+    );
+    output.log(`Saved shelf labels to ${options.exportLabels}`);
+    if (!options.map && options.find === undefined && !options.missing) return;
   }
   const palette = createPalette(Boolean(output.isTTY));
   if (options.map) {
-    for (const shelf of organizeShelves(cards(), state.layout)) {
+    for (const shelf of organizeShelves(
+      cards(),
+      state.layout,
+      state.lockedSlots,
+      state.unitOrder,
+    )) {
       output.log(`\n${palette.bold(palette.brand(shelf.unit))}`);
       for (const { tier, slots } of shelf.tiers) {
         if (tier) output.log(`  ${tier}`);

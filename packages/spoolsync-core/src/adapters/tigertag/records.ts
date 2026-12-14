@@ -2,11 +2,13 @@ import type { PlannedCreate, PlannedUpdate, SpoolValues } from "../../core/compa
 import type { ComparableField } from "../../core/model";
 import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
 import { grams } from "./map";
+import { resolveRackCoord } from "./rack";
 import { aspectId, brandId, diameterId, finishLabels, materialId, NO_ASPECT } from "./reference";
 import {
   FILAMENT_TYPE,
   CHIP_EPOCH_OFFSET,
   UNSET_PRODUCT_ID,
+  type TigertagRack,
   type TtagRecord,
   type TigertagRaw,
 } from "./schema";
@@ -143,7 +145,12 @@ function clearCatalogTemp(
   }
 }
 
-function setField(target: Record<string, unknown>, field: ComparableField, value: unknown): void {
+function setField(
+  target: Record<string, unknown>,
+  field: ComparableField,
+  value: unknown,
+  racksByName?: ReadonlyMap<string, TigertagRack>,
+): void {
   switch (field) {
     case "vendor":
       target["brand"] = value ?? "";
@@ -235,6 +242,17 @@ function setField(target: Record<string, unknown>, field: ComparableField, value
       if (value == null) delete target["container_weight"];
       else target["container_weight"] = value;
       break;
+    case "location": {
+      const coord = resolveRackCoord(value, racksByName);
+      if (coord !== undefined) {
+        target["rack"] = coord;
+        delete target["rack_id"];
+        delete target["level"];
+        delete target["position"];
+        delete target["depth"];
+      }
+      break;
+    }
     case "comment":
       if (value == null) delete target["message"];
       else target["message"] = Array.from(String(value)).slice(0, 500).join("");
@@ -262,8 +280,24 @@ export function aspectWarnings(finish: string): string[] {
   return warnings;
 }
 
+/** Warns when a non-empty location cannot be mapped to a TigerTag rack slot. */
+export function locationWarnings(
+  location: unknown,
+  racksByName?: ReadonlyMap<string, TigertagRack>,
+): string[] {
+  if (typeof location !== "string" || !location.trim()) return [];
+  if (resolveRackCoord(location, racksByName) !== undefined) return [];
+  return [
+    `location "${location.trim()}" does not match a TigerTag rack slot ("Unit - Tier N, Slot M"), so rack placement was not updated.`,
+  ];
+}
+
 /** A chipless filament record, as `tools/tigertag/spoolman-to-ttag.ts` builds it. */
-function newRecord(values: SpoolValues, runtime: AdapterRuntime): TtagRecord {
+function newRecord(
+  values: SpoolValues,
+  runtime: AdapterRuntime,
+  racksByName?: ReadonlyMap<string, TigertagRack>,
+): TtagRecord {
   const record: Record<string, unknown> = {
     uid: `TigerData_${runtime.randomUUID().replaceAll("-", "")}`,
     id_type: FILAMENT_TYPE,
@@ -291,9 +325,10 @@ function newRecord(values: SpoolValues, runtime: AdapterRuntime): TtagRecord {
     "initialWeight",
     "remainingWeight",
     "emptySpoolWeight",
+    "location",
     "comment",
   ] as const) {
-    setField(record, field, values[field]);
+    setField(record, field, values[field], racksByName);
   }
   // The aspect comes only from the finish; it is never guessed from the name.
   if (values.finish) setField(record, "finish", values.finish);
@@ -301,7 +336,10 @@ function newRecord(values: SpoolValues, runtime: AdapterRuntime): TtagRecord {
 }
 
 /** The records of an updated spool (both, for a twin) with its changes applied. */
-export function updatedRecords(change: PlannedUpdate): TtagRecord[] {
+export function updatedRecords(
+  change: PlannedUpdate,
+  racksByName?: ReadonlyMap<string, TigertagRack>,
+): TtagRecord[] {
   const { records: originals } = change.spool.raw as TigertagRaw;
   return originals.map((original) => {
     const record: Record<string, unknown> = { ...original };
@@ -309,7 +347,7 @@ export function updatedRecords(change: PlannedUpdate): TtagRecord[] {
     const ordered = change.changes.toSorted(
       (a, b) => Number(a.field === "remainingWeight") - Number(b.field === "remainingWeight"),
     );
-    for (const { field, to } of ordered) setField(record, field, to);
+    for (const { field, to } of ordered) setField(record, field, to, racksByName);
     if (change.links.spoolmanId !== undefined) record["spoolmanId"] = change.links.spoolmanId;
     return record as TtagRecord;
   });
@@ -319,8 +357,9 @@ export function updatedRecords(change: PlannedUpdate): TtagRecord[] {
 export function createdRecord(
   change: PlannedCreate,
   runtime: AdapterRuntime = systemRuntime,
+  racksByName?: ReadonlyMap<string, TigertagRack>,
 ): TtagRecord {
-  const record = newRecord(change.values, runtime) as Record<string, unknown>;
+  const record = newRecord(change.values, runtime, racksByName) as Record<string, unknown>;
   const spoolmanId = change.links.spoolmanId ?? change.groupIds.spoolmanId;
   if (spoolmanId !== undefined) record["spoolmanId"] = spoolmanId;
   return record as TtagRecord;

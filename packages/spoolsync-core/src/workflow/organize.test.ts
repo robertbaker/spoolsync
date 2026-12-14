@@ -3,14 +3,23 @@ import { describe, expect, test } from "bun:test";
 import type { CommonSpool } from "../core/model";
 import {
   clearOrganizeDecision,
+  clearOrganizePlan,
   decideOrganizeCard,
+  decideOrganizeCards,
   emptyOrganizeState,
+  estimatedFilamentMeters,
   findOrganizeCards,
+  formatOrganizeMoves,
+  isOrganizeMove,
   organizeCards,
   organizeSummary,
   parseOrganizePlan,
   parseOrganizeState,
+  resetOrganizeDecisions,
+  serializeOrganizePlan,
   serializeOrganizeState,
+  spoolFillPercent,
+  type OrganizeState,
 } from "./organize";
 import { arrangeOrganizeSpools } from "./organize-arrange";
 import {
@@ -18,11 +27,19 @@ import {
   applyStorageTemplate,
   STORAGE_TEMPLATES,
   defaultOrganizeState,
+  duplicateStorage,
+  emptyStorage,
+  importTigertagRacks,
   moveOrganizeSpool,
+  moveStorageUnit,
   organizeShelves,
   removeStorage,
+  renameStorage,
   saveStorageType,
+  shelfStats,
   storageTypes,
+  swapOrganizeSpools,
+  toggleLockedSlot,
 } from "./organize-shelves";
 
 function spool(sourceId: string, over: Partial<CommonSpool> = {}): CommonSpool {
@@ -219,4 +236,247 @@ test("does not arrange into units that were never added as storage", () => {
   const targets = organizeCards(spools, result.state).map((card) => card.target);
   expect(targets.filter(Boolean)).toEqual(["S - Tier 1, Slot 1"]);
   expect(result.unplaced).toBe(2);
+});
+
+test("serializes a storage plan CSV that parses back cleanly", () => {
+  const state = {
+    ...emptyOrganizeState(),
+    plan: { "spoolman:1": "Shelf - Tier 1, Slot 1" },
+  };
+  const spools = [spool("1", { location: "Old Box" }), spool("2")];
+  const cards = organizeCards(spools, state);
+  const csv = serializeOrganizePlan(cards);
+  expect(parseOrganizePlan(csv)).toEqual({ "spoolman:1": "Shelf - Tier 1, Slot 1" });
+});
+
+test("batch decides, resets decisions, clears plan, and swaps spools", () => {
+  let state: OrganizeState = {
+    ...emptyOrganizeState(),
+    plan: { "spoolman:1": "Shelf - Tier 1, Slot 1", "spoolman:2": "Shelf - Tier 1, Slot 2" },
+  };
+  const spools = [spool("1"), spool("2")];
+  let cards = organizeCards(spools, state);
+  state = decideOrganizeCards(state, cards, "placed", new Date("2026-01-01T00:00:00Z"));
+  expect(organizeSummary(organizeCards(spools, state)).placed).toBe(2);
+
+  cards = organizeCards(spools, state);
+  state = swapOrganizeSpools(state, cards[0]!, cards[1]!);
+  expect(state.plan["spoolman:1"]).toBe("Shelf - Tier 1, Slot 2");
+  expect(state.plan["spoolman:2"]).toBe("Shelf - Tier 1, Slot 1");
+  // Moving changes the target, so decisions are pending again.
+  expect(organizeSummary(organizeCards(spools, state)).pending).toBe(2);
+
+  state = decideOrganizeCards(
+    state,
+    organizeCards(spools, state),
+    "placed",
+    new Date("2026-01-01T00:00:00Z"),
+  );
+  state = resetOrganizeDecisions(state);
+  expect(organizeSummary(organizeCards(spools, state)).pending).toBe(2);
+
+  state = clearOrganizePlan(state);
+  expect(state.plan).toEqual({});
+});
+
+test("empties and renames storage units and detects planned moves", () => {
+  let state = addStorage(emptyOrganizeState(), "Shelf A", storageTypes(emptyOrganizeState())[0]!);
+  state = {
+    ...state,
+    plan: { "spoolman:1": "Shelf A - Tier 1, Slot 1", "spoolman:2": "Shelf A - Tier 1, Slot 2" },
+  };
+  const spools = [
+    spool("1", { location: "Old Box" }),
+    spool("2", { location: "Shelf A - Tier 1, Slot 2" }),
+  ];
+  const cards = organizeCards(spools, state);
+  expect(cards.map((card) => isOrganizeMove(card))).toEqual([true, false]);
+
+  const renamed = renameStorage(state, "Shelf A", "Wall Rack");
+  expect(renamed.layout["Wall Rack"]).toEqual(state.layout["Shelf A"]);
+  expect(renamed.layout["Shelf A"]).toBeUndefined();
+  expect(renamed.unitTypes["Wall Rack"]).toBe("Shelf");
+  expect(renamed.plan["spoolman:1"]).toBe("Wall Rack - Tier 1, Slot 1");
+  expect(() => renameStorage(renamed, "Wall Rack", "Wall Rack - Tier 1")).toThrow("name");
+
+  const emptied = emptyStorage(renamed, organizeCards(spools, renamed), "Wall Rack");
+  expect(emptied.plan["spoolman:1"]).toBe("");
+  expect(emptied.plan["spoolman:2"]).toBe("");
+  expect(() => removeStorage(emptied, organizeCards(spools, emptied), "Wall Rack")).not.toThrow();
+});
+
+test("arranges all spools including placed ones when keepPlaced is false", () => {
+  const one = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 3 } as const;
+  let state = addStorage(emptyOrganizeState(), "S", one);
+  state = { ...state, plan: { "spoolman:1": "S - Tier 1, Slot 3" } };
+  const spools = [spool("1"), spool("2")];
+  state = decideOrganizeCard(state, organizeCards(spools, state)[0]!, "placed", new Date(0));
+
+  const kept = arrangeOrganizeSpools(state, organizeCards(spools, state));
+  expect(kept.state.plan["spoolman:1"]).toBe("S - Tier 1, Slot 3");
+
+  const rearranged = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+    keepPlaced: false,
+  });
+  expect(rearranged.state.plan["spoolman:1"]).toBe("S - Tier 1, Slot 1");
+  expect(rearranged.state.plan["spoolman:2"]).toBe("S - Tier 1, Slot 2");
+});
+
+test("formats planned moves as a plain-text checklist", () => {
+  const state = {
+    ...emptyOrganizeState(),
+    plan: { "spoolman:1": "Shelf A - Tier 1, Slot 1", "spoolman:2": "Shelf A - Tier 1, Slot 2" },
+  };
+  const spools = [
+    spool("1", { location: "Old Box" }),
+    spool("2", { location: "Shelf A - Tier 1, Slot 2" }),
+  ];
+  expect(formatOrganizeMoves(organizeCards(spools, state))).toBe(
+    "[ ] #1 Acme PLA Red: Old Box -> Shelf A - Tier 1, Slot 1",
+  );
+});
+
+test("locks slots against arrange, imports TigerTag racks, and estimates filament length", () => {
+  let state = importTigertagRacks(emptyOrganizeState(), [
+    { name: "Main Rack", level: 2, position: 3 },
+    { name: "AMS 1", level: 1, position: 4, printer: { brand: "bambu", id: "p1", unit: 0 } },
+  ]);
+  expect(Object.keys(state.layout)).toEqual(["Main Rack"]);
+  expect(state.layout["Main Rack"]).toEqual({ "Tier 1": 3, "Tier 2": 3 });
+
+  state = toggleLockedSlot(state, "Main Rack - Tier 1, Slot 1");
+  expect(state.lockedSlots).toEqual(["Main Rack - Tier 1, Slot 1"]);
+
+  const spools = [
+    spool("1", {
+      colors: ["1111AA"],
+      remainingWeight: 500,
+      initialWeight: 1000,
+      density: 1.24,
+      diameter: 1.75,
+    }),
+    spool("2", { colors: ["CCCCFF"], remainingWeight: 0, initialWeight: 1000 }),
+  ];
+  const shelvesBefore = organizeShelves(
+    organizeCards(spools, state),
+    state.layout,
+    state.lockedSlots,
+  );
+  expect(shelvesBefore[0]!.tiers[0]!.slots[0]!.locked).toBe(true);
+
+  const arranged = arrangeOrganizeSpools(state, organizeCards(spools, state), { skipEmpty: true });
+  expect(arranged.state.plan["spoolman:1"]).toBe("Main Rack - Tier 1, Slot 2");
+  expect(arranged.state.plan["spoolman:2"]).toBe("");
+
+  expect(estimatedFilamentMeters(spools[0]!)).toBe(168);
+  expect(spoolFillPercent(spools[0]!)).toBe(50);
+  expect(estimatedFilamentMeters(spools[1]!)).toBeNull();
+
+  const arrangedCards = organizeCards(spools, arranged.state);
+  const stats = shelfStats(
+    organizeShelves(arrangedCards, arranged.state.layout, arranged.state.lockedSlots),
+    arrangedCards,
+  );
+  expect(stats).toEqual({
+    units: 1,
+    totalSlots: 6,
+    lockedSlots: 1,
+    lockedEmpty: 1,
+    usableSlots: 5,
+    filledSlots: 1,
+    freeSlots: 4,
+    fillPercent: 20,
+    depletedCount: 1,
+  });
+});
+
+test("orders shelves by unitOrder, moves units, and preserves order on rename and remove", () => {
+  const shelf = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 2 } as const;
+  let state = addStorage(emptyOrganizeState(), "Alpha", shelf);
+  state = addStorage(state, "Beta", shelf);
+  state = addStorage(state, "Gamma", shelf);
+  state = addStorage(state, "Delta", shelf);
+
+  // Explicit unitOrder comes first, remaining units follow in natural collator order.
+  expect(organizeShelves([], state.layout, [], ["Gamma", "Alpha"]).map((s) => s.unit)).toEqual([
+    "Gamma",
+    "Alpha",
+    "Beta",
+    "Delta",
+  ]);
+
+  // Moving without currentUnits uses current sorted order; moving out of bounds is a no-op.
+  expect(moveStorageUnit(state, "Alpha", -1).unitOrder).toEqual([]);
+  expect(moveStorageUnit(state, "Gamma", 1).unitOrder).toEqual([]);
+  expect(moveStorageUnit(state, "Delta", 1).unitOrder).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+
+  state = moveStorageUnit(state, "Gamma", -1);
+  expect(state.unitOrder).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+  state = moveStorageUnit(state, "Gamma", -1);
+  expect(state.unitOrder).toEqual(["Alpha", "Gamma", "Beta", "Delta"]);
+
+  // currentUnits overrides the base list when provided.
+  const custom = moveStorageUnit(state, "Beta", -1, ["Alpha", "Beta", "Gamma"]);
+  expect(custom.unitOrder).toEqual(["Beta", "Alpha", "Gamma"]);
+
+  // Rename updates unitOrder in place without changing relative position.
+  const renamed = renameStorage(state, "Gamma", "Closet");
+  expect(renamed.unitOrder).toEqual(["Alpha", "Closet", "Beta", "Delta"]);
+  expect(organizeShelves([], renamed.layout, [], renamed.unitOrder).map((s) => s.unit)).toEqual([
+    "Alpha",
+    "Closet",
+    "Beta",
+    "Delta",
+  ]);
+
+  // Remove drops the unit from unitOrder cleanly.
+  const removed = removeStorage(renamed, [], "Closet");
+  expect(removed.unitOrder).toEqual(["Alpha", "Beta", "Delta"]);
+
+  // Auto-arrange fills units in unitOrder first.
+  const arranged = arrangeOrganizeSpools(
+    {
+      ...emptyOrganizeState(),
+      layout: state.layout,
+      unitTypes: state.unitTypes,
+      unitOrder: ["Gamma", "Alpha"],
+    },
+    organizeCards([spool("1"), spool("2")], state),
+  );
+  expect(arranged.state.plan["spoolman:1"]).toBe("Gamma - Tier 1, Slot 1");
+});
+
+test("duplicates storage units with auto-generated or explicit names right after the source", () => {
+  const shelf = { name: "Shelf", arrangement: "shelf", tiers: 2, rows: 1, slots: 4 } as const;
+  let state = addStorage(emptyOrganizeState(), "Alpha", shelf);
+  state = addStorage(state, "Beta", shelf);
+
+  const copy1 = duplicateStorage(state, "Alpha");
+  expect(copy1.layout["Alpha (copy)"]).toEqual(state.layout["Alpha"]);
+  expect(copy1.unitTypes["Alpha (copy)"]).toBe("Shelf");
+  expect(copy1.unitOrder).toEqual(["Alpha", "Alpha (copy)", "Beta"]);
+
+  const copy2 = duplicateStorage(copy1, "Alpha");
+  expect(copy2.layout["Alpha (copy 2)"]).toEqual(state.layout["Alpha"]);
+  expect(copy2.unitOrder).toEqual(["Alpha", "Alpha (copy 2)", "Alpha (copy)", "Beta"]);
+
+  const named = duplicateStorage(copy2, "Beta", "  Beta West  ");
+  expect(named.layout["Beta West"]).toEqual(state.layout["Beta"]);
+  expect(named.unitOrder).toEqual(["Alpha", "Alpha (copy 2)", "Alpha (copy)", "Beta", "Beta West"]);
+
+  expect(() => duplicateStorage(named, "Missing")).toThrow("Unknown storage unit");
+  expect(() => duplicateStorage(named, "Alpha", "Bad - Tier 1")).toThrow("name");
+  expect(() => duplicateStorage(named, "Alpha", "Beta")).toThrow("already exists");
+});
+
+test("renameStorage rewrites lockedSlots and removeStorage cleans them up", () => {
+  const shelf = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 2 } as const;
+  let state = addStorage(emptyOrganizeState(), "Alpha", shelf);
+  state = { ...state, lockedSlots: ["Alpha - Tier 1, Slot 2", "Other - Tier 1, Slot 1"] };
+
+  const renamed = renameStorage(state, "Alpha", "Main Rack");
+  expect(renamed.lockedSlots).toEqual(["Main Rack - Tier 1, Slot 2", "Other - Tier 1, Slot 1"]);
+
+  const removed = removeStorage(renamed, [], "Main Rack");
+  expect(removed.lockedSlots).toEqual(["Other - Tier 1, Slot 1"]);
 });

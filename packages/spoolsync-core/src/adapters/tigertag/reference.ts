@@ -1,4 +1,5 @@
 import { finishWord, finishWords } from "../shared/finish";
+import containers from "./reference-data/containers.json" with { type: "json" };
 import brands from "./reference-data/id_brand.json" with { type: "json" };
 import materials from "./reference-data/id_material.json" with { type: "json" };
 
@@ -26,6 +27,18 @@ const key = (value: unknown) =>
 
 const brandById = new Map(brands.map((brand) => [brand.id, brand.name]));
 const materialById = new Map(materials.map((material) => [material.id, material.label]));
+const materialDensityById = new Map(
+  materials
+    .filter(
+      (material): material is typeof material & { density: number } =>
+        typeof material.density === "number",
+    )
+    .map((material) => [material.id, material.density]),
+);
+const containerByNumericId = new Map(
+  containers.map((entry) => [entry.id_container, entry.container_weight]),
+);
+const containerByKey = new Map(containers.map((entry) => [entry.id, entry.container_weight]));
 
 export function brandName(id: unknown): string | null {
   return typeof id === "number" && id !== GENERIC_ID ? (brandById.get(id) ?? null) : null;
@@ -33,6 +46,27 @@ export function brandName(id: unknown): string | null {
 
 export function materialLabel(id: unknown): string | null {
   return typeof id === "number" && id !== GENERIC_ID ? (materialById.get(id) ?? null) : null;
+}
+
+export function materialDensity(id: unknown): number | null {
+  return typeof id === "number" && id !== GENERIC_ID ? (materialDensityById.get(id) ?? null) : null;
+}
+
+/**
+ * Empty spool weight (grams) from TigerTag's container catalogue, by numeric `id_container` or
+ * string `id`.
+ */
+export function containerWeight(containerId: unknown): number | null {
+  if (typeof containerId === "number" && Number.isInteger(containerId))
+    return containerByNumericId.get(containerId) ?? null;
+  if (typeof containerId === "string" && containerId.trim()) {
+    const trimmed = containerId.trim();
+    const numeric = Number(trimmed);
+    if (Number.isInteger(numeric) && String(numeric) === trimmed)
+      return containerByNumericId.get(numeric) ?? containerByKey.get(trimmed) ?? null;
+    return containerByKey.get(trimmed) ?? null;
+  }
+  return null;
 }
 
 /** Exact label match first, then a label containing the value as a word; Generic otherwise. */
@@ -102,6 +136,10 @@ const ASPECTS: AspectEntry[] = [
   { id: 134, finish: "Satin", aliases: [] },
   { id: 126, finish: "Pearl", aliases: [] },
   { id: 132, finish: "Fiber", aliases: [] },
+  { id: 97, finish: "Lithophane", aliases: [] },
+  { id: 168, finish: "Thermochromic", aliases: ["Thermoreactif"] },
+  { id: 173, finish: "Stone", aliases: [] },
+  { id: 220, finish: "Pastel", aliases: [] },
 ];
 const finishById = new Map(ASPECTS.map((entry) => [entry.id, entry.finish]));
 const aspectByKey = new Map<string, number>(

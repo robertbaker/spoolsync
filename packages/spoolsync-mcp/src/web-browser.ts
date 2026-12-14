@@ -429,6 +429,33 @@ export async function screenshotWebApp(port: number): Promise<Buffer> {
   return await current.screenshot({ fullPage: true });
 }
 
+export async function pressKeyWebApp(port: number, key: string): Promise<WebAppSnapshot> {
+  const current = await ensurePage(port);
+  await current.keyboard.press(key);
+  await settleUi(current);
+  return await inspectWebApp(port);
+}
+
+export async function loadSampleWebApp(port: number): Promise<WebAppSnapshot> {
+  const current = await ensurePage(port);
+  await current.goto(buildAppUrl(port, "load", { sample: "1" }), { waitUntil: "domcontentloaded" });
+  await current.locator("#main-content h1").waitFor({ state: "attached" });
+  await current
+    .waitForFunction(
+      () => {
+        for (const key of Object.keys(window.sessionStorage)) {
+          if (key.startsWith("spoolsync:load:")) return true;
+        }
+        return false;
+      },
+      undefined,
+      { timeout: 15_000 },
+    )
+    .catch(() => undefined);
+  await settleUi(current);
+  return await inspectWebApp(port);
+}
+
 export async function closeWebBrowser(): Promise<{ closed: boolean }> {
   const current = browser;
   browser = undefined;

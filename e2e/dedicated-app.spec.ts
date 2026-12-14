@@ -513,6 +513,14 @@ test("the dedicated app loads two sources and requires approval before merging a
   const comparison = timeline.getByRole("region", { name: "Compare Sync steps" });
   await expect(comparison).toContainText("Undecided");
   await expect(comparison).toContainText("Confirmed match");
+  const matchSearch = comparison.getByRole("searchbox", { name: "Search comparison by spool" });
+  await comparison.getByRole("button", { name: "Match decisions" }).click();
+  await matchSearch.fill("Blue");
+  await expect(comparison).toContainText("Confirmed match");
+  await matchSearch.fill("missing spool");
+  await expect(comparison).toContainText("No changes match this search or filter.");
+  await matchSearch.press("Escape");
+  await expect(comparison).toContainText("Confirmed match");
   await expect(timeline.getByRole("button", { name: "Return to this step" })).toHaveCount(0);
   await expect(groups).toHaveCount(1);
   await compareSteps.click();
@@ -757,6 +765,23 @@ test("Sync history restores only selected Spoolman fields after rechecking", asy
   await expect(syncComparison).toContainText("700");
   await expect(syncComparison).not.toContainText("Shelf B");
   await expect(syncComparison).not.toContainText("Shelf Y");
+  await secondStep.selectOption("3");
+  const comparisonSearch = syncComparison.getByRole("searchbox", {
+    name: "Search comparison by spool",
+  });
+  await comparisonSearch.fill("midnight");
+  await expect(syncComparison).toContainText("Shelf B");
+  await expect(syncComparison).not.toContainText("Shelf Y");
+  await syncComparison.getByRole("button", { name: "Field choices" }).click();
+  await expect(syncComparison).toContainText("700");
+  await expect(syncComparison).not.toContainText("Shelf B");
+  await comparisonSearch.fill("#42");
+  await expect(syncComparison).toContainText("No changes match this search or filter.");
+  await syncComparison.getByRole("button", { name: "All changes" }).click();
+  await expect(syncComparison).toContainText("Shelf Y");
+  await expect(syncComparison).not.toContainText("Shelf B");
+  await expect(firstStep).toHaveValue("0");
+  await expect(secondStep).toHaveValue("3");
   await secondStep.selectOption("0");
   await expect(syncComparison).toContainText("Choose two different steps to compare.");
   await compareSyncSteps.click();

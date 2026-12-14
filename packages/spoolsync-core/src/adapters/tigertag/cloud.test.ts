@@ -311,4 +311,91 @@ describe("TigertagCloud", () => {
     });
     expect(created!.docId).toMatch(/^TigerData_/);
   });
+
+  test("resolves container weights, mg units, and rack locations and writes rack updates", async () => {
+    const writes: Array<{ docId: string; fields: Record<string, unknown> }> = [];
+    const racks = [
+      { id: "r1", name: "Main Rack", level: 3, position: 8 },
+      { id: "r2", name: "Deep Cart", level: 2, position: 6, depth: 2 },
+    ];
+    const records = [
+      {
+        ...twinA,
+        uid: "04AA",
+        __docId: "docA",
+        id_unit: 10,
+        measure: 500_000,
+        measure_gr: undefined,
+        capacity: undefined,
+        container_weight: undefined,
+        container_id: "bambu_grey",
+        rack: { id: "r1", level: 0, position: 2 },
+      },
+      {
+        ...twinB,
+        uid: "04BB",
+        __docId: "docB",
+        rack: { id: "r1", level: 0, position: 2 },
+      },
+      {
+        ...twinA,
+        uid: "TigerData_deep",
+        twin_tag_uid: undefined,
+        __docId: "docDeep",
+        container_weight: undefined,
+        container_id: 1,
+        rack_id: "r2",
+        level: 1,
+        position: 0,
+        depth: 1,
+      },
+    ];
+    const client = {
+      uid: "u1",
+      listInventory: async () => records,
+      listRacks: async () => racks,
+      writeDocument: async (docId: string, fields: Record<string, unknown>) => {
+        writes.push({ docId, fields });
+      },
+    };
+    const loaded = await loadTigertagCloud(client);
+    expect(loaded.racks).toEqual(racks);
+    const twin = loaded.spools.find((s) => s.sourceId === "04AA")!;
+    const deep = loaded.spools.find((s) => s.sourceId === "TigerData_deep")!;
+    expect(twin).toMatchObject({
+      initialWeight: 500,
+      emptySpoolWeight: 249,
+      location: "Main Rack - Tier 1, Slot 3",
+    });
+    expect(deep).toMatchObject({
+      emptySpoolWeight: 0,
+      location: "Deep Cart - Tier 2, Row B, Slot 1",
+    });
+
+    const log = await applyToTigertagCloud(client, [
+      {
+        kind: "update",
+        source: "tigertag",
+        groupId: "g1",
+        spool: twin,
+        links: {},
+        changes: [
+          { field: "location", from: twin.location, to: "Deep Cart - Tier 2, Row B, Slot 4" },
+        ],
+      },
+      {
+        kind: "update",
+        source: "tigertag",
+        groupId: "g2",
+        spool: deep,
+        links: {},
+        changes: [{ field: "location", from: deep.location, to: null }],
+      },
+    ]);
+    expect(log.every((entry) => entry.ok)).toBe(true);
+    expect(writes.slice(0, 2).map((w) => w.docId)).toEqual(["docB", "docA"]);
+    expect(writes[0]!.fields["rack"]).toEqual({ id: "r2", level: 1, position: 3, depth: 1 });
+    expect(writes[1]!.fields["rack"]).toEqual({ id: "r2", level: 1, position: 3, depth: 1 });
+    expect(writes[2]!.fields["rack"]).toBeNull();
+  });
 });

@@ -1,0 +1,287 @@
+[
+  {
+    "id_container": 1,
+    "id": "custom_no_masterspool",
+    "container_weight": 0
+  },
+  {
+    "id_container": 2,
+    "id": "custom_cardboard",
+    "container_weight": 165
+  },
+  {
+    "id_container": 3,
+    "id": "custom_plastic",
+    "container_weight": 200
+  },
+  {
+    "id_container": 4,
+    "id": "bambu_grey",
+    "container_weight": 249
+  },
+  {
+    "id_container": 5,
+    "id": "bambu_transp",
+    "container_weight": 256
+  },
+  {
+    "id_container": 6,
+    "id": "r3d_grey",
+    "container_weight": 278
+  },
+  {
+    "id_container": 7,
+    "id": "sunlu_light_grey",
+    "container_weight": 219
+  },
+  {
+    "id_container": 8,
+    "id": "rosa3d_masterspool_white",
+    "container_weight": 250
+  },
+  {
+    "id_container": 9,
+    "id": "esun_masterspool_black",
+    "container_weight": 225
+  },
+  {
+    "id_container": 10,
+    "id": "polymaker_cardboard",
+    "container_weight": 170
+  },
+  {
+    "id_container": 11,
+    "id": "polymaker_panchroma_cardboard",
+    "container_weight": 145
+  },
+  {
+    "id_container": 12,
+    "id": "panchroma_cardboard",
+    "container_weight": 145
+  },
+  {
+    "id_container": 13,
+    "id": "aceaddity_carton",
+    "container_weight": 157
+  },
+  {
+    "id_container": 14,
+    "id": "amazon_basic_black",
+    "container_weight": 234
+  },
+  {
+    "id_container": 15,
+    "id": "amolen_clear",
+    "container_weight": 150
+  },
+  {
+    "id_container": 16,
+    "id": "anycubic_black",
+    "container_weight": 129
+  },
+  {
+    "id_container": 17,
+    "id": "anycubic_masterspool_black",
+    "container_weight": 218
+  },
+  {
+    "id_container": 18,
+    "id": "arianeplast_black",
+    "container_weight": 220
+  },
+  {
+    "id_container": 19,
+    "id": "azurfilm_transparent",
+    "container_weight": 217
+  },
+  {
+    "id_container": 20,
+    "id": "azurfilm_black",
+    "container_weight": 217
+  },
+  {
+    "id_container": 21,
+    "id": "bambulab_ht",
+    "container_weight": 232
+  },
+  {
+    "id_container": 22,
+    "id": "cc3d_black",
+    "container_weight": 165
+  },
+  {
+    "id_container": 23,
+    "id": "creality_black",
+    "container_weight": 204
+  },
+  {
+    "id_container": 24,
+    "id": "creality_clear",
+    "container_weight": 165
+  },
+  {
+    "id_container": 25,
+    "id": "elegoo_carton",
+    "container_weight": 165
+  },
+  {
+    "id_container": 26,
+    "id": "elegoo_masterspool_white",
+    "container_weight": 232
+  },
+  {
+    "id_container": 27,
+    "id": "eryone_black",
+    "container_weight": 183
+  },
+  {
+    "id_container": 28,
+    "id": "eryone_standard_carton",
+    "container_weight": 154
+  },
+  {
+    "id_container": 29,
+    "id": "deeplee_standard_carton",
+    "container_weight": 143
+  },
+  {
+    "id_container": 30,
+    "id": "esun_epla_carton",
+    "container_weight": 168
+  },
+  {
+    "id_container": 31,
+    "id": "esun_black",
+    "container_weight": 253
+  },
+  {
+    "id_container": 32,
+    "id": "esun_clear",
+    "container_weight": 205
+  },
+  {
+    "id_container": 33,
+    "id": "esun_masterspool_2_0",
+    "container_weight": 210
+  },
+  {
+    "id_container": 34,
+    "id": "extrudr_clear",
+    "container_weight": 241
+  },
+  {
+    "id_container": 35,
+    "id": "flashforge_black",
+    "container_weight": 171
+  },
+  {
+    "id_container": 36,
+    "id": "forshape_black",
+    "container_weight": 128
+  },
+  {
+    "id_container": 37,
+    "id": "g3dpro_black",
+    "container_weight": 232
+  },
+  {
+    "id_container": 38,
+    "id": "giantarm_transparent",
+    "container_weight": 180
+  },
+  {
+    "id_container": 39,
+    "id": "geeetech_black",
+    "container_weight": 176
+  },
+  {
+    "id_container": 40,
+    "id": "gst3d_anthracite",
+    "container_weight": 205
+  },
+  {
+    "id_container": 41,
+    "id": "longer_black",
+    "container_weight": 180
+  },
+  {
+    "id_container": 42,
+    "id": "overture_carton",
+    "container_weight": 170
+  },
+  {
+    "id_container": 43,
+    "id": "printomax3d_carton",
+    "container_weight": 139
+  },
+  {
+    "id_container": 44,
+    "id": "printomax3d_masterspool_grey",
+    "container_weight": 230
+  },
+  {
+    "id_container": 45,
+    "id": "sovb3d_red",
+    "container_weight": 149
+  },
+  {
+    "id_container": 46,
+    "id": "sunlu_midnight_blue_v1",
+    "container_weight": 165
+  },
+  {
+    "id_container": 47,
+    "id": "sunlu_midnight_blue_v2",
+    "container_weight": 219
+  },
+  {
+    "id_container": 48,
+    "id": "sunlu_black",
+    "container_weight": 130
+  },
+  {
+    "id_container": 49,
+    "id": "fiberlogy_grey",
+    "container_weight": 292
+  },
+  {
+    "id_container": 50,
+    "id": "prusa_carton_core",
+    "container_weight": 205
+  },
+  {
+    "id_container": 51,
+    "id": "3dxtech_plastic_black",
+    "container_weight": 258
+  },
+  {
+    "id_container": 52,
+    "id": "formfutura_carton",
+    "container_weight": 165
+  },
+  {
+    "id_container": 53,
+    "id": "wanhao_carton",
+    "container_weight": 142
+  },
+  {
+    "id_container": 54,
+    "id": "inslogic_masterspool_black",
+    "container_weight": 232
+  },
+  {
+    "id_container": 55,
+    "id": "jayo_plastic_black",
+    "container_weight": 127
+  },
+  {
+    "id_container": 56,
+    "id": "lotactree_masterspool_white",
+    "container_weight": 150
+  },
+  {
+    "id_container": 57,
+    "id": "lotactree_masterspool_transparent",
+    "container_weight": 194
+  }
+]

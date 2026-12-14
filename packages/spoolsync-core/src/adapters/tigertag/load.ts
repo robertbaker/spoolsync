@@ -40,7 +40,9 @@ export function loadTtag(text: string): TigertagLoadResult {
       "This is not a TigerTag file: expected a .ttag backup (version 1) or a JSON list of TigerTag records.",
     );
   }
-  const { spools, warnings } = recordsToSpools(file.data.records as TtagRecord[]);
+  const { spools, warnings } = recordsToSpools(file.data.records as TtagRecord[], {
+    unavailable: ["location"],
+  });
   if (!file.data.exportedBy && spools.length) {
     warnings.push(
       "This file has no exportedBy account. Select Restore in Tiger Studio's import preview to preserve remaining weights and update these IDs; Import makes new copies at full weight.",

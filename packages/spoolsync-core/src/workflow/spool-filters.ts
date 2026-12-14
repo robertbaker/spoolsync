@@ -18,7 +18,10 @@ export function spoolFilterKey(value: string | null): string {
   return value?.trim().toLocaleLowerCase() ?? "";
 }
 
-export function matchesSpoolSearch(spool: CommonSpool, query: string): boolean {
+export function matchesSpoolSearch(
+  spool: Pick<CommonSpool, "name" | "vendor" | "material" | "location" | "sourceId">,
+  query: string,
+): boolean {
   return (
     !query ||
     [spool.name, spool.vendor, spool.material, spool.location, spool.sourceId]

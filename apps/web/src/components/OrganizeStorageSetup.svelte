@@ -4,23 +4,33 @@
   import { STORAGE_TEMPLATES, type StorageType } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
+
+  const BUILTIN_DRY = ["TPU", "TPE", "PA", "Nylon", "PVA", "BVOH", "PC"] as const;
+  const BUILTIN_DRY_SET = new Set(BUILTIN_DRY.map((item) => item.toUpperCase()));
+  const DRY_PRESETS = ["PETG", "ABS", "ASA", "HIPS", "PP"] as const;
+  const DRY_PRESET_SET = new Set<string>(DRY_PRESETS);
 
   let {
     types,
     custom,
     units,
+    dryMaterials = [],
     onAddStorage,
     onSaveType,
     onRemoveType,
     onTemplate,
+    onUpdateDryMaterials,
   }: {
     types: readonly StorageType[];
     custom: readonly StorageType[];
     units: readonly string[];
+    dryMaterials?: readonly string[];
     onAddStorage: (name: string, type: StorageType) => boolean;
     onSaveType: (type: StorageType) => boolean;
     onRemoveType: (name: string) => void;
     onTemplate: (id: string) => void;
+    onUpdateDryMaterials?: (materials: string[]) => void;
   } = $props();
 
   const ARRANGEMENTS = [
@@ -35,6 +45,41 @@
   /** The chosen type's size, editable for this one unit. */
   let size = $state(untrack(() => ({ ...types[0]! })));
   let draft = $state<StorageType>({ name: "", arrangement: "shelf", tiers: 3, rows: 1, slots: 10 });
+  let customDryInput = $state("");
+
+  const activeDry = $derived(
+    new Set(dryMaterials.map((item) => item.trim().toUpperCase()).filter(Boolean)),
+  );
+  const customDry = $derived(
+    [...activeDry].filter((item) => !DRY_PRESET_SET.has(item) && !BUILTIN_DRY_SET.has(item)),
+  );
+
+  function commitDry(next: Iterable<string>): void {
+    const clean = new Set<string>();
+    for (const raw of next) {
+      const token = raw.trim().toUpperCase().slice(0, 32);
+      if (token && !BUILTIN_DRY_SET.has(token)) clean.add(token);
+    }
+    onUpdateDryMaterials?.([...clean]);
+  }
+
+  function toggleDry(material: string): void {
+    const next = new Set(activeDry);
+    if (next.has(material)) next.delete(material);
+    else next.add(material);
+    commitDry(next);
+  }
+
+  function addCustomDry(event: SubmitEvent): void {
+    event.preventDefault();
+    const tokens = customDryInput
+      .split(/[,;\s]+/)
+      .map((item) => item.trim().toUpperCase())
+      .filter(Boolean);
+    if (!tokens.length) return;
+    commitDry([...activeDry, ...tokens]);
+    customDryInput = "";
+  }
 
   function chooseType(): void {
     const type = types.find((item) => item.name === typeName);
@@ -92,6 +137,42 @@
   <ButtonRoot type="submit" class="button secondary">{tr("app.org.addResize")}</ButtonRoot>
 </form>
 
+<div class="dry-materials">
+  <div class="dry-head">
+    <span class="dry-title">{tr("app.org.dryMaterials")}</span>
+    <span class="dry-builtin">{tr("app.org.dryBuiltIn", { list: BUILTIN_DRY.join(", ") })}</span>
+  </div>
+  <div class="dry-chips" role="group" aria-label={tr("app.org.dryMaterials")}>
+    {#each DRY_PRESETS as preset (preset)}
+      <ToggleRoot
+        class="dry-chip"
+        pressed={activeDry.has(preset)}
+        onPressedChange={() => toggleDry(preset)}
+      >{preset}</ToggleRoot>
+    {/each}
+    {#each customDry as extra (extra)}
+      <ButtonRoot
+        type="button"
+        class="dry-chip dry-chip--custom"
+        aria-label={tr("app.org.removeDryMaterial", { name: extra })}
+        onclick={() => toggleDry(extra)}
+      >{extra} ×</ButtonRoot>
+    {/each}
+  </div>
+  <form class="dry-form" onsubmit={addCustomDry}>
+    <label>
+      <span class="visually-hidden">{tr("app.org.dryCustomLabel")}</span>
+      <input
+        type="text"
+        bind:value={customDryInput}
+        placeholder={tr("app.org.dryCustomHint")}
+        maxlength="64"
+      />
+    </label>
+    <ButtonRoot type="submit" class="button secondary">{tr("app.org.dryAdd")}</ButtonRoot>
+  </form>
+</div>
+
 <Collapsible.Root class="storage-types">
   <Collapsible.Trigger class="storage-types-trigger">{tr("app.org.ownTypes")}</Collapsible.Trigger>
   <Collapsible.Panel>
@@ -136,4 +217,13 @@
   :global(.storage-types-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   ul { padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 10px; padding-block: 4px; }
+  .dry-materials { display: grid; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .dry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .dry-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .dry-builtin { font-size: 12px; color: var(--muted); }
+  .dry-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(.dry-chip) { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 12px; cursor: pointer; }
+  :global(.dry-chip[aria-pressed="true"]), :global(.dry-chip--custom) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
+  .dry-form { margin-top: 0; }
+  .dry-form input { width: 13rem; min-height: 34px; }
 </style>
