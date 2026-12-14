@@ -137,3 +137,22 @@ test("auto-fetch reloads a connected service on open and skips a loaded one", as
   await expect(page.getByText("1 service · 1 spool")).toBeVisible();
   expect(requests).toBeGreaterThan(afterManual);
 });
+
+test("Unload all services clears multiple loaded inventories from Load", async ({ page }) => {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByText("Loaded two sample inventories.")).toBeVisible();
+  await page.getByRole("button", { name: "Unload all services" }).click();
+  await expect(page.getByText("0 services · 0 spools")).toBeVisible();
+});
+
+test("LoadScreen shows per-service export hints for empty inventory targets and other connections", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/load`);
+
+  await page.getByLabel("Start an empty inventory").selectOption("spoolio");
+  await expect(page.getByText(/On spoolio\.net, open Settings and export your data/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Bambuddy", exact: true }).click();
+  await expect(page.getByText(/Fetch directly with your Bambuddy API key/)).toBeVisible();
+});

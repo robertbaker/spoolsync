@@ -280,3 +280,95 @@ test("the inventory tools fit a narrow phone screen", async ({ page }) => {
   await page.getByRole("button", { name: /^Details for Blue/ }).click();
   await expect(page.getByRole("dialog", { name: "Example PLA Blue" })).toBeVisible();
 });
+
+test("row watch, Escape search clear, and drawer Workshop handoff work together", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  const search = page.getByRole("searchbox", { name: "Search spools" });
+  await search.fill("Orange");
+  await expect(bodyRows(page)).toHaveCount(1);
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(bodyRows(page)).toHaveCount(3);
+
+  const watchOrange = page.getByRole("button", { name: "Watch Orange" });
+  await watchOrange.click();
+  await expect(watchOrange).toHaveAttribute("aria-pressed", "true");
+
+  // Click the row cell (outside buttons/links) to open the drawer.
+  await page.getByRole("cell", { name: "PETG" }).click();
+  const dialog = page.getByRole("dialog", { name: "Example PETG Orange" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Watch/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await dialog.getByRole("link", { name: "Workshop" }).click();
+  await expect(page.getByRole("heading", { name: "Workshop" })).toBeVisible();
+  await expect(page.locator(".chosen")).toContainText("Orange");
+});
+
+test("SpoolDrawer marks a suggested candidate as different spools", async ({ page }) => {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByText("Loaded two sample inventories.")).toBeVisible();
+  await page.getByRole("link", { name: "Back to inventory" }).click();
+
+  await page
+    .getByRole("button", { name: /^Details for/ })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const markDifferent = dialog.getByRole("button", { name: /^Different spools:/ }).first();
+  await expect(markDifferent).toBeVisible();
+  await markDifferent.click();
+  await expect(dialog.getByText("Marked as different spools.")).toBeVisible();
+});
+
+test("empty Inventory loads sample inventories and reports unloaded scan codes", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/inventory`);
+  await page.getByRole("button", { name: "Try sample inventories" }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+
+  const search = page.getByRole("searchbox", { name: "Search spools" });
+  await search.fill("spoolman:99999");
+  await search.press("Enter");
+  await expect(page.getByText("No loaded spool matches this search.")).toBeVisible();
+});
+
+test("SpoolDrawer Print labels renders a label sheet cleanly in screen and print media", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  await page.evaluate(() => {
+    window.print = () => {
+      document.body.dataset.printed = "1";
+    };
+  });
+
+  await page.getByRole("button", { name: /^Details for Blue/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Example PLA Blue" });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole("button", { name: /^Print labels:/ }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-printed", "1");
+
+  const sheet = page.locator("body > .workshop-label-sheet");
+  await expect(sheet).toHaveCount(1);
+  await expect(sheet).toHaveAttribute("data-labels", "1");
+  await expect(sheet).toBeHidden();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("article", { name: "Label for Example PLA Blue" })).toBeVisible();
+  await expect(dialog).toBeHidden();
+
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(sheet).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+});

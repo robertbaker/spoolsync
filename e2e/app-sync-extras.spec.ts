@@ -153,3 +153,17 @@ test("bulk resolution and bulk edits feed the plan, which copies as text and a C
   ]);
   await expect(page.getByRole("button", { name: "Download every changed file (2)" })).toBeEnabled();
 });
+
+test("empty Sync loads sample data directly and persists the selected filter", async ({ page }) => {
+  await page.goto(`${APP_URL}#/review`);
+  await page.getByRole("button", { name: "Try sample inventories" }).click();
+  await expect(page.getByRole("heading", { name: "Possible matches" })).toBeVisible();
+  await expect(page.locator(".review-steps")).toBeVisible();
+
+  const filter = page.getByRole("combobox", { name: "Filter spool groups" });
+  await filter.selectOption("open");
+  await expect(filter).toHaveValue("open");
+
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Filter spool groups" })).toHaveValue("open");
+});

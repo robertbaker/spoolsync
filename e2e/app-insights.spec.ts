@@ -96,3 +96,47 @@ test("insights fit a 390px screen without sideways scrolling", async ({ page }) 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("InsightsDuplicates Different spools dismisses a duplicate group", async ({ page }) => {
+  const duplicateSpoolio = {
+    name: "spoolio-duplicates.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: [
+          {
+            id: "spoolio-dup-1",
+            type: "PLA",
+            brand: "Example",
+            colorName: "Blue",
+            colorHex: "#1769AA",
+            weightTotal: 1000,
+            weightRemaining: 900,
+          },
+          {
+            id: "spoolio-dup-2",
+            type: "PLA",
+            brand: "Example",
+            colorName: "Blue",
+            colorHex: "#1769AA",
+            weightTotal: 1000,
+            weightRemaining: 900,
+          },
+        ],
+      }),
+    ),
+  };
+
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles(duplicateSpoolio);
+  await expect(page.getByText("1 service · 2 spools")).toBeVisible();
+
+  await page.goto(`${APP_URL}#/insights`);
+  const groups = page.getByRole("list", { name: "Possible duplicates" });
+  await expect(groups.getByRole("listitem").first()).toBeVisible();
+
+  await groups.getByRole("button", { name: /^Different spools:/ }).click();
+  await expect(groups).toHaveCount(0);
+  await expect(page.getByText("No likely duplicates within a service.")).toBeVisible();
+});
