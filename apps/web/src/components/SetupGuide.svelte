@@ -194,7 +194,7 @@
 
   .setup-apps {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
     gap: 0.5rem;
     max-block-size: min(26rem, 50dvh);
     overflow-y: auto;

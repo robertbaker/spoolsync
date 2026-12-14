@@ -212,7 +212,6 @@
   .tool-card :global(.button) { margin-top: 12px; }
   .inventory-breakdown { margin-top: 20px; }
   @media (max-width: 900px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
-  @media (max-width: 440px) { .tool-card { padding: 16px; } .low-list li { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 10px; } .low-list > li > strong { text-align: start; } }
-  @media (max-width: 380px) { .tool-summary { grid-template-columns: 1fr; } }
+  @media (max-width: 440px) { .tool-summary { grid-template-columns: 1fr; } .tool-card { padding: 16px; } .low-list li { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 10px; } .low-list > li > strong { text-align: start; } }
   @media print { .tools-page-heading .button-row { display: none; } }
 </style>

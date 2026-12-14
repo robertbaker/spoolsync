@@ -180,4 +180,8 @@
   tbody th { font-weight: 600; }
   .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .notes { margin: 12px 0 0; padding-inline-start: 1.2rem; color: var(--muted); font-size: 12px; }
+  @media (max-width: 480px) {
+    dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    dd { margin-block-end: 6px; }
+  }
 </style>

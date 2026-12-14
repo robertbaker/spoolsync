@@ -40,6 +40,9 @@
     spoolFillPercent,
     swapOrganizeSpools,
     toggleLockedSlot,
+    type ArrangeConfig,
+    type ArrangeGrouping,
+    type ArrangeSortKey,
     type OrganizeCard,
     type OrganizeState,
     type OrganizeStatus,
@@ -300,7 +303,10 @@
   function arrange(options: {
     skipEmpty?: boolean;
     keepPlaced?: boolean;
-    strategy?: "material-color" | "brand-material" | "weight-asc";
+    grouping?: ArrangeGrouping;
+    sortBy?: readonly ArrangeSortKey[];
+    neutralsBack?: boolean;
+    smallSpoolsToBins?: boolean;
   } = {}): void {
     const arranged = arrangeOrganizeSpools(progress, cards, options);
     change(arranged.state);
@@ -314,6 +320,18 @@
           })
         : tr("app.org.arrangedSome", { count: arranged.unplaced })
       : tr("app.org.arrangedAll");
+  }
+
+  function updateArrangeConfig(config: ArrangeConfig): void {
+    change({
+      ...progress,
+      arrangeConfig: {
+        grouping: config.grouping,
+        sortBy: [...config.sortBy],
+        neutralsBack: Boolean(config.neutralsBack),
+        smallSpoolsToBins: Boolean(config.smallSpoolsToBins),
+      },
+    });
   }
 
   function updateDryMaterials(materials: string[]): void {
@@ -703,7 +721,7 @@
       <OrganizeShelfMap {cards} {progress} {matches} onMove={move} onSwap={swap} onDecide={decide} onDecideBatch={decideBatch}
         onAddStorage={addUnit} onRemoveStorage={removeUnit} onEmptyStorage={emptyUnit} onRenameStorage={renameUnit}
         onDuplicateStorage={duplicateUnit} onMoveUnit={moveUnit} onSaveType={saveType} onRemoveType={removeType}
-        onTemplate={useTemplate} onArrange={arrange} onToggleLock={toggleLock} onToggleLockTier={toggleLockTier}
+        onTemplate={useTemplate} onArrange={arrange} onUpdateArrangeConfig={updateArrangeConfig} onToggleLock={toggleLock} onToggleLockTier={toggleLockTier}
         onUpdateDryMaterials={updateDryMaterials} tigertagRacksCount={tigertagRacks.length} onImportTigertagRacks={importRacks} />
     {/if}
 
@@ -854,7 +872,7 @@
   :global(.preview-changes-trigger) { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
   :global(.preview-changes-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .answers { display: flex; flex-wrap: wrap; gap: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
   .grid li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-align: center; }
   .grid li[data-status="placed"] { border-color: var(--success); }
   .grid li[data-status="missing"] { border-color: var(--danger); border-style: dashed; }

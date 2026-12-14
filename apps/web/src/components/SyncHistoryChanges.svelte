@@ -38,4 +38,5 @@
   dt { font-size: 12px; }
   dt, p { color: var(--muted); }
   dd { margin: 0; }
+  @media (max-width: 480px) { dl { grid-template-columns: minmax(0, 1fr); } }
 </style>

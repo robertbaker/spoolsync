@@ -479,7 +479,7 @@
   .review-layout.focused { grid-template-columns:minmax(0, 820px); }
   .review-layout.focused .review-detail { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(16px, 3vw, 25px); }
   .review-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
-  .review-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .review-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; }
   .review-count { display:flex; gap:8px; align-items:baseline; color:var(--muted); font-size:13px; }
   .review-count strong { color:var(--ink); font-size:19px; }
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }

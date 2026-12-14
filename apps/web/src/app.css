@@ -396,6 +396,7 @@ dt {
 }
 
 .rail-nav a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -464,11 +465,32 @@ dt {
   .rail:not(:hover):not(:has(:focus-visible)) .brand,
   .rail:not(:hover):not(:has(:focus-visible)) .rail-nav a {
     width: 48px;
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
     overflow: hidden;
   }
+  .rail:not(:hover):not(:has(:focus-visible)) .rail-nav a[aria-current="page"] {
+    padding-inline-start: 0;
+  }
   .rail:not(:hover):not(:has(:focus-visible)) .brand-text,
-  .rail:not(:hover):not(:has(:focus-visible)) .nav-label,
-  .rail:not(:hover):not(:has(:focus-visible)) .nav-badge,
+  .rail:not(:hover):not(:has(:focus-visible)) .nav-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rail:not(:hover):not(:has(:focus-visible)) .nav-badge {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 4px;
+    margin-inline-start: 0;
+    padding: 1px 5px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
   .rail:not(:hover):not(:has(:focus-visible)) .rail-footer {
     opacity: 0;
     pointer-events: none;
