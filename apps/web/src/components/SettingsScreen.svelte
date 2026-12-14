@@ -19,6 +19,7 @@
   import BackupPanel from "./BackupPanel.svelte";
   import ChangelogPanel from "./ChangelogPanel.svelte";
   import SavedDataPanel from "./SavedDataPanel.svelte";
+  import AiSettings from "./AiSettings.svelte";
   import SettingsPreferences from "./SettingsPreferences.svelte";
   import ThemeSettings from "./ThemeSettings.svelte";
   import { applySavedAppearance } from "../lib/theme-settings";
@@ -139,6 +140,7 @@
   {#key storageRevision}
     <ThemeSettings />
     <SettingsPreferences />
+    <AiSettings {storageRevision} />
   {/key}
 
   <section class="settings-section" aria-labelledby="storage-title">

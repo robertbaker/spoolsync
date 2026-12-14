@@ -1,0 +1,296 @@
+<script lang="ts">
+  import {
+    ASSISTANT_PROVIDERS,
+    ASSISTANT_PROVIDER_IDS,
+    type AssistantProviderId,
+  } from "@spoolsync/core/assistant";
+
+  import {
+    clearAiApiKey,
+    readAiApiKey,
+    readAiConfig,
+    saveAiApiKey,
+    saveAiConfig,
+  } from "../lib/ai-settings";
+  import { fetchAiModels, testAiConnection, type AiModelOption } from "../lib/ai-transport";
+
+  let { storageRevision = 0 }: { storageRevision?: number } = $props();
+
+  let config = $state(readAiConfig());
+  let apiKey = $state(readAiApiKey());
+  let showKey = $state(false);
+  let testing = $state(false);
+  let testStatus = $state<{ ok: boolean; text: string } | null>(null);
+  let models = $state<AiModelOption[]>([]);
+  let loadingModels = $state(false);
+  let modelsError = $state("");
+
+  $effect(() => {
+    void storageRevision;
+    config = readAiConfig();
+    apiKey = readAiApiKey();
+  });
+
+  const meta = $derived(ASSISTANT_PROVIDERS[config.provider]);
+
+  function onProviderChange(event: Event): void {
+    const provider = (event.currentTarget as HTMLSelectElement).value as AssistantProviderId;
+    const nextMeta = ASSISTANT_PROVIDERS[provider];
+    config = saveAiConfig({
+      provider,
+      baseUrl: nextMeta.defaultBaseUrl,
+      model: "",
+    });
+    models = [];
+    modelsError = "";
+    testStatus = null;
+  }
+
+  function onBaseUrlInput(event: Event): void {
+    const baseUrl = (event.currentTarget as HTMLInputElement).value;
+    config = saveAiConfig({ ...config, baseUrl });
+    testStatus = null;
+  }
+
+  function onModelInput(event: Event): void {
+    const model = (event.currentTarget as HTMLInputElement).value;
+    config = saveAiConfig({ ...config, model });
+    testStatus = null;
+  }
+
+  function onApiKeyInput(event: Event): void {
+    apiKey = (event.currentTarget as HTMLInputElement).value;
+    saveAiApiKey(apiKey);
+    testStatus = null;
+  }
+
+  function clearKey(): void {
+    apiKey = "";
+    clearAiApiKey();
+    testStatus = null;
+  }
+
+  async function runTest(): Promise<void> {
+    if (testing) return;
+    testing = true;
+    testStatus = null;
+    const result = await testAiConnection(config, apiKey);
+    testing = false;
+    testStatus = result.ok
+      ? { ok: true, text: `Connected: ${result.reply}` }
+      : { ok: false, text: result.error };
+  }
+
+  async function loadModels(): Promise<void> {
+    if (loadingModels) return;
+    loadingModels = true;
+    modelsError = "";
+    try {
+      models = await fetchAiModels(config, apiKey);
+      if (!models.length) modelsError = "No models returned by this endpoint.";
+    } catch (error) {
+      modelsError = error instanceof Error ? error.message : String(error);
+    } finally {
+      loadingModels = false;
+    }
+  }
+</script>
+
+<section class="settings-section" aria-labelledby="ai-settings-title">
+  <div class="section-intro">
+    <h2 id="ai-settings-title">AI Assistant</h2>
+    <p>
+      Connect your own AI provider to ask questions, inspect filament health, and control SpoolSync
+      from the floating assistant (Alt+A). Keys stay in this browser and are never included in
+      settings exports.
+    </p>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="ai-provider">Provider</label>
+    <select id="ai-provider" value={config.provider} onchange={onProviderChange}>
+      {#each ASSISTANT_PROVIDER_IDS as id (id)}
+        <option value={id}>{ASSISTANT_PROVIDERS[id].label}</option>
+      {/each}
+    </select>
+  </div>
+
+  {#if config.provider !== "none"}
+    {#if meta.requiresApiKey || config.provider === "custom"}
+      <div class="field">
+        <label class="field-label" for="ai-api-key">
+          API key {meta.requiresApiKey ? "" : "(optional)"}
+        </label>
+        <div class="input-row">
+          <input
+            id="ai-api-key"
+            type={showKey ? "text" : "password"}
+            value={apiKey}
+            autocomplete="off"
+            placeholder="Paste API key"
+            oninput={onApiKeyInput}
+          />
+          <button type="button" class="secondary-btn" onclick={() => (showKey = !showKey)}>
+            {showKey ? "Hide" : "Show"}
+          </button>
+          {#if apiKey}
+            <button type="button" class="secondary-btn" onclick={clearKey}>Clear</button>
+          {/if}
+        </div>
+      </div>
+    {/if}
+
+    <div class="field">
+      <label class="field-label" for="ai-model">Default model</label>
+      <div class="input-row">
+        <input
+          id="ai-model"
+          type="text"
+          list="ai-model-options"
+          value={config.model}
+          placeholder={meta.modelPlaceholder || "Enter model id"}
+          oninput={onModelInput}
+        />
+        <button type="button" class="secondary-btn" disabled={loadingModels} onclick={loadModels}>
+          {loadingModels ? "Loading…" : "Fetch models"}
+        </button>
+      </div>
+      {#if models.length}
+        <datalist id="ai-model-options">
+          {#each models as m (m.id)}
+            <option value={m.id}>{m.label}</option>
+          {/each}
+        </datalist>
+      {/if}
+      {#if modelsError}
+        <p class="status-err">{modelsError}</p>
+      {/if}
+      <p class="hint">
+        Leave blank to use {meta.defaultModel || "the provider default"}. Pick a model with tool
+        calling support.
+      </p>
+    </div>
+
+    {#if meta.allowsCustomBaseUrl}
+      <div class="field">
+        <label class="field-label" for="ai-base-url">Endpoint base URL</label>
+        <input
+          id="ai-base-url"
+          type="url"
+          value={config.baseUrl}
+          placeholder={meta.defaultBaseUrl}
+          oninput={onBaseUrlInput}
+        />
+        {#if config.provider === "ollama"}
+          <p class="hint">
+            For browser access to local Ollama, start Ollama with
+            <code>OLLAMA_ORIGINS=*</code> (or this origin).
+          </p>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="test-row">
+      <button type="button" class="secondary-btn" disabled={testing} onclick={runTest}>
+        {testing ? "Testing…" : "Test connection"}
+      </button>
+      {#if testStatus}
+        <p class={testStatus.ok ? "status-ok" : "status-err"} role="status">
+          {testStatus.text}
+        </p>
+      {/if}
+    </div>
+  {/if}
+</section>
+
+<style>
+  h2,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.08rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .settings-section {
+    border-block-start: 1px solid var(--line);
+    padding-block: 1.5rem;
+  }
+  .section-intro p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-block-start: 0.55rem;
+  }
+  .field {
+    margin-block-start: 1.1rem;
+  }
+  .field-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 650;
+    margin-block-end: 0.45rem;
+  }
+  select,
+  input {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    color: var(--ink);
+    corner-shape: squircle;
+    font: inherit;
+    max-inline-size: 100%;
+    min-height: 42px;
+    padding: 0.55rem 0.75rem;
+    inline-size: min(26rem, 100%);
+  }
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .input-row input {
+    flex: 1 1 14rem;
+  }
+  .secondary-btn {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    color: var(--ink);
+    corner-shape: squircle;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    min-height: 42px;
+    padding: 0 0.9rem;
+  }
+  .secondary-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-block-start: 0.3rem;
+  }
+  .test-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 1.1rem;
+  }
+  .status-ok {
+    color: var(--primary);
+    font-size: 0.84rem;
+    font-weight: 550;
+  }
+  .status-err {
+    color: var(--danger, #b91c1c);
+    font-size: 0.84rem;
+  }
+</style>

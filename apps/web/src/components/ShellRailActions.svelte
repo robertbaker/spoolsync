@@ -1,6 +1,7 @@
 <script lang="ts">
   import { CLI_DOCS_URL, WEBSITE_URL } from "../lib/palette-commands";
   import { openPalette, openSetup, openShortcuts, pwaActions, shell, startTour } from "../lib/shell-state.svelte";
+  import { assistantChat } from "../lib/assistant-chat.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { tr } from "../lib/i18n";
 
@@ -23,6 +24,7 @@
     <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
   {/if}
   <div class="rail-help">
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}>AI Assistant</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>{tr("app.shell.tour")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>{tr("app.shell.setup")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}>{tr("app.shell.shortcuts")}</ButtonRoot>

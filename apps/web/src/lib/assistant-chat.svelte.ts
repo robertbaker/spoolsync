@@ -1,0 +1,381 @@
+import {
+  ASSISTANT_TOOLS,
+  AssistantAbortedError,
+  buildAssistantSuggestions,
+  buildAssistantSystemPrompt,
+  describeAssistantToolCall,
+  renderAssistantMarkdown,
+  runAssistantTurn,
+  type AssistantConnectionConfig,
+  type AssistantMessage,
+  type AssistantPrefs,
+  type AssistantSuggestion,
+  type AssistantTable,
+  type AssistantToolEffect,
+  type AssistantVisual,
+} from "@spoolsync/core/assistant";
+
+import { loadLowStockPercent } from "~/lib/low-stock";
+import { readDisplaySettings } from "~/lib/units";
+
+import {
+  AI_SETTINGS_CHANGED_EVENT,
+  aiReadinessError,
+  readAiApiKey,
+  readAiConfig,
+  readAssistantPrefs,
+  resolveAiModel,
+  saveAssistantPrefs,
+} from "./ai-settings";
+import { requestAiCompletion, fetchAiModels, type AiModelOption } from "./ai-transport";
+import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./assistant-tools-runtime";
+
+export type AssistantChatEntry =
+  | { id: string; kind: "user"; text: string }
+  | { id: string; kind: string & "assistant"; text: string; html: string }
+  | {
+      id: string;
+      kind: "tool";
+      callId: string;
+      label: string;
+      status: "running" | "done" | "error" | "declined";
+      detail?: string;
+    }
+  | {
+      id: string;
+      kind: "confirm";
+      callId: string;
+      text: string;
+      effect: AssistantToolEffect;
+      status: "pending" | "approved" | "declined";
+    }
+  | { id: string; kind: "table"; table: AssistantTable }
+  | { id: string; kind: "visual"; visual: AssistantVisual }
+  | { id: string; kind: "error"; text: string };
+
+const CHAT_STORAGE_KEY = "spoolsync:ai:chat:v1";
+const MAX_STORED_ENTRIES = 60;
+const MAX_STORED_TRANSCRIPT = 40;
+
+const TOOL_LABELS: Record<string, string> = {
+  get_status: "Checking app status",
+  list_spools: "Searching spools",
+  inventory_stats: "Calculating inventory totals",
+  health_report: "Running health check",
+  reorder_list: "Checking low-stock spools",
+  find_duplicates: "Finding duplicates",
+  sync_review_status: "Checking sync status",
+  make_table: "Building table",
+  show_visual: "Rendering chart",
+  export_inventory_csv: "Exporting inventory CSV",
+  navigate_app: "Navigating app",
+  open_ui_overlay: "Opening dialog",
+  list_settings: "Reading settings",
+  update_settings: "Updating settings",
+  load_sample_data: "Loading sample inventories",
+  stage_health_fix: "Staging health fix",
+  accept_all_suggestions: "Accepting sync suggestions",
+  clear_inventories: "Clearing loaded inventories",
+};
+
+let seq = 0;
+const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
+
+function triggerDownload(filename: string, content: string, mimeType: string): void {
+  try {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    // Ignore in non-DOM environments.
+  }
+}
+
+export class AssistantChatStore {
+  open = $state(false);
+  entries = $state<AssistantChatEntry[]>([]);
+  busy = $state(false);
+  thinking = $state<string | null>(null);
+  config = $state<AssistantConnectionConfig>(readAiConfig());
+  apiKey = $state<string>(readAiApiKey());
+  prefs = $state<AssistantPrefs>(readAssistantPrefs());
+  models = $state<AiModelOption[]>([]);
+  modelsLoading = $state(false);
+  modelsError = $state<string | null>(null);
+
+  private transcript: AssistantMessage[] = [];
+  private abortController: AbortController | null = null;
+  private confirmations = new Map<string, (approved: boolean) => void>();
+  private runtimeProvider: (() => AssistantRuntimeContext) | null = null;
+
+  constructor() {
+    this.restoreChat();
+    if (typeof document !== "undefined") {
+      document.addEventListener(AI_SETTINGS_CHANGED_EVENT, () => this.refreshSettings());
+    }
+  }
+
+  bindRuntime(provider: () => AssistantRuntimeContext): void {
+    this.runtimeProvider = provider;
+  }
+
+  refreshSettings(): void {
+    this.config = readAiConfig();
+    this.apiKey = readAiApiKey();
+    this.prefs = readAssistantPrefs();
+    this.models = [];
+    this.modelsError = null;
+  }
+
+  async refreshModels(): Promise<void> {
+    if (this.modelsLoading || this.config.provider === "none") return;
+    this.modelsLoading = true;
+    this.modelsError = null;
+    try {
+      this.models = await fetchAiModels(this.config, this.apiKey);
+    } catch (error) {
+      this.modelsError = error instanceof Error ? error.message : String(error);
+    } finally {
+      this.modelsLoading = false;
+    }
+  }
+
+  get activeModel(): string {
+    return resolveAiModel(this.config, this.prefs);
+  }
+
+  get readinessError(): string | null {
+    return aiReadinessError(this.config, this.apiKey, this.prefs);
+  }
+
+  get suggestions(): AssistantSuggestion[] {
+    const ctx = this.runtimeProvider?.();
+    return buildAssistantSuggestions({
+      totalSpools: ctx?.inventories.reduce((sum, inv) => sum + inv.spools.length, 0) ?? 0,
+      loadedSourcesCount: ctx?.inventories.length ?? 0,
+    });
+  }
+
+  toggle(): void {
+    this.open = !this.open;
+  }
+
+  updatePrefs(patch: Partial<AssistantPrefs>): void {
+    this.prefs = saveAssistantPrefs(patch);
+  }
+
+  resolveConfirmation(callId: string, approved: boolean): void {
+    const resolver = this.confirmations.get(callId);
+    if (!resolver) return;
+    this.confirmations.delete(callId);
+    this.entries = this.entries.map((entry) =>
+      entry.kind === "confirm" && entry.callId === callId
+        ? { ...entry, status: approved ? "approved" : "declined" }
+        : entry,
+    );
+    resolver(approved);
+  }
+
+  stop(): void {
+    this.abortController?.abort();
+    for (const callId of this.confirmations.keys()) {
+      this.resolveConfirmation(callId, false);
+    }
+  }
+
+  clear(): void {
+    this.stop();
+    this.entries = [];
+    this.transcript = [];
+    this.persistChat();
+  }
+
+  async send(rawText: string): Promise<void> {
+    const text = rawText.trim();
+    if (!text || this.busy) return;
+    this.refreshSettings();
+    const readiness = this.readinessError;
+    if (readiness) {
+      this.entries = [
+        ...this.entries,
+        { id: nextId("user"), kind: "user", text },
+        { id: nextId("err"), kind: "error", text: readiness },
+      ];
+      return;
+    }
+
+    const userMsg: AssistantMessage = { role: "user", content: text };
+    this.transcript = [...this.transcript, userMsg];
+    this.entries = [...this.entries, { id: nextId("user"), kind: "user", text }];
+    this.busy = true;
+    this.thinking = "Thinking…";
+    const abort = new AbortController();
+    this.abortController = abort;
+
+    try {
+      const added = await runAssistantTurn(this.transcript, {
+        tools: ASSISTANT_TOOLS,
+        signal: abort.signal,
+        complete: async (messages, signal) => {
+          const ctx = this.runtimeProvider?.();
+          const totalSpools =
+            ctx?.inventories.reduce((sum, inv) => sum + inv.spools.length, 0) ?? 0;
+          const system = buildAssistantSystemPrompt({
+            route: ctx?.route ?? "inventory",
+            loadedSources: ctx?.inventories.map((inv) => inv.source) ?? [],
+            totalSpools,
+            lowStockPercent: loadLowStockPercent(),
+            weightUnit: readDisplaySettings().weightUnit,
+          });
+          return await requestAiCompletion({
+            config: this.config,
+            apiKey: this.apiKey,
+            modelOverride: this.prefs.model,
+            system,
+            messages,
+            tools: ASSISTANT_TOOLS,
+            signal,
+          });
+        },
+        runTool: async (call) => {
+          const ctx = this.runtimeProvider?.();
+          if (!ctx) return { ok: false, error: "App runtime is not ready." };
+          const result = await runSpoolSyncAssistantTool(call, ctx);
+          if (result.ok && result.download) {
+            triggerDownload(
+              result.download.filename,
+              result.download.content,
+              result.download.mimeType,
+            );
+          }
+          return result;
+        },
+        confirm: (call, tool) =>
+          new Promise<boolean>((resolve) => {
+            this.confirmations.set(call.id, resolve);
+            this.entries = [
+              ...this.entries,
+              {
+                id: nextId("confirm"),
+                kind: "confirm",
+                callId: call.id,
+                text: describeAssistantToolCall(call),
+                effect: tool.effect,
+                status: "pending",
+              },
+            ];
+          }),
+        onEvent: (event) => {
+          if (event.type === "thinking") {
+            this.thinking = event.afterTools ? "Reviewing tool results…" : "Thinking…";
+          } else if (event.type === "message" && event.message.role === "assistant") {
+            if (event.message.content.trim()) {
+              this.entries = [
+                ...this.entries,
+                {
+                  id: nextId("asst"),
+                  kind: "assistant",
+                  text: event.message.content,
+                  html: renderAssistantMarkdown(event.message.content),
+                },
+              ];
+            }
+          } else if (event.type === "tool-start") {
+            this.thinking = TOOL_LABELS[event.call.name] ?? `Running ${event.call.name}…`;
+            this.entries = [
+              ...this.entries,
+              {
+                id: nextId("tool"),
+                kind: "tool",
+                callId: event.call.id,
+                label: TOOL_LABELS[event.call.name] ?? event.call.name,
+                status: "running",
+              },
+            ];
+          } else if (event.type === "tool-end") {
+            const status = event.declined ? "declined" : event.result.ok ? "done" : "error";
+            this.entries = this.entries.map((entry) =>
+              entry.kind === "tool" && entry.callId === event.call.id
+                ? {
+                    ...entry,
+                    status,
+                    ...(event.result.error ? { detail: event.result.error } : {}),
+                  }
+                : entry,
+            );
+          } else if (event.type === "table") {
+            this.entries = [
+              ...this.entries,
+              { id: nextId("tbl"), kind: "table", table: event.table },
+            ];
+          } else if (event.type === "visual") {
+            this.entries = [
+              ...this.entries,
+              { id: nextId("vis"), kind: "visual", visual: event.visual },
+            ];
+          }
+        },
+      });
+      this.transcript = [...this.transcript, ...added].slice(-MAX_STORED_TRANSCRIPT);
+    } catch (error) {
+      if (!(error instanceof AssistantAbortedError)) {
+        this.entries = [
+          ...this.entries,
+          {
+            id: nextId("err"),
+            kind: "error",
+            text: error instanceof Error ? error.message : String(error),
+          },
+        ];
+      }
+    } finally {
+      if (this.abortController === abort) this.abortController = null;
+      this.busy = false;
+      this.thinking = null;
+      this.persistChat();
+    }
+  }
+
+  private persistChat(): void {
+    try {
+      const trimmedEntries = this.entries
+        .filter((entry) => entry.kind !== "tool" || entry.status !== "running")
+        .slice(-MAX_STORED_ENTRIES);
+      window.sessionStorage.setItem(
+        CHAT_STORAGE_KEY,
+        JSON.stringify({ entries: trimmedEntries, transcript: this.transcript }),
+      );
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  private restoreChat(): void {
+    try {
+      const raw = window.sessionStorage.getItem(CHAT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        entries?: AssistantChatEntry[];
+        transcript?: AssistantMessage[];
+      };
+      if (Array.isArray(parsed.entries)) {
+        this.entries = parsed.entries.map((entry) =>
+          entry.kind === "confirm" && entry.status === "pending"
+            ? { ...entry, status: "declined" }
+            : entry,
+        );
+      }
+      if (Array.isArray(parsed.transcript)) this.transcript = parsed.transcript;
+    } catch {
+      // Ignore corrupt session data.
+    }
+  }
+}
+
+export const assistantChat = new AssistantChatStore();

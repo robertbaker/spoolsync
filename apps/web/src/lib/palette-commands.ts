@@ -23,6 +23,7 @@ export interface PaletteContext {
   showShortcuts(): void;
   startTour(): void;
   openSetup(): void;
+  openAssistant?(): void;
   install(): void;
   update(): void;
   openLink(url: string): void;
@@ -74,6 +75,14 @@ export function paletteCommands(context: PaletteContext): PaletteItem[] {
     });
 
   const actions: PaletteItem[] = [
+    {
+      id: "action:assistant",
+      group: "Actions",
+      title: "Open AI Assistant",
+      subtitle: "Alt+A",
+      keywords: "ai chat assistant help copilot",
+      run: () => context.openAssistant?.(),
+    },
     {
       id: "action:shortcuts",
       group: "Actions",

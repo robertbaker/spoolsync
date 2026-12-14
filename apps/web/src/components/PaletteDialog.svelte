@@ -4,6 +4,7 @@
   import { local, read, write } from "~/lib/browser/storage/access";
   import { pushRecent, resultsFor } from "~/scripts/palette/rank";
 
+  import { assistantChat } from "../lib/assistant-chat.svelte";
   import {
     paletteCommands,
     paletteSpools,
@@ -83,6 +84,9 @@
       showShortcuts: openShortcuts,
       startTour,
       openSetup,
+      openAssistant: () => {
+        assistantChat.open = true;
+      },
       install: () => pwaActions.install(),
       update: () => pwaActions.update(),
       openLink: openExternal,
