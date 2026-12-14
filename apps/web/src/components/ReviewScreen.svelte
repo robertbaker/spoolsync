@@ -20,8 +20,7 @@
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
-  import { sampleInventories, saveSampleInventories } from "~/lib/sample-data";
-  import { announceChange } from "~/scripts/load/state";
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
   import type { SyncSession } from "~/scripts/sync/session";
 
   let { session, targetSpool, onBack, onContinue }: {
@@ -150,8 +149,8 @@
     await closeTimeline();
   }
 
-  function changed(): void {
-    historyMessage = "";
+  function changed(message = ""): void {
+    historyMessage = message;
     revision++;
   }
 
@@ -174,19 +173,14 @@
 
   function historyShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    if (isTypingTarget(event.target)) return;
+    if (isTypingTarget(event.target) || document.querySelector("dialog[open]")) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreHistory(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreHistory("redo")) event.preventDefault();
   }
 
   async function trySamples(): Promise<void> {
-    const results = await sampleInventories();
-    if (!saveSampleInventories(results)) {
-      sampleStatus = tr("app.load.msg.samplesNoSave");
-      return;
-    }
-    announceChange();
+    sampleStatus = await tryLoadSampleInventories();
   }
 
   async function selectGroup(id: string): Promise<void> {
@@ -200,10 +194,11 @@
   function decide(suggestion: MatchSuggestion, same: boolean): void {
     const titles = suggestion.groupIds.map((id) => groupsById.get(id)).filter((group) => group !== undefined).map(groupName);
     const action = tr(same ? "app.rev.act.confirm" : "app.rev.act.separate");
-    session.decide(suggestion, same, titles.length ? tr("app.rev.act.for", { action, target: titles.join(" ↔ ") }) : action);
+    const label = titles.length ? tr("app.rev.act.for", { action, target: titles.join(" ↔ ") }) : action;
+    session.decide(suggestion, same, label);
     session.recompute();
     selectedId = "";
-    changed();
+    changed(label);
   }
 
   function searchGroups(value: string): void {
@@ -212,8 +207,15 @@
     selectedId = "";
   }
 
+  function setFilter(next: SyncSession["filter"]): void {
+    filter = next;
+    visibleGroupCount = 80;
+    selectedId = "";
+    updatePreferences({ syncFilter: next === "all" ? undefined : next });
+  }
+
   async function reviewUnresolvedFields(): Promise<void> {
-    filter = "open";
+    setFilter(unresolvedConflictCount > 0 ? "open" : "all");
     searchGroups("");
     await tick();
     groupsHeading?.focus();
@@ -305,7 +307,7 @@
         class="review-step"
         class:done={suggestions.length === 0}
         aria-current={suggestions.length > 0 ? "step" : undefined}
-        onclick={() => void matches?.startReview()}
+        onclick={() => suggestions.length ? void matches?.startReview() : void groupsHeading?.focus()}
       >
         <span class="step-num" aria-hidden="true">{suggestions.length === 0 ? "✓" : "1"}</span>
         <span class="step-copy">
@@ -322,7 +324,7 @@
       >
         <span class="step-num" aria-hidden="true">{unresolvedConflictCount === 0 ? "✓" : "2"}</span>
         <span class="step-copy">
-          <strong>{tr("app.rev.reviewFields")}</strong>
+          <strong>{tr("stepper.review")}</strong>
           <span>{unresolvedConflictCount ? tr("app.rev.unresolvedCount", { count: unresolvedConflictCount }) : tr("app.rev.complete")}</span>
         </span>
       </button>
@@ -375,11 +377,7 @@
     <div class="review-filters">
       <label>
         <span class="sr-only">{tr("app.rev.filter")}</span>
-        <select bind:value={filter} onchange={() => {
-          visibleGroupCount = 80;
-          selectedId = "";
-          updatePreferences({ syncFilter: filter === "all" ? undefined : filter });
-        }}>
+        <select value={filter} onchange={(event) => setFilter(event.currentTarget.value as SyncSession["filter"])}>
           <option value="all">{tr("app.rev.filter.all")} ({filterCounts.all})</option>
           <option value="open">{tr("app.rev.filter.open")} ({filterCounts.open})</option>
           <option value="missing">{tr("app.rev.filter.missing")} ({filterCounts.missing})</option>
@@ -460,7 +458,7 @@
     <div class="empty-state" role="status">
       <p>{tr("app.rev.noMatch")}</p>
       {#if search.trim() || filter !== "all"}
-        <ButtonRoot class="button secondary" onclick={() => { search = ""; filter = "all"; visibleGroupCount = 80; selectedId = ""; }}>{tr("app.rev.reset")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => { search = ""; setFilter("all"); }}>{tr("app.rev.reset")}</ButtonRoot>
       {/if}
     </div>
   {/if}

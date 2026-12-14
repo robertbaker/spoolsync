@@ -4,8 +4,9 @@
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
   import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions } from "~/lib/browser/storage";
+  import { loadMatchDecisions, readWatchlist, toggleWatched } from "~/lib/browser/storage";
   import { readScan } from "~/lib/labels/scan";
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences, type SortKey } from "~/lib/preferences";
   import { sanitizeSettings, type ViewSettings } from "~/lib/saved-views";
@@ -24,6 +25,7 @@
     type TableSort,
   } from "../lib/inventory-table";
   import { inventoryHash, sharedViewFromHash, supportedInsight } from "../lib/inventory-views";
+  import type { SyncSession } from "~/scripts/sync/session";
   import InventoryColumns from "./InventoryColumns.svelte";
   import InventoryLowStockRules from "./InventoryLowStockRules.svelte";
   import InventoryViews from "./InventoryViews.svelte";
@@ -33,8 +35,9 @@
   import { ToggleRoot } from "./starwind-primitives/toggle";
   import WorkspaceIcon from "./WorkspaceIcon.svelte";
 
-  let { inventories, issue, stagedFixCount, recordFixes }: {
+  let { inventories, session = null, issue, stagedFixCount, recordFixes }: {
     inventories: readonly LoadResult[];
+    session?: SyncSession | null;
     issue: HealthIssue | undefined;
     stagedFixCount: number;
     recordFixes: Snippet<[CommonSpool]>;
@@ -56,9 +59,20 @@
   let rulesOpen = $state(false);
   let windowState = $state({ signature: "", limit: WINDOW_STEP });
   let message = $state("");
+  let sampleStatus = $state("");
   let tableStatus = $state("");
   let drawerKey = $state<string | null>(null);
   let opener: HTMLElement | null = null;
+  let watchRevision = $state(0);
+  const watchedKeys = $derived.by(() => {
+    void watchRevision;
+    return new Set(readWatchlist());
+  });
+
+  function toggleRowWatch(key: string): void {
+    toggleWatched(key);
+    watchRevision++;
+  }
   let tableRegion = $state<HTMLElement>();
   let viewsPanel = $state<ReturnType<typeof InventoryViews>>();
   let pendingShared = $state<ViewSettings | null>(null);
@@ -211,6 +225,9 @@
         event.preventDefault();
         opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         drawerKey = spoolKey(result.spool);
+      } else if (result.kind === "not-loaded") {
+        event.preventDefault();
+        message = tr("app.ws.noMatch");
       }
     }
   }
@@ -220,7 +237,15 @@
     drawerKey = key;
   }
 
+  function handleRowClick(key: string, event: MouseEvent): void {
+    if (window.getSelection()?.toString()) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("a, button, input, select, label")) return;
+    openSpool(key, event);
+  }
+
   function closeDrawer(): void {
+    watchRevision++;
     const key = drawerKey;
     drawerKey = null;
     // The table may have been redrawn while the drawer was open, so look the opener up again.
@@ -357,7 +382,10 @@
       {/if}
 
       <Collapsible.Root class="views-details">
-        <Collapsible.Trigger class="views-trigger">{tr("app.inv.moreFilters")}</Collapsible.Trigger>
+        <Collapsible.Trigger class="views-trigger">
+          <span>{tr("app.inv.moreFilters")}</span>
+          <span class="views-chevron" aria-hidden="true">▾</span>
+        </Collapsible.Trigger>
         <Collapsible.Panel class="views-panel">
           <InventoryViews bind:this={viewsPanel} current={settings} onApply={applySettings} />
         </Collapsible.Panel>
@@ -370,7 +398,7 @@
 
       {#if view.spools.length}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <div class="spool-table" tabindex="0" role="region" aria-labelledby="spools-title" bind:this={tableRegion}>
+        <div class="spool-table" tabindex="0" role="region" aria-label={`${tr("app.inv.spools")} (${view.spools.length})`} bind:this={tableRegion}>
           <table>
             <thead>
               <tr>
@@ -397,7 +425,8 @@
                 {#each section.spools as spool}
                   {@const key = spoolKey(spool)}
                   {@const low = isLow(spool)}
-                  <tr class:archived={spool.archived}>
+                  {@const watched = watchedKeys.has(key)}
+                  <tr class:archived={spool.archived} onclick={(event) => handleRowClick(key, event)}>
                     {#each columns as column (column)}
                       {#if column === "name"}
                         <td class="col-name">
@@ -409,13 +438,21 @@
                               <a href={`#/review?spool=${encodeURIComponent(key)}`}>{spoolLabel(spool)}</a>
                               {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
                               {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{/if}
-                              <ButtonRoot
-                                class="details-button"
-                                data-open-spool={key}
-                                aria-haspopup="dialog"
-                                aria-label={tr("app.inv.detailsFor", { spool: spoolLabel(spool), service: SOURCE_LABELS[spool.source], id: spool.sourceId })}
-                                onclick={(event) => openSpool(key, event)}
-                              >{tr("app.inv.details")}</ButtonRoot>
+                              <div class="row-actions">
+                                <ButtonRoot
+                                  class="details-button"
+                                  data-open-spool={key}
+                                  aria-haspopup="dialog"
+                                  aria-label={tr("app.inv.detailsFor", { spool: spoolLabel(spool), service: SOURCE_LABELS[spool.source], id: spool.sourceId })}
+                                  onclick={(event) => openSpool(key, event)}
+                                >{tr("app.inv.details")}</ButtonRoot>
+                                <ButtonRoot
+                                  class="details-button"
+                                  aria-pressed={watched}
+                                  aria-label={tr("app.ins.watchLabel", { spool: spoolLabel(spool) })}
+                                  onclick={() => toggleRowWatch(key)}
+                                >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -481,12 +518,16 @@
     <div class="spool-empty">
       <h2 id="empty-inventory-title">{tr("app.inv.emptyTitle")}</h2>
       <p>{tr("app.inv.emptyHint")}</p>
-      <a class="button" href="#/load">{tr("app.page.load")}</a>
+      <div class="button-row">
+        <a class="button" href="#/load">{tr("app.page.load")}</a>
+        <ButtonRoot class="button secondary" onclick={async () => { sampleStatus = await tryLoadSampleInventories(); }}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      </div>
+      {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </div>
   {/if}
 </section>
 
-<SpoolDrawer {inventories} openKey={drawerKey} {unit} {recordFixes} onClose={closeDrawer} />
+<SpoolDrawer {inventories} {session} openKey={drawerKey} {unit} {recordFixes} onClose={closeDrawer} />
 
 <style>
   .inventory-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
@@ -506,8 +547,8 @@
   .spool-panel { min-inline-size:0; max-inline-size:100%; border:1px solid var(--line); border-radius:14px; corner-shape:squircle; background:var(--paper); }
   .spool-panel > header { padding:15px 18px; border-block-end:1px solid var(--line); }
   .spool-content { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; padding:14px 18px 10px; min-inline-size:0; }
-  .spool-toolbar, .tools-row { display:flex; flex-wrap:wrap; gap:6px 7px; align-items:center; }
-  .spool-toolbar input, .spool-toolbar select, .inline-field select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0 12px; font-size:14px; }
+  .spool-toolbar, .tools-row { display:flex; flex-wrap:wrap; gap:6px 4px; align-items:center; }
+  .spool-toolbar input, .spool-toolbar select, .inline-field select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0.5rem 12px; font-size:14px; line-height:1.35; }
   .spool-toolbar select { min-width:156px; max-width:100%; }
   .spool-toolbar input:focus-visible, .spool-toolbar select:focus-visible, .inline-field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   .spool-toolbar .search { display:flex; align-items:center; position:relative; width:min(100%,300px); color:var(--muted); }
@@ -519,8 +560,8 @@
   .issue-filter { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px; border:1px solid color-mix(in oklab, var(--primary) 38%, var(--line)); border-radius:999px; background:var(--accent-soft); color:var(--accent-text); font-size:13px; font-weight:640; text-decoration:none; }
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
-  .inline-field select { min-height:36px; padding:0 8px; }
-  :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:34px; padding:0 9px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
+  .inline-field select { min-height:36px; padding:0.4rem 8px; }
+  :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:32px; padding:0 7px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:11.5px; font-weight:600; cursor:pointer; }
   :global(.tool-button:hover) { background:var(--secondary); }
   :global(.tool-button:focus-visible), :global(.sort-button:focus-visible), :global(.details-button:focus-visible), :global(.views-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.tool-button[aria-expanded="true"]), :global(.tool-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); }
@@ -533,7 +574,9 @@
   .unit-toggle input:checked + span { background:var(--paper); color:var(--ink); box-shadow:0 0 0 1px var(--line-strong); }
   .unit-toggle input:focus-visible + span { outline:2px solid var(--primary); outline-offset:1px; }
   :global(.views-details) { border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--canvas); }
-  :global(.views-trigger) { display:flex; width:100%; text-align:start; border:0; background:transparent; padding:10px 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; border-radius:12px; color:var(--ink); }
+  :global(.views-trigger) { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:start; border:0; background:transparent; padding:10px 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; border-radius:12px; color:var(--ink); }
+  .views-chevron { font-size:12px; color:var(--muted); transition:transform .16s ease; }
+  :global(.views-details[data-state="open"]) .views-chevron { transform:rotate(180deg); }
   :global(.views-details[data-state="open"] .views-trigger) { border-block-end:1px solid var(--line); border-end-start-radius:0; border-end-end-radius:0; }
   :global(.views-panel) { padding:14px; }
   :global(.views-panel[hidden]) { display:none; }
@@ -547,7 +590,10 @@
   th:last-child, td:last-child { padding-inline-end:14px; }
   th { color:var(--muted); font-size:13px; font-weight:650; white-space:nowrap; }
   th.col-name { min-inline-size:11rem; }
+  tbody tr:not(.group-row) { cursor:pointer; }
   tbody tr:hover { background:var(--secondary); }
+  .row-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  :global(.details-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); color:var(--accent-text); }
   tr.archived td { color:var(--muted); }
   .group-row th { padding-block:8px; background:var(--secondary); color:var(--ink); font-size:13px; font-weight:700; }
   .group-row span { color:var(--muted); font-weight:500; }

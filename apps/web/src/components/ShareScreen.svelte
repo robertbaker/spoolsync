@@ -17,6 +17,8 @@
   import { formatMoney, formatWeight } from "~/lib/units";
   import { download } from "~/scripts/sync/presentation";
 
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
+
   import { loadMatchDecisions, readStockHistory } from "../lib/insights-browser";
   import { canCopyImage, canShareImage, cardPng, copyImage, shareImage, svgDataUrl } from "../lib/share/card-export";
   import { CARD_STYLES, cardStyle, renderCard, type CardStyle } from "../lib/share/card-svg";
@@ -33,6 +35,11 @@
   const OPTION_LIMIT = 200;
 
   let kind = $state<(typeof KINDS)[number]["id"]>("filament");
+  let sampleStatus = $state("");
+
+  async function trySamples(): Promise<void> {
+    sampleStatus = await tryLoadSampleInventories();
+  }
   let pickedStyle = $state<CardStyle | null>(null);
   let pickedSpool = $state<string | null>(null);
   let search = $state("");
@@ -132,7 +139,11 @@
     <div class="empty-state">
       <strong>{tr("app.share.noSpools")}</strong>
       <p>{tr("app.share.noSpoolsText")}</p>
-      <a class="button" href="#/load">{tr("app.share.addSources")}</a>
+      <div class="button-row">
+        <a class="button" href="#/load">{tr("app.share.addSources")}</a>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      </div>
+      {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </div>
   {:else}
     <div class="share-layout" class:single={linked}>
@@ -148,7 +159,8 @@
         </fieldset>
         {#if kind === "filament"}
           <div class="fields">
-            <label>{tr("app.share.search")}<input type="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search} /></label>
+            <label>{tr("app.share.search")}<input type="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search}
+              onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} /></label>
             <label>
               {tr("app.share.spool")}
               <select value={chosen ? spoolKey(chosen) : ""} onchange={(event) => (pickedSpool = event.currentTarget.value)}>

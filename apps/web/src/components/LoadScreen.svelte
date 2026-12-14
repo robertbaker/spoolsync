@@ -26,7 +26,7 @@
   } from "~/lib/browser/storage";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
   import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "~/lib/sample-data";
-  import { acceptAllFiles, SERVICE_VIEWS } from "~/lib/services";
+  import { acceptAllFiles, SERVICE_VIEWS, serviceView } from "~/lib/services";
   import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
   import { isMappableFile } from "../lib/load-import-mapper";
   import { markSourceUsed, orderByRecent, readRecentSources, shouldAutoFetch } from "../lib/load-sources";
@@ -284,7 +284,7 @@
       }
     } finally {
       isProcessing = false;
-      if (mounted && imports.some((task) => task.status === "queued")) {
+      if (mounted && !imports.some((task) => task.status === "choice") && imports.some((task) => task.status === "queued")) {
         queueMicrotask(() => void processQueue());
       }
     }
@@ -511,13 +511,16 @@
           <select bind:value={emptySource}>
             <option value="">{tr("app.load.start.chooseService")}</option>
             {#each availableEmptyTargets as source (source)}
-              <option value={source}>{SOURCE_LABELS[source]}</option>
+              <option value={source}>{serviceView(source).fullName}</option>
             {/each}
           </select>
         </label>
         <ButtonRoot class="secondary-action" type="submit" disabled={!emptySource}>{tr("app.load.start.emptyButton")}</ButtonRoot>
       </form>
       <p class="start-hint">{tr("app.load.start.emptyHint")}</p>
+      {#if emptySource}
+        <p class="start-hint">{serviceView(emptySource).how}</p>
+      {/if}
     {/if}
     <p class="start-status" role="status">{emptyStatus}</p>
     {#if showingSamples}
@@ -542,6 +545,7 @@
           <span class="disclosure-chevron" aria-hidden="true">▾</span>
         </Collapsible.Trigger>
         <Collapsible.Panel class="supported-services-panel">
+          <p class="start-hint connection-hint">{serviceView(entry.source).how}</p>
           {#if entry.server}
             {@const service = entry.server}
             <ServerConnection
@@ -662,14 +666,11 @@
 
   {#if inventories.length > 0}
     <div class="apply-sticky" data-print="hide">
-      <p>
-        {tr("app.load.loaded.summary", { services: inventories.length, spools: totalSpools })}
-        {#if inventories.length === 1} · {tr("stepper.review.one")}{/if}
-      </p>
+      <p>{inventories.length === 1 ? tr("stepper.review.one") : tr("stepper.review.ready")}</p>
       <div class="button-row">
-        <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
+        <ButtonRoot class="button secondary" onclick={() => { location.hash = "#/inventory"; }}>{tr("app.nav.inventory")}</ButtonRoot>
         {#if inventories.length >= 2}
-          <a class="button" href="#/review">{tr("app.load.review")}</a>
+          <ButtonRoot class="button" onclick={() => { location.hash = "#/review"; }}>{tr("app.nav.review")}</ButtonRoot>
         {/if}
       </div>
     </div>
@@ -722,6 +723,7 @@
   .other-connections h2 { font-size: .98rem; margin: 0 0 .25rem; }
   .other-connections :global(.connection-disclosure) { border: 0; margin-block-start: .6rem; padding: 0; }
   .other-connections :global(.supported-services-panel) { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-block-start: .6rem; padding: 1rem 1.1rem; }
+  .connection-hint { margin-block-end: .75rem; }
   :global(.supported-services) { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
   :global(.supported-services-trigger) { border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; min-height:38px; padding:.35rem .85rem; font-size:.84rem; font-weight:620; transition:border-color .15s ease, background .15s ease; }
   :global(.supported-services-trigger:hover) { border-color:var(--line-strong); background:var(--accent-soft); }

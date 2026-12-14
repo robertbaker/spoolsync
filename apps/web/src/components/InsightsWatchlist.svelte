@@ -33,7 +33,7 @@
       <tbody>
         {#each rows as row (row.key)}
           <tr class:dropped={row.drop}>
-            <th scope="row">{spoolLabel(row.spool)}</th>
+            <th scope="row"><a class="spool-link" href={`#/workshop?spool=${encodeURIComponent(row.key)}`}>{spoolLabel(row.spool)}</a></th>
             <td>{SOURCE_LABELS[row.spool.source]}</td>
             <td class="number">{row.spool.remainingWeight === null ? tr("app.ins.unknown") : format.weight(row.spool.remainingWeight)}</td>
             <td class:drop-text={row.drop}>{row.drop ? tr("app.ins.dropped", { weight: format.weight(-row.drop.delta) }) : tr("app.ins.noDrop")}</td>
@@ -60,6 +60,8 @@
   thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
   tbody tr { border-block-start: 1px solid var(--line); }
   tbody th { font-weight: 600; overflow-wrap: anywhere; }
+  .spool-link { color: inherit; text-decoration: none; }
+  .spool-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr.dropped { background: color-mix(in oklab, var(--warning) 10%, transparent); }
   .drop-text { color: color-mix(in oklab, var(--warning) 72%, var(--ink)); font-weight: 650; }

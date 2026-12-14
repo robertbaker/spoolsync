@@ -1,28 +1,42 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { onDestroy, tick, type Snippet } from "svelte";
   import { tr, trDate } from "../lib/i18n";
   import { pairKey } from "@spoolsync/core/core/match";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { SOURCE_LABELS, allSpools, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import {
+    currentVisits,
     detailRows,
     findDuplicateSpools,
     findSpoolDetail,
+    isOrganizeMove,
     linkedIds,
     markDifferent,
+    organizeCards,
+    parseOrganizeState,
     recordTitle,
     spoolHistory,
     spoolKey,
     type Candidate,
     type DetailRow,
+    type WeightChange,
   } from "@spoolsync/core/workflow";
   import { loadMatchDecisions, readWatchlist, saveMatchDecisions, toggleWatched } from "~/lib/browser/storage";
+  import { local, read } from "~/lib/browser/storage/access";
   import { readStockHistory } from "~/lib/browser/storage/stock-history";
+  import { buildLabel, labelPreset } from "~/lib/labels/labels";
+  import { readVisits } from "~/lib/since-visit";
   import { announceChange } from "~/scripts/load/state";
   import { formatMoney, formatWeight, type WeightUnit } from "~/lib/units";
+  import { readLabelOptions } from "../lib/workshop-labels";
+  import type { SyncSession } from "~/scripts/sync/session";
+  import { weighInTarget } from "../lib/workshop-weigh-in";
+  import LabelCard from "./LabelCard.svelte";
+  import WeighInPanel from "./WeighInPanel.svelte";
 
-  let { inventories, openKey, unit, recordFixes, onClose }: {
+  let { inventories, session = null, openKey, unit, recordFixes, onClose }: {
     inventories: readonly LoadResult[];
+    session?: SyncSession | null;
     /** The spool to show; `null` keeps the drawer closed. */
     openKey: string | null;
     unit: WeightUnit;
@@ -35,6 +49,13 @@
   let watchRevision = $state(0);
   let decisionRevision = $state(0);
   let candidateStatus = $state("");
+  let printing = $state(false);
+  let labelStatus = $state("");
+  let weighInOpen = $state(false);
+  $effect(() => {
+    void openKey;
+    weighInOpen = false;
+  });
   const watched = $derived.by(() => {
     void watchRevision;
     return detail ? readWatchlist().includes(detail.key) : false;
@@ -72,11 +93,88 @@
     void openKey;
     return readStockHistory();
   });
+  const changesByKey = $derived.by(() => {
+    void openKey;
+    const loadedAt = new Map(inventories.map((inventory) => [inventory.source, inventory.loadedAt]));
+    const visits = currentVisits(readVisits(), [], loadedAt);
+    const map = new Map<string, WeightChange>();
+    for (const visit of visits) {
+      for (const change of [...visit.gains, ...visit.drops]) {
+        map.set(`${visit.source}:${change.id}`, change);
+      }
+    }
+    return map;
+  });
   const heading = $derived(
     detail
       ? [detail.spool.vendor, detail.spool.material, detail.spool.name].filter(Boolean).join(" ") || detail.spool.sourceId
       : "",
   );
+  const weighIn = $derived.by(() => {
+    void decisionRevision;
+    void inventories;
+    if (!detail || !session) return null;
+    const target = weighInTarget(session, detail.key);
+    return target ? { session, target } : null;
+  });
+  const sheetLabel = $derived(printing && detail ? buildLabel(detail.spool) : null);
+  const organizeCard = $derived.by(() => {
+    void openKey;
+    if (!detail) return null;
+    try {
+      const saved = read(local, "spoolsync:organize");
+      if (!saved) return null;
+      const state = parseOrganizeState(saved);
+      const card = organizeCards([detail.spool], state)[0];
+      if (!card || (card.status === "pending" && !isOrganizeMove(card))) return null;
+      return card;
+    } catch {
+      return null;
+    }
+  });
+
+  /** Moves the sheet to the end of `<body>`, so the print stylesheet can hide everything else. */
+  function toBody(node: HTMLElement) {
+    document.body.append(node);
+    return () => node.remove();
+  }
+
+  let stopAfterPrint: (() => void) | null = null;
+
+  onDestroy(() => {
+    stopAfterPrint?.();
+  });
+
+  async function printLabel(): Promise<void> {
+    if (!detail) return;
+    stopAfterPrint?.();
+    labelStatus = "";
+    printing = true;
+    await tick();
+    if (!detail) {
+      printing = false;
+      return;
+    }
+    const finish = () => {
+      stopAfterPrint = null;
+      printing = false;
+    };
+    addEventListener("afterprint", finish, { once: true });
+    stopAfterPrint = () => removeEventListener("afterprint", finish);
+    try {
+      window.print();
+    } catch {
+      stopAfterPrint?.();
+      finish();
+      labelStatus = tr("app.ins.report.noPrint");
+    }
+  }
+
+  $effect(() => {
+    void openKey;
+    labelStatus = "";
+    candidateStatus = "";
+  });
 
   $effect(() => {
     if (!dialog) return;
@@ -147,12 +245,39 @@
           aria-label={tr("app.ins.watchLabel", { spool: heading })}
           onclick={toggleWatch}
         >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
-        <a class="button outline" href="#/workshop">{tr("app.nav.workshop")}</a>
+        <ButtonRoot
+          class="button outline"
+          aria-label={`${tr("app.labels.title")}: ${heading}`}
+          onclick={() => void printLabel()}
+        >{tr("app.labels.title")}</ButtonRoot>
+        <a class="button outline" href={`#/workshop?spool=${encodeURIComponent(detail.key)}`}>{tr("app.nav.workshop")}</a>
       </div>
+      {#if labelStatus}
+        <p class="muted" role="status">{labelStatus}</p>
+      {/if}
+      {#if organizeCard}
+        <p class="organize-status">
+          <span>
+            {tr("app.nav.organize")}: <strong>{organizeCard.target || tr("app.org.noLocation")}</strong>{#if organizeCard.status !== "pending"} · {tr(organizeCard.status === "placed" ? "app.org.inPlace" : "app.org.notAvailable")}{/if}
+          </span>
+          <a class="organize-link" href="#/organize">{tr("app.nav.organize")}</a>
+        </p>
+      {/if}
 
       {#key detail.key}
         {@render recordFixes(detail.spool)}
       {/key}
+
+      {#if weighIn}
+        <details class="drawer-weigh-in" bind:open={weighInOpen}>
+          <summary>{tr("app.weigh.title")}</summary>
+          {#if weighInOpen}
+            {#key weighIn.target.key}
+              <WeighInPanel session={weighIn.session} target={weighIn.target} />
+            {/key}
+          {/if}
+        </details>
+      {/if}
 
       <section aria-labelledby="drawer-fields-heading">
         <h3 id="drawer-fields-heading">{tr("drawer.fields")}</h3>
@@ -217,17 +342,26 @@
         <h3 id="drawer-history-heading">{tr("drawer.history")}</h3>
         <ul class="cards single">
           {#each detail.columns as column, index (index)}
-            {@const trail = spoolHistory(column, new Map(), stockHistory).serviceTrail}
+            {@const history = spoolHistory(column, changesByKey, stockHistory)}
             <li>
               <p class="card-title">{recordTitle(column)}</p>
-              {#if trail.length}
+              {#if history.change}
+                <p class="muted">
+                  {tr("app.ins.changes.fromTo", {
+                    change: `${history.change.delta < 0 ? tr("app.ins.changes.usedKind") : tr("app.ins.changes.gainedKind")} ${formatWeight(Math.abs(history.change.delta), unit)}`,
+                    before: formatWeight(history.change.before, unit),
+                    after: formatWeight(history.change.after, unit),
+                  })}
+                </p>
+              {/if}
+              {#if history.serviceTrail.length}
                 <p class="muted">{tr("app.drawer.trail", { service: SOURCE_LABELS[column.source] })}</p>
                 <ul class="ids">
-                  {#each trail as point, pointIndex (pointIndex)}
+                  {#each history.serviceTrail as point, pointIndex (pointIndex)}
                     <li>{tr("app.drawer.trailPoint", { date: formatDate(point.at), weight: formatWeight(point.totalGrams, unit), count: point.spoolCount })}</li>
                   {/each}
                 </ul>
-              {:else}
+              {:else if !history.change}
                 <p class="muted">{tr("app.drawer.noTrail")}</p>
               {/if}
             </li>
@@ -271,6 +405,17 @@
   {/if}
 </dialog>
 
+{#if printing && sheetLabel}
+  <section
+    class="workshop-label-sheet"
+    aria-label={tr("app.labels.sheet")}
+    data-labels="1"
+    {@attach toBody}
+  >
+    <LabelCard label={sheetLabel} preset={labelPreset(readLabelOptions().preset)} />
+  </section>
+{/if}
+
 <style>
   .spool-drawer { margin:0 0 0 auto; padding:0; inline-size:min(100%, 38rem); max-inline-size:100%; block-size:100dvh; max-block-size:none; overflow-x:clip; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; border:0; border-inline-start:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:0 0 48px rgb(0 0 0 / .2); opacity:0; transition-property:opacity, transform, display, overlay; transition-duration:.22s; transition-timing-function:var(--ease-out, ease-out); transition-behavior:allow-discrete; }
   .spool-drawer[open] { opacity:1; }
@@ -290,6 +435,9 @@
   .drawer-header p { margin:6px 0 0; color:var(--muted); font-size:14px; }
   section { display:grid; gap:10px; }
   h3 { margin:0; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+  .drawer-weigh-in { border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--paper); padding:10px 14px; }
+  .drawer-weigh-in summary { cursor:pointer; font-size:13px; font-weight:700; }
+  .drawer-weigh-in[open] summary { margin-block-end:12px; }
   .candidate-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
   .field-table { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
   .field-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
@@ -308,6 +456,16 @@
   .card-title { margin:0; font-weight:650; }
   .ids { margin:6px 0 0; padding:0; list-style:none; color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
   .muted { margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
+  .organize-status { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:13px; color:var(--muted); }
+  .organize-status strong { color:var(--ink); font-weight:600; }
+  .organize-link { color:var(--primary); font-weight:600; text-decoration:none; white-space:nowrap; }
+  .organize-link:hover { text-decoration:underline; }
   code { font-size:12.5px; }
   @media (max-width:540px) { .drawer-body { padding:16px; gap:18px; } }
+  .workshop-label-sheet { display:none; }
+  @media print {
+    :global(body:has(> .workshop-label-sheet) > :not(.workshop-label-sheet)) { display:none !important; }
+    :global(body:has(> .workshop-label-sheet)) { background:#fff; }
+    .workshop-label-sheet { display:flex; flex-wrap:wrap; align-content:flex-start; gap:0; background:#fff; }
+  }
 </style>

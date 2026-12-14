@@ -27,7 +27,13 @@
     {tr("app.rb.searchSpools")}
     <input type="search" placeholder={tr("app.hf.placeholder")} bind:this={searchInput} value={filters.search}
       oninput={(event) => onChange({ ...filters, search: event.currentTarget.value })}
-      onkeydown={(event) => { if (event.key === "Enter" && !event.isComposing) event.preventDefault(); }}
+      onkeydown={(event) => {
+        if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+        if (event.key === "Escape" && filters.search) {
+          event.preventDefault();
+          onChange({ ...filters, search: "" });
+        }
+      }}
     />
   </label>
   {#each facets as facet (facet.field)}

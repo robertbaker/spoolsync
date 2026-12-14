@@ -99,7 +99,8 @@
           <p class="changelog-note">{view.newVersions.size} {view.newVersions.size === 1 ? "release" : "releases"} new since v{seen}.</p>
         {/if}
         <label class="field-label" for="changelog-search">{tr("app.log.search")}</label>
-        <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query} />
+        <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query}
+          onkeydown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); query = ""; } }} />
         {#if shown.length}
           <ol class="release-list" aria-label={tr("app.log.releases")}>
             {#each shown as release, index (release.version)}

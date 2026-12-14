@@ -18,6 +18,7 @@
 
   import { loadMatchDecisions } from "~/lib/browser/storage";
   import { loadLowStockPolicy } from "~/lib/low-stock";
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
   import CleanupPanel from "./CleanupPanel.svelte";
@@ -36,6 +37,11 @@
   } = $props();
   let status = $state("");
   let showAllLow = $state(false);
+  let sampleStatus = $state("");
+
+  async function trySamples(): Promise<void> {
+    sampleStatus = await tryLoadSampleInventories();
+  }
 
   const totalSpools = $derived(
     inventories.reduce((total, inventory) => total + inventory.spools.length, 0),
@@ -63,18 +69,29 @@
 </script>
 
 <section aria-labelledby="tools-title">
-  <header>
-    <h1 class="page-heading" id="tools-title">{tr("app.page.inventoryHealth")}</h1>
-    <p class="page-description">
-      {tr("app.tools.desc")}
-    </p>
+  <header class="tools-page-heading">
+    <div>
+      <h1 class="page-heading" id="tools-title">{tr("app.page.inventoryHealth")}</h1>
+      <p class="page-description">
+        {tr("app.tools.desc")}
+      </p>
+    </div>
+    {#if totalSpools > 0}
+      <div class="button-row">
+        <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
+      </div>
+    {/if}
   </header>
 
   {#if totalSpools === 0}
     <section class="empty-state tools-empty">
       <h2 class="section-heading">{tr("app.rev.emptyTitle")}</h2>
       <p>{tr("app.tools.emptyText")}</p>
-      <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
+      <div class="button-row">
+        <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      </div>
+      {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </section>
   {:else}
     <section class="tool-summary" aria-label={tr("app.tools.summary")}>
@@ -153,6 +170,13 @@
         {/each}
       </ul>
     </section>
+
+    {#if healthBatch.fixes.length > 0}
+      <div class="apply-sticky" data-print="hide">
+        <p>{tr("app.inv.stagedHint")}</p>
+        <ButtonRoot class="button" onclick={onPreview}>{tr("app.inv.previewFixes")}</ButtonRoot>
+      </div>
+    {/if}
   {/if}
 
   <p class="status" role="status" aria-live="polite">{status}</p>
@@ -160,6 +184,7 @@
 
 <style>
   .tools-empty { margin-top: 28px; }
+  .tools-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
   .tool-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 18px; }
   .tool-summary article { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; corner-shape: squircle; background: var(--paper); padding: 15px 17px; }
   .tool-summary span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
@@ -189,4 +214,5 @@
   @media (max-width: 900px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
   @media (max-width: 440px) { .tool-card { padding: 16px; } .low-list li { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 10px; } .low-list > li > strong { text-align: start; } }
   @media (max-width: 380px) { .tool-summary { grid-template-columns: 1fr; } }
+  @media print { .tools-page-heading .button-row { display: none; } }
 </style>

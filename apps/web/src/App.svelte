@@ -19,7 +19,9 @@
   import ShellMoreMenu from "./components/ShellMoreMenu.svelte";
   import ShellOverlays from "./components/ShellOverlays.svelte";
   import ShellRailActions from "./components/ShellRailActions.svelte";
-  import { autoOpenSetup } from "./lib/shell-state.svelte";
+  import AssistantLauncher from "./components/AssistantLauncher.svelte";
+  import { assistantChat } from "./lib/assistant-chat.svelte";
+  import { autoOpenSetup, openPalette, openSetup, openShortcuts, startTour } from "./lib/shell-state.svelte";
   import { tr } from "./lib/i18n";
 
   const destinations = [
@@ -174,6 +176,24 @@
   onMount(() => {
     refreshSession();
     autoOpenSetup(inventories.length);
+    assistantChat.bindRuntime(() => ({
+      route,
+      session,
+      inventories,
+      stagedFixCount: healthBatch.fixes.length,
+      stageHealthCorrection,
+      onSyncChanged: () => inventoryRevision++,
+      onSettingsChanged: () => assistantChat.refreshSettings(),
+      navigate: (hash) => {
+        location.hash = hash;
+      },
+      openOverlay: (overlay, query) => {
+        if (overlay === "palette") openPalette(query);
+        else if (overlay === "shortcuts") openShortcuts();
+        else if (overlay === "setup") openSetup();
+        else if (overlay === "tour") startTour();
+      },
+    }));
     addEventListener("hashchange", navigate);
     document.addEventListener(INVENTORIES_CHANGED_EVENT, refreshSession);
     document.addEventListener(CONNECTION_CHANGED, refreshSession);
@@ -213,7 +233,7 @@
         {@const showsCount = badge > 0}
         {@const badgeId = `desktop-${item.id}-count`}
         <a href={`#/${item.id}`} data-tour={`nav-${item.id}`} aria-current={section === item.id ? "page" : undefined}
-          aria-label={showsCount ? item.label : undefined}
+          aria-label={item.label}
           aria-describedby={showsCount ? badgeId : undefined}
           title={item.label}>
           <WorkspaceIcon name={item.icon} size={22} />
@@ -272,7 +292,7 @@
         <p class="notice" role="status">{tr("app.shell.draftUnsaved")}</p>
       {/if}
       {#if route === "inventory"}
-        <InventoryScreen {inventories} {issue} stagedFixCount={healthBatch.fixes.length}>
+        <InventoryScreen {inventories} {session} {issue} stagedFixCount={healthBatch.fixes.length}>
           {#snippet recordFixes(spool: CommonSpool)}
             <SpoolHealthFixes
               {spool}
@@ -329,7 +349,7 @@
         {/await}
       {:else if route === "workshop"}
         {#await import("./components/WorkshopScreen.svelte") then { default: WorkshopScreen }}
-          <WorkshopScreen {inventories} {session} />
+          <WorkshopScreen {inventories} {session} initialSpool={targetSpool} />
         {/await}
       {:else if route === "organize"}
         {#await import("./components/OrganizeScreen.svelte") then { default: OrganizeScreen }}
@@ -348,4 +368,5 @@
   </main>
   {@render navigation(true)}
   <ShellOverlays destinations={navItems} current={route === "load" ? "load" : section} {inventories} />
+  <AssistantLauncher />
 </div>

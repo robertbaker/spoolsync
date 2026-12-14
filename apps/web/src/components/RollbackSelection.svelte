@@ -95,7 +95,8 @@
 <div class="filters">
   <label>
     <span>{tr("app.rb.searchSpools")}</span>
-    <input type="search" bind:this={searchInput} bind:value={search} placeholder={tr("app.rb.searchPlaceholder")} {disabled} />
+    <input type="search" bind:this={searchInput} bind:value={search} placeholder={tr("app.rb.searchPlaceholder")} {disabled}
+      onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} />
   </label>
   <label>
     <span>{tr("app.rb.field")}</span>

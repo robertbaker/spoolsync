@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
+  import { ButtonRoot } from "./starwind-primitives/button";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { combinedTrend, type StockPoint } from "@spoolsync/core/workflow";
 
@@ -10,6 +12,7 @@
   import InsightsFilters from "./InsightsFilters.svelte";
   import InsightsHealth from "./InsightsHealth.svelte";
   import { readHealthHistory, recordHealthPoint, type HealthPoint } from "~/lib/browser/storage/health-history";
+  import { INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state";
   import InsightsReport from "./InsightsReport.svelte";
   import InsightsStats from "./InsightsStats.svelte";
   import InsightsWatchlist from "./InsightsWatchlist.svelte";
@@ -34,22 +37,41 @@
     type InsightFilter,
   } from "../lib/insights-panels";
 
+  let sampleStatus = $state("");
+
+  async function trySamples(): Promise<void> {
+    sampleStatus = await tryLoadSampleInventories();
+  }
+
   let { inventories }: { inventories: readonly LoadResult[] } = $props();
 
   const format = browserChartFormat();
   let watchRevision = $state(0);
+  let decisionRevision = $state(0);
   let requestedFilter = $state<InsightFilter | null>(null);
   let history = $state.raw<InsightsHistory>({ visits: [], files: [] });
   let trend = $state.raw<StockPoint[]>([]);
   let healthPoints = $state.raw<HealthPoint[]>(readHealthHistory());
   let recordedHealth = "";
 
+  $effect(() => {
+    const onChanged = () => {
+      decisionRevision++;
+    };
+    document.addEventListener(INVENTORIES_CHANGED_EVENT, onChanged);
+    return () => {
+      document.removeEventListener(INVENTORIES_CHANGED_EVENT, onChanged);
+    };
+  });
+
   const insights = $derived.by(() => {
     void watchRevision;
+    void decisionRevision;
     return buildInsights(inventories, browserPanelStorage);
   });
   const decisions = $derived.by(() => {
     void inventories;
+    void decisionRevision;
     return loadMatchDecisions();
   });
   const remaining = $derived(remainingViews(inventories, decisions, format));
@@ -113,7 +135,11 @@
     <section class="empty-state">
       <h2 class="section-heading">{tr("app.ins.emptyTitle")}</h2>
       <p>{tr("app.ins.emptyHint")}</p>
-      <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
+      <div class="button-row">
+        <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      </div>
+      {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </section>
   {:else}
     <InsightsStats {inventories} {format} />
@@ -203,4 +229,5 @@
   .card-title { margin: 0; font-size: 14px; font-weight: 700; }
   .card-note { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
   @media (max-width: 440px) { .card { padding: 16px; } }
+  @media print { .card { break-inside: avoid; } #insights-filters { display: none; } }
 </style>

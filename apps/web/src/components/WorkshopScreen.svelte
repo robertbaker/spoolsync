@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
+  import { tryLoadSampleInventories } from "../lib/sample-loader";
   import { tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
@@ -13,12 +14,27 @@
   import ScanPanel from "./ScanPanel.svelte";
   import WeighInPanel from "./WeighInPanel.svelte";
 
-  let { inventories, session }: { inventories: readonly LoadResult[]; session: SyncSession | null } = $props();
+  let { inventories, session, initialSpool = null }: {
+    inventories: readonly LoadResult[];
+    session: SyncSession | null;
+    initialSpool?: string | null;
+  } = $props();
 
   const RESULT_LIMIT = 8;
   let chosenKey = $state<string | null>(null);
   let search = $state("");
+  let sampleStatus = $state("");
   let chosenHeading = $state<HTMLElement>();
+
+  let lastInitialSpool: string | null = null;
+  $effect(() => {
+    if (initialSpool) {
+      chosenKey = initialSpool;
+    } else if (lastInitialSpool !== null) {
+      chosenKey = null;
+    }
+    lastInitialSpool = initialSpool;
+  });
 
   const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
   const chosen = $derived(chosenKey ? (spools.find((spool) => spoolKey(spool) === chosenKey) ?? null) : null);
@@ -46,7 +62,11 @@
   <div class="empty-state">
     <strong>{tr("app.ws.emptyTitle")}</strong>
     <p>{tr("app.ws.emptyHint")}</p>
-    <a class="button" href="#/load">{tr("app.ws.addSources")}</a>
+    <div class="button-row">
+      <a class="button" href="#/load">{tr("app.ws.addSources")}</a>
+      <ButtonRoot class="button secondary" onclick={async () => { sampleStatus = await tryLoadSampleInventories(); }}>{tr("app.load.start.trySamples")}</ButtonRoot>
+    </div>
+    {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
   </div>
 {:else}
   <div class="workshop-grid">
@@ -62,6 +82,12 @@
           placeholder={tr("app.ws.searchPlaceholder")}
           autocomplete="off"
           bind:value={search}
+          onkeydown={(event) => {
+            if (event.key === "Escape" && search) {
+              event.preventDefault();
+              search = "";
+            }
+          }}
         />
       </div>
       {#if search.trim()}
