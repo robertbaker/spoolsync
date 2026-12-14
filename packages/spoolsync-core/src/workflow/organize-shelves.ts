@@ -452,7 +452,7 @@ const EXAMPLE_ROOM: readonly TemplateUnit[] = [
   ["K3 Max Stand", "Shelf", 1, 2, 8],
   ["Drybox - YOOPAI Direct Feed", "Dryboxes", 1, 1, 8],
   ["Drybox - Hygrometer 6-Pack", "Dryboxes", 1, 1, 6],
-  ["Drybox - SUNLU", "Dryboxes", 1, 1, 1],
+  ["Drybox - SUNLU", "Dryboxes", 1, 1, 2],
   ["Drybox - DEEPLEE 4-Pack", "Dryboxes", 1, 1, 4],
   ["Drybox - YSJOMJHYS 2-Pack", "Dryboxes", 1, 1, 2],
   ["Drybox - YOOPAI Basic 8-Pack", "Dryboxes", 1, 1, 8],

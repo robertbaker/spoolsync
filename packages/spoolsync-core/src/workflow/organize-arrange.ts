@@ -22,9 +22,80 @@ const SENSITIVE = /^(TPU|TPE|PA|NYLON|PVA|BVOH|PC)(?![A-Z])/;
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-/** "PLA+", "PLA-Matte" and "PLA Silk" are all PLA; PETG never counts as PLA. */
-const family = ({ spool }: OrganizeCard) =>
-  /^[A-Z]+/.exec(spool.material?.trim().toUpperCase() ?? "")?.[0] ?? "";
+/**
+ * Standard grade/speed modifiers that belong to the same base material shelf (e.g. PLA, PLA+, PLA
+ * Pro).
+ */
+const STANDARD_MODIFIERS = new Set([
+  "PLUS",
+  "PRO",
+  "HF",
+  "HS",
+  "HIGH",
+  "SPEED",
+  "RAPID",
+  "FAST",
+  "BASIC",
+  "STANDARD",
+  "REGULAR",
+  "TOUGH",
+  "MAX",
+  "META",
+  "2.0",
+  "V2",
+  "3D",
+  "ECO",
+]);
+
+const BASE_POLYMERS = new Set([
+  "PLA",
+  "PETG",
+  "ABS",
+  "ASA",
+  "TPU",
+  "TPE",
+  "PA",
+  "PA6",
+  "PA12",
+  "NYLON",
+  "PC",
+  "PVA",
+  "BVOH",
+  "HIPS",
+  "PP",
+  "PET",
+]);
+
+function splitMaterialTokens(material: string | null | undefined): string[] {
+  return (material ?? "")
+    .trim()
+    .toUpperCase()
+    .replaceAll("+", " ")
+    .split(/[\s\-_/]+/)
+    .filter(Boolean);
+}
+
+const basePolymer = (material: string | null | undefined): string =>
+  /^[A-Z]+/.exec(material?.trim().toUpperCase() ?? "")?.[0] ?? "";
+
+/**
+ * Normalizes a material into its shelf family: `PLA`, `PLA+`, `PLA Plus`, and `PLA Pro` all group
+ * as `PLA`, while specialty finishes (`Matte`, `Silk`, `Glitter`, `Glow`, `Water`, etc.) stay
+ * distinct (e.g. `PLA MATTE`, `PLA SILK`).
+ */
+const family = ({ spool }: OrganizeCard): string => {
+  const tokens = splitMaterialTokens(spool.material);
+  if (tokens.length === 0) return "";
+  const baseIndex = tokens.findIndex((token) => BASE_POLYMERS.has(token));
+  const base = baseIndex >= 0 ? tokens[baseIndex]! : tokens[0]!;
+  const modifiers = tokens
+    .filter(
+      (token, index) =>
+        index !== (baseIndex >= 0 ? baseIndex : 0) && !STANDARD_MODIFIERS.has(token),
+    )
+    .toSorted((a, b) => collator.compare(a, b));
+  return modifiers.length ? `${base} ${modifiers.join(" ")}` : base;
+};
 
 function colorRank({ spool }: OrganizeCard): number {
   const hex = spool.colors[0];
@@ -55,53 +126,161 @@ interface Row {
   family?: string;
 }
 
-export type ArrangeStrategy = "material-color" | "brand-material" | "weight-asc";
+export const ARRANGE_GROUPINGS = [
+  "material-finish",
+  "base-material",
+  "exact-material",
+  "brand",
+  "none",
+] as const;
+
+export type ArrangeGrouping = (typeof ARRANGE_GROUPINGS)[number];
+
+export const ARRANGE_SORT_KEYS = [
+  "material-popular",
+  "material-az",
+  "color",
+  "brand",
+  "weight-asc",
+  "weight-desc",
+] as const;
+
+export type ArrangeSortKey = (typeof ARRANGE_SORT_KEYS)[number];
+
+export interface ArrangeConfig {
+  grouping: ArrangeGrouping;
+  sortBy: readonly ArrangeSortKey[];
+  neutralsBack?: boolean;
+  smallSpoolsToBins?: boolean;
+}
+
+export const ARRANGE_STRATEGIES = [
+  "material-color",
+  "material-az",
+  "color-material",
+  "brand-material",
+  "weight-asc",
+  "weight-desc",
+] as const;
+
+export type ArrangeStrategy = (typeof ARRANGE_STRATEGIES)[number];
+
+export const ARRANGE_PRESETS: Record<ArrangeStrategy, ArrangeConfig> = {
+  "material-color": {
+    grouping: "material-finish",
+    sortBy: ["material-popular", "color", "brand"],
+  },
+  "material-az": {
+    grouping: "material-finish",
+    sortBy: ["material-az", "color", "brand"],
+  },
+  "color-material": {
+    grouping: "none",
+    sortBy: ["color", "material-az", "brand"],
+  },
+  "brand-material": {
+    grouping: "material-finish",
+    sortBy: ["brand", "material-az", "color"],
+  },
+  "weight-asc": {
+    grouping: "material-finish",
+    sortBy: ["weight-asc", "material-az", "color"],
+  },
+  "weight-desc": {
+    grouping: "material-finish",
+    sortBy: ["weight-desc", "material-az", "color"],
+  },
+};
+
+export const DEFAULT_ARRANGE_CONFIG: ArrangeConfig = ARRANGE_PRESETS["material-color"];
 
 export interface ArrangeOptions {
   /** When true, depleted spools (`remainingWeight <= 0`) are left unplaced. */
   skipEmpty?: boolean;
   /** When true (default), spools confirmed in place do not move. */
   keepPlaced?: boolean;
-  /** Sorting order used when assigning spools to open slots (default `"material-color"`). */
+  /** Preset sorting order used when `grouping`/`sortBy` are omitted (default `"material-color"`). */
   strategy?: ArrangeStrategy;
+  /** Custom row grouping rule (overrides `strategy` and `state.arrangeConfig`). */
+  grouping?: ArrangeGrouping;
+  /** Custom ordered sort keys (overrides `strategy` and `state.arrangeConfig`). */
+  sortBy?: readonly ArrangeSortKey[];
+  /** When true, White/Black/Gray standard spools go after colorful spools into back rows. */
+  neutralsBack?: boolean;
+  /** When true, spools with initialWeight <= 250g are placed in totes/bins only (never shelves). */
+  smallSpoolsToBins?: boolean;
 }
 
 function compareColor(a: OrganizeCard, b: OrganizeCard): number {
   return colorRank(a) - colorRank(b) || perceptualRank(a) - perceptualRank(b);
 }
 
-function compareWeight(a: OrganizeCard, b: OrganizeCard): number {
-  const wa = a.spool.remainingWeight ?? Infinity;
-  const wb = b.spool.remainingWeight ?? Infinity;
-  return wa === wb ? 0 : wa - wb;
+function compareWeight(a: OrganizeCard, b: OrganizeCard, descending = false): number {
+  const wa = a.spool.remainingWeight;
+  const wb = b.spool.remainingWeight;
+  if (wa == null && wb == null) return 0;
+  if (wa == null) return 1;
+  if (wb == null) return -1;
+  return descending ? wb - wa : wa - wb;
+}
+
+function groupValue(card: OrganizeCard, grouping: ArrangeGrouping): string {
+  switch (grouping) {
+    case "material-finish":
+      return family(card);
+    case "base-material":
+      return basePolymer(card.spool.material);
+    case "exact-material":
+      return card.spool.material?.trim().toUpperCase() ?? "";
+    case "brand":
+      return card.spool.vendor?.trim().toUpperCase() ?? "";
+    case "none":
+      return "";
+  }
+}
+
+function compareByKey(
+  a: OrganizeCard,
+  b: OrganizeCard,
+  key: ArrangeSortKey,
+  counts: Map<string, number>,
+): number {
+  switch (key) {
+    case "material-popular":
+      return (
+        (counts.get(family(b)) ?? 0) - (counts.get(family(a)) ?? 0) ||
+        collator.compare(family(a), family(b))
+      );
+    case "material-az":
+      return collator.compare(family(a), family(b));
+    case "color":
+      return compareColor(a, b);
+    case "brand":
+      return collator.compare(a.spool.vendor ?? "", b.spool.vendor ?? "");
+    case "weight-asc":
+      return compareWeight(a, b, false);
+    case "weight-desc":
+      return compareWeight(a, b, true);
+  }
 }
 
 function makeComparator(
-  strategy: ArrangeStrategy,
+  sortBy: readonly ArrangeSortKey[],
   counts: Map<string, number>,
 ): (a: OrganizeCard, b: OrganizeCard) => number {
-  const strategies: Record<ArrangeStrategy, (a: OrganizeCard, b: OrganizeCard) => number> = {
-    "material-color": (a, b) =>
-      // The most common material gets the easiest places.
-      counts.get(family(b))! - counts.get(family(a))! ||
+  return (a, b) => {
+    for (const key of sortBy) {
+      const diff = compareByKey(a, b, key, counts);
+      if (diff !== 0) return diff;
+    }
+    return (
       collator.compare(family(a), family(b)) ||
       compareColor(a, b) ||
       collator.compare(a.spool.material ?? "", b.spool.material ?? "") ||
       collator.compare(a.spool.vendor ?? "", b.spool.vendor ?? "") ||
-      collator.compare(a.key, b.key),
-    "brand-material": (a, b) =>
-      collator.compare(a.spool.vendor ?? "", b.spool.vendor ?? "") ||
-      collator.compare(family(a), family(b)) ||
-      compareColor(a, b) ||
-      collator.compare(a.spool.material ?? "", b.spool.material ?? "") ||
-      collator.compare(a.key, b.key),
-    "weight-asc": (a, b) =>
-      compareWeight(a, b) ||
-      collator.compare(family(a), family(b)) ||
-      compareColor(a, b) ||
-      collator.compare(a.key, b.key),
+      collator.compare(a.key, b.key)
+    );
   };
-  return strategies[strategy];
 }
 
 /**
@@ -157,6 +336,19 @@ export function arrangeOrganizeSpools(
         }),
     );
 
+  const preset = options.strategy ? ARRANGE_PRESETS[options.strategy] : undefined;
+  const grouping =
+    options.grouping ??
+    preset?.grouping ??
+    state.arrangeConfig?.grouping ??
+    DEFAULT_ARRANGE_CONFIG.grouping;
+  const sortBy = options.sortBy?.length
+    ? options.sortBy
+    : (preset?.sortBy ??
+      (state.arrangeConfig?.sortBy.length
+        ? state.arrangeConfig.sortBy
+        : DEFAULT_ARRANGE_CONFIG.sortBy));
+
   const keepPlaced = options.keepPlaced ?? true;
   const plan = { ...state.plan };
   const moving: OrganizeCard[] = [];
@@ -178,48 +370,74 @@ export function arrangeOrganizeSpools(
     if (!row) continue;
     row.free = row.free.filter((free) => free !== slot);
     if (row.bin) row.room--;
-    row.family ??= family(card);
+    if (grouping !== "none") row.family ??= groupValue(card, grouping);
   }
 
-  const strategy = options.strategy ?? "material-color";
   const counts = new Map<string, number>();
-  if (strategy === "material-color") {
+  if (sortBy.includes("material-popular")) {
     for (const card of cards) counts.set(family(card), (counts.get(family(card)) ?? 0) + 1);
   }
-  const ordered = moving.toSorted(makeComparator(strategy, counts));
+  const neutralsBack = options.neutralsBack ?? state.arrangeConfig?.neutralsBack ?? false;
+  const smallSpoolsToBins =
+    options.smallSpoolsToBins ?? state.arrangeConfig?.smallSpoolsToBins ?? false;
+  const NEUTRAL_COLORS = new Set<ColorFamily>(["White", "Black", "Gray"]);
+  const isNeutralStandard = (card: OrganizeCard): boolean => {
+    const hex = card.spool.colors[0];
+    if (!hex || !NEUTRAL_COLORS.has(colorFamily(hex))) return false;
+    // Standard grades (no specialty finish like Matte/Silk/Glitter/Glow) go to back rows.
+    return family(card) === basePolymer(card.spool.material);
+  };
+
+  const ordered = moving.toSorted(makeComparator(sortBy, counts));
   const seen = new Set<string>();
   const firsts: OrganizeCard[] = [];
+  const neutrals: OrganizeCard[] = [];
   const extras: OrganizeCard[] = [];
   for (const card of ordered) {
     const { vendor, material, colors } = card.spool;
     const same = JSON.stringify([vendor, material, colors]).toLowerCase();
-    (seen.has(same) ? extras : firsts).push(card);
+    if (seen.has(same)) extras.push(card);
+    else if (neutralsBack && isNeutralStandard(card)) neutrals.push(card);
+    else firsts.push(card);
     seen.add(same);
   }
 
   const open = rows.filter((row) => !row.dry).toSorted((a, b) => a.depth - b.depth);
   const dry = rows.filter((row) => row.dry);
+  const bins = rows.filter((row) => row.bin);
   const customDry = new Set((state.dryMaterials ?? []).map((m) => m.trim().toUpperCase()));
   let unplaced = 0;
   const unplacedBreakdown = { dry: 0, open: 0 };
-  for (const card of [...firsts, ...extras]) {
+  for (const card of [...firsts, ...neutrals, ...extras]) {
     const kind = family(card);
+    const rowGroup = groupValue(card, grouping);
     const fits = (row: Row) => (row.bin ? row.room > 0 : row.free.length > 0);
-    // Bins and boxes separate spools themselves; a shelf row never mixes families.
+    // Bins and boxes separate spools themselves; shelf rows follow the chosen grouping rule.
     const onShelf = () =>
-      open.find((item) => fits(item) && item.family === kind) ??
-      open.find((item) => fits(item) && item.family === undefined);
+      grouping === "none"
+        ? open.find(fits)
+        : (open.find((item) => fits(item) && item.family === rowGroup) ??
+          open.find((item) => fits(item) && item.family === undefined));
     const inDry = () => dry.find(fits);
+    const inBin = () => bins.find(fits);
+    const isSmall =
+      smallSpoolsToBins &&
+      card.spool.initialWeight !== null &&
+      card.spool.initialWeight > 0 &&
+      card.spool.initialWeight <= 250;
     const isDry =
-      SENSITIVE.test(card.spool.material?.trim().toUpperCase() ?? "") || customDry.has(kind);
-    const row = isDry ? (inDry() ?? onShelf()) : (onShelf() ?? inDry());
+      SENSITIVE.test(card.spool.material?.trim().toUpperCase() ?? "") ||
+      customDry.has(kind) ||
+      customDry.has(basePolymer(card.spool.material));
+    // 250g spools belong in totes/bins only — never on shelves or stands.
+    const row = isSmall ? inBin() : isDry ? (inDry() ?? onShelf()) : (onShelf() ?? inDry());
     if (!row) {
       plan[card.key] = "";
       unplaced++;
-      unplacedBreakdown[isDry ? "dry" : "open"]++;
+      unplacedBreakdown[isSmall || isDry ? "dry" : "open"]++;
       continue;
     }
-    if (!row.dry) row.family = kind;
+    if (!row.dry && grouping !== "none") row.family = rowGroup;
     if (row.bin) row.room--;
     plan[card.key] = formatShelfPosition({
       unit: row.unit,

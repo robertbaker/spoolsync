@@ -456,7 +456,7 @@ test("parses --strategy, --dry-materials, and --export-labels, and rejects inval
   expect(parsed.exportLabels).toBe("labels.html");
 
   expect(() => parseOrganizeArgs(["--strategy", "random"], "p.json")).toThrow(
-    "--strategy must be one of: material-color, brand-material, weight-asc.",
+    "--strategy must be one of: material-color, material-az, color-material, brand-material, weight-asc, weight-desc.",
   );
   expect(() => parseOrganizeArgs(["--strategy"], "p.json")).toThrow("--strategy needs a value.");
   expect(() => parseOrganizeArgs(["--dry-materials"], "p.json")).toThrow(

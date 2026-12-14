@@ -42,7 +42,7 @@ describe("arrangeOrganizeSpools strategies", () => {
     const spools = [
       spool("petg-red", { material: "PETG", vendor: "Acme", colors: ["FF0000"] }),
       spool("pla-blue", { material: "PLA", vendor: "Bambu", colors: ["0000FF"] }),
-      spool("pla-red", { material: "PLA-Matte", vendor: "Acme", colors: ["FF0000"] }),
+      spool("pla-red", { material: "PLA+", vendor: "Acme", colors: ["FF0000"] }),
     ];
 
     const defaultPlan = arrangeKeys(spools, { "Tier 1": 2, "Tier 2": 2 });
@@ -61,7 +61,7 @@ describe("arrangeOrganizeSpools strategies", () => {
       spool("bambu-pla-red", { vendor: "Bambu", material: "PLA", colors: ["FF0000"] }),
       spool("acme-petg-blue", { vendor: "Acme", material: "PETG", colors: ["0000FF"] }),
       spool("acme-pla-blue", { vendor: "Acme", material: "PLA", colors: ["0000FF"] }),
-      spool("acme-pla-red", { vendor: "Acme", material: "PLA-Silk", colors: ["FF0000"] }),
+      spool("acme-pla-red", { vendor: "Acme", material: "PLA Pro", colors: ["FF0000"] }),
     ];
 
     const plan = arrangeKeys(spools, { "Tier 1": 2, "Tier 2": 3 }, "brand-material");
@@ -132,5 +132,179 @@ describe("arrangeOrganizeSpools strategies", () => {
 
     expect(result.unplaced).toBe(3);
     expect(result.unplacedBreakdown).toEqual({ dry: 2, open: 1 });
+  });
+
+  test("material-az sorts materials alphabetically regardless of count", () => {
+    const state = rackState({ "Tier 1": 3, "Tier 2": 3 });
+    const spools = [
+      spool("pla-1", { material: "PLA", colors: ["FF0000"] }),
+      spool("pla-2", { material: "PLA", colors: ["0000FF"] }),
+      spool("abs-1", { material: "ABS", colors: ["00FF00"] }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+      strategy: "material-az",
+    });
+    expect(result.state.plan).toEqual({
+      "spoolman:abs-1": "Rack - Tier 1, Slot 1",
+      "spoolman:pla-1": "Rack - Tier 2, Slot 1",
+      "spoolman:pla-2": "Rack - Tier 2, Slot 2",
+    });
+  });
+
+  test("color-material groups spools by color rainbow across materials on the same shelf row", () => {
+    const state = rackState({ "Tier 1": 3 });
+    const spools = [
+      spool("petg-red", { material: "PETG", colors: ["FF0000"] }),
+      spool("pla-blue", { material: "PLA", colors: ["0000FF"] }),
+      spool("pla-red", { material: "PLA", colors: ["EE1111"] }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+      strategy: "color-material",
+    });
+    expect(result.state.plan).toEqual({
+      "spoolman:petg-red": "Rack - Tier 1, Slot 1",
+      "spoolman:pla-red": "Rack - Tier 1, Slot 2",
+      "spoolman:pla-blue": "Rack - Tier 1, Slot 3",
+    });
+  });
+
+  test("weight-desc places fullest spools first and unknown weights last", () => {
+    const state = rackState({ "Tier 1": 3 });
+    const spools = [
+      spool("low", { material: "PLA", remainingWeight: 120 }),
+      spool("unknown", { material: "PLA", remainingWeight: null }),
+      spool("full", { material: "PLA", remainingWeight: 950 }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+      strategy: "weight-desc",
+    });
+    expect(result.state.plan).toEqual({
+      "spoolman:full": "Rack - Tier 1, Slot 1",
+      "spoolman:low": "Rack - Tier 1, Slot 2",
+      "spoolman:unknown": "Rack - Tier 1, Slot 3",
+    });
+  });
+
+  test("groups PLA, PLA+, PLA Plus, and PLA Pro together while keeping Matte, Silk, Glitter, Glow, and Water separate", () => {
+    const state = rackState({
+      "Tier 1": 4,
+      "Tier 2": 2,
+      "Tier 3": 2,
+      "Tier 4": 2,
+      "Tier 5": 2,
+      "Tier 6": 2,
+    });
+    const spools = [
+      spool("pla-plain", { material: "PLA", colors: ["FF0000"] }),
+      spool("pla-plus-sym", { material: "PLA+", colors: ["FF8800"] }),
+      spool("pla-plus-word", { material: "PLA Plus", colors: ["FFFF00"] }),
+      spool("pla-pro", { material: "PLA Pro", colors: ["00FF00"] }),
+      spool("pla-matte", { material: "PLA Matte", colors: ["0000FF"] }),
+      spool("pla-silk", { material: "Silk PLA", colors: ["8800FF"] }),
+      spool("pla-glitter", { material: "PLA Glitter", colors: ["FF00FF"] }),
+      spool("pla-glow", { material: "PLA Glow", colors: ["00FF88"] }),
+      spool("pla-water", { material: "PLA Water", colors: ["FFFFFF"] }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state));
+    const tierOf = (id: string) => result.state.plan[`spoolman:${id}`]!.split(",")[0];
+
+    // All 4 standard PLA variants share Tier 1.
+    expect(tierOf("pla-plain")).toBe("Rack - Tier 1");
+    expect(tierOf("pla-plus-sym")).toBe("Rack - Tier 1");
+    expect(tierOf("pla-plus-word")).toBe("Rack - Tier 1");
+    expect(tierOf("pla-pro")).toBe("Rack - Tier 1");
+
+    // Specialty finishes get their own separate tiers.
+    const specialtyTiers = new Set([
+      tierOf("pla-matte"),
+      tierOf("pla-silk"),
+      tierOf("pla-glitter"),
+      tierOf("pla-glow"),
+      tierOf("pla-water"),
+    ]);
+    expect(specialtyTiers.size).toBe(5);
+    expect(specialtyTiers.has("Rack - Tier 1")).toBe(false);
+  });
+
+  test("supports custom grouping and sort ordering and reads state.arrangeConfig", () => {
+    const state: OrganizeState = {
+      ...rackState({ "Tier 1": 4, "Tier 2": 4 }),
+      arrangeConfig: {
+        grouping: "base-material",
+        sortBy: ["color", "brand", "weight-desc"],
+        neutralsBack: false,
+        smallSpoolsToBins: false,
+      },
+    };
+    const spools = [
+      spool("pla-matte-blue", { vendor: "Acme", material: "PLA Matte", colors: ["0000FF"] }),
+      spool("pla-plain-red", { vendor: "Bambu", material: "PLA", colors: ["FF0000"] }),
+      spool("petg-green", { vendor: "Acme", material: "PETG", colors: ["00FF00"] }),
+    ];
+
+    // base-material groups PLA and PLA Matte together on Tier 1, sorted by color (Red then Blue).
+    const baseResult = arrangeOrganizeSpools(state, organizeCards(spools, state));
+    expect(baseResult.state.plan).toEqual({
+      "spoolman:pla-plain-red": "Rack - Tier 1, Slot 1",
+      "spoolman:pla-matte-blue": "Rack - Tier 1, Slot 2",
+      "spoolman:petg-green": "Rack - Tier 2, Slot 1",
+    });
+
+    // exact-material separates PLA and PLA+ into different tiers.
+    const exactSpools = [
+      spool("pla", { material: "PLA", colors: ["FF0000"] }),
+      spool("pla-plus", { material: "PLA+", colors: ["0000FF"] }),
+    ];
+    const exactResult = arrangeOrganizeSpools(
+      rackState({ "Tier 1": 2, "Tier 2": 2 }),
+      organizeCards(exactSpools, rackState({ "Tier 1": 2, "Tier 2": 2 })),
+      { grouping: "exact-material", sortBy: ["material-az", "color"] },
+    );
+    expect(exactResult.state.plan).toEqual({
+      "spoolman:pla": "Rack - Tier 1, Slot 1",
+      "spoolman:pla-plus": "Rack - Tier 2, Slot 1",
+    });
+  });
+
+  test("neutralsBack places White, Black, and Gray standard PLA and duplicates on back rows", () => {
+    const state = rackState({ "Tier 1, Row A": 2, "Tier 1, Row B": 4 });
+    const spools = [
+      spool("pla-white", { material: "PLA+", colors: ["FFFFFF"] }),
+      spool("pla-black", { material: "PLA Pro", colors: ["111111"] }),
+      spool("pla-red-1", { material: "PLA", colors: ["FF0000"] }),
+      spool("pla-red-2", { material: "PLA", colors: ["FF0000"] }),
+      spool("pla-blue", { material: "PLA", colors: ["0000FF"] }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+      neutralsBack: true,
+    });
+    expect(result.state.plan["spoolman:pla-red-1"]).toBe("Rack - Tier 1, Row A, Slot 1");
+    expect(result.state.plan["spoolman:pla-blue"]).toBe("Rack - Tier 1, Row A, Slot 2");
+    expect(result.state.plan["spoolman:pla-black"]).toContain("Row B");
+    expect(result.state.plan["spoolman:pla-white"]).toContain("Row B");
+    expect(
+      result.state.plan["spoolman:red-2"] ?? result.state.plan["spoolman:pla-red-2"],
+    ).toBeDefined();
+  });
+
+  test("smallSpoolsToBins places <=250g spools in totes/bins only and never on shelves", () => {
+    const state: OrganizeState = {
+      ...emptyOrganizeState(),
+      unitTypes: { Rack: "rack", Tote: "bin" },
+      layout: { Rack: { "Tier 1": 4 }, Tote: { "": 1 } },
+    };
+    const spools = [
+      spool("mini-1", { material: "PLA", initialWeight: 250, remainingWeight: 250 }),
+      spool("mini-2", { material: "PLA", initialWeight: 250, remainingWeight: 200 }),
+      spool("full-low", { material: "PLA", initialWeight: 1000, remainingWeight: 150 }),
+    ];
+    const result = arrangeOrganizeSpools(state, organizeCards(spools, state), {
+      smallSpoolsToBins: true,
+    });
+    expect(result.state.plan["spoolman:mini-1"]).toBe("Tote");
+    expect(result.state.plan["spoolman:mini-2"]).toBe("");
+    expect(result.state.plan["spoolman:full-low"]).toBe("Rack - Tier 1, Slot 1");
+    expect(result.unplaced).toBe(1);
+    expect(result.unplacedBreakdown).toEqual({ dry: 1, open: 0 });
   });
 });

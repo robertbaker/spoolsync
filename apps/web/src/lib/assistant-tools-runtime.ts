@@ -10,6 +10,7 @@ import { pairKey, type MatchDecisions } from "@spoolsync/core/core/match";
 import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
 import { isRunningLow } from "@spoolsync/core/core/stock";
 import {
+  ARRANGE_STRATEGIES,
   arrangeOrganizeSpools,
   checkInventoryHealth,
   combinedInventoryCsv,
@@ -92,8 +93,6 @@ const ORGANIZE_STATUS_FILTERS = [
   "moves",
   "unplaced",
 ] as const;
-
-const ORGANIZE_STRATEGIES = ["material-color", "brand-material", "weight-asc"] as const;
 
 function saveOrganizeState(state: OrganizeState): boolean {
   try {
@@ -603,11 +602,11 @@ export async function runSpoolSyncAssistantTool(
       if (args.strategy !== undefined) {
         if (
           typeof args.strategy !== "string" ||
-          !ORGANIZE_STRATEGIES.includes(args.strategy as ArrangeStrategy)
+          !(ARRANGE_STRATEGIES as readonly string[]).includes(args.strategy)
         ) {
           return {
             ok: false,
-            error: "strategy must be 'material-color', 'brand-material', or 'weight-asc'.",
+            error: `strategy must be one of: ${ARRANGE_STRATEGIES.join(", ")}.`,
           };
         }
         strategy = args.strategy as ArrangeStrategy;

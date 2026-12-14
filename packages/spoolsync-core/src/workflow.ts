@@ -198,8 +198,16 @@ export {
   toggleLockedSlot,
 } from "./workflow/organize-shelves";
 export {
+  ARRANGE_GROUPINGS,
+  ARRANGE_PRESETS,
+  ARRANGE_SORT_KEYS,
+  ARRANGE_STRATEGIES,
   arrangeOrganizeSpools,
+  DEFAULT_ARRANGE_CONFIG,
+  type ArrangeConfig,
+  type ArrangeGrouping,
   type ArrangeOptions,
+  type ArrangeSortKey,
   type ArrangeStrategy,
 } from "./workflow/organize-arrange";
 export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize-labels";

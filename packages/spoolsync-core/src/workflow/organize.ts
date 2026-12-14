@@ -41,6 +41,18 @@ const storageTypeSchema = z.object({
   slots: count,
 });
 
+const arrangeConfigSchema = z.object({
+  grouping: z.enum(["material-finish", "base-material", "exact-material", "brand", "none"]),
+  sortBy: z
+    .array(
+      z.enum(["material-popular", "material-az", "color", "brand", "weight-asc", "weight-desc"]),
+    )
+    .min(1)
+    .max(6),
+  neutralsBack: z.boolean().default(false),
+  smallSpoolsToBins: z.boolean().default(false),
+});
+
 const stateSchema = z.object({
   version: z.literal(1),
   /** Target locations by `source:id`, or by bare id when the plan did not name a service. */
@@ -59,6 +71,8 @@ const stateSchema = z.object({
   dryMaterials: z.array(z.string().trim().min(1).max(32)).default([]),
   /** Custom display order for storage units; unlisted units sort after in natural order. */
   unitOrder: z.array(z.string()).default([]),
+  /** Saved auto-arrange grouping and sort priority. */
+  arrangeConfig: arrangeConfigSchema.optional(),
 });
 
 export type OrganizeDecision = z.infer<typeof decisionSchema>;

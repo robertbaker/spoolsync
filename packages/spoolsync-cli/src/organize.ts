@@ -10,6 +10,7 @@ import { isWritableSource } from "@spoolsync/core/core/model";
 import {
   addStorage,
   applyStorageTemplate,
+  ARRANGE_STRATEGIES,
   arrangeOrganizeSpools,
   STORAGE_TEMPLATES,
   clearOrganizeDecision,
@@ -98,7 +99,7 @@ or --spoolman-url <url>.
   --template <id>     Replace your storage with a starting point:
                       ${STORAGE_TEMPLATES.map((item) => item.id).join(", ")}
   --arrange           Plan every spool into your storage by material and color
-  --strategy <material-color|brand-material|weight-asc>
+  --strategy <${ARRANGE_STRATEGIES.join("|")}>
                       With --arrange, choose how spools are ordered (default: material-color)
   --dry-materials <list>
                       Comma-separated material families to route to dryboxes first (e.g. PETG,ABS)
@@ -120,12 +121,6 @@ or --spoolman-url <url>.
 
 Keys: right or y = in place, left or n = not available, down or s = skip,
 u = undo, q = quit. Every answer is saved as you go.`;
-
-const ARRANGE_STRATEGIES = [
-  "material-color",
-  "brand-material",
-  "weight-asc",
-] as const satisfies readonly ArrangeStrategy[];
 
 export function parseOrganizeArgs(
   args: readonly string[],

@@ -2,6 +2,10 @@
   import { tr } from "../lib/i18n";
   import { colorFamily, type ColorFamily } from "@spoolsync/core/core/color";
   import {
+    ARRANGE_GROUPINGS,
+    ARRANGE_PRESETS,
+    ARRANGE_SORT_KEYS,
+    DEFAULT_ARRANGE_CONFIG,
     estimatedFilamentMeters,
     formatShelfLabelsHtml,
     formatSpoolStickersHtml,
@@ -9,6 +13,9 @@
     shelfStats,
     spoolFillPercent,
     storageTypes,
+    type ArrangeConfig,
+    type ArrangeGrouping,
+    type ArrangeSortKey,
     type ArrangeStrategy,
     type OrganizeCard,
     type OrganizeState,
@@ -18,6 +25,7 @@
 
   import OrganizeStorageSetup from "./OrganizeStorageSetup.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { Collapsible } from "./starwind-primitives/collapsible";
   import { ToggleRoot } from "./starwind-primitives/toggle";
 
   let {
@@ -38,6 +46,7 @@
     onRemoveType,
     onTemplate,
     onArrange,
+    onUpdateArrangeConfig,
     onToggleLock,
     onToggleLockTier,
     onUpdateDryMaterials,
@@ -61,7 +70,15 @@
     onSaveType: (type: StorageType) => boolean;
     onRemoveType: (name: string) => void;
     onTemplate: (id: string) => void;
-    onArrange: (options: { skipEmpty: boolean; keepPlaced: boolean; strategy: ArrangeStrategy }) => void;
+    onArrange: (options: {
+      skipEmpty: boolean;
+      keepPlaced: boolean;
+      grouping: ArrangeGrouping;
+      sortBy: readonly ArrangeSortKey[];
+      neutralsBack: boolean;
+      smallSpoolsToBins: boolean;
+    }) => void;
+    onUpdateArrangeConfig?: (config: ArrangeConfig) => void;
     onToggleLock?: (location: string) => void;
     onToggleLockTier?: (locations: readonly string[]) => void;
     onUpdateDryMaterials?: (materials: string[]) => void;
@@ -72,7 +89,88 @@
   let selectedKey = $state<string | null>(null);
   let skipEmpty = $state(false);
   let keepPlaced = $state(true);
-  let strategy = $state<ArrangeStrategy>("material-color");
+
+  const GROUPING_LABELS = {
+    "material-finish": "app.org.grouping.materialFinish",
+    "base-material": "app.org.grouping.baseMaterial",
+    "exact-material": "app.org.grouping.exactMaterial",
+    brand: "app.org.grouping.brand",
+    none: "app.org.grouping.none",
+  } as const;
+  const SORT_KEY_LABELS = {
+    "material-popular": "app.org.sortKey.materialPopular",
+    "material-az": "app.org.sortKey.materialAz",
+    color: "app.org.sortKey.color",
+    brand: "app.org.sortKey.brand",
+    "weight-asc": "app.org.sortKey.weightAsc",
+    "weight-desc": "app.org.sortKey.weightDesc",
+  } as const;
+
+  const arrangeConfig = $derived<ArrangeConfig>(progress.arrangeConfig ?? DEFAULT_ARRANGE_CONFIG);
+  const activePreset = $derived.by((): ArrangeStrategy | "custom" => {
+    for (const [key, preset] of Object.entries(ARRANGE_PRESETS) as Array<[ArrangeStrategy, ArrangeConfig]>) {
+      if (
+        preset.grouping === arrangeConfig.grouping &&
+        preset.sortBy.length === arrangeConfig.sortBy.length &&
+        preset.sortBy.every((item, idx) => item === arrangeConfig.sortBy[idx])
+      ) {
+        return key;
+      }
+    }
+    return "custom";
+  });
+
+  function choosePreset(value: string): void {
+    if (value === "custom") return;
+    const preset = ARRANGE_PRESETS[value as ArrangeStrategy];
+    if (preset) {
+      onUpdateArrangeConfig?.({
+        grouping: preset.grouping,
+        sortBy: [...preset.sortBy],
+        neutralsBack: arrangeConfig.neutralsBack,
+        smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
+      });
+    }
+  }
+
+  function setGrouping(grouping: ArrangeGrouping): void {
+    onUpdateArrangeConfig?.({
+      grouping,
+      sortBy: [...arrangeConfig.sortBy],
+      neutralsBack: arrangeConfig.neutralsBack,
+      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
+    });
+  }
+
+  function setSortKey(index: number, key: ArrangeSortKey): void {
+    const base = [...arrangeConfig.sortBy];
+    while (base.length <= index) base.push("color");
+    base[index] = key;
+    onUpdateArrangeConfig?.({
+      grouping: arrangeConfig.grouping,
+      sortBy: base,
+      neutralsBack: arrangeConfig.neutralsBack,
+      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
+    });
+  }
+
+  function setNeutralsBack(neutralsBack: boolean): void {
+    onUpdateArrangeConfig?.({
+      grouping: arrangeConfig.grouping,
+      sortBy: [...arrangeConfig.sortBy],
+      neutralsBack,
+      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
+    });
+  }
+
+  function setSmallSpoolsToBins(smallSpoolsToBins: boolean): void {
+    onUpdateArrangeConfig?.({
+      grouping: arrangeConfig.grouping,
+      sortBy: [...arrangeConfig.sortBy],
+      neutralsBack: arrangeConfig.neutralsBack,
+      smallSpoolsToBins,
+    });
+  }
   let highlightMaterial = $state<string | null>(null);
   let highlightColor = $state<ColorFamily | null>(null);
   let highlightLow = $state(false);
@@ -465,18 +563,45 @@
 
 
 <p class="arrange">
-  <ButtonRoot class="button secondary" onclick={() => onArrange({ skipEmpty, keepPlaced, strategy })}>{tr("app.org.arrange")}</ButtonRoot>
+  <ButtonRoot class="button secondary" onclick={() => onArrange({ skipEmpty, keepPlaced, grouping: arrangeConfig.grouping, sortBy: arrangeConfig.sortBy, neutralsBack: Boolean(arrangeConfig.neutralsBack), smallSpoolsToBins: Boolean(arrangeConfig.smallSpoolsToBins) })}>{tr("app.org.arrange")}</ButtonRoot>
   <label class="arrange-opt">
     <span>{tr("app.org.arrangeStrategy")}</span>
-    <select class="arrange-select" bind:value={strategy} aria-label={tr("app.org.arrangeStrategy")}>
+    <select
+      class="arrange-select"
+      value={activePreset}
+      aria-label={tr("app.org.arrangeStrategy")}
+      onchange={(event) => choosePreset(event.currentTarget.value)}
+    >
       <option value="material-color">{tr("app.org.strategy.materialColor")}</option>
+      <option value="material-az">{tr("app.org.strategy.materialAz")}</option>
+      <option value="color-material">{tr("app.org.strategy.colorMaterial")}</option>
       <option value="brand-material">{tr("app.org.strategy.brandMaterial")}</option>
       <option value="weight-asc">{tr("app.org.strategy.weightAsc")}</option>
+      <option value="weight-desc">{tr("app.org.strategy.weightDesc")}</option>
+      {#if activePreset === "custom"}
+        <option value="custom">{tr("app.org.strategy.custom")}</option>
+      {/if}
     </select>
   </label>
   <label class="arrange-opt">
     <input type="checkbox" bind:checked={keepPlaced} />
     {tr("app.org.keepPlaced")}
+  </label>
+  <label class="arrange-opt">
+    <input
+      type="checkbox"
+      checked={Boolean(arrangeConfig.neutralsBack)}
+      onchange={(event) => setNeutralsBack(event.currentTarget.checked)}
+    />
+    {tr("app.org.neutralsBack")}
+  </label>
+  <label class="arrange-opt">
+    <input
+      type="checkbox"
+      checked={Boolean(arrangeConfig.smallSpoolsToBins)}
+      onchange={(event) => setSmallSpoolsToBins(event.currentTarget.checked)}
+    />
+    {tr("app.org.smallSpoolsToBins")}
   </label>
   {#if stats.depletedCount > 0}
     <label class="arrange-opt">
@@ -498,6 +623,62 @@
   {tr("app.org.arrangeHint")}
 </p>
 
+<Collapsible.Root class="arrange-custom">
+  <Collapsible.Trigger class="arrange-custom-trigger">{tr("app.org.customRules")}</Collapsible.Trigger>
+  <Collapsible.Panel>
+    <div class="arrange-custom-grid">
+      <label class="arrange-opt">
+        <span>{tr("app.org.groupRowsBy")}</span>
+        <select
+          class="arrange-select"
+          value={arrangeConfig.grouping}
+          onchange={(event) => setGrouping(event.currentTarget.value as ArrangeGrouping)}
+        >
+          {#each ARRANGE_GROUPINGS as group (group)}
+            <option value={group}>{tr(GROUPING_LABELS[group])}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="arrange-opt">
+        <span>{tr("app.org.sort1")}</span>
+        <select
+          class="arrange-select"
+          value={arrangeConfig.sortBy[0] ?? "material-popular"}
+          onchange={(event) => setSortKey(0, event.currentTarget.value as ArrangeSortKey)}
+        >
+          {#each ARRANGE_SORT_KEYS as key (key)}
+            <option value={key}>{tr(SORT_KEY_LABELS[key])}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="arrange-opt">
+        <span>{tr("app.org.sort2")}</span>
+        <select
+          class="arrange-select"
+          value={arrangeConfig.sortBy[1] ?? "color"}
+          onchange={(event) => setSortKey(1, event.currentTarget.value as ArrangeSortKey)}
+        >
+          {#each ARRANGE_SORT_KEYS as key (key)}
+            <option value={key}>{tr(SORT_KEY_LABELS[key])}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="arrange-opt">
+        <span>{tr("app.org.sort3")}</span>
+        <select
+          class="arrange-select"
+          value={arrangeConfig.sortBy[2] ?? "brand"}
+          onchange={(event) => setSortKey(2, event.currentTarget.value as ArrangeSortKey)}
+        >
+          {#each ARRANGE_SORT_KEYS as key (key)}
+            <option value={key}>{tr(SORT_KEY_LABELS[key])}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+  </Collapsible.Panel>
+</Collapsible.Root>
+
 <OrganizeStorageSetup
   types={storageTypes(progress)}
   custom={progress.types}
@@ -513,6 +694,10 @@
 <style>
   .arrange { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--muted); }
   .arrange-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; }
+  :global(.arrange-custom) { margin-top: 8px; font-size: 12px; }
+  :global(.arrange-custom-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 600; padding: 4px 0; text-align: start; }
+  :global(.arrange-custom-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  .arrange-custom-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
   .arrange-select { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--text); font-size: 12px; }
   .rack-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 12px; color: var(--muted); }
   .rack-stat { display: inline-flex; align-items: center; gap: 6px; }

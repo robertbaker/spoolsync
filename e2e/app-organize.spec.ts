@@ -135,8 +135,13 @@ test("Organize supports status filters, batch confirmation, swapping, and CSV pl
   await page.getByRole("button", { name: "How the organizer works" }).click();
   await expect(page.getByText(/1\. Map your room in Shelves/)).toBeVisible();
 
-  // Switch to Shelves, arrange spools, and swap two spools between slots.
+  // Switch to Shelves, test preset & custom grouping/sort, arrange spools, and swap two spools.
   await page.getByRole("button", { name: "Shelves", exact: true }).click();
+  await page.getByLabel("Order").selectOption("color-material");
+  await page.getByRole("button", { name: "Custom grouping & sort" }).click();
+  await page.getByLabel("Group rows by").selectOption("base-material");
+  await expect(page.getByLabel("Order")).toHaveValue("custom");
+  await page.getByLabel("Order").selectOption("material-color");
   await page.getByRole("button", { name: "Arrange spools" }).click();
   await expect(page.getByText("Arranged every spool.")).toBeVisible();
 

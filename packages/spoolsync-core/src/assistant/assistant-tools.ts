@@ -182,7 +182,14 @@ export const ASSISTANT_TOOLS: readonly AssistantToolSpec[] = Object.freeze([
     parameters: object({
       strategy: {
         type: "string",
-        enum: ["material-color", "brand-material", "weight-asc"],
+        enum: [
+          "material-color",
+          "material-az",
+          "color-material",
+          "brand-material",
+          "weight-asc",
+          "weight-desc",
+        ],
         description: "Sorting strategy for placing spools (default 'material-color').",
       },
       keepPlaced: bool(
