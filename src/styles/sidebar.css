@@ -568,8 +568,13 @@ body.has-sidebar {
     white-space: nowrap;
   }
 
+  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-foot {
+    min-inline-size: 0;
+  }
+
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-group__title {
     visibility: hidden;
+    overflow: hidden;
   }
 
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-head {
@@ -577,21 +582,28 @@ body.has-sidebar {
   }
 
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-link,
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-brand,
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-row {
+  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-brand {
     justify-content: center;
     padding-inline: 0;
     gap: 0;
   }
 
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-row__controls {
+  /* Keep footer controls pinned at the left rail center so hovering never shifts Toggle theme horizontally or vertically. */
+  .app-sidebar .sb-row {
+    justify-content: flex-start;
+    align-items: start;
+    gap: 0.75rem;
+    padding-inline: 0.25rem;
+    min-block-size: 5.25rem;
+  }
+
+  .app-sidebar .sb-row__controls {
+    order: -1;
     flex-direction: column;
   }
 
-  /* Keep footer height constant between collapsed and hover-expanded states so lower controls do not shift under the pointer. */
-  .app-sidebar .sb-row {
-    min-block-size: 5.25rem;
-    align-items: start;
+  .app-sidebar .sb-row__label {
+    padding-block-start: 0.55rem;
   }
 
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-palette {
