@@ -18,6 +18,10 @@ export function wirePalettePicker(): void {
   if (!toggle || !grid) return;
   const swatches = [...grid.querySelectorAll<HTMLButtonElement>("[data-palette-id]")];
 
+  const isCollapsedRail = () =>
+    document.documentElement.dataset["sidebar"] === "collapsed" &&
+    window.matchMedia("(min-width: 1024px)").matches;
+
   const reflect = (id: PaletteId) => {
     for (const swatch of swatches) {
       const on = swatch.dataset["paletteId"] === id;
@@ -25,6 +29,13 @@ export function wirePalettePicker(): void {
       swatch.tabIndex = on ? 0 : -1;
     }
     toggle.title = `Accent color: ${PALETTES.find((palette) => palette.id === id)?.label ?? ""}`;
+    if (isCollapsedRail()) {
+      toggle.removeAttribute("aria-expanded");
+      toggle.removeAttribute("aria-controls");
+    } else {
+      toggle.setAttribute("aria-expanded", String(!grid.hidden));
+      toggle.setAttribute("aria-controls", grid.id);
+    }
   };
 
   const choose = (id: PaletteId) => {
@@ -40,10 +51,7 @@ export function wirePalettePicker(): void {
   reflect(readPalette());
   toggle.addEventListener("click", () => {
     // In the collapsed desktop rail there is no room for the grid: step to the next accent.
-    if (
-      document.documentElement.dataset["sidebar"] === "collapsed" &&
-      window.matchMedia("(min-width: 1024px)").matches
-    ) {
+    if (isCollapsedRail()) {
       const index = PALETTES.findIndex((palette) => palette.id === readPalette());
       choose(PALETTES[(index + 1) % PALETTES.length]!.id);
       return;

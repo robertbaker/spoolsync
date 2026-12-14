@@ -93,6 +93,6 @@
   .option { align-items: center; cursor: pointer; display: inline-flex; font-size: .86rem; gap: .5rem; min-height: 40px; }
   .option input { block-size: 1.1rem; inline-size: 1.1rem; margin: 0; }
   .field { margin-block-start: 1.1rem; }
-  select { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; max-inline-size: 100%; min-height: 42px; padding: .55rem .75rem; line-height: 1.35; }
+  select { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; max-inline-size: 100%; min-height: 42px; padding-block: .55rem; padding-inline-start: .75rem; line-height: 1.35; }
   .hint { color: var(--muted); font-size: .8rem; line-height: 1.5; margin-block-start: .3rem; }
 </style>

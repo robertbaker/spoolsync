@@ -483,7 +483,7 @@
   .review-count { display:flex; gap:8px; align-items:baseline; color:var(--muted); font-size:13px; }
   .review-count strong { color:var(--ink); font-size:19px; }
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
-  .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-inline:8px; font-size:13px; }
+  .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-block:0.45rem; padding-inline-start:12px; font-size:13px; }
   .notice a { text-decoration:underline; }
   .review-steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-block:1rem; }
   .review-step { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); color:var(--ink); text-align:start; font:inherit; cursor:pointer; }

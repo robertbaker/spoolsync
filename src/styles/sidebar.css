@@ -11,7 +11,7 @@
  * saved desktop state and is set before first paint by a small script in the layout head.
  */
 :root {
-  --sidebar-w-full: 16.75rem;
+  --sidebar-w-full: 17.5rem;
   --sidebar-w-rail: 4.5rem;
   --sidebar-w: 0px;
 }
@@ -559,14 +559,17 @@ body.has-sidebar {
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-label,
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-kbd,
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-version,
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-group__title {
+  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-version {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-group__title {
+    visibility: hidden;
   }
 
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-head {
@@ -585,11 +588,17 @@ body.has-sidebar {
     flex-direction: column;
   }
 
+  /* Keep footer height constant between collapsed and hover-expanded states so lower controls do not shift under the pointer. */
+  .app-sidebar .sb-row {
+    min-block-size: 5.25rem;
+    align-items: start;
+  }
+
   .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-palette {
     display: none;
   }
 
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-steps {
+  .app-sidebar .sb-steps {
     display: none;
   }
 

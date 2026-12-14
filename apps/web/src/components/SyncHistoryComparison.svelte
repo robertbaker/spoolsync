@@ -1,8 +1,10 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
   import { onMount, untrack } from "svelte";
-  import type { SyncSession } from "@spoolsync/core/workflow";
+  import { filterSyncHistoryChanges, type SyncHistoryFilter, type SyncSession } from "@spoolsync/core/workflow";
+  import PreviewSearch from "./PreviewSearch.svelte";
   import SyncHistoryChanges from "./SyncHistoryChanges.svelte";
+  import ToggleButton from "./ToggleButton.svelte";
 
   let { steps, compare, previewed }: {
     steps: ReturnType<SyncSession["historyTimeline"]>;
@@ -21,7 +23,16 @@
   let first = $state(initial[0]);
   let second = $state(initial[1]);
   let heading = $state<HTMLHeadingElement>();
+  let search = $state("");
+  let filter = $state<SyncHistoryFilter>("all");
   const changes = $derived(first === second ? undefined : compare(first, second));
+  const visible = $derived(changes ? filterSyncHistoryChanges(changes, search, filter) : []);
+  const filtered = $derived(Boolean(search.trim()) || filter !== "all");
+  const filters = [
+    { value: "all", label: "app.hist.filterAll" },
+    { value: "match", label: "app.hist.filterMatches" },
+    { value: "field", label: "app.hist.filterFields" },
+  ] as const;
 
   onMount(() => heading?.focus());
 </script>
@@ -39,9 +50,23 @@
     <label>{tr("app.hist.second")} <select bind:value={second}>{@render options()}</select></label>
   </div>
   {#if changes}
-    {#if changes.length}<p role="status">{tr("app.hist.between", { count: changes.length })}</p>{/if}
-    <SyncHistoryChanges {changes} firstLabel={tr("app.hist.step", { position: first })} secondLabel={tr("app.hist.step", { position: second })}
-      empty={tr("app.hist.sameSteps")} />
+    {#if changes.length}
+      <div class="filters">
+        <PreviewSearch label={tr("app.hist.search")} value={search} onSearch={(value) => search = value} />
+        <div class="button-row" role="group" aria-label={tr("app.hist.filter")}>
+          {#each filters as choice (choice.value)}
+            <ToggleButton label={tr(choice.label)} pressed={filter === choice.value} onclick={() => filter = choice.value} />
+          {/each}
+        </div>
+      </div>
+      {#if visible.length}
+        <p role="status">{filtered
+          ? tr("app.hist.matchCount", { count: visible.length, total: changes.length })
+          : tr("app.hist.between", { count: changes.length })}</p>
+      {/if}
+    {/if}
+    <SyncHistoryChanges changes={visible} firstLabel={tr("app.hist.step", { position: first })} secondLabel={tr("app.hist.step", { position: second })}
+      empty={tr(changes.length ? "app.hist.noMatches" : "app.hist.sameSteps")} />
   {:else}
     <p role="status">{tr("app.hist.chooseTwo")}</p>
   {/if}
@@ -52,6 +77,7 @@
   h3 { margin: 0; font-size: 16px; }
   p { color: var(--muted); font-size: 13px; }
   .pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px; margin-block: 10px; }
+  .filters { display: grid; gap: 8px; }
   label { display: grid; gap: 4px; min-inline-size: 0; font-size: 13px; font-weight: 650; }
-  select { min-block-size: 44px; inline-size: 100%; padding-inline: 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  select { min-block-size: 44px; inline-size: 100%; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
 </style>

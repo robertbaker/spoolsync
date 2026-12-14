@@ -716,7 +716,7 @@
   .start-options h2 { font-size: .98rem; margin: 0; }
   .start-empty { align-items: end; display: flex; flex-wrap: wrap; gap: .6rem; }
   .start-empty label { display: grid; font-size: .82rem; font-weight: 640; gap: .35rem; }
-  .start-empty select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 42px; padding: .5rem .7rem; }
+  .start-empty select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 42px; padding-block: .5rem; padding-inline-start: .75rem; }
   .start-hint { color: var(--muted); font-size: .79rem; line-height: 1.45; margin: 0; }
   .start-status { color: var(--muted); font-size: .8rem; margin: 0; }
   .start-status:empty { display: none; }

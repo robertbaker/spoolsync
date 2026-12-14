@@ -26,6 +26,7 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   root: appRoot,
+  cacheDir: path.join(repositoryRoot, "node_modules/.vite-web"),
   base: "./",
   plugins: [tailwindcss(), svelte(), serviceWorker()],
   resolve: {

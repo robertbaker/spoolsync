@@ -205,6 +205,81 @@ select {
   line-height: 1.35;
 }
 
+select:not([multiple]) {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+
+@supports (appearance: base-select) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]) {
+    background-image: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline-end: 0.75rem;
+  }
+
+  select:not([multiple])::picker-icon {
+    color: var(--muted);
+    transition: rotate 0.2s ease;
+  }
+
+  select:not([multiple]):open::picker-icon {
+    rotate: 180deg;
+  }
+
+  select:not([multiple])::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+    max-block-size: min(20rem, 50dvh);
+    overscroll-behavior: contain;
+  }
+
+  select:not([multiple]) option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  select:not([multiple]) option:hover,
+  select:not([multiple]) option:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  select:not([multiple]) option:checked {
+    font-weight: 600;
+    background: color-mix(in oklab, var(--primary) 14%, var(--paper));
+  }
+
+  select:not([multiple]) option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--accent-text);
+  }
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;
@@ -806,7 +881,7 @@ dt {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper);
-  padding: 12px 14px;
+  padding: 12px 4.75rem 12px 14px;
   box-shadow: 0 10px 32px rgb(0 0 0 / 0.12);
 }
 
@@ -1061,8 +1136,8 @@ dt {
 
   .mobile-nav-badge {
     position: absolute;
-    inset-block-start: 4px;
-    inset-inline-end: calc(50% - 18px);
+    inset-block-start: 2px;
+    inset-inline-end: calc(50% - 22px);
     min-inline-size: 1rem;
     min-block-size: 1rem;
     padding: 0 4px;

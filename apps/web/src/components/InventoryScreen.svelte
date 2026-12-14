@@ -548,7 +548,8 @@
   .spool-panel > header { padding:15px 18px; border-block-end:1px solid var(--line); }
   .spool-content { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; padding:14px 18px 10px; min-inline-size:0; }
   .spool-toolbar, .tools-row { display:flex; flex-wrap:wrap; gap:6px 4px; align-items:center; }
-  .spool-toolbar input, .spool-toolbar select, .inline-field select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0.5rem 12px; font-size:14px; line-height:1.35; }
+  .spool-toolbar input, .spool-toolbar select, .inline-field select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding-block:0.45rem; padding-inline-start:12px; font-size:14px; line-height:1.35; }
+  .spool-toolbar input { padding-inline-end:12px; }
   .spool-toolbar select { min-width:156px; max-width:100%; }
   .spool-toolbar input:focus-visible, .spool-toolbar select:focus-visible, .inline-field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   .spool-toolbar .search { display:flex; align-items:center; position:relative; width:min(100%,300px); color:var(--muted); }
@@ -560,7 +561,7 @@
   .issue-filter { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px; border:1px solid color-mix(in oklab, var(--primary) 38%, var(--line)); border-radius:999px; background:var(--accent-soft); color:var(--accent-text); font-size:13px; font-weight:640; text-decoration:none; }
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
-  .inline-field select { min-height:36px; padding:0.4rem 8px; }
+  .inline-field select { min-height:36px; padding-block:0.35rem; padding-inline-start:10px; }
   :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:32px; padding:0 7px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:11.5px; font-weight:600; cursor:pointer; }
   :global(.tool-button:hover) { background:var(--secondary); }
   :global(.tool-button:focus-visible), :global(.sort-button:focus-visible), :global(.details-button:focus-visible), :global(.views-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
