@@ -22,7 +22,6 @@ import {
   writeTextAtomic,
 } from "./user-config";
 import { runWatch, stopOnQuit } from "./watch";
-import { parseWebPort, runWebServer } from "./web";
 import { runWorkflow } from "./workflow";
 
 const output: CliOutput = {
@@ -82,9 +81,7 @@ const args = process.argv.slice(2);
 let jsonMode = requestsJson(args);
 
 try {
-  if (args[0] === "web") {
-    await runWebServer(parseWebPort(args.slice(1)));
-  } else if (args[0] === "organize") {
+  if (args[0] === "organize") {
     await runOrganize(args.slice(1), output);
   } else if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
     // Help must remain available even when saved settings cannot be read.

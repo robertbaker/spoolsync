@@ -6,14 +6,7 @@ planning, and export adapters as the [SpoolSync web app](https://www.spoolsync.c
 
 > <!-- services:readonly-inline:start -->Spoolstock, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are read-only sources: SpoolSync reads their exports and uses their values to update other services, but they do not accept imports.<!-- services:readonly-inline:end -->
 
-Run `spoolsync web` to launch the bundled browser app locally. It supports file-based loading, direct
-Spoolman reads and confirmed writes, review, exports, data-quality checks, reorder lists, and browser
-storage settings without downloading the marketing site. Spoolman writes require explicit approval
-and save a rollback file first by default. Spoolman must allow the app's exact browser origin through
-CORS; the connection form tests this and shows the required origin. It has the same screens as the hosted app at https://app.spoolsync.com.
-
-The app binds to `127.0.0.1:4317` so browser-service CORS settings can use a stable origin. Override
-the port with `spoolsync web --port 5000`, or use `--port 0` to let the operating system select one.
+The CLI does not bundle a browser app. For the same matching, review, and export screens in a browser, use the hosted app at https://app.spoolsync.com.
 
 Each service has its own input option:
 

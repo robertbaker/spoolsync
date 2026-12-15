@@ -1,9 +1,9 @@
 import type { PwaController } from "@spoolsync/web-shared/features/offline/install-controller";
 
 /**
- * Loopback hosts never get a service worker. The CLI (`spoolsync web`) serves the same build on
- * 127.0.0.1, usually on a new port each time, and a worker there would keep stale copies across CLI
- * upgrades and pile up a cache per port while adding nothing: the files are already local.
+ * Loopback hosts never get a service worker. Local development and preview servers run on changing
+ * ports, and a worker there would keep stale copies and pile up a cache per port while adding
+ * nothing: the files are already local.
  */
 export function isLoopbackHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");

@@ -204,8 +204,7 @@ bun run preview:app  # built app at http://127.0.0.1:4325
 bun run deploy       # build and deploy the site and the app to Cloudflare Workers
 ```
 
-The CLI npm package also includes the static app. Run `spoolsync web` to serve it on loopback and
-open the URL printed in the terminal. Add sources from export files or a direct Spoolman, Bambuddy,
+Open https://app.spoolsync.com. Add sources from export files or a direct Spoolman, Bambuddy,
 FilamentDB, or TigerTag cloud connection, then browse loaded spools, follow health findings to the affected records, or review
 matches across inventories. You can stage weight and location corrections for supported sources and
 preview the changes before exporting or confirming a write. Writes to a connected service save a
