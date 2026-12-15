@@ -1537,6 +1537,7 @@ export const fr: Catalogue = {
   "app.apply.backHealth": "Retour à la santé",
   "app.apply.backReview": "Retour à la vérification",
   "app.apply.openHealth": "Ouvrir la santé de l’inventaire",
+  "app.apply.exportFailed": "Impossible d'exporter l'inventaire",
   "app.apply.downloaded": "Export {service} téléchargé",
   "app.apply.downloadedDetail": "{updated} mises à jour et {created} nouvelles bobines.",
   "app.apply.notStored":

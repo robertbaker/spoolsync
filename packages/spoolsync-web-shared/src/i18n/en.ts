@@ -1505,6 +1505,7 @@ export const en = {
   "app.apply.backHealth": "Back to health",
   "app.apply.backReview": "Back to review",
   "app.apply.openHealth": "Open inventory health",
+  "app.apply.exportFailed": "Could not export inventory",
   "app.apply.downloaded": "Downloaded {service} export",
   "app.apply.downloadedDetail": "{updated} updates and {created} new spools.",
   "app.apply.notStored":

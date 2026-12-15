@@ -1507,6 +1507,7 @@ export const nl: Catalogue = {
   "app.apply.backHealth": "Terug naar gezondheid",
   "app.apply.backReview": "Terug naar controleren",
   "app.apply.openHealth": "Voorraadgezondheid openen",
+  "app.apply.exportFailed": "Kon de voorraad niet exporteren",
   "app.apply.downloaded": "{service}-export gedownload",
   "app.apply.downloadedDetail": "{updated} updates en {created} nieuwe spoelen.",
   "app.apply.notStored":

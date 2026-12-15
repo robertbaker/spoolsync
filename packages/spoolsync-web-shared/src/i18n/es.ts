@@ -1522,6 +1522,7 @@ export const es: Catalogue = {
   "app.apply.backHealth": "Volver a la salud",
   "app.apply.backReview": "Volver a la revisión",
   "app.apply.openHealth": "Abrir la salud del inventario",
+  "app.apply.exportFailed": "No se pudo exportar el inventario",
   "app.apply.downloaded": "Exportación de {service} descargada",
   "app.apply.downloadedDetail": "{updated} actualizaciones y {created} bobinas nuevas.",
   "app.apply.notStored":

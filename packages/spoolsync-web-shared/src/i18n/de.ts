@@ -1535,6 +1535,7 @@ export const de: Catalogue = {
   "app.apply.backHealth": "Zurück zum Zustand",
   "app.apply.backReview": "Zurück zur Prüfung",
   "app.apply.openHealth": "Inventarzustand öffnen",
+  "app.apply.exportFailed": "Bestand konnte nicht exportiert werden",
   "app.apply.downloaded": "{service}-Export heruntergeladen",
   "app.apply.downloadedDetail": "{updated} Aktualisierungen und {created} neue Spulen.",
   "app.apply.notStored":
