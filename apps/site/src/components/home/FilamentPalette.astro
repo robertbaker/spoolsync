@@ -3,7 +3,12 @@
  * Interactive Filament & Material Spec Rack. Displays a tactile rack of 3D printing filaments with
  * realistic spool visuals, live spec cards, and SpoolSync cross-platform normalization details.
  */
+import { SOURCE_IDS } from "@spoolsync/core/core/model";
+import { SERVICES, canReadViaApi } from "@spoolsync/core/core/services";
 import { Icon } from "astro-icon/components";
+
+/** Tools SpoolSync connects to directly; the names come from the supported-tools registry. */
+const connectedTools = SOURCE_IDS.filter((id) => canReadViaApi(id)).map((id) => SERVICES[id].name);
 
 const filaments = [
   {
@@ -271,21 +276,14 @@ const filaments = [
           <!-- Bottom Cross-Platform Compatibility Bar -->
           <div class="border-border/60 bg-muted/40 rounded-xl border p-3 text-xs">
             <span class="text-muted-foreground mb-1.5 block text-[0.7rem] font-bold tracking-wider uppercase">
-              Cross-System Compatibility
+              Connects directly to
             </span>
             <div class="flex flex-wrap gap-1.5">
-              <span class="bg-background text-foreground border-border/50 rounded border px-2 py-0.5 text-[0.68rem] font-medium">
-                Spoolman API
-              </span>
-              <span class="bg-background text-foreground border-border/50 rounded border px-2 py-0.5 text-[0.68rem] font-medium">
-                Bambu Studio AMS
-              </span>
-              <span class="bg-background text-foreground border-border/50 rounded border px-2 py-0.5 text-[0.68rem] font-medium">
-                Klipper / Moonraker
-              </span>
-              <span class="bg-background text-foreground border-border/50 rounded border px-2 py-0.5 text-[0.68rem] font-medium">
-                TigerTag NFC
-              </span>
+              {connectedTools.map((name) => (
+                <span class="bg-background text-foreground border-border/50 rounded border px-2 py-0.5 text-[0.68rem] font-medium">
+                  {name}
+                </span>
+              ))}
             </div>
           </div>
         </div>

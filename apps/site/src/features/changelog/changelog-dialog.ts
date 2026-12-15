@@ -586,7 +586,10 @@ function ensureDialog(): Elements {
   );
   elements = { dialog, title, sub, badge, search, chips, scroller, nav, content, live };
   enableBackdropDismiss(dialog);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   dialog.addEventListener("close", () => {
+    // A search typed just before closing must not apply to the dialog's next opening.
+    clearTimeout(timer);
     requestId += 1;
     observer?.disconnect();
     observer = undefined;
@@ -594,7 +597,6 @@ function ensureDialog(): Elements {
     opener = null;
     if (target?.isConnected) target.focus();
   });
-  let timer: ReturnType<typeof setTimeout> | undefined;
   search.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {

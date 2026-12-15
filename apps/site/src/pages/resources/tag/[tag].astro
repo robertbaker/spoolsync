@@ -6,26 +6,21 @@ import BlogPostCard from "~/components/starwind/blocks/blog/PostCard/BlogPostCar
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import Button from "~/components/starwind/controls/Button/Button.astro";
 import { getReadingTime } from "~/components/starwind/lib/format";
-import { slugify } from "~/components/starwind/lib/string";
 import { newestFirst } from "~/features/blog/order";
+import { tagPages } from "~/features/blog/tag-pages";
 
 type BlogEntry = CollectionEntry<"blog">;
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
-  const uniqueTags = Array.from(
-    new Set(posts.flatMap((post: BlogEntry) => post.data.tags ?? [])),
-  ).filter((value): value is string => typeof value === "string" && value.length > 0);
 
-  return uniqueTags.map((tag) => {
-    const filtered = posts
-      .filter((post: BlogEntry) => (post.data.tags ?? []).includes(tag))
-      .sort(newestFirst);
+  return tagPages(posts, (post: BlogEntry) => post.data.tags).map((page) => {
+    const filtered = page.posts.toSorted(newestFirst);
 
     return {
-      params: { tag: slugify(tag) },
-      props: { tag, posts: filtered },
-      cacheKey: `${tag}:${filtered.map((post: BlogEntry) => post.digest).join(",")}`,
+      params: { tag: page.slug },
+      props: { tag: page.tag, posts: filtered },
+      cacheKey: `${page.slug}:${filtered.map((post: BlogEntry) => post.digest).join(",")}`,
     };
   });
 }
