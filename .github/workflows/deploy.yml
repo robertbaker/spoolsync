@@ -8,7 +8,7 @@ name: Deploy site
 # Required repository secrets:
 #   - CLOUDFLARE_API_TOKEN: API token with the "Edit Cloudflare Workers" permission for the account
 #     and the spoolsync.com zone (the custom domain route in the Worker config).
-#   - CLOUDFLARE_ACCOUNT_ID: the account that owns the Worker (matches `account_id` in wrangler.jsonc).
+#   - CLOUDFLARE_ACCOUNT_ID: the account that owns the Worker (matches `accountId` in cloudflare.config.ts).
 
 on:
   workflow_run:

@@ -4,6 +4,19 @@
   import { assistantChat } from "../assistant/assistant-chat.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { tr } from "../../i18n";
+  import { revealSection } from "./reveal";
+  import ShellAppearance from "./ShellAppearance.svelte";
+
+  // 24px stroke icon paths, one per footer entry.
+  const icons = {
+    ai: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+    tour: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+    setup: "M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6",
+    keys: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+    changelog: "M12 8v4l3 2M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 9M3 4v5h5",
+    website: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z",
+    cli: "M4 5h16v14H4zM8 10l3 2-3 2M13 14h3",
+  } as const;
 
   const mac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
 </script>
@@ -24,15 +37,15 @@
     <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
   {/if}
   <div class="rail-help">
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}>{tr("app.ai.title")}</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>{tr("app.shell.tour")}</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>{tr("app.shell.setup")}</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}>{tr("app.shell.shortcuts")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.ai} /></svg>{tr("app.ai.title")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.tour} /></svg>{tr("app.shell.tour")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.setup} /></svg>{tr("app.shell.setup")}</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.keys} /></svg>{tr("app.shell.shortcuts")}</ButtonRoot>
+    <ButtonRoot class="rail-action" onclick={() => revealSection("settings", "changelog-title")}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.changelog} /></svg>{tr("app.log.title")}</ButtonRoot>
+    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer"><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.website} /></svg>{tr("app.shell.website")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true" class="rail-out">↗</span></a>
+    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer"><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.cli} /></svg>{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true" class="rail-out">↗</span></a>
   </div>
-  <div class="rail-links">
-    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">{tr("app.shell.website")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
-    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer">{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
-  </div>
+  <ShellAppearance />
 </div>
 
 <style>
@@ -79,15 +92,18 @@
     font-size: 10.5px;
   }
 
-  .rail-help,
-  .rail-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.125rem 0.25rem;
+  .rail-help {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.125rem;
   }
 
   :global(.rail-action),
-  .rail-links a {
+  .rail-help a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-inline-size: 0;
     min-block-size: 32px;
     border: 0;
     border-radius: 8px;
@@ -97,18 +113,28 @@
     cursor: pointer;
     font: inherit;
     font-size: 12.5px;
-    line-height: 32px;
+    line-height: 1.2;
     text-decoration: none;
     text-align: start;
   }
 
+  .rail-help :global(.rail-icon) {
+    flex: none;
+    opacity: 0.8;
+  }
+
+  .rail-out {
+    margin-inline-start: auto;
+    font-size: 11px;
+  }
+
   :global(.rail-action:hover),
-  .rail-links a:hover {
+  .rail-help a:hover {
     background: var(--secondary);
     color: var(--ink);
   }
 
-  .rail-links a {
+  .rail-help a {
     color: var(--accent-text);
   }
 </style>

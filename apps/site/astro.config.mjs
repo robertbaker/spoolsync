@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import { SITE_URL } from "@spoolsync/web-shared/config/site";
 import tailwindcss from "@tailwindcss/vite";
@@ -91,6 +92,9 @@ function excludeTestsFromOptimizeDeps() {
 export default defineConfig({
   site: SITE_URL,
   output: "static",
+  adapter: cloudflare({ imageService: "compile" }),
+  // Nothing here uses sessions; without this the adapter adds a KV namespace to the Worker.
+  session: false,
   // Pages build to `connections.html` etc., which Workers assets serve at `/connections` with no
   // trailing-slash redirect.
   trailingSlash: "never",

@@ -3,6 +3,7 @@
   import { openPalette, openSetup, openShortcuts, pwaActions, shell, startTour } from "./shell-state.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { tr } from "../../i18n";
+  import { revealSection } from "./reveal";
 
   let { items, section }: {
     /** Destinations that do not fit the bottom bar. */
@@ -49,6 +50,7 @@
     <ButtonRoot onclick={() => run(startTour)}>{tr("app.shell.tour")}</ButtonRoot>
     <ButtonRoot aria-haspopup="dialog" onclick={() => run(openSetup)}>{tr("app.shell.setup")}</ButtonRoot>
     <ButtonRoot aria-haspopup="dialog" onclick={() => run(openShortcuts)}>{tr("app.shell.shortcuts")}</ButtonRoot>
+    <ButtonRoot onclick={() => run(() => revealSection("settings", "changelog-title"))}>{tr("app.log.title")}</ButtonRoot>
     <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>{tr("app.shell.website")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
     <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer" onclick={() => menu?.hidePopover()}>{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true">↗</span></a>
   </div>

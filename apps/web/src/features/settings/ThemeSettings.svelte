@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { tr } from "../../i18n";
   import {
+    APPEARANCE_CHANGED_EVENT,
     PALETTES,
     THEME_MODES,
     applyPaletteChoice,
@@ -17,16 +19,27 @@
   let palette = $state<PaletteId>(readPaletteChoice());
   let status = $state("");
 
+  onMount(() => {
+    const sync = (): void => {
+      theme = readTheme();
+      palette = readPaletteChoice();
+    };
+    window.addEventListener(APPEARANCE_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, sync);
+  });
+
   function chooseTheme(mode: ThemeMode): void {
     theme = mode;
     applyTheme(mode, document.documentElement);
     status = saveTheme(mode) ? "" : tr("app.theme.blocked");
+    window.dispatchEvent(new Event(APPEARANCE_CHANGED_EVENT));
   }
 
   function choosePalette(id: PaletteId): void {
     palette = id;
     applyPaletteChoice(id, document.documentElement);
     status = savePaletteChoice(id) ? "" : tr("app.theme.blocked");
+    window.dispatchEvent(new Event(APPEARANCE_CHANGED_EVENT));
   }
 </script>
 

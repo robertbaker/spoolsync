@@ -9,6 +9,8 @@ import {
  * Light, dark, or follow the system. Uses the website's storage key and values, so a settings
  * export from either place means the same thing. `system` is the default and is not stored.
  */
+/** Fired on `window` when the sidebar or Settings changes the look, so the other one catches up. */
+export const APPEARANCE_CHANGED_EVENT = "spoolsync:appearance-changed";
 export const THEME_STORAGE_KEY = "color-theme";
 export const THEME_MODES = ["system", "light", "dark"] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];

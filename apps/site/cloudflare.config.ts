@@ -6,20 +6,10 @@ export default defineConfig({
     name: "spoolsync",
     compatibilityDate: "2026-11-16",
     compatibilityFlags: ["nodejs_compat"],
-    entrypoint: "worker/index.ts",
     workersDev: false,
     previewUrls: false,
     assets: {
       notFoundHandling: "404-page",
-      runWorkerFirst: [
-        "/go/*",
-        "/app",
-        "/app/*",
-        "/load*",
-        "/sync*",
-        "/inventory*",
-        "/connections*",
-      ],
     },
     domains: ["www.spoolsync.com"],
     triggers: [

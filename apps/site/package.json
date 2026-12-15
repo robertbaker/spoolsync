@@ -7,11 +7,12 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "dev:fast": "ASTRO_TELEMETRY_DISABLED=1 DISABLE_ASTRO_TOOLBAR=true astro dev --host",
     "build": "bun run --cwd ../.. snapshot:reference && astro build",
-    "preview": "wrangler dev",
+    "preview": "astro preview --port 4324 --host 127.0.0.1",
     "deploy": "cf deploy",
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/mdx": "^8.2.0",
     "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/simple-icons": "^1.2.107",
@@ -21,7 +22,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "cf": "^1.1.0",
-    "wrangler": "^4.173.1"
+    "cf": "^1.1.0"
   }
 }

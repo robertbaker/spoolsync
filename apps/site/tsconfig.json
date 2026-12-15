@@ -13,7 +13,7 @@
     },
     "tsBuildInfoFile": "../../node_modules/.cache/spoolsync-site.tsbuildinfo"
   },
-  "include": [".astro/types.d.ts", "src", "worker"],
+  "include": [".astro/types.d.ts", "src"],
   "exclude": [
     "dist",
     "node_modules",
