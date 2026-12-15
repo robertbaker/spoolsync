@@ -3,12 +3,30 @@ import { mkdir, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 
 import { APP_ORIGIN, buildAppUrl, parseAppRoute, type AppRoute } from "./routes";
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const SUPPORTED_UPLOAD_EXTENSIONS = new Set([".json", ".csv", ".xlsx", ".ttag", ".zip"]);
+export const TARGET_ROLES = [
+  "button",
+  "link",
+  "checkbox",
+  "radio",
+  "tab",
+  "menuitem",
+  "switch",
+  "option",
+  "combobox",
+  "row",
+  "cell",
+  "listitem",
+] as const;
+export type TargetRole = (typeof TARGET_ROLES)[number];
+export type DiagnosticEntry = { kind: string; text: string; at: string };
+const DIAGNOSTIC_LIMIT = 200;
+const diagnostics: DiagnosticEntry[] = [];
 type WebAppWaitCondition = "text-present" | "text-absent" | "url-contains";
 
 let browser: Browser | undefined;
@@ -21,6 +39,13 @@ type WebAppSnapshot = {
   route: string;
   heading: string;
   dialogOpen: boolean;
+  headings: string[];
+  tables: Array<{
+    caption: string;
+    headers: string[];
+    rows: string[][];
+    totalRows: number;
+  }>;
   text: string;
   textTruncated: boolean;
   controls: Array<{
@@ -83,6 +108,38 @@ async function initializePage(): Promise<Page> {
   const context = await browser.newContext({ acceptDownloads: true });
   page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  diagnostics.length = 0;
+  const record = (kind: string, text: string) => {
+    diagnostics.push({
+      kind,
+      text: text.slice(0, 500),
+      at: new Date().toISOString(),
+    });
+    if (diagnostics.length > DIAGNOSTIC_LIMIT) diagnostics.shift();
+  };
+  const withoutQuery = (value: string) => {
+    try {
+      const url = new URL(value);
+      return `${url.origin}${url.pathname}`;
+    } catch {
+      return value;
+    }
+  };
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning")
+      record(`console.${message.type()}`, message.text());
+  });
+  page.on("pageerror", (error) => record("pageerror", error.message));
+  page.on("requestfailed", (request) =>
+    record("requestfailed", `${request.method()} ${withoutQuery(request.url())}`),
+  );
+  page.on("response", (response) => {
+    if (response.status() >= 400)
+      record(
+        "http",
+        `${response.status()} ${response.request().method()} ${withoutQuery(response.url())}`,
+      );
+  });
   await page.goto(buildAppUrl("inventory"), { waitUntil: "domcontentloaded" });
   await page.locator("#main-content h1").waitFor({ state: "attached" });
   await settleUi(page);
@@ -99,7 +156,7 @@ export async function inspectWebApp(): Promise<WebAppSnapshot> {
   const fullText = await current.locator("body").innerText();
   const text = fullText.slice(0, 12_000);
   const textTruncated = fullText.length > 12_000;
-  const { dialogOpen, heading, controls } = await current.evaluate(() => {
+  const { dialogOpen, heading, headings, tables, controls } = await current.evaluate(() => {
     const modalDialog = document.querySelector<HTMLElement>("dialog:modal");
     const activeDialog =
       modalDialog ??
@@ -195,9 +252,41 @@ export async function inspectWebApp(): Promise<WebAppSnapshot> {
         ...(currentAttr ? { current: currentAttr } : {}),
       });
     }
+    const clean = (value: string | null | undefined, max = 120) =>
+      (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+    const root: ParentNode = modalDialog ?? document;
+    const shown = (element: Element) =>
+      !element.closest('[hidden], dialog:not([open]), [inert], [aria-hidden="true"]') &&
+      getComputedStyle(element).display !== "none";
+    const headings = [...root.querySelectorAll("h1, h2, h3")]
+      .filter(shown)
+      .map((element) => clean(element.textContent))
+      .filter(Boolean)
+      .slice(0, 40);
+    const cellSelector = "th, td, [role='columnheader'], [role='cell'], [role='gridcell']";
+    const cells = (row: Element) =>
+      [...row.querySelectorAll(cellSelector)].map((cell) => clean(cell.textContent, 80));
+    const tables = [...root.querySelectorAll("table, [role='table'], [role='grid']")]
+      .filter(shown)
+      .slice(0, 5)
+      .map((table) => {
+        const rowElements = [...table.querySelectorAll("tr, [role='row']")];
+        const headerRow = rowElements.find((row) => row.querySelector("th, [role='columnheader']"));
+        const bodyRows = rowElements.filter((row) => row !== headerRow).map(cells);
+        return {
+          caption: clean(
+            table.querySelector("caption")?.textContent ?? table.getAttribute("aria-label"),
+          ),
+          headers: headerRow ? cells(headerRow) : [],
+          rows: bodyRows.slice(0, 30),
+          totalRows: bodyRows.length,
+        };
+      });
     return {
       dialogOpen: activeDialog !== null,
       heading: headingText,
+      headings,
+      tables,
       controls: items,
     };
   });
@@ -208,6 +297,8 @@ export async function inspectWebApp(): Promise<WebAppSnapshot> {
     route: parseAppRoute(url),
     heading,
     dialogOpen,
+    headings,
+    tables,
     text,
     textTruncated,
     controls,
@@ -252,7 +343,7 @@ export async function waitForWebApp(
 }
 
 export async function clickWebApp(
-  role: "button" | "link" | "checkbox" | "radio" | "tab" | "menuitem" | "switch",
+  role: TargetRole,
   name: string,
   occurrence: number,
   confirmDestructive: boolean,
@@ -266,17 +357,11 @@ export async function clickWebApp(
     );
   }
   const current = await ensurePage();
-  const targets = current.getByRole(role, { name, exact: true });
-  if (occurrence >= (await targets.count())) {
-    throw new Error(`No ${role} named "${name}" exists at occurrence ${occurrence}.`);
-  }
-  const target = targets.nth(occurrence);
+  const target = await resolveTarget(current, role, name, occurrence);
   if (role === "link") {
     const href = await target.getAttribute("href");
     if (href && new URL(href, current.url()).origin !== APP_ORIGIN) {
-      throw new Error(
-        "The MCP browser can only follow links that stay inside the local SpoolSync app.",
-      );
+      throw new Error("The MCP browser can only follow links that stay inside the SpoolSync app.");
     }
   }
   await target.click();
@@ -417,9 +502,25 @@ export async function downloadWebAppFile(
   return { filename, path: savedPath, page: await inspectWebApp() };
 }
 
-export async function screenshotWebApp(): Promise<Buffer> {
+export async function screenshotWebApp(
+  options: {
+    fullPage?: boolean;
+    role?: TargetRole;
+    name?: string;
+    occurrence?: number;
+  } = {},
+): Promise<Buffer> {
   const current = await ensurePage();
-  return await current.screenshot({ fullPage: true });
+  if (options.role && options.name) {
+    const target = await resolveTarget(
+      current,
+      options.role,
+      options.name,
+      options.occurrence ?? 0,
+    );
+    return await target.screenshot();
+  }
+  return await current.screenshot({ fullPage: options.fullPage ?? true });
 }
 
 export async function pressKeyWebApp(key: string): Promise<WebAppSnapshot> {
@@ -458,4 +559,147 @@ export async function closeWebBrowser(): Promise<{ closed: boolean }> {
   if (!current) return { closed: false };
   await current.close();
   return { closed: true };
+}
+
+async function resolveTarget(
+  current: Page,
+  role: TargetRole,
+  name: string,
+  occurrence: number,
+): Promise<Locator> {
+  const targets = current.getByRole(role, { name, exact: true });
+  if (occurrence >= (await targets.count())) {
+    throw new Error(`No ${role} named "${name}" exists at occurrence ${occurrence}.`);
+  }
+  return targets.nth(occurrence);
+}
+
+/** Count and read the text of controls or regions without clicking them. */
+export async function queryWebApp(
+  role: TargetRole | "heading" | "table" | "dialog" | "region",
+  name: string | undefined,
+  limit: number,
+): Promise<{
+  count: number;
+  matches: Array<{ name: string; text: string; visible: boolean }>;
+}> {
+  const current = await ensurePage();
+  const targets = current.getByRole(role, name ? { name, exact: true } : {});
+  const count = await targets.count();
+  const matches: Array<{ name: string; text: string; visible: boolean }> = [];
+  for (let index = 0; index < Math.min(count, limit); index++) {
+    const target = targets.nth(index);
+    matches.push({
+      name: (await target.getAttribute("aria-label")) ?? name ?? "",
+      text: (await target.innerText().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 500),
+      visible: await target.isVisible(),
+    });
+  }
+  return { count, matches };
+}
+
+export async function hoverWebApp(
+  role: TargetRole,
+  name: string,
+  occurrence: number,
+): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  await (await resolveTarget(current, role, name, occurrence)).hover();
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+export async function scrollWebApp(
+  target: { role: TargetRole; name: string; occurrence: number } | { direction: "top" | "bottom" },
+): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  if ("direction" in target) {
+    await current.evaluate((direction) => {
+      window.scrollTo({
+        top: direction === "top" ? 0 : document.documentElement.scrollHeight,
+      });
+    }, target.direction);
+  } else {
+    await (
+      await resolveTarget(current, target.role, target.name, target.occurrence)
+    ).scrollIntoViewIfNeeded();
+  }
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+/** Type into the focused element, one key at a time, for fields that react to key events. */
+export async function typeWebApp(text: string): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  await current.keyboard.type(text);
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+export async function dragWebApp(
+  from: { role: TargetRole; name: string; occurrence: number },
+  to: { role: TargetRole; name: string; occurrence: number },
+): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  const source = await resolveTarget(current, from.role, from.name, from.occurrence);
+  const destination = await resolveTarget(current, to.role, to.name, to.occurrence);
+  await source.dragTo(destination);
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+export async function historyWebApp(
+  action: "reload" | "back" | "forward",
+): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  if (action === "reload") await current.reload({ waitUntil: "domcontentloaded" });
+  else if (action === "back") await current.goBack({ waitUntil: "domcontentloaded" });
+  else await current.goForward({ waitUntil: "domcontentloaded" });
+  await current.locator("#main-content h1").waitFor({ state: "attached" });
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+const VIEWPORTS = {
+  mobile: { width: 375, height: 812 },
+  tablet: { width: 768, height: 1024 },
+  desktop: { width: 1280, height: 800 },
+} as const;
+
+/**
+ * Resize the tab and/or switch prefers-color-scheme / reduced motion to test responsive layouts and
+ * themes.
+ */
+export async function configureWebApp(options: {
+  viewport?: keyof typeof VIEWPORTS | { width: number; height: number };
+  colorScheme?: "light" | "dark";
+  reducedMotion?: boolean;
+}): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  if (options.viewport) {
+    await current.setViewportSize(
+      typeof options.viewport === "string" ? VIEWPORTS[options.viewport] : options.viewport,
+    );
+  }
+  if (options.colorScheme !== undefined || options.reducedMotion !== undefined) {
+    await current.emulateMedia({
+      ...(options.colorScheme ? { colorScheme: options.colorScheme } : {}),
+      ...(options.reducedMotion !== undefined
+        ? { reducedMotion: options.reducedMotion ? "reduce" : "no-preference" }
+        : {}),
+    });
+  }
+  await settleUi(current);
+  return await inspectWebApp();
+}
+
+/**
+ * Console errors/warnings, uncaught exceptions, failed requests and HTTP errors since the tab
+ * opened.
+ */
+export async function diagnosticsWebApp(clear: boolean): Promise<{ entries: DiagnosticEntry[] }> {
+  await ensurePage();
+  const entries = [...diagnostics];
+  if (clear) diagnostics.length = 0;
+  return { entries };
 }

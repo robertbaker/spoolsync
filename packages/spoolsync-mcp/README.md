@@ -47,6 +47,19 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
   the active route, heading, modal dialog state, visible text, and interactive controls without
   input values. Uploads accept supported inventory formats up to 20 MB per file. Downloads are
   saved in the operating system temp directory.
+- `webapp_query`: count and read elements by role and name (rows, headings, tables, dialogs) without
+  interacting. `webapp_inspect` and every action snapshot also include headings and tables (headers
+  plus up to 30 rows each).
+- `webapp_hover`, `webapp_scroll`, `webapp_type`, `webapp_drag`, `webapp_history`: hover, scroll,
+  type into the focused field, drag one control onto another (such as Organize shelf slots), and
+  reload or go back/forward. Click, hover, drag, and query accept roles such as `button`, `link`,
+  `tab`, `option`, `combobox`, `row`, `cell`, and `listitem`.
+- `webapp_configure`: set the viewport (`mobile`, `tablet`, `desktop`, or exact pixels), color scheme,
+  and reduced motion to test responsive layouts and themes.
+- `webapp_diagnostics`: console errors/warnings, uncaught exceptions, failed requests, and HTTP
+  4xx/5xx responses (URLs without query strings) since the tab opened.
+- `webapp_screenshot`: full page by default, the viewport with `fullPage: false`, or one control when
+  `role` and `name` are given.
 - `webapp_wait`: wait for text to appear/disappear or the URL to change before inspecting the page.
 - `webapp_workflow_link`: return an app.spoolsync.com URL for any app route and optional query params.
 
