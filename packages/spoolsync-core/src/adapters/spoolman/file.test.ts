@@ -309,3 +309,46 @@ describe("exportSpoolmanJson weight rules shared with the API path", () => {
     expect(created.filament.weight ?? null).toBeNull();
   });
 });
+
+describe("Spoolman file edge cases", () => {
+  test("a whitespace-only numeric cell is empty, not zero", () => {
+    expect(
+      unflatten({ "filament.density": " ", price: "  \t", "filament.name": "N" }),
+    ).toMatchObject({
+      filament: { density: null, name: "N" },
+      price: null,
+    });
+  });
+
+  test("a vendor name without an id is reported as an invalid row, not dropped", () => {
+    const { "filament.vendor.id": _id, ...rest } = flatSpool;
+    const loaded = loadSpoolmanFile(JSON.stringify([{ ...rest, "filament.vendor.id": "" }]));
+    expect(loaded.spools).toHaveLength(0);
+    expect(loaded.warnings[0]).toContain("filament.vendor.id");
+    expect(unflatten({ "filament.vendor.id": "", "filament.vendor.name": "" })).toMatchObject({
+      filament: { vendor: null },
+    });
+  });
+
+  test("renaming a vendor to a name already in the file reuses that vendor", () => {
+    const other = {
+      ...apiSpool,
+      id: 52,
+      lot_nr: null,
+      extra: {},
+      filament: { ...apiSpool.filament, id: 11, vendor: { id: 2, name: "Mika 3D" } },
+    };
+    const loaded = loadSpoolmanFile(JSON.stringify([apiSpool, other]));
+    const change = {
+      kind: "update" as const,
+      source: "spoolman" as const,
+      groupId: "x",
+      spool: loaded.spools[0]!,
+      links: {},
+      changes: [{ field: "vendor" as const, from: "Anycubic", to: "mika 3d" }],
+    };
+    const out = JSON.parse(exportSpoolmanJson(loaded, [change]).json);
+    expect(out[0].filament.vendor).toEqual({ id: 2, name: "Mika 3D" });
+    expect(out[1].filament.vendor).toEqual({ id: 2, name: "Mika 3D" });
+  });
+});

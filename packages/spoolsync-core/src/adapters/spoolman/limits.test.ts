@@ -57,6 +57,19 @@ test("creating a spool shortens over-long text and keeps the Spoolstock link", a
 });
 
 describe("temperatureParams", () => {
+  test("warns about a dropped range only when both ends differ", () => {
+    const warnings: string[] = [];
+    const warn = (text: string) => warnings.push(text);
+    const open = { nozzleTempMin: 200, nozzleTempMax: null, bedTempMin: null, bedTempMax: 60 };
+    expect(temperatureParams(open, false, warn)).toEqual({
+      settings_extruder_temp: 200,
+      settings_bed_temp: 60,
+    });
+    expect(warnings).toEqual([]);
+    temperatureParams({ ...open, nozzleTempMax: 220 }, false, warn);
+    expect(warnings).toHaveLength(1);
+  });
+
   test("rounds fractional temperatures to whole degrees", () => {
     const temps = {
       nozzleTempMin: 205.4,

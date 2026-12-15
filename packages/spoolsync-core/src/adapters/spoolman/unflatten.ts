@@ -33,6 +33,7 @@ function coerce(key: string, value: unknown, spreadsheetEscapes: boolean): unkno
     typeof value === "string" &&
     (NUMERIC.has(leaf) || leaf === "filament_id" || leaf === "vendor_id")
   ) {
+    if (value.trim() === "") return null;
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
   }
@@ -120,12 +121,9 @@ export function unflatten(
   ) {
     spool["remaining_weight"] = Math.max(0, spool["initial_weight"] - spool["used_weight"]);
   }
-  if (
-    spool.filament &&
-    spool.filament["vendor"] &&
-    (spool.filament["vendor"] as Record<string, unknown>)["id"] == null
-  ) {
-    spool.filament["vendor"] = null;
-  }
+  // A vendor with no id and no name is an empty export cell group. One that has a name but lost
+  // its id stays, so the schema reports the row as invalid instead of silently dropping the vendor.
+  const vendor = spool.filament?.["vendor"] as Record<string, unknown> | null | undefined;
+  if (vendor && vendor["id"] == null && vendor["name"] == null) spool.filament!["vendor"] = null;
   return out;
 }

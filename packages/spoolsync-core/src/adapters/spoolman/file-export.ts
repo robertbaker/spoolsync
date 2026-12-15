@@ -1,6 +1,7 @@
 import type { PlannedChange } from "../../core/compare";
 import type { ComparableField, LoadResult } from "../../core/model";
 import { spoolstockLotNr } from "../../core/normalize";
+import { norm } from "./filament-identity";
 import { FILAMENT_FIELDS, hasDiameterOverride, hasTempRanges } from "./filament-policy";
 import { newSpool, setField, setTemperatures, type Spool } from "./file-records";
 import { encodeExtras } from "./schema";
@@ -47,11 +48,19 @@ export function exportSpoolmanJson(
   const ranges = spools.some((spool) => hasTempRanges(spool.filament));
   const filamentUses = new Map<unknown, number>();
   const vendorUses = new Map<unknown, number>();
+  const vendorsByName = new Map<string, Record<string, unknown>>();
   let nextNew = -1;
   for (const spool of spools) {
     const filamentId = spool.filament["id"];
     const vendorId = spool.filament.vendor?.["id"];
     filamentUses.set(filamentId, (filamentUses.get(filamentId) ?? 0) + 1);
+    const vendorName = spool.filament.vendor?.["name"];
+    if (
+      spool.filament.vendor &&
+      typeof vendorName === "string" &&
+      !vendorsByName.has(norm(vendorName))
+    )
+      vendorsByName.set(norm(vendorName), spool.filament.vendor);
     if (vendorId !== undefined) vendorUses.set(vendorId, (vendorUses.get(vendorId) ?? 0) + 1);
     for (const id of [spool["id"], filamentId, vendorId])
       if (typeof id === "number") nextNew = Math.min(nextNew, id - 1);
@@ -82,20 +91,39 @@ export function exportSpoolmanJson(
         if (Object.hasOwn(target, "filament_id")) target["filament_id"] = target.filament["id"];
       }
       const oldVendorId = target.filament.vendor?.["id"];
-      if (
-        target.filament.vendor &&
-        (vendorUses.get(oldVendorId) ?? 0) > 1 &&
-        change.changes.some((item) => item.field === "vendor" && item.to !== null)
-      ) {
-        vendorUses.set(oldVendorId, (vendorUses.get(oldVendorId) ?? 1) - 1);
-        target.filament.vendor["id"] = nextNew--;
-        if (Object.hasOwn(target.filament, "vendor_id"))
-          target.filament["vendor_id"] = target.filament.vendor["id"];
-      }
       const vendorChange = change.changes.find((item) => item.field === "vendor");
-      if (!target.filament.vendor && vendorChange && vendorChange.to != null)
-        target.filament.vendor = { id: nextNew--, name: vendorChange.to };
-      for (const { field, to } of change.changes) setField(target, field, to);
+      // A vendor renamed to one the file already has joins that vendor, not a second entry.
+      const sharedVendor =
+        typeof vendorChange?.to === "string" ? vendorsByName.get(norm(vendorChange.to)) : undefined;
+      if (sharedVendor && sharedVendor["id"] !== oldVendorId) {
+        if (target.filament.vendor)
+          vendorUses.set(oldVendorId, (vendorUses.get(oldVendorId) ?? 1) - 1);
+        vendorUses.set(sharedVendor["id"], (vendorUses.get(sharedVendor["id"]) ?? 0) + 1);
+        target.filament.vendor = structuredClone(sharedVendor);
+        if (Object.hasOwn(target.filament, "vendor_id"))
+          target.filament["vendor_id"] = sharedVendor["id"];
+      } else {
+        if (
+          target.filament.vendor &&
+          (vendorUses.get(oldVendorId) ?? 0) > 1 &&
+          vendorChange?.to != null
+        ) {
+          vendorUses.set(oldVendorId, (vendorUses.get(oldVendorId) ?? 1) - 1);
+          target.filament.vendor["id"] = nextNew--;
+          if (Object.hasOwn(target.filament, "vendor_id"))
+            target.filament["vendor_id"] = target.filament.vendor["id"];
+        }
+        if (!target.filament.vendor && vendorChange && vendorChange.to != null)
+          target.filament.vendor = { id: nextNew--, name: vendorChange.to };
+      }
+      for (const { field, to } of change.changes)
+        if (!(field === "vendor" && sharedVendor)) setField(target, field, to);
+      // Keep the lookup to vendors still in the file: drop a name nobody uses any more.
+      if ((vendorUses.get(oldVendorId) ?? 0) <= 0 || target.filament.vendor?.["id"] === oldVendorId)
+        for (const [key, entry] of vendorsByName)
+          if (entry["id"] === oldVendorId) vendorsByName.delete(key);
+      const renamed = target.filament.vendor?.["name"];
+      if (typeof renamed === "string") vendorsByName.set(norm(renamed), target.filament.vendor!);
       setTemperatures(target, change.changes, ranges);
       if (
         change.changes.some((item) => item.field === "initialWeight") &&

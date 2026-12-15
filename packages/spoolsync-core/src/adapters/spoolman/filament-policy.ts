@@ -153,7 +153,13 @@ export function temperatureParams(
     settings_bed_temp: middle(temps.bedTempMin, temps.bedTempMax),
   };
   if (!ranges) {
-    if (temps.nozzleTempMin !== temps.nozzleTempMax || temps.bedTempMin !== temps.bedTempMax)
+    // A range with one end unset collapses to that end, so nothing is lost.
+    const lossy = (low: number | null, high: number | null) =>
+      low !== null && high !== null && low !== high;
+    if (
+      lossy(temps.nozzleTempMin, temps.nozzleTempMax) ||
+      lossy(temps.bedTempMin, temps.bedTempMax)
+    )
       warn?.(
         "temperature range written as a single temperature (its midpoint): only Spoolman-NG stores ranges",
       );

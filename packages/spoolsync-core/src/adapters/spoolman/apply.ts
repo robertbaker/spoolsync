@@ -124,12 +124,16 @@ export async function applyToSpoolman(
       throw new Error(
         `Spool #${id} no longer exists. Reload the inventory before applying this change.`,
       );
-    const current = change.requireUnchanged
-      ? await loadGuardedRollbackSpool(rawClient, change.changes, snapshot)
-      : snapshot;
+    // The vendor may have been renamed by an earlier change in this batch; a stale name here would
+    // make a later filament lookup rename it back.
+    const current = effectiveSpool(
+      change.requireUnchanged
+        ? await loadGuardedRollbackSpool(rawClient, change.changes, snapshot)
+        : snapshot,
+    );
     const patch = buildSpoolPatch(change, current, note);
     const shared = (spoolsByFilament.get(current.filament.id) ?? 1) > 1;
-    const before = spoolmanToCommon(effectiveSpool(current));
+    const before = spoolmanToCommon(current);
     const originalFilament = current.filament;
     let confirmed = current;
     let appliedPatch: Partial<SpoolParameters> | undefined;

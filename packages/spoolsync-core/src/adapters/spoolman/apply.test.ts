@@ -608,6 +608,36 @@ describe("applyToSpoolman", () => {
     });
   });
 
+  test("a vendor renamed earlier in the batch is not renamed back by a later shared-filament move", async () => {
+    const lowerVendor = { id: 5, name: "esun" };
+    const own = { ...filament, id: 51, vendor: lowerVendor };
+    const shared = { ...filament, id: 52, vendor: lowerVendor };
+    const server = createFakeSpoolman({
+      vendors: [lowerVendor],
+      filaments: [own, shared],
+      spools: [
+        spool(51, { filament: own }),
+        spool(52, { filament: shared }),
+        spool(53, { filament: shared }),
+      ],
+    });
+    const client = new SpoolmanClient({ baseUrl: "http://spoolman.test" }, server.fetchImpl);
+    const update = (id: number, field: "vendor" | "material", from: string, to: string) => ({
+      kind: "update" as const,
+      source: "spoolman" as const,
+      groupId: `g${id}`,
+      spool: spoolmanToCommon(server.spools.get(id)!),
+      links: {},
+      changes: [{ field, from, to }],
+    });
+    const log = await applyToSpoolman(client, [
+      update(51, "vendor", "esun", "eSUN"),
+      update(52, "material", "PLA", "PETG"),
+    ]);
+    expect(log.every((entry) => entry.ok)).toBe(true);
+    expect(server.vendors.get(5)?.name).toBe("eSUN");
+  });
+
   test("moves the spool to another filament when the current one is shared", async () => {
     const { server, client } = setup([spool(51), spool(52)]);
     const spoolman = spoolmanToCommon(server.spools.get(51)!);
