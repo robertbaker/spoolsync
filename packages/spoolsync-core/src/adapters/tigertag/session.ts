@@ -1,3 +1,5 @@
+import { fetchWithHeaderTimeout } from "../../remote-access/fetch";
+
 export interface TigertagSession {
   uid: string;
   email: string;
@@ -9,4 +11,9 @@ export interface TigertagSession {
 }
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
-export const defaultFetch: FetchLike = (input, init) => fetch(input, init);
+
+const TIMEOUT_MS = 30_000;
+
+/** Google's endpoints get a deadline for the headers, so a stalled connection cannot hang a sync. */
+export const defaultFetch: FetchLike = (input, init) =>
+  fetchWithHeaderTimeout(fetch, input, init ?? {}, TIMEOUT_MS);

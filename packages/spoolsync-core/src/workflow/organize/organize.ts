@@ -130,8 +130,13 @@ export function serializeOrganizePlan(cards: readonly OrganizeCard[]): string {
     "Target Location": target,
     Status: status,
   }));
-  return `${Papa.unparse(rows, { newline: "\n" })}\n`;
+  // Brand, name and location come from inventory files; a leading = + - @ must not become a formula.
+  // `parseOrganizePlan` removes the apostrophe this adds.
+  return `${Papa.unparse(rows, { newline: "\n", escapeFormulae: true })}\n`;
 }
+
+/** Takes off the apostrophe an exported plan puts before a cell that starts like a formula. */
+const unguardFormula = (value: string | undefined) => value?.replace(/^'(?=[=+\-@\t\r])/, "");
 
 const ID_HEADERS = ["id", "spool id"];
 const LOCATION_HEADERS = ["suggested spoolman location", "target location", "location"];
@@ -155,8 +160,8 @@ export function parseOrganizePlan(text: string): Record<string, string> {
     throw new Error("The plan needs an ID column and a Location column.");
   const plan: Record<string, string> = {};
   for (const row of data) {
-    const id = row[idField]?.trim();
-    const location = row[locationField]?.trim();
+    const id = unguardFormula(row[idField])?.trim();
+    const location = unguardFormula(row[locationField])?.trim();
     const cleared = locationField === "target location" && Boolean(row["current location"]?.trim());
     if (!id || (!location && !cleared)) continue;
     const service = row["service"]?.trim().toLowerCase();

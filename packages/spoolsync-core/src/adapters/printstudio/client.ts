@@ -1,3 +1,4 @@
+import { fetchWithHeaderTimeout, withoutCrossOriginRedirects } from "../../remote-access/fetch";
 import { localNetworkInit } from "../../remote-access/local-network";
 import { lotsFrom } from "./map";
 import type { PrintStudioConnection, PrintStudioLot, PrintStudioLotPayload } from "./types";
@@ -34,6 +35,8 @@ export function normalizePrintStudioUrl(input: string): string {
   return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
 
+const TIMEOUT_MS = 15_000;
+
 async function errorDetail(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { error?: unknown; message?: unknown };
@@ -61,15 +64,21 @@ export class PrintStudioClient implements PrintStudioWriteClient {
   }
 
   private async request(path: string, method: string, body?: unknown): Promise<Response> {
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-      method,
-      headers: {
-        "x-operator-id": this.connection.operatorId,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    // A deadline for the headers, and no redirect to another server, which would get the operator id.
+    const response = await fetchWithHeaderTimeout(
+      withoutCrossOriginRedirects(this.fetchImpl),
+      `${this.baseUrl}${path}`,
+      {
+        method,
+        headers: {
+          "x-operator-id": this.connection.operatorId,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...localNetworkInit(this.baseUrl),
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      ...localNetworkInit(this.baseUrl),
-    });
+      TIMEOUT_MS,
+    );
     if (!response.ok) {
       const detail = await errorDetail(response);
       const hint =

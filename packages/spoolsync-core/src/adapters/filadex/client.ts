@@ -1,4 +1,8 @@
-import { fetchWithHeaderTimeout, type FetchLike } from "../../remote-access/fetch";
+import {
+  fetchWithHeaderTimeout,
+  withoutCrossOriginRedirects,
+  type FetchLike,
+} from "../../remote-access/fetch";
 
 export interface FiladexConnection {
   /** Base URL as the user typed it, e.g. `http://192.168.1.20:5000`. */
@@ -52,8 +56,9 @@ export class FiladexClient {
   ): Promise<Response> {
     const { json, ...rest } = init;
     try {
+      // A 307/308 redirect would otherwise re-send the sign-in body, with the password, elsewhere.
       return await fetchWithHeaderTimeout(
-        this.fetchImpl,
+        withoutCrossOriginRedirects(this.fetchImpl),
         `${this.baseUrl}${path}`,
         {
           ...rest,

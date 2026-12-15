@@ -249,6 +249,15 @@ test("serializes a storage plan CSV that parses back cleanly", () => {
   expect(parseOrganizePlan(csv)).toEqual({ "spoolman:1": "Shelf - Tier 1, Slot 1" });
 });
 
+test("a plan CSV keeps inventory text from being read as a spreadsheet formula", () => {
+  const spools = [spool("1", { location: "Old Box", name: '=HYPERLINK("http://x")' })];
+  const state = { ...emptyOrganizeState(), plan: { "spoolman:1": "-1 Shelf" } };
+  const csv = serializeOrganizePlan(organizeCards(spools, state));
+  expect(csv).toContain("\"'=HYPERLINK");
+  expect(csv).toContain("'-1 Shelf");
+  expect(parseOrganizePlan(csv)).toEqual({ "spoolman:1": "-1 Shelf" });
+});
+
 test("a spool the arrange step cleared stays cleared after a plan CSV round trip", () => {
   const spools = [spool("1", { location: "Old Box" }), spool("2")];
   const state = { ...emptyOrganizeState(), plan: { "spoolman:1": "" } };

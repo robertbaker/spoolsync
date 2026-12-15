@@ -22,3 +22,52 @@ export async function fetchWithHeaderTimeout(
     clearTimeout(timer);
   }
 }
+
+const MAX_REDIRECTS = 5;
+
+/**
+ * Wraps a fetch so a redirect never leaves the origin it started at. `fetch` drops `Authorization`
+ * and `Cookie` on a cross-origin redirect, but it keeps other credential headers (`X-API-Key`,
+ * `X-Operator-Id`) and re-sends a 307/308 body, such as a sign-in form. Same-origin redirects, such
+ * as http to https upgrades on one host and trailing-slash fixes, are followed. A browser hides a
+ * manual redirect from the page (an opaque response), so there the request is repeated and followed
+ * the usual way: the server must allow the credential header for the redirect target (CORS) first.
+ */
+export function withoutCrossOriginRedirects(
+  fetchImpl: (input: string, init?: RequestInit) => Promise<Response>,
+): FetchLike {
+  return async (input, init = {}) => {
+    const first = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const origin = new URL(first).origin;
+    let target = first;
+    let method = init.method ?? "GET";
+    let body = init.body;
+    for (let hops = 0; ; hops++) {
+      const response = await fetchImpl(target, {
+        ...init,
+        method,
+        ...(body === undefined || body === null ? {} : { body }),
+        redirect: "manual",
+      });
+      if (response.type === "opaqueredirect") return fetchImpl(first, init);
+      const location =
+        response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+      if (!location) return response;
+      void response.body?.cancel().catch(() => {});
+      const next = new URL(location, target);
+      if (next.origin !== origin)
+        throw new Error(
+          `The server redirected to a different address (${next.origin}), so the request was not sent there.`,
+        );
+      if (hops >= MAX_REDIRECTS) throw new Error("The server redirected too many times.");
+      if (
+        response.status === 303 ||
+        ((response.status === 301 || response.status === 302) && method === "POST")
+      ) {
+        method = "GET";
+        body = undefined;
+      }
+      target = next.href;
+    }
+  };
+}

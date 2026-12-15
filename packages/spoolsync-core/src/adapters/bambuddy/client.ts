@@ -1,3 +1,4 @@
+import { fetchWithHeaderTimeout, withoutCrossOriginRedirects } from "../../remote-access/fetch";
 import { localNetworkInit } from "../../remote-access/local-network";
 import { numericId, recordsFrom } from "./map";
 import type { BambuddyConnection, BambuddySpool, BambuddySpoolPayload } from "./types";
@@ -19,6 +20,8 @@ export interface BambuddyWriteClient extends BambuddyInventoryClient {
   archiveSpool(id: number): Promise<BambuddySpool>;
   restoreSpool(id: number): Promise<BambuddySpool>;
 }
+
+const TIMEOUT_MS = 15_000;
 
 const SCOPE_HINT =
   "Writing needs an API key with the Manage inventory scope (can_manage_inventory); reading needs Read status (can_read_status).";
@@ -74,8 +77,21 @@ export class BambuddyClient implements BambuddyWriteClient {
     this.baseUrl = normalizeBambuddyUrl(connection.baseUrl);
   }
 
+  /**
+   * One request with a deadline for the headers, kept on this server so the API key never leaves
+   * it.
+   */
+  private send(url: string, init: RequestInit): Promise<Response> {
+    return fetchWithHeaderTimeout(
+      withoutCrossOriginRedirects(this.fetchImpl),
+      url,
+      init,
+      TIMEOUT_MS,
+    );
+  }
+
   async listSpools(): Promise<BambuddySpool[]> {
-    const response = await this.fetchImpl(
+    const response = await this.send(
       `${this.baseUrl}/api/v1/inventory/spools?include_archived=true`,
       {
         headers: { "X-API-Key": this.connection.apiKey },
@@ -95,7 +111,7 @@ export class BambuddyClient implements BambuddyWriteClient {
    * anything else (an older server without the route, a refused key) counts as the built-in table.
    */
   async usesSpoolman(): Promise<boolean> {
-    const response = await this.fetchImpl(`${this.baseUrl}/api/v1/spoolman/inventory/spools`, {
+    const response = await this.send(`${this.baseUrl}/api/v1/spoolman/inventory/spools`, {
       headers: { "X-API-Key": this.connection.apiKey },
       ...localNetworkInit(this.baseUrl),
     });
@@ -109,7 +125,7 @@ export class BambuddyClient implements BambuddyWriteClient {
     method: "POST" | "PATCH",
     body?: unknown,
   ): Promise<BambuddySpool> {
-    const response = await this.fetchImpl(`${this.baseUrl}/api/v1/inventory/spools${path}`, {
+    const response = await this.send(`${this.baseUrl}/api/v1/inventory/spools${path}`, {
       method,
       headers: {
         "X-API-Key": this.connection.apiKey,

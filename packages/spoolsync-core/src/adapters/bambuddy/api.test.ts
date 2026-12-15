@@ -93,3 +93,24 @@ test("Bambuddy injected transport preserves HTTP errors and duplicate record val
     ),
   ).rejects.toThrow('Duplicate Bambuddy record ID "1"');
 });
+
+test("Bambuddy never sends its API key to another server and does not wait forever", async () => {
+  const urls: string[] = [];
+  const redirecting = async (url: string) => {
+    urls.push(url);
+    return new Response(null, { status: 307, headers: { location: "https://elsewhere.test/x" } });
+  };
+  await expect(new BambuddyClient(connection, redirecting).listSpools()).rejects.toThrow(
+    "https://elsewhere.test",
+  );
+  expect(urls).toEqual(["https://bambuddy.test/api/v1/inventory/spools?include_archived=true"]);
+
+  let signal: AbortSignal | null | undefined;
+  const stalled = (_url: string, init?: RequestInit) => {
+    signal = init?.signal;
+    return new Promise<Response>(() => {});
+  };
+  void new BambuddyClient(connection, stalled).listSpools().catch(() => {});
+  await Promise.resolve();
+  expect(signal).toBeInstanceOf(AbortSignal);
+});

@@ -379,3 +379,13 @@ test("the stock delta is rounded so float residue is not sent", async () => {
   const adjust = server.requests.find((request) => request.path.endsWith("/adjust-stock"));
   expect((adjust!.body as { quantityDelta: number }).quantityDelta).toBe(0.1);
 });
+
+test("PrintStudio refuses a redirect to another server, which would receive the operator id", async () => {
+  const seen: string[] = [];
+  const client = new PrintStudioClient(connection, async (url) => {
+    seen.push(url);
+    return new Response(null, { status: 302, headers: { location: "https://elsewhere.test/" } });
+  });
+  await expect(client.listLots()).rejects.toThrow("https://elsewhere.test");
+  expect(seen).toHaveLength(1);
+});
