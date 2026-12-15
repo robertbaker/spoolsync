@@ -17,20 +17,20 @@ import {
   decideOrganizeCard,
   defaultOrganizeState,
   findDuplicateSpools,
+  filterOrganizeCards,
   findOrganizeCards,
   HEALTH_ISSUES,
   HEALTH_LABELS,
   isOrganizeMove,
   moveOrganizeSpool,
+  ORGANIZE_STATUS_FILTERS,
   organizeCards,
   organizeShelves,
   organizeSummary,
-  parseOrganizeState,
   remainingBy,
   remainingByMaterial,
   reorderItems,
   reviewCounts,
-  serializeOrganizeState,
   shelfStats,
   spoolKey,
   summarizeInventory,
@@ -42,7 +42,6 @@ import {
   type Shelf,
 } from "@spoolsync/core/workflow";
 
-import { local, read, write } from "~/lib/browser/storage/access";
 import { getLocale, setLocale, type Locale } from "~/lib/i18n";
 import { currentLowStockRule, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
 import { readPreferences, updatePreferences } from "~/lib/preferences";
@@ -58,6 +57,7 @@ import type { SyncSession } from "~/scripts/sync/session";
 
 import { readAssistantPrefs, saveAssistantPrefs } from "./ai-settings";
 import { ORGANIZE_CHANGED } from "./organize-events";
+import { organizeStore } from "./organize-store";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme-settings";
 
 export interface AssistantRuntimeContext {
@@ -91,19 +91,9 @@ function clampLimit(raw: unknown, fallback: number, max: number): number {
   return Math.min(Math.trunc(num), max);
 }
 
-const ORGANIZE_KEY = "spoolsync:organize";
-const ORGANIZE_STATUS_FILTERS = [
-  "all",
-  "pending",
-  "placed",
-  "missing",
-  "moves",
-  "unplaced",
-] as const;
-
 function saveOrganizeState(state: OrganizeState): boolean {
   try {
-    const saved = write(local, ORGANIZE_KEY, serializeOrganizeState(state));
+    const saved = organizeStore.save(state);
     if (saved && typeof document !== "undefined")
       document.dispatchEvent(new CustomEvent(ORGANIZE_CHANGED));
     return saved;
@@ -119,17 +109,9 @@ function loadOrganizeContext(inventories: readonly LoadResult[]): {
   cards: OrganizeCard[];
   shelves: Shelf[];
 } {
-  let state = defaultOrganizeState();
-  let hasSavedState = false;
-  try {
-    const saved = read(local, ORGANIZE_KEY);
-    if (saved) {
-      state = parseOrganizeState(saved);
-      hasSavedState = true;
-    }
-  } catch {
-    state = defaultOrganizeState();
-  }
+  const stored = organizeStore.load();
+  const state = stored ?? defaultOrganizeState();
+  const hasSavedState = stored !== null;
   const spools = inventories.flatMap((inv) => inv.spools);
   const cards = organizeCards(spools, state);
   const shelves = organizeShelves(cards, state.layout, state.lockedSlots);
@@ -455,22 +437,11 @@ export async function runSpoolSyncAssistantTool(
       const { cards } = loadOrganizeContext(ctx.inventories);
       const query = typeof args.query === "string" ? args.query.trim() : "";
       const rawStatus = typeof args.status === "string" ? args.status.trim().toLowerCase() : "all";
-      const status = ORGANIZE_STATUS_FILTERS.includes(
-        rawStatus as (typeof ORGANIZE_STATUS_FILTERS)[number],
-      )
-        ? (rawStatus as (typeof ORGANIZE_STATUS_FILTERS)[number])
-        : "all";
+      const status = ORGANIZE_STATUS_FILTERS.find((filter) => filter === rawStatus) ?? "all";
       const limit = clampLimit(args.limit, 30, 100);
 
       const searched = query ? findOrganizeCards(cards, query) : cards;
-      const matched =
-        status === "all"
-          ? searched
-          : status === "unplaced"
-            ? searched.filter((card) => !card.target)
-            : status === "moves"
-              ? searched.filter((card) => isOrganizeMove(card))
-              : searched.filter((card) => card.status === status);
+      const matched = filterOrganizeCards(searched, status);
 
       return {
         ok: true,

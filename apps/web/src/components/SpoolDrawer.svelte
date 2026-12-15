@@ -2,6 +2,8 @@
   import { onDestroy, tick, type Snippet } from "svelte";
   import { tr, trDate } from "../lib/i18n";
   import { pairKey } from "@spoolsync/core/core/match";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
+  import { organizeStore } from "../lib/organize-store";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { SOURCE_LABELS, allSpools, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import {
@@ -13,7 +15,6 @@
     linkedIds,
     markDifferent,
     organizeCards,
-    parseOrganizeState,
     recordTitle,
     spoolHistory,
     spoolKey,
@@ -22,7 +23,6 @@
     type WeightChange,
   } from "@spoolsync/core/workflow";
   import { loadMatchDecisions, readWatchlist, saveMatchDecisions, toggleWatched } from "~/lib/browser/storage";
-  import { local, read } from "~/lib/browser/storage/access";
   import { readStockHistory } from "~/lib/browser/storage/stock-history";
   import { buildLabel, labelPreset } from "~/lib/labels/labels";
   import { readVisits } from "~/lib/since-visit";
@@ -107,7 +107,7 @@
   });
   const heading = $derived(
     detail
-      ? [detail.spool.vendor, detail.spool.material, detail.spool.name].filter(Boolean).join(" ") || detail.spool.sourceId
+      ? spoolName(detail.spool) || detail.spool.sourceId
       : "",
   );
   const weighIn = $derived.by(() => {
@@ -121,16 +121,11 @@
   const organizeCard = $derived.by(() => {
     void openKey;
     if (!detail) return null;
-    try {
-      const saved = read(local, "spoolsync:organize");
-      if (!saved) return null;
-      const state = parseOrganizeState(saved);
-      const card = organizeCards([detail.spool], state)[0];
-      if (!card || (card.status === "pending" && !isOrganizeMove(card))) return null;
-      return card;
-    } catch {
-      return null;
-    }
+    const state = organizeStore.load();
+    if (!state) return null;
+    const card = organizeCards([detail.spool], state)[0];
+    if (!card || (card.status === "pending" && !isOrganizeMove(card))) return null;
+    return card;
   });
 
   /** Moves the sheet to the end of `<body>`, so the print stylesheet can hide everything else. */
@@ -380,7 +375,7 @@
                   <p class="muted">
                     {[
                       reasonText(candidate.reason),
-                      [candidate.spool.vendor, candidate.spool.material, candidate.spool.name].filter(Boolean).join(" "),
+                      spoolName(candidate.spool),
                       ...candidate.because,
                     ].filter(Boolean).join(" · ")}
                   </p>

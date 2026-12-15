@@ -1,14 +1,20 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
-  import { colorFamily, type ColorFamily } from "@spoolsync/core/core/color";
+  import type { ColorFamily } from "@spoolsync/core/core/color";
   import {
     ARRANGE_GROUPINGS,
     ARRANGE_PRESETS,
+    countColorFamilies,
+    countMaterialFamilies,
     ARRANGE_SORT_KEYS,
     DEFAULT_ARRANGE_CONFIG,
     estimatedFilamentMeters,
     formatShelfLabelsHtml,
     formatSpoolStickersHtml,
+    isHighlighted,
+    isLowOnShelf,
+    matchArrangePreset,
+    materialFamily,
     organizeShelves,
     shelfStats,
     spoolFillPercent,
@@ -22,6 +28,8 @@
     type OrganizeStatus,
     type StorageType,
   } from "@spoolsync/core/workflow";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
+  import { diagonalSwatch } from "../lib/inventory-table";
 
   import OrganizeStorageSetup from "./OrganizeStorageSetup.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -107,69 +115,24 @@
   } as const;
 
   const arrangeConfig = $derived<ArrangeConfig>(progress.arrangeConfig ?? DEFAULT_ARRANGE_CONFIG);
-  const activePreset = $derived.by((): ArrangeStrategy | "custom" => {
-    for (const [key, preset] of Object.entries(ARRANGE_PRESETS) as Array<[ArrangeStrategy, ArrangeConfig]>) {
-      if (
-        preset.grouping === arrangeConfig.grouping &&
-        preset.sortBy.length === arrangeConfig.sortBy.length &&
-        preset.sortBy.every((item, idx) => item === arrangeConfig.sortBy[idx])
-      ) {
-        return key;
-      }
-    }
-    return "custom";
-  });
+  const activePreset = $derived(matchArrangePreset(arrangeConfig));
 
-  function choosePreset(value: string): void {
-    if (value === "custom") return;
-    const preset = ARRANGE_PRESETS[value as ArrangeStrategy];
-    if (preset) {
-      onUpdateArrangeConfig?.({
-        grouping: preset.grouping,
-        sortBy: [...preset.sortBy],
-        neutralsBack: arrangeConfig.neutralsBack,
-        smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
-      });
-    }
+  /** Saves the arrange choices with some of them changed. */
+  function updateConfig(change: Partial<ArrangeConfig>): void {
+    const next = { ...arrangeConfig, ...change };
+    onUpdateArrangeConfig?.({ ...next, sortBy: [...next.sortBy] });
   }
 
-  function setGrouping(grouping: ArrangeGrouping): void {
-    onUpdateArrangeConfig?.({
-      grouping,
-      sortBy: [...arrangeConfig.sortBy],
-      neutralsBack: arrangeConfig.neutralsBack,
-      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
-    });
+  function choosePreset(value: string): void {
+    const preset = ARRANGE_PRESETS[value as ArrangeStrategy];
+    if (preset) updateConfig({ grouping: preset.grouping, sortBy: preset.sortBy });
   }
 
   function setSortKey(index: number, key: ArrangeSortKey): void {
-    const base = [...arrangeConfig.sortBy];
-    while (base.length <= index) base.push("color");
-    base[index] = key;
-    onUpdateArrangeConfig?.({
-      grouping: arrangeConfig.grouping,
-      sortBy: base,
-      neutralsBack: arrangeConfig.neutralsBack,
-      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
-    });
-  }
-
-  function setNeutralsBack(neutralsBack: boolean): void {
-    onUpdateArrangeConfig?.({
-      grouping: arrangeConfig.grouping,
-      sortBy: [...arrangeConfig.sortBy],
-      neutralsBack,
-      smallSpoolsToBins: arrangeConfig.smallSpoolsToBins,
-    });
-  }
-
-  function setSmallSpoolsToBins(smallSpoolsToBins: boolean): void {
-    onUpdateArrangeConfig?.({
-      grouping: arrangeConfig.grouping,
-      sortBy: [...arrangeConfig.sortBy],
-      neutralsBack: arrangeConfig.neutralsBack,
-      smallSpoolsToBins,
-    });
+    const sortBy = [...arrangeConfig.sortBy];
+    while (sortBy.length <= index) sortBy.push("color");
+    sortBy[index] = key;
+    updateConfig({ sortBy });
   }
   let highlightMaterial = $state<string | null>(null);
   let highlightColor = $state<ColorFamily | null>(null);
@@ -200,60 +163,24 @@
   const unplaced = $derived(cards.filter((card) => !card.target));
   const selected = $derived(cards.find((card) => card.key === selectedKey));
 
-  const materialFamily = (card: OrganizeCard): string =>
-    /^[A-Z]+/.exec(card.spool.material?.trim().toUpperCase() ?? "")?.[0] ?? "";
-
-  const materialChips = $derived.by(() => {
-    const counts = new Map<string, number>();
-    for (const card of cards) {
-      const fam = materialFamily(card);
-      if (fam) counts.set(fam, (counts.get(fam) ?? 0) + 1);
-    }
-    return [...counts.entries()].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  });
-
+  const materialChips = $derived(countMaterialFamilies(cards));
   const colorChips = $derived.by(() => {
-    const counts = new Map<ColorFamily, number>();
-    for (const card of cards) {
-      const hex = card.spool.colors[0];
-      if (!hex) continue;
-      const fam = colorFamily(hex);
-      counts.set(fam, (counts.get(fam) ?? 0) + 1);
-    }
+    const counts = countColorFamilies(cards);
     return (Object.keys(FAMILY_HEX) as ColorFamily[])
-      .filter((fam) => counts.has(fam))
-      .map((fam) => [fam, counts.get(fam)!] as const);
+      .filter((family) => counts.has(family))
+      .map((family) => [family, counts.get(family)!] as const);
   });
+  const lowCount = $derived(cards.filter(isLowOnShelf).length);
 
-  const lowCount = $derived(
-    cards.filter(({ spool }) => spool.remainingWeight !== null && spool.remainingWeight > 0 && spool.remainingWeight <= 200).length,
-  );
-
-  function isDimmed(card: OrganizeCard): boolean {
-    if (matches && !matches.has(card.key)) return true;
-    if (highlightMaterial && materialFamily(card) !== highlightMaterial) return true;
-    if (highlightColor) {
-      const hex = card.spool.colors[0];
-      if (!hex || colorFamily(hex) !== highlightColor) return true;
-    }
-    if (
-      highlightLow &&
-      (card.spool.remainingWeight === null ||
-        card.spool.remainingWeight <= 0 ||
-        card.spool.remainingWeight > 200)
-    )
-      return true;
-    return false;
-  }
-
-  function unitMaterials(unitCards: readonly OrganizeCard[]): Array<[string, number]> {
-    const counts = new Map<string, number>();
-    for (const card of unitCards) {
-      const fam = materialFamily(card);
-      if (fam) counts.set(fam, (counts.get(fam) ?? 0) + 1);
-    }
-    return [...counts.entries()].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
-  }
+  const isDimmed = (card: OrganizeCard): boolean =>
+    !isHighlighted(card, {
+      matches,
+      material: highlightMaterial,
+      color: highlightColor,
+      low: highlightLow,
+    });
+  const unitMaterials = (unitCards: readonly OrganizeCard[]) =>
+    countMaterialFamilies(unitCards).slice(0, 4);
 
   function startRename(unit: string): void {
     renamingUnit = unit;
@@ -266,14 +193,7 @@
     if (onRenameStorage(renamingUnit, renameDraft)) renamingUnit = null;
   }
 
-  function title({ spool }: OrganizeCard): string {
-    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || tr("app.org.unnamed");
-  }
-
-  function fill(colors: readonly string[]): string {
-    if (colors.length > 1) return `linear-gradient(135deg, ${colors.map((c) => `#${c}`).join(", ")})`;
-    return colors[0] ? `#${colors[0]}` : "var(--secondary)";
-  }
+  const title = ({ spool }: OrganizeCard): string => spoolName(spool) || tr("app.org.unnamed");
 
   function move(key: string, location: string): void {
     selectedKey = null;
@@ -340,12 +260,12 @@
       onPressedChange={() => (selectedKey = selectedKey === card.key ? null : card.key)}
     >
       {#if pct === 0}
-        <span class="spool-fill spool-fill--depleted" style={`background: ${fill(card.spool.colors)};`}></span>
+        <span class="spool-fill spool-fill--depleted" style={`background: ${diagonalSwatch(card.spool.colors)};`}></span>
         <span class="spool-empty-tag" aria-hidden="true">0g</span>
       {:else}
         <span
           class="spool-fill"
-          style={`height: ${pct ?? 100}%; background: ${fill(card.spool.colors)};`}
+          style={`height: ${pct ?? 100}%; background: ${diagonalSwatch(card.spool.colors)};`}
         ></span>
       {/if}
     </ToggleRoot>
@@ -459,7 +379,7 @@
 {#if selected}
   {@const meters = estimatedFilamentMeters(selected.spool)}
   <div class="selected" role="status">
-    <span class="selected-swatch" style={`background: ${fill(selected.spool.colors)};`} aria-hidden="true"></span>
+    <span class="selected-swatch" style={`background: ${diagonalSwatch(selected.spool.colors)};`} aria-hidden="true"></span>
     <strong>{title(selected)} #{selected.spool.sourceId}</strong>
     <span>{selected.target || tr("app.org.noLocation")}</span>
     {#if selected.spool.remainingWeight != null}
@@ -591,7 +511,7 @@
     <input
       type="checkbox"
       checked={Boolean(arrangeConfig.neutralsBack)}
-      onchange={(event) => setNeutralsBack(event.currentTarget.checked)}
+      onchange={(event) => updateConfig({ neutralsBack: event.currentTarget.checked })}
     />
     {tr("app.org.neutralsBack")}
   </label>
@@ -599,7 +519,7 @@
     <input
       type="checkbox"
       checked={Boolean(arrangeConfig.smallSpoolsToBins)}
-      onchange={(event) => setSmallSpoolsToBins(event.currentTarget.checked)}
+      onchange={(event) => updateConfig({ smallSpoolsToBins: event.currentTarget.checked })}
     />
     {tr("app.org.smallSpoolsToBins")}
   </label>
@@ -632,7 +552,7 @@
         <select
           class="arrange-select"
           value={arrangeConfig.grouping}
-          onchange={(event) => setGrouping(event.currentTarget.value as ArrangeGrouping)}
+          onchange={(event) => updateConfig({ grouping: event.currentTarget.value as ArrangeGrouping })}
         >
           {#each ARRANGE_GROUPINGS as group (group)}
             <option value={group}>{tr(GROUPING_LABELS[group])}</option>

@@ -6,6 +6,7 @@ import {
   type LoadResult,
   type SourceId,
 } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 import {
   computeHealthScore,
   countCleanupSpools,
@@ -148,7 +149,7 @@ export function spoolsFor(
 }
 
 export const spoolLabel = (spool: CommonSpool): string =>
-  [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || `Spool ${spool.sourceId}`;
+  spoolName(spool) || `Spool ${spool.sourceId}`;
 
 export interface WatchedRow {
   key: string;

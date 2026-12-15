@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { CommonSpool } from "@spoolsync/core/core/model";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
   import { ColorIndex, type ReferenceCatalog, type ReferenceItem } from "@spoolsync/core/core/reference";
 
   import { tr as t } from "../lib/i18n";
@@ -34,7 +35,7 @@
       .slice(0, 500),
   );
   const label = (spool: CommonSpool) =>
-    [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || `Spool ${spool.sourceId}`;
+    spoolName(spool) || `Spool ${spool.sourceId}`;
 
   const search = $derived.by(() => {
     const typed = hex.trim();

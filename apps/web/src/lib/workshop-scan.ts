@@ -1,4 +1,5 @@
 import type { CommonSpool } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 
 import type { ScanResult } from "~/lib/labels/scan";
 
@@ -84,10 +85,7 @@ export function cameraErrorText(error: unknown): string {
 
 /** A short name for a spool in scan results and pickers. */
 export function spoolLabel(spool: CommonSpool): string {
-  return (
-    [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") ||
-    tr("app.scan.spool", { id: spool.sourceId })
-  );
+  return spoolName(spool) || tr("app.scan.spool", { id: spool.sourceId });
 }
 
 /** Plain words for a scan that did not name exactly one spool. */

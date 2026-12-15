@@ -1,4 +1,5 @@
 import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 
 import { formatWeight, type WeightUnit } from "~/lib/units";
 
@@ -17,9 +18,7 @@ export function spoolKeyOf(spool: Pick<CommonSpool, "source" | "sourceId">): str
 }
 
 export function spoolTitle(spool: CommonSpool): string {
-  return (
-    [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ").trim() || spool.sourceId
-  );
+  return spoolName(spool).trim() || spool.sourceId;
 }
 
 /** One entry per loaded spool; searching, not listing, is how they are reached. */

@@ -99,6 +99,11 @@ operations to Spoolman, the existing apply controller, and browser storage, and 
 and attempt IDs. Svelte handles the dialog, input state, and focus.
 The shared Sync session owns match decisions, field choices, creation targets, and plan exclusions
 and accepts injected persistence. Core also supplies the Sync review and Apply preview models.
+Its `ImportQueue` reads dropped files one at a time with injected detection, parsing, persistence,
+and request revisions, and reports notices as codes that `LoadScreen` words. `organize-view` holds
+the Organize screens' filters, shelf lookups, highlights, and arrange presets; the app reads and
+writes saved Organize progress through one injected `OrganizeStore`
+(`apps/web/src/lib/organize-store.ts`).
 The app uses the browser download and write controllers in `src/scripts/sync`.
 
 ## Code boundaries

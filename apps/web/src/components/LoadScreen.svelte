@@ -13,8 +13,12 @@
   import {
     createEmptyInventory,
     detectInventorySources,
+    ImportQueue,
+    isPendingImport,
     loadInventoryFile,
-    type DetectedInventory,
+    MAX_IMPORT_BATCH,
+    type ImportNotice,
+    type ImportTask,
   } from "@spoolsync/core/workflow";
   import {
     clearLoadResult,
@@ -44,34 +48,13 @@
   import { reconcileHistory } from "../lib/insights-history";
   import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "~/scripts/load/state";
 
-  const MAX_FILE_BYTES = 20 * 1024 * 1024;
-  const MAX_FILES_PER_BATCH = 12;
-  type ImportStatus = "queued" | "reading" | "choice" | "loaded" | "error";
-  type ImportTask = {
-    id: number;
-    file: File;
-    status: ImportStatus;
-    message?: string;
-    source?: SourceId;
-    candidates?: DetectedInventory[];
-    spoolCount?: number;
-    warningCount?: number;
-    /** Chosen from one service's own picker, so detection is skipped. */
-    forcedSource?: SourceId;
-    /** No format was detected, but the column mapper can read the file. */
-    mappable?: boolean;
-    /** What was loaded, for the collapsed preview and import report. Not proxied. */
-    result?: LoadResult;
-  };
-
   let inventories = $state<LoadResult[]>([]);
   // Tasks are replaced, never mutated, so a raw array keeps files and results out of deep proxies.
-  let imports = $state.raw<ImportTask[]>([]);
+  let imports = $state.raw<readonly ImportTask<File>[]>([]);
   let isDragging = $state(false);
   let isProcessing = $state(false);
   let fileInput = $state<HTMLInputElement>();
-  let nextTaskId = 1;
-  let mapperTask = $state.raw<ImportTask | null>(null);
+  let mapperTask = $state.raw<ImportTask<File> | null>(null);
   let fileHistory = $state(readFileHistory());
   // Recently used services go first. Ordered once here so the lists never shift under the cursor.
   const recentSources = readRecentSources();
@@ -96,8 +79,18 @@
   const loadedSources = $derived(new Set(inventories.map((inventory) => inventory.source)));
   const loads = new LoadState({ clearLoadResult, readLoadResult, saveLoadResult });
   let mounted = false;
-  // Keep binary input out of Svelte's reactive graph while an ambiguous format awaits a choice.
-  const pendingInput = new Map<number, Uint8Array>();
+  const queue = new ImportQueue<File>({
+    revisions: loads,
+    detect: detectInventorySources,
+    load: loadInventoryFile,
+    canMap: isMappableFile,
+    store: storeInventory,
+    loaded: rememberFile,
+    publish: (tasks, processing) => {
+      imports = tasks;
+      isProcessing = processing;
+    },
+  });
 
   /** Writable services that can start from nothing, so missing spools can be added to them. */
   const emptyTargets = WRITABLE_SOURCE_IDS.filter((source) => hasServiceCapability(source, "file-import"));
@@ -110,9 +103,7 @@
   const showingSamples = $derived(isSampleInventory(inventories));
 
   let totalSpools = $derived(inventories.reduce((total, inventory) => total + inventory.spools.length, 0));
-  let pendingCount = $derived(
-    imports.filter((task) => task.status === "queued" || task.status === "reading" || task.status === "choice").length,
-  );
+  let pendingCount = $derived(imports.filter(isPendingImport).length);
 
   function refreshInventories(): void {
     inventories = SOURCE_IDS.flatMap((source) => {
@@ -134,76 +125,53 @@
     document.addEventListener(CONNECTION_CHANGED, invalidateConnection);
     return () => {
       mounted = false;
-      pendingInput.clear();
+      queue.dispose();
       document.removeEventListener(INVENTORIES_CHANGED_EVENT, refreshInventories);
       document.removeEventListener(CONNECTION_CHANGED, invalidateConnection);
     };
   });
-
-  function updateTask(id: number, update: Partial<ImportTask>): void {
-    imports = imports.map((task) => task.id === id ? { ...task, ...update } : task);
-  }
 
   function statusText(task: ImportTask): string {
     if (task.status === "loaded") return tr("app.load.status.loaded", { count: task.spoolCount ?? 0 });
     return tr(`app.load.status.${task.status}`);
   }
 
-  async function loadAs(
-    task: ImportTask,
-    source: SourceId,
-    started = loads.foreignRevision(source),
-    mapped = false,
-  ): Promise<void> {
-    const input = pendingInput.get(task.id);
-    if (!input) {
-      updateTask(task.id, { status: "error", message: tr("app.load.msg.reread") });
-      return;
+  function noticeText(notice: ImportNotice): string {
+    switch (notice.kind) {
+      case "too-big":
+        return tr("app.load.msg.tooBig");
+      case "batch-full":
+        return tr("app.load.msg.batch", { count: notice.count });
+      case "reread":
+        return tr("app.load.msg.reread");
+      case "ambiguous":
+        return tr("app.load.msg.ambiguous");
+      case "unknown":
+        return tr("app.load.msg.unknown");
+      case "unknown-mappable":
+        return tr("app.load.msg.unknownMappable");
+      case "source-changed":
+        return tr("app.load.msg.changed", { service: SOURCE_LABELS[notice.source] });
+      case "failed":
+        return notice.message ?? tr("app.load.msg.unreadable");
+      case "loaded":
+        return [
+          notice.mapped ? tr("app.load.msg.mapped") : "",
+          notice.warnings ? tr("app.load.msg.notes", { count: notice.warnings }) : "",
+        ].filter(Boolean).join(" ");
     }
+  }
 
-    updateTask(task.id, { status: "reading", source, message: undefined, mappable: false, result: undefined });
-    const ticket = loads.startFileRead(source);
-    try {
-      const result = await loadInventoryFile(source, input);
-      if (!mounted) return;
-      if (!result.spools.length && result.warnings.length) {
-        throw new Error(result.warnings.join(" "));
-      }
-
-      if (started !== loads.foreignRevision(source) || !loads.claimFileStore(source, ticket)) {
-        throw new Error(tr("app.load.msg.changed", { service: SOURCE_LABELS[source] }));
-      }
-      storeInventory(result);
-      // A reminder for next time: name, size, and count only, never the contents.
-      recordFile(source, {
-        name: task.file.name,
-        size: task.file.size,
-        spools: result.spools.length,
-        loadedAt: new Date().toISOString(),
-      });
-      fileHistory = readFileHistory();
-      markSourceUsed(source);
-      const notes = result.warnings.length
-        ? tr("app.load.msg.notes", { count: result.warnings.length })
-        : "";
-      updateTask(task.id, {
-        status: "loaded",
-        source,
-        spoolCount: result.spools.length,
-        warningCount: result.warnings.length,
-        result,
-        message: [mapped ? tr("app.load.msg.mapped") : "", notes].filter(Boolean).join(" ") || undefined,
-      });
-    } catch (error) {
-      if (!mounted) return;
-      updateTask(task.id, {
-        status: "error",
-        source,
-        message: error instanceof Error ? error.message : tr("app.load.msg.unreadable"),
-      });
-    } finally {
-      pendingInput.delete(task.id);
-    }
+  /** A reminder for next time: name, size, and count only, never the contents. */
+  function rememberFile(file: File, result: LoadResult): void {
+    recordFile(result.source, {
+      name: file.name,
+      size: file.size,
+      spools: result.spools.length,
+      loadedAt: new Date().toISOString(),
+    });
+    fileHistory = readFileHistory();
+    markSourceUsed(result.source);
   }
 
   function storeInventory(result: LoadResult): void {
@@ -224,99 +192,8 @@
     return true;
   }
 
-  async function processQueue(): Promise<void> {
-    if (!mounted || isProcessing) return;
-    isProcessing = true;
-    try {
-      for (const task of imports) {
-        if (!mounted) return;
-        if (task.status !== "queued") continue;
-        if (task.file.size > MAX_FILE_BYTES) {
-          updateTask(task.id, {
-            status: "error",
-            message: tr("app.load.msg.tooBig"),
-          });
-          continue;
-        }
-
-        updateTask(task.id, { status: "reading" });
-        const revisions = new Map(SOURCE_IDS.map((source) => [source, loads.foreignRevision(source)]));
-        try {
-          const input = new Uint8Array(await task.file.arrayBuffer());
-          if (!mounted) return;
-          if (task.forcedSource) {
-            pendingInput.set(task.id, input);
-            await loadAs(task, task.forcedSource, revisions.get(task.forcedSource));
-            continue;
-          }
-          const candidates = await detectInventorySources(task.file.name, input);
-          if (!mounted) return;
-          if (candidates.length === 0) {
-            const mappable = isMappableFile(task.file.name);
-            updateTask(task.id, {
-              status: "error",
-              mappable,
-              message: mappable
-                ? tr("app.load.msg.unknownMappable")
-                : tr("app.load.msg.unknown"),
-            });
-            continue;
-          }
-
-          pendingInput.set(task.id, input);
-          if (candidates.length > 1) {
-            updateTask(task.id, {
-              status: "choice",
-              candidates,
-              message: tr("app.load.msg.ambiguous"),
-            });
-            break;
-          }
-
-          const { source } = candidates[0]!;
-          await loadAs(task, source, revisions.get(source));
-        } catch (error) {
-          updateTask(task.id, {
-            status: "error",
-            message: error instanceof Error ? error.message : tr("app.load.msg.unreadable"),
-          });
-        }
-      }
-    } finally {
-      isProcessing = false;
-      if (mounted && !imports.some((task) => task.status === "choice") && imports.some((task) => task.status === "queued")) {
-        queueMicrotask(() => void processQueue());
-      }
-    }
-  }
-
-  function addFiles(fileList: FileList | readonly File[] | null | undefined, forcedSource?: SourceId): void {
-    if (!fileList?.length) return;
-    const incoming = [...fileList];
-    const active = imports.filter((task) => task.status === "queued" || task.status === "reading" || task.status === "choice").length;
-    const room = Math.max(0, MAX_FILES_PER_BATCH - active);
-    const accepted = incoming.slice(0, room);
-    const rejected = incoming.slice(room);
-
-    const tasks: ImportTask[] = accepted.map((file) => ({
-      id: nextTaskId++,
-      file,
-      ...(forcedSource ? { forcedSource, source: forcedSource } : {}),
-      status: file.size > MAX_FILE_BYTES ? "error" : "queued",
-      message: file.size > MAX_FILE_BYTES
-        ? tr("app.load.msg.tooBig")
-        : undefined,
-    }));
-    for (const file of rejected) {
-      tasks.push({
-        id: nextTaskId++,
-        file,
-        status: "error",
-        message: tr("app.load.msg.batch", { count: MAX_FILES_PER_BATCH }),
-      });
-    }
-    imports = [...imports, ...tasks];
-    void processQueue();
+  function addFiles(files: FileList | File[] | null | undefined, forcedSource?: SourceId): void {
+    if (files) queue.add(files, forcedSource);
   }
 
   function onFileChange(event: Event): void {
@@ -329,11 +206,6 @@
     event.preventDefault();
     isDragging = false;
     addFiles(event.dataTransfer?.files);
-  }
-
-  async function chooseSource(task: ImportTask, source: SourceId): Promise<void> {
-    await loadAs(task, source);
-    void processQueue();
   }
 
   function unload(source: SourceId): void {
@@ -409,12 +281,6 @@
     sampleStatus = tr("app.load.msg.samplesCleared");
   }
 
-  /** Loads the column mapper's Spoolman CSV through the same revisioned path as any other file. */
-  async function loadMapped(task: ImportTask, csv: string): Promise<void> {
-    pendingInput.set(task.id, new TextEncoder().encode(csv));
-    await loadAs(task, "spoolman", loads.foreignRevision("spoolman"), true);
-  }
-
   function forgetLastFile(source: SourceId): void {
     forgetFile(source);
     fileHistory = readFileHistory();
@@ -425,9 +291,6 @@
     updatePreferences({ autoFetch: enabled || undefined });
   }
 
-  function clearImportHistory(): void {
-    imports = imports.filter((task) => task.status === "queued" || task.status === "reading" || task.status === "choice");
-  }
 </script>
 
 <section class="load-screen" aria-labelledby="load-title">
@@ -463,7 +326,7 @@
       >
         <div class="drop-icon" aria-hidden="true">↑</div>
         <h3>{tr("app.load.drop.title")}</h3>
-        <p>{tr("app.load.drop.limits", { count: MAX_FILES_PER_BATCH })}</p>
+        <p>{tr("app.load.drop.limits", { count: MAX_IMPORT_BATCH })}</p>
         <ButtonRoot class="secondary-action" onclick={() => fileInput?.click()}>{tr("app.load.drop.choose")}</ButtonRoot>
         <input
           bind:this={fileInput}
@@ -584,7 +447,7 @@
           <p role="status" aria-live="polite">{pendingCount ? tr("app.load.queue.pending", { count: pendingCount }) : tr("app.load.queue.done")}</p>
         </div>
         {#if pendingCount === 0}
-          <ButtonRoot class="text-action" onclick={clearImportHistory}>{tr("app.load.queue.clear")}</ButtonRoot>
+          <ButtonRoot class="text-action" onclick={() => queue.clearFinished()}>{tr("app.load.queue.clear")}</ButtonRoot>
         {/if}
       </div>
       <ul class="activity-list">
@@ -594,7 +457,7 @@
             <div class="activity-copy">
               <strong>{task.file.name}</strong>
               <span>{task.source ? SOURCE_LABELS[task.source] : statusText(task)}</span>
-              {#if task.message}<p>{task.message}</p>{/if}
+              {#if task.notice && noticeText(task.notice)}<p>{noticeText(task.notice)}</p>{/if}
               {#if task.status === "error" && task.mappable}
                 <div class="map-action">
                   <ButtonRoot class="choice-button" onclick={() => mapperTask = task}>{tr("app.load.queue.map")}</ButtonRoot>
@@ -609,7 +472,7 @@
                   {#each task.candidates as candidate (candidate.source)}
                     <ButtonRoot
                       class="choice-button"
-                      onclick={() => void chooseSource(task, candidate.source)}
+                      onclick={() => void queue.choose(task, candidate.source)}
                       disabled={isProcessing}
                     >
                       <span>{SOURCE_LABELS[candidate.source]}</span>
@@ -682,7 +545,7 @@
   <ImportMapper
     file={task.file}
     replacesSpoolman={loadedSources.has("spoolman")}
-    onLoad={(csv) => void loadMapped(task, csv)}
+    onLoad={(csv) => void queue.loadText(task, "spoolman", csv)}
     onClose={() => mapperTask = null}
   />
 {/if}

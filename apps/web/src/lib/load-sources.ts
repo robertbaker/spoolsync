@@ -4,6 +4,7 @@ import {
   type LoadResult,
   type SourceId,
 } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 
 import { local, read, write } from "~/lib/browser/storage/access";
 import type { Preferences } from "~/lib/preferences";
@@ -123,8 +124,7 @@ export interface LoadPreview {
   noteCount: number;
 }
 
-const spoolLabel = (spool: CommonSpool): string =>
-  [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || spool.sourceId;
+const spoolLabel = (spool: CommonSpool): string => spoolName(spool) || spool.sourceId;
 
 /** The first spools and notes of a loaded file. */
 export function loadPreview(result: Pick<LoadResult, "spools" | "warnings">): LoadPreview {

@@ -2,6 +2,13 @@ export { loadInventoryFile, createEmptyInventory } from "./workflow/load";
 export { exportInventory } from "./workflow/export";
 export type { InventoryExport } from "./workflow/types";
 export { detectInventorySources, type DetectedInventory } from "./workflow/detect";
+export {
+  ImportQueue,
+  isPendingImport,
+  MAX_IMPORT_BATCH,
+  type ImportNotice,
+  type ImportTask,
+} from "./workflow/import-queue";
 export { combinedInventoryCsv } from "./workflow/combined";
 export { summarizeInventory, type InventorySummary } from "./workflow/summary";
 export {
@@ -210,6 +217,22 @@ export {
   type ArrangeSortKey,
   type ArrangeStrategy,
 } from "./workflow/organize-arrange";
+export {
+  countColorFamilies,
+  countMaterialFamilies,
+  filterOrganizeCards,
+  isHighlighted,
+  isLowOnShelf,
+  locateShelfSlot,
+  materialFamily,
+  matchArrangePreset,
+  ORGANIZE_STATUS_FILTERS,
+  organizeLocationWrites,
+  shelfLocations,
+  storageRacks,
+  toggleLockedTier,
+  type OrganizeStatusFilter,
+} from "./workflow/organize-view";
 export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize-labels";
 export type { Shelf, ShelfPosition, ShelfSlot, ShelfStats } from "./workflow/organize-shelves";
 export type {

@@ -112,6 +112,13 @@ export function inventoryView(
   return { spools: sections.flatMap((section) => section.spools), sections };
 }
 
+/** Diagonal stripes for Organize tiles, which show a neutral fill when a spool has no color. */
+export function diagonalSwatch(colors: readonly string[]): string {
+  if (colors.length > 1)
+    return `linear-gradient(135deg, ${colors.map((hex) => `#${hex}`).join(", ")})`;
+  return colors[0] ? `#${colors[0]}` : "var(--secondary)";
+}
+
 /** `#1769aa` swatch background, or a conic gradient for multi-color spools. */
 export function swatchBackground(colors: readonly string[]): string | undefined {
   const palette = colors.slice(0, 4).filter(Boolean);

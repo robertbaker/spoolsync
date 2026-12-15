@@ -1,4 +1,5 @@
 import type { CommonSpool, LoadResult, SourceId } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 
 /** Cleanup rows drawn at once; "Show more" draws the next batch. */
 export const CLEANUP_PAGE = 60;
@@ -8,10 +9,7 @@ export const plural = (count: number, noun: string) =>
 
 /** What a spool is called in a list: its vendor, material and name, or its id when it has none. */
 export const spoolLabel = (spool: CommonSpool | undefined, key: string) =>
-  spool
-    ? [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") ||
-      `Spool ${spool.sourceId}`
-    : key;
+  spool ? spoolName(spool) || `Spool ${spool.sourceId}` : key;
 
 /** Every loaded spool by its `source:sourceId` key. */
 export function indexSpools(inventories: Iterable<LoadResult>): Map<string, CommonSpool> {

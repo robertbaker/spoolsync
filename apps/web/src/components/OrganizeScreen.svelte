@@ -14,12 +14,14 @@
     decideOrganizeCard,
     decideOrganizeCards,
     defaultOrganizeState,
+    filterOrganizeCards,
     duplicateStorage,
     emptyStorage,
     estimatedFilamentMeters,
     findOrganizeCards,
     formatOrganizeMoves,
     importTigertagRacks,
+    locateShelfSlot,
     isOrganizeMove,
     moveOrganizeSpool,
     moveStorageUnit,
@@ -31,29 +33,36 @@
     saveStorageType,
     organizeCards,
     organizeSummary,
+    ORGANIZE_STATUS_FILTERS,
+    organizeLocationWrites,
     parseOrganizePlan,
     parseOrganizeState,
-    parseShelfPosition,
-    planOrganizeLocations,
     serializeOrganizePlan,
     serializeOrganizeState,
+    shelfLocations,
     spoolFillPercent,
+    storageRacks,
     swapOrganizeSpools,
     toggleLockedSlot,
+    toggleLockedTier,
     type ArrangeConfig,
     type ArrangeGrouping,
     type ArrangeSortKey,
     type OrganizeCard,
     type OrganizeState,
     type OrganizeStatus,
+    type OrganizeStatusFilter,
     type StorageType,
   } from "@spoolsync/core/workflow";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
 
   import { local, read, write } from "~/lib/browser/storage/access";
   import { download } from "~/scripts/sync/presentation";
   import type { SyncSession } from "~/scripts/sync/session";
 
   import { ORGANIZE_CHANGED } from "../lib/organize-events";
+  import { organizeStore } from "../lib/organize-store";
+  import { diagonalSwatch } from "../lib/inventory-table";
   import { tryLoadSampleInventories } from "../lib/sample-loader";
 
   let sampleStatus = $state("");
@@ -69,7 +78,6 @@
   import { Collapsible } from "./starwind-primitives/collapsible";
   import { ToggleRoot } from "./starwind-primitives/toggle";
 
-  const KEY = "spoolsync:organize";
   const SWIPE_DISTANCE = 90;
   const VIEW_KEY = "spoolsync:organize-view";
   const VIEWS = [
@@ -79,8 +87,6 @@
     { id: "shelves" },
   ] as const;
   type View = (typeof VIEWS)[number]["id"];
-  const STATUS_FILTERS = ["all", "pending", "moves", "placed", "missing", "unplaced"] as const;
-  type StatusFilter = (typeof STATUS_FILTERS)[number];
 
   let {
     inventories,
@@ -92,21 +98,14 @@
     onInventoryRefresh: (appliedSession: SyncSession) => void;
   } = $props();
 
-  function loadState(): OrganizeState {
-    try {
-      const saved = read(local, KEY);
-      return saved ? parseOrganizeState(saved) : defaultOrganizeState();
-    } catch {
-      return defaultOrganizeState();
-    }
-  }
+  const loadState = (): OrganizeState => organizeStore.load() ?? defaultOrganizeState();
 
   let progress = $state.raw(loadState());
   let skipped = $state.raw<ReadonlySet<string>>(new Set());
   /** States before each change, newest last, for undo. */
   let history = $state.raw<OrganizeState[]>([]);
   let view = $state<View>(VIEWS.find(({ id }) => id === read(local, VIEW_KEY))?.id ?? "cards");
-  let statusFilter = $state<StatusFilter>("all");
+  let statusFilter = $state<OrganizeStatusFilter>("all");
   let query = $state("");
   let message = $state("");
   let saved = $state(true);
@@ -127,61 +126,20 @@
   const shelves = $derived(
     organizeShelves(cards, progress.layout, progress.lockedSlots, progress.unitOrder),
   );
-  const knownLocations = $derived(
-    [
-      ...new Set(
-        shelves.flatMap((shelf) =>
-          shelf.tiers.flatMap((tier) =>
-            tier.slots.map((slot) => slot.location).filter(Boolean),
-          ),
-        ),
-      ),
-    ],
-  );
-  const cardShelfLocator = $derived.by(() => {
-    if (!card?.target) return null;
-    const pos = parseShelfPosition(card.target);
-    if (!pos.slot) return null;
-    const shelf = shelves.find((item) => item.unit === pos.unit);
-    const tier = shelf?.tiers.find((item) => item.tier === pos.tier);
-    if (!tier || tier.slots.length <= 1) return null;
-    return { unit: pos.unit, tier: pos.tier, targetSlot: pos.slot, slots: tier.slots };
-  });
+  const knownLocations = $derived(shelfLocations(shelves));
+  const cardShelfLocator = $derived(card ? locateShelfSlot(shelves, card.target) : null);
   const found = $derived(findOrganizeCards(cards, query));
-  const filtered = $derived(
-    statusFilter === "all"
-      ? found
-      : statusFilter === "unplaced"
-        ? found.filter((item) => !item.target)
-        : statusFilter === "moves"
-          ? found.filter((item) => isOrganizeMove(item))
-          : found.filter((item) => item.status === statusFilter),
-  );
+  const filtered = $derived(filterOrganizeCards(found, statusFilter));
   const filteredPending = $derived(filtered.filter((item) => item.status === "pending"));
   const matches = $derived(
     query.trim() || statusFilter !== "all" ? new Set(filtered.map((item) => item.key)) : null,
   );
   const missing = $derived(cards.filter((item) => item.status === "missing"));
-  const tigertagRacks = $derived(
-    inventories.flatMap((inv) =>
-      "racks" in inv && Array.isArray(inv.racks)
-        ? (inv.racks as readonly { name: string; level: number; position: number; depth?: number; printer?: unknown }[]).filter((rack) => !rack.printer)
-        : [],
-    ),
-  );
+  const tigertagRacks = $derived(storageRacks(inventories));
 
   let busy = $state(false);
   let writeStatus = $state<HTMLDivElement>();
-  /** Location updates for server inventories only; files are never written here. */
-  const writes = $derived(
-    [...planOrganizeLocations(inventories, progress)].flatMap(([source, changes]) => {
-      const writable = WRITABLE_API_SOURCES.find((id) => id === source);
-      const loaded = inventories.find((inventory) => inventory.source === source);
-      return writable && changes.length && loaded?.origin === "api"
-        ? [{ source: writable, changes }]
-        : [];
-    }),
-  );
+  const writes = $derived(organizeLocationWrites(inventories, progress, WRITABLE_API_SOURCES));
 
   async function writeLocations(source: WritableSourceId): Promise<void> {
     const changes = writes.find((entry) => entry.source === source)?.changes;
@@ -204,7 +162,7 @@
 
   function update(next: OrganizeState): void {
     progress = next;
-    saved = write(local, KEY, serializeOrganizeState(next));
+    saved = organizeStore.save(next);
   }
 
   // The assistant saves progress on its own; take it over, or the next change here would undo it.
@@ -357,21 +315,12 @@
 
   function toggleLockTier(locations: readonly string[]): void {
     if (!locations.length) return;
-    const locked = new Set(progress.lockedSlots);
-    const allLocked = locations.every((loc) => locked.has(loc));
-    let next = progress;
-    for (const loc of locations) {
-      const isLocked = locked.has(loc);
-      if (allLocked ? isLocked : !isLocked) {
-        next = toggleLockedSlot(next, loc);
-      }
-    }
-    if (next !== progress) {
-      change(next);
-      message = tr(allLocked ? "app.org.tierUnlocked" : "app.org.tierLocked", {
-        count: locations.length,
-      });
-    }
+    const next = toggleLockedTier(progress, locations);
+    if (next.state === progress) return;
+    change(next.state);
+    message = tr(next.locked ? "app.org.tierLocked" : "app.org.tierUnlocked", {
+      count: locations.length,
+    });
   }
 
   function importRacks(): void {
@@ -392,9 +341,7 @@
     message = tr("app.org.skipped", { name: title(target) });
   }
 
-  function title({ spool }: OrganizeCard): string {
-    return [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ") || tr("app.org.unnamed");
-  }
+  const title = ({ spool }: OrganizeCard): string => spoolName(spool) || tr("app.org.unnamed");
 
   function onKey(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
@@ -465,7 +412,7 @@
     }
   }
 
-  function filterCount(filter: StatusFilter): number {
+  function filterCount(filter: OrganizeStatusFilter): number {
     if (filter === "all") return summary.total;
     if (filter === "unplaced") return unplacedCount;
     if (filter === "moves") return movesCount;
@@ -477,9 +424,7 @@
 
 {#snippet swatch(colors: readonly string[])}
   <span class="swatch" aria-hidden="true"
-    style:background={colors.length > 1
-      ? `linear-gradient(135deg, ${colors.map((color) => `#${color}`).join(", ")})`
-      : colors[0] ? `#${colors[0]}` : "var(--secondary)"}></span>
+    style:background={diagonalSwatch(colors)}></span>
 {/snippet}
 
 {#snippet answers(item: OrganizeCard)}
@@ -557,7 +502,7 @@
     </div>
     {#if view !== "cards"}
       <div class="views" role="group" aria-label={tr("app.org.filter")}>
-        {#each STATUS_FILTERS as filter (filter)}
+        {#each ORGANIZE_STATUS_FILTERS as filter (filter)}
           <ToggleRoot class="button secondary" pressed={statusFilter === filter}
             onPressedChange={() => (statusFilter = filter)}>
             {tr(`app.org.filter.${filter}`, { count: filterCount(filter) })}

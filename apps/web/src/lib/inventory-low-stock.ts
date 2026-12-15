@@ -1,4 +1,5 @@
 import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
+import { spoolName } from "@spoolsync/core/core/spool-name";
 import {
   lowStockNameKey,
   lowStockSpoolKey,
@@ -44,7 +45,7 @@ export function normalizedNames(
 
 /** `Spoolman · Polymaker PLA Blue (12)` */
 export function spoolRuleLabel(spool: CommonSpool): string {
-  const description = [spool.vendor, spool.material, spool.name].filter(Boolean).join(" ");
+  const description = spoolName(spool);
   return `${SOURCE_LABELS[spool.source]} · ${description || spool.sourceId} (${spool.sourceId})`;
 }
 
