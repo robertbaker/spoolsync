@@ -1,0 +1,276 @@
+---
+/** Interactive demo that estimates remaining filament from a scale reading and tare. */
+import { Icon } from "astro-icon/components";
+
+import { KNOWN_TARES } from "@spoolsync/web-shared/features/weigh-in/saved-tares";
+---
+
+<section class="mt-12 scroll-mt-20" id="tare-calculator-section">
+  <div class="glass-surface border-primary/25 bg-card/95 shadow-layered relative overflow-hidden rounded-3xl border p-6 sm:p-10">
+    <!-- Ambient glow behind calculator -->
+    <div
+      class="bg-primary/10 pointer-events-none absolute -top-20 -left-20 size-64 rounded-full blur-3xl"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -right-20 -bottom-20 size-64 rounded-full bg-amber-500/10 blur-3xl"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative z-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
+      <div>
+        <div class="bg-primary/15 text-primary-text mb-3 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold">
+          <Icon name="material-symbols:scale" class="size-4" aria-hidden="true" />
+          Tare calculator
+        </div>
+        <h2 class="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Estimate filament left <br class="hidden sm:inline" />
+          <span class="from-primary bg-gradient-to-r via-amber-500 to-orange-400 bg-clip-text text-transparent">
+            from scale weight and tare
+          </span>
+        </h2>
+        <p class="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
+          Enter the spool's total weight and its empty-spool weight to estimate the filament left.
+          Brand values are typical weights; weigh an empty spool for a more accurate result. This
+          demo does not update an inventory.
+        </p>
+
+        <!-- Brand Tare Selection Buttons -->
+        <div class="mt-6">
+          <span
+            id="label-spool-brand"
+            class="text-foreground mb-2 block text-xs font-bold tracking-wider uppercase"
+          >
+            1. Select spool brand (tare weight)
+          </span>
+          <div
+            class="flex flex-wrap gap-2"
+            id="tare-brands"
+            role="radiogroup"
+            aria-labelledby="label-spool-brand"
+          >
+            {KNOWN_TARES.slice(0, 6).map((tare, index) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={index === 0 ? "true" : "false"}
+                tabindex={index === 0 ? 0 : -1}
+                data-brand={tare.brand}
+                data-tare={tare.grams}
+                class:list={[
+                  "tare-brand-btn focus-visible:outline-primary min-h-11 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-9",
+                  index === 0
+                    ? "border-primary bg-primary/15 text-primary-text ring-primary/40 shadow-xs ring-1"
+                    : "border-border bg-background text-foreground hover:border-primary/40",
+                ]}
+              >
+                <span>{tare.brand}</span>
+                <span class="text-foreground dark:text-foreground ml-1 font-mono text-[0.68rem] font-medium">
+                  ({tare.grams}g)
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Scale Slider / Input -->
+        <div class="border-border/80 bg-background/80 mt-6 rounded-2xl border p-4">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <label for="scale-weight-range" class="text-foreground flex items-center gap-1.5">
+              <Icon
+                name="material-symbols:monitor-weight-outline"
+                class="text-primary-text size-4"
+                aria-hidden="true"
+              />
+              2. Scale reading (gross weight)
+            </label>
+            <span class="text-foreground font-mono text-base font-extrabold" id="gross-display">
+              740 g
+            </span>
+          </div>
+
+          <input
+            id="scale-weight-range"
+            type="range"
+            min="260"
+            max="1250"
+            step="10"
+            value="740"
+            class="accent-primary bg-muted mt-3 h-2 w-full cursor-pointer rounded-lg"
+          />
+
+          <div class="text-muted-foreground mt-2 flex justify-between font-mono text-[0.68rem]">
+            <span>260 g (Nearly empty)</span>
+            <span>750 g (Half spool)</span>
+            <span>1,250 g (Full 1kg spool)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Calculation Card -->
+      <div class="border-primary/30 bg-background/90 shadow-layered flex flex-col justify-between rounded-3xl border p-6 sm:p-8">
+        <div class="border-border/80 border-b pb-4">
+          <span class="text-muted-foreground block text-xs font-bold tracking-wider uppercase">
+            Estimate
+          </span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-foreground text-4xl font-black sm:text-5xl" id="net-filament">
+              490
+            </span>
+            <span class="text-muted-foreground text-sm font-bold">grams of filament left</span>
+          </div>
+
+          <!-- Progress Bar Gauge -->
+          <div class="mt-4">
+            <div class="text-muted-foreground mb-1 flex justify-between text-xs font-semibold">
+              <span>Spool Capacity</span>
+              <span id="capacity-percent">49%</span>
+            </div>
+            <div class="bg-muted h-2.5 w-full overflow-hidden rounded-full">
+              <div
+                id="gauge-bar"
+                class="from-primary h-full rounded-full bg-gradient-to-r to-amber-500 transition-all duration-300"
+                style="width: 49%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Print Estimations Grid -->
+        <div class="mt-6 grid grid-cols-2 gap-3 text-xs">
+          <div class="border-border/70 bg-card/60 rounded-2xl border p-3.5">
+            <span class="text-muted-foreground block text-[0.7rem]">Estimated Filament Length</span>
+            <span
+              class="text-foreground mt-0.5 block font-mono text-base font-bold"
+              id="length-estimate"
+            >
+              ~164 m
+            </span>
+            <span class="text-muted-foreground text-[0.65rem]">1.75mm PLA standard</span>
+          </div>
+
+          <div class="border-border/70 bg-card/60 rounded-2xl border p-3.5">
+            <span class="text-muted-foreground block text-[0.7rem]">Prints Remaining</span>
+            <span
+              class="text-foreground mt-0.5 block font-mono text-base font-bold"
+              id="benchy-estimate"
+            >
+              ~38 Benchies
+            </span>
+            <span class="text-muted-foreground text-[0.65rem]">~13g per standard model</span>
+          </div>
+        </div>
+
+        <!-- Tare math summary badge -->
+        <div class="mt-6 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+          <span class="flex items-center gap-1.5">
+            <Icon
+              name="material-symbols:check-circle-rounded"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span id="formula-text">740g gross - 250g (Bambu Lab tare) = 490g net</span>
+          </span>
+          <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[0.68rem] font-bold uppercase">
+            Calculated
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initTareCalculator() {
+    const root = document.getElementById("tare-calculator-section");
+    if (!root) return;
+
+    const brandButtons = root.querySelectorAll<HTMLButtonElement>(".tare-brand-btn");
+    const slider = root.querySelector<HTMLInputElement>("#scale-weight-range");
+    const grossDisplay = root.querySelector<HTMLElement>("#gross-display");
+    const netDisplay = root.querySelector<HTMLElement>("#net-filament");
+    const percentDisplay = root.querySelector<HTMLElement>("#capacity-percent");
+    const gaugeBar = root.querySelector<HTMLElement>("#gauge-bar");
+    const lengthDisplay = root.querySelector<HTMLElement>("#length-estimate");
+    const benchyDisplay = root.querySelector<HTMLElement>("#benchy-estimate");
+    const formulaText = root.querySelector<HTMLElement>("#formula-text");
+
+    let currentTare = 250;
+    let currentBrand = "Bambu Lab";
+
+    function updateCalculations() {
+      if (
+        !slider ||
+        !grossDisplay ||
+        !netDisplay ||
+        !percentDisplay ||
+        !gaugeBar ||
+        !lengthDisplay ||
+        !benchyDisplay ||
+        !formulaText
+      )
+        return;
+
+      const gross = Number(slider.value);
+      grossDisplay.textContent = `${gross} g`;
+
+      const net = Math.max(0, gross - currentTare);
+      netDisplay.textContent = `${net}`;
+
+      const percent = Math.min(100, Math.round((net / 1000) * 100));
+      percentDisplay.textContent = `${percent}%`;
+      gaugeBar.style.width = `${percent}%`;
+
+      // 1.75mm PLA: ~2.982 g per meter
+      const meters = Math.round(net * 0.335);
+      lengthDisplay.textContent = `~${meters} m`;
+
+      // ~13g per typical Benchy
+      const benchies = Math.floor(net / 13);
+      benchyDisplay.textContent = `~${benchies} Benchies`;
+
+      formulaText.textContent = `${gross}g gross - ${currentTare}g (${currentBrand}) = ${net}g net`;
+    }
+
+    const brandList = Array.from(brandButtons);
+    function selectBrand(btn: HTMLButtonElement, moveFocus = false) {
+      brandList.forEach((b) => {
+        const selected = b === btn;
+        b.setAttribute("aria-checked", String(selected));
+        b.tabIndex = selected ? 0 : -1;
+        b.className = selected
+          ? "tare-brand-btn rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 border-primary bg-primary/15 text-primary-text ring-1 ring-primary/40 shadow-xs"
+          : "tare-brand-btn rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 border-border bg-background text-foreground hover:border-primary/40";
+      });
+      if (moveFocus) btn.focus();
+      currentTare = Number(btn.dataset.tare) || 250;
+      currentBrand = btn.dataset.brand || "Bambu Lab";
+      updateCalculations();
+    }
+
+    brandList.forEach((btn, index) => {
+      btn.addEventListener("click", () => selectBrand(btn));
+      btn.addEventListener("keydown", (event) => {
+        let nextIndex: number | null = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+          nextIndex = (index + 1) % brandList.length;
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+          nextIndex = (index - 1 + brandList.length) % brandList.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = brandList.length - 1;
+        }
+        if (nextIndex === null) return;
+        event.preventDefault();
+        const target = brandList[nextIndex];
+        if (target) selectBrand(target, true);
+      });
+    });
+
+    slider?.addEventListener("input", updateCalculations);
+  }
+
+  initTareCalculator();
+  document.addEventListener("astro:page-load", initTareCalculator);
+</script>

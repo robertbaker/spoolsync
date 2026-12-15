@@ -2,7 +2,7 @@
   import { tr, trDate } from "../../i18n";
   import { onDestroy } from "svelte";
 
-  import { CHANGELOG_PAGE_URL, countItems, filterReleases, presentKinds, type SectionKind, shortHash } from "~/features/changelog/changelog";
+  import { CHANGELOG_PAGE_URL, countItems, filterReleases, presentKinds, type SectionKind, shortHash } from "@spoolsync/web-shared/features/changelog/changelog";
   import {
     APP_VERSION,
     changelogView,

@@ -1,12 +1,14 @@
 # Architecture
 
 SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
-TypeScript workspace package. Astro builds the marketing site into `dist/` and Vite builds the Svelte
+TypeScript workspace package. Astro builds the marketing site into `apps/site/dist/` and Vite builds the Svelte
 app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static assets: the site
-(`wrangler.jsonc`) at `www.spoolsync.com` and the app (`apps/web/wrangler.jsonc`) at
-`app.spoolsync.com`. The site links to the app through `APP_URL` (`src/config/site.ts`,
+(`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and the app (`apps/web/cloudflare.config.ts`) at
+`app.spoolsync.com`. The site links to the app through `APP_URL` (`packages/spoolsync-web-shared/src/config/site.ts`,
 overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/load`, `/sync`,
-`/inventory`, and `/connections` addresses there (`src/features/redirects/legacy-pages.ts`). The two origins have
+`/inventory`, and `/connections` addresses there (`apps/site/src/features/redirects/legacy-pages.ts`). Turborepo (`turbo.json`) builds both and `bun run deploy` ships both with `cf deploy`; each app's
+`cloudflare.config.ts` is the source of truth for its Worker, and the site keeps `wrangler.jsonc` only for
+its local `bun run preview`. The two origins have
 separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
 loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app replaced the website's
 inventory pages.
@@ -80,6 +82,10 @@ TigerTag previews the complete note that a sync will write and lists tag additio
 Both file exports and cloud writes use those selections. Note enrichment adds only complete
 entries that fit within the 500-character limit. Rollback files store comparable field changes,
 including note edits. TigerTag tags are outside that format.
+TigerTag stores a price (`price`) as a compared field, so it is read, planned and written like weight or
+colour, and the note still lists it. A TigerTag record created from a Spoolman spool also takes the filament's drying temperature and time
+(`drying_temp`, `drying_time`) and picture (`image_url`) from its fields or extras, when they are usable.
+They come from source metadata in the plan, not from comparable fields, and updates leave them alone.
 On phones, Sync stacks source values under each field and moves focus to the selected spool.
 Apply can search each source's preview and select or deselect matching changes without altering
 choices outside the search. Included only shows the full selection and restores the search when
@@ -108,24 +114,24 @@ The app uses the browser download and write controllers in `apps/web/src/feature
 
 ## Code boundaries
 
-| Location                                   | Responsibility                                                         |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
-| `apps/web/src/features/<feature>/`         | One app feature: its Svelte views, browser adapters, and storage       |
-| `apps/web/src/components/`, `.../browser/` | UI and browser helpers several app features use                        |
-| `src/pages/`, `src/components/`            | Website pages and UI                                                   |
-| `src/features/<feature>/`                  | One website feature; some (services, units, affiliates) serve the app  |
-| `src/i18n/`, `src/browser/`                | Message catalogues, and DOM and storage helpers both use               |
-| `packages/spoolsync-core/src/core/`        | Common inventory model, normalization, comparison, and matching        |
-| `packages/spoolsync-core/src/adapters/`    | Service formats, field mapping, and supported API clients              |
-| `packages/spoolsync-core/src/workflow/`    | Workflows by feature: sources, export, sync, rollback, health, etc.    |
-| `packages/spoolsync-core/src/workflow.ts`  | Public workflow entry point                                            |
-| `packages/spoolsync-core/src/planner.ts`   | Resolutions and planned updates or creations                           |
-| `packages/spoolsync-core/src/apply.ts`     | Remote writes and inventory refresh                                    |
-| `packages/spoolsync-core/src/assistant/`   | Provider-neutral AI assistant loop, wire formats, and tool specs       |
-| `packages/spoolsync-cli/src/`              | Arguments, reports, output staging, and CLI execution                  |
-| `packages/spoolsync-mcp/src/`              | MCP stdio server, documentation resources, and local app controls      |
-| `e2e/`                                     | Browser workflow tests                                                 |
-| `tools/`                                   | Reference checks, social assets, and the standalone TigerTag converter |
+| Location                                            | Responsibility                                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/features/<feature>/`                  | One app feature: its Svelte views, browser adapters, and storage                                                        |
+| `apps/web/src/components/`, `.../browser/`          | UI and browser helpers several app features use                                                                         |
+| `apps/site/src/pages/`, `apps/site/src/components/` | Website pages and UI                                                                                                    |
+| `apps/site/src/features/<feature>/`                 | One website feature                                                                                                     |
+| `packages/spoolsync-web-shared/src/`                | `@spoolsync/web-shared`: i18n, DOM and storage helpers, and the features (services, units, affiliates) both apps import |
+| `packages/spoolsync-core/src/core/`                 | Common inventory model, normalization, comparison, and matching                                                         |
+| `packages/spoolsync-core/src/adapters/`             | Service formats, field mapping, and supported API clients                                                               |
+| `packages/spoolsync-core/src/workflow/`             | Workflows by feature: sources, export, sync, rollback, health, etc.                                                     |
+| `packages/spoolsync-core/src/workflow.ts`           | Public workflow entry point                                                                                             |
+| `packages/spoolsync-core/src/planner.ts`            | Resolutions and planned updates or creations                                                                            |
+| `packages/spoolsync-core/src/apply.ts`              | Remote writes and inventory refresh                                                                                     |
+| `packages/spoolsync-core/src/assistant/`            | Provider-neutral AI assistant loop, wire formats, and tool specs                                                        |
+| `packages/spoolsync-cli/src/`                       | Arguments, reports, output staging, and CLI execution                                                                   |
+| `packages/spoolsync-mcp/src/`                       | MCP stdio server, documentation resources, and local app controls                                                       |
+| `e2e/`                                              | Browser workflow tests                                                                                                  |
+| `tools/`                                            | Reference checks, snapshot and PWA build helpers, social assets                                                         |
 
 Keep shared inventory logic independent of Astro, Svelte, browser storage, and filesystem writes.
 Adapters describe service capabilities; clients handle presentation, credentials, and output destinations.
@@ -185,7 +191,7 @@ service's entry in `ENABLED_EXTRA_FIELDS`, and add round-trip tests. The planner
 review, cleanup, CLI `--resolve`, completion and help already handle the field generically.
 `finish` compares order- and alias-insensitively through `core/finish.ts` (adapters re-export it from `field-values/finish.ts`), and `material` differences where one value is the base type of the other (`core/material.ts`) become a fill of the more specific value instead of a conflict.
 
-`src/features/services/services.ts` adds the web-only half, again keyed by `SourceId`: icon, the "where do I find the
+`packages/spoolsync-web-shared/src/features/services/services.ts` adds the web-only half, again keyed by `SourceId`: icon, the "where do I find the
 export" instructions, and card summaries. It builds `SERVICE_VIEWS`, the derived records used by the home
 page's filterable "Supported tools" matrix, the app's per-service file pickers (including each input's
 `accept` attribute, derived from the read formats), the Credits page, the setup guide
@@ -206,18 +212,14 @@ adapter (`loadX`, `exportX`, client/apply modules) so the registry stays accurat
 
 ## Website navigation
 
-The website has no inventory pages. Its "Inventory" entry (`NAV_LINKS` in `src/config/site.ts`)
-links to the app, and the old addresses redirect there. There is no top header:
-`components/Sidebar.astro` renders one `<nav aria-label="Main">` plus a phone bottom bar, mounted by
-`layouts/BaseLayout.astro` in the vendored `SiteBaseLayout`'s `before-header` slot.
-`styles/sidebar.css` presents it as a fixed rail (1024px and wider, expanded or collapsed), a rail
-that widens on hover or focus (768px to 1023px), and a Popover drawer under 768px.
-`src/features/navigation/wire-sidebar.ts` owns collapsing (Ctrl/Cmd+B), the drawer, and the changelog "New" badge; pure
-rules are in `src/features/navigation/sidebar-state.ts`. The collapse state is `spoolsync:sidebar` in localStorage, and an
-inline script in the head (its CSP hash registered in `BaseLayout`) applies it before first paint.
+The website has no inventory pages. Its "Inventory" entry (`NAV_LINKS` in `packages/spoolsync-web-shared/src/config/site.ts`)
+links to the app, and the old addresses redirect there. The top navigation is the vendored `SiteHeaderFull`, mounted by
+`layouts/BaseLayout.astro` through `SiteBaseLayout` and configured in `config/ui/header.ts`. Its `header-actions` slot holds the
+accent picker (`components/AccentPicker.astro`, wired by `features/theme/accent-picker.ts`), the changelog button and the Install
+button. The site has no command palette or keyboard-shortcuts dialog; those live in the app.
 
-`/connections`, `/load`, `/sync`, and `/inventory` are answered by `worker/index.ts`
-(`run_worker_first` in `wrangler.jsonc`), which carries `sample` and `spool` query parameters into
+`/connections`, `/load`, `/sync`, and `/inventory` are answered by `apps/site/worker/index.ts`
+(`run_worker_first` in `apps/site/cloudflare.config.ts`), which carries `sample` and `spool` query parameters into
 the app's hash route.
 
 ## Inventory detection and match answers
@@ -380,7 +382,7 @@ and logs it; each adapter supplies how to write a change and the wording of its 
   (`OPENPRINTTAG_MAPPING`). It states no price or empty-spool weight, so neither is mapped.
   It is also a built-in, snapshot-only provider (`snapshotOnly`): no browser-fetchable address exists,
   so `tools/reference-snapshot.ts` downloads the repository tarball at build time
-  (`reference-snapshot/openprinttag-source.ts`, Bun YAML), writes `public/reference/openprinttag.json`,
+  (`reference-snapshot/openprinttag-source.ts`, Bun YAML), writes `apps/site/public/reference/openprinttag.json`,
   and uses the latest commit as the change token. A site built without it reports that and points to
   the converter.
 - FilaMeter separates document contracts, mapping, file loading, document mutation, and export
@@ -450,14 +452,6 @@ read in the host zone and its local year, month and day are kept, while text wit
 (`Z`, GMT/UTC, a US zone abbreviation or a numeric offset after a time) names one instant, so its
 UTC date is used.
 
-The standalone `tools/tigertag/spoolman-to-ttag.ts` entry point retains its CLI and exported helper
-imports, with implementation modules under `tools/tigertag/converter/`. Arguments, logging, input
-loading, reference lookup, record conversion, and atomic output each have a separate responsibility.
-`ConverterDependencies` supplies reference loading and clock/ID generation, while
-`SpoolInputDependencies` supplies file reads, fetch, and logging. Its conversion rules remain distinct
-from normal inventory synchronization, including its handling of extra Spoolman metadata and
-converter-specific warnings.
-
 The public `workflow.ts` imports delegate to `workflow/sources/load.ts`, `workflow/export/export-inventory.ts`, and shared
 export contracts. Loading retains BOM, empty-file, SQLite, and duplicate-ID validation. Exporting
 retains capability, source, and planned-change validation before invoking a lazy adapter import.
@@ -523,19 +517,19 @@ browsers, and `settings-transfer.ts` and `backup.ts` are the two file formats bu
 
 ## Website content and styles
 
-CLI page sections live under `src/components/cli/`, with static reference data separate from the
-interaction script in `src/features/cli-docs/wire-cli-page.ts`. Source and comparable-field lists come from core.
+CLI page sections live under `apps/site/src/components/cli/`, with static reference data separate from the
+interaction script in `apps/site/src/features/cli-docs/wire-cli-page.ts`. Source and comparable-field lists come from core.
 Homepage data and the resource archive hero have dedicated modules. Blog pages share descending
 publication ordering, and `post-metadata.ts` supplies article dates, topics, and structured data.
 
-`src/styles/global.css` retains Tailwind setup and imports theme, base, table, effect, form,
+`apps/site/src/styles/global.css` retains Tailwind setup and imports theme, base, table, effect, form,
 accessibility, and prose styles in their original cascade order. Preserve that order when editing.
 Long cohesive static data/templates and vendored components are intentionally kept intact.
 
 ## Verification
 
 Shared package tests cover matching, planning, adapters, and workflow behavior. Browser-oriented
-tests also live under `src/`, with their environment configured by `tests/setup.ts` and `bunfig.toml`.
+tests live beside their code in `apps/site/`, `apps/web/`, and `packages/spoolsync-web-shared/`, with their environment configured by `tests/setup.ts` and `bunfig.toml`.
 CLI integration tests exercise the built JavaScript under Node. Playwright runs against the built
 site through Wrangler on port 4324. See [CONTRIBUTING.md](../CONTRIBUTING.md) for commands.
 
@@ -631,23 +625,23 @@ service, material, or brand (linked spools counted once for the last two) and re
 could not be priced. When nothing carries a price the chart says why instead of hiding. There is no
 currency conversion.
 
-**Installable app.** `public/manifest.webmanifest` and the PNG icons in `public/icons/` (generated
-from `public/favicon.svg` by `bun tools/generate-pwa-icons.ts`; commit the output) make the site
+**Installable app.** `apps/site/public/manifest.webmanifest` and the PNG icons in `apps/site/public/icons/` (generated
+from `apps/site/public/favicon.svg` by `bun tools/generate-pwa-icons.ts`; commit the output) make the site
 installable. `tools/pwa/integration.ts` is an Astro integration that, after the build, fills
 `tools/pwa/sw.js` with a content-hash version and the list of shell pages, scripts, styles, fonts, and
-icons, and writes it to `dist/sw.js`. `public/_headers` already serves `/sw.js` and the manifest with
+icons, and writes it to `dist/sw.js`. `apps/site/public/_headers` already serves `/sw.js` and the manifest with
 `no-cache`, and Workers assets serve both with the site's CSP (`worker-src` falls back to
 `script-src 'self'`). The worker only handles same-origin GET requests, so Spoolman, TigerTag, the
 changelog, and any other cross-origin request bypass it; responses with `Set-Cookie`, `no-store`, or
 an `Authorization` request are never stored. Pages are network-first with the saved copy (or
 `/offline`) as fallback; hashed files are cache-first; each build uses its own cache name and
-`activate` deletes older ones. A new worker waits: `src/features/offline/install-controller.ts` shows "Reload to
+`activate` deletes older ones. A new worker waits: `packages/spoolsync-web-shared/src/features/offline/install-controller.ts` shows "Reload to
 update", which posts `SKIP_WAITING`, and the page reloads once the new worker controls it. The
 worker registers only in production builds (`import.meta.env.PROD`), so `astro dev` never caches.
-The sidebar's Install button appears on `beforeinstallprompt`, and an indicator shows when the browser
+The header's Install button appears on `beforeinstallprompt`, and an indicator shows when the browser
 is offline. Playwright runs with service workers enabled, matching production.
 
-**Cache headers.** Cloudflare applies every `public/_headers` rule that matches a path and joins a
+**Cache headers.** Cloudflare applies every `apps/site/public/_headers` rule that matches a path and joins a
 header set by more than one with a comma, so the catch-all `/*` rule sets only security headers: a
 `Cache-Control` there would be appended to the specific rules. HTML and other assets keep the static
 assets default, `public, max-age=0, must-revalidate`. `/_astro/*` and the self-hosted fonts under
@@ -675,7 +669,7 @@ visit and says so.
 
 Built from core's
 `reorderItems`, so it uses the same low-stock rule and linked-spool matching as "Copy reorder list",
-then grouped by brand (case-insensitive, no-brand last). Shop links come from `src/features/affiliates/`, the
+then grouped by brand (case-insensitive, no-brand last). Shop links come from `packages/spoolsync-web-shared/src/features/affiliates/`, the
 site's affiliate programs; they exist so the site earns, so there is no visitor setting for them (the
 older custom shop address was removed, and the panel forgets its `spoolsync:shop-template` key).
 `buyLinks({ brand, material, color })` asks every program in `AFFILIATE_PROGRAMS` (`index.ts`) for a
@@ -684,8 +678,8 @@ punctuation, so `SUN-LU` is SUNLU) or a general shop (`brands: "any"`), and the 
 first, so a SUNLU spool lists SUNLU then Amazon. Links on the page are on-site
 `/go/<program>/<brand>/<material>/<color>` paths (`redirect.ts`; `_` is an empty part, and there is no
 query string), never the shop address, so the affiliate parameters do not appear in the DOM, the CSV
-(`search_url` is the absolute `SITE_URL/go/…` link) or copied text. `worker/index.ts` (`main` in
-`wrangler.jsonc`, run first only for `/go/*`) calls `resolveRedirect`, which rebuilds the shop link
+(`search_url` is the absolute `SITE_URL/go/…` link) or copied text. `apps/site/worker/index.ts` (`main` in
+`apps/site/cloudflare.config.ts`, run first only for `/go/*`) calls `resolveRedirect`, which rebuilds the shop link
 with the program's own `link()` and answers `302` with `no-store`; an unknown program or a malformed
 path goes to `/`. Amazon's store comes from the request's `Accept-Language`. Parts are encoded by
 `encodeURIComponent`, links open with `rel="noopener noreferrer sponsored"`, and only brand, material
@@ -754,13 +748,12 @@ created spools are listed to delete by hand, and cross-service ids that were sta
 
 ## Command palette, display units, and import reports
 
-The website and the app each have a command palette (Ctrl/Cmd+K) built on the ranking in
-`src/features/command-palette/rank.ts`: normalized (accent- and case-insensitive) fuzzy scoring in which every
-word must match, title matches count double, and ties keep their original order. The website lists
-its pages and shell actions (`palette/commands.ts`); the app's commands are in
+The app has a command palette (Ctrl/Cmd+K) built on the ranking in
+`packages/spoolsync-web-shared/src/features/command-palette/rank.ts`: normalized (accent- and case-insensitive) fuzzy scoring in which every
+word must match, title matches count double, and ties keep their original order. The app's commands are in
 `apps/web/src/features/command-palette/commands.ts`.
 
-`src/features/units/units.ts` stores the weight unit (g or oz) and a price display symbol under
+`packages/spoolsync-web-shared/src/features/units/units.ts` stores the weight unit (g or oz) and a price display symbol under
 `spoolsync:display` and fires `spoolsync:display-changed`. Weights are always stored and computed in
 grams. The currency setting is only a display symbol: prices stay in each service's own currency and
 are never converted.
@@ -818,7 +811,7 @@ It reads and writes storage through a
 `CleanupStore`: rule toggles in `spoolsync:cleanup-settings` (localStorage, a preference), accepted
 changes in `spoolsync:cleanup-accepted` (sessionStorage, like the Sync choices), both through
 `apps/web/src/features/cleanup/cleanup-storage.ts` and registered in `apps/web/src/features/settings/saved-data.ts`. Choices for services that are
-not loaded right now are held, not discarded. Weights and prices are shown with `src/features/units/units.ts`. The plan includes accepted changes through `acceptedRecordEdits`, and each can still be left out like any other.
+not loaded right now are held, not discarded. Weights and prices are shown with `packages/spoolsync-web-shared/src/features/units/units.ts`. The plan includes accepted changes through `acceptedRecordEdits`, and each can still be left out like any other.
 
 In the CLI, `--cleanup[=rules]` runs the engine over the loaded spools and passes the safe,
 applicable proposals to `planSync` as record edits (`cleanup.ts`, `planning.ts`), so single-inventory
@@ -924,7 +917,7 @@ visitor, so the catalog is kept in three layers, newest data first:
 
 1. _Build time._ `bun run snapshot:reference` (run by `bun run build`; `tools/reference-snapshot.ts`
    and `tools/reference-snapshot/build.ts`) fetches both catalogs with the same core code and writes
-   `public/reference/<provider>.json` (git-ignored, served with the site; `SKIP_REFERENCE_SNAPSHOT=1`
+   `apps/site/public/reference/<provider>.json` (git-ignored, served with the site; `SKIP_REFERENCE_SNAPSHOT=1`
    skips it). The format (`reference/snapshot.ts`) is a column list plus rows with the constant fields
    stored once: the Open Filament Database shrinks from 16 MB of JSON to about 3.5 MB (850 KB
    compressed). A build never fails because a service is down: the snapshot on disk is kept, a
@@ -1018,7 +1011,7 @@ record edits (it needs two inventories, like `--cleanup`); `--reference-report <
 match, proposal (including would-be overwrites), ambiguous choice and non-matching color, and alone
 plans nothing and works with a single inventory. The CLI reads only the file given and never contacts a
 reference service. Both are path keys in `--config` files, appear in the completion specs, `--help`,
-the report schema (a `reference` object in both report kinds) and `src/components/cli/data.ts`.
+the report schema (a `reference` object in both report kinds) and `apps/site/src/components/cli/data.ts`.
 
 ## Inventory tools, backup, and shared styles
 
@@ -1053,7 +1046,7 @@ empty-spool weight (both in the display unit, converted with `core/weight-units.
 full weight, and the difference from the recorded weight, with a warning above the full weight. The
 empty weight starts from the visitor's saved value for the brand, then the empty weight the
 inventory records for the spool, then a typical value from a small brand table (`KNOWN_TARES`,
-rounded and labelled as typical). Browser persistence remains in `src/features/weigh-in/saved-tares.ts`; saved values
+rounded and labelled as typical). Browser persistence remains in `packages/spoolsync-web-shared/src/features/weigh-in/saved-tares.ts`; saved values
 live under `spoolsync:weigh-in` as `{ tares: { brandKey: grams } }`, validated by core's
 `sanitizeTares`. "Stage as edit for Sync" calls
 `stageBulkEdit` (`storage/bulk-edits.ts`), which merges `{ remainingWeight }` into the session-stored
@@ -1140,7 +1133,7 @@ A CSV or JSON file that smart-drop cannot assign to a service shows a "Map colum
 to the "was not recognised" line (`isMappableFile`: csv, tsv, txt, json).
 
 **Decision: converter, not a source.** The mapper does not add a `SourceId`, does not touch
-`core/services.ts` or `src/features/services/services.ts`, and never loads the mapped file as an inventory. A
+`core/services.ts` or `packages/spoolsync-web-shared/src/features/services/services.ts`, and never loads the mapped file as an inventory. A
 read-only comparison source would need a registry entry, a capability row, a Load panel, a
 planner/export behavior and CLI parity, and the registry is the single source for the supported
 tools list. Loading the mapped rows as Spoolman would instead overwrite a real Spoolman inventory
@@ -1177,7 +1170,7 @@ reasons are English, like every importer warning.
 
 ## Internationalisation
 
-`src/i18n/` is a small typed message catalogue with no dependency. `en.ts` is the source of truth;
+`packages/spoolsync-web-shared/src/i18n/` is a small typed message catalogue with no dependency. `en.ts` is the source of truth;
 `MessageKey` is its key type and every other catalogue is typed `Record<MessageKey, string>`, so a
 missing or extra key fails the type check, and `i18n.test.ts` also asserts that each catalogue has
 exactly English's keys, that every message parses, and that each translation uses the same
@@ -1187,7 +1180,7 @@ malformed translation, falls back to English instead of showing a blank.
 Messages use ICU-lite (`format.ts`): `{name}` and `{count, plural, one {# spool} other {# spools}}`
 with `=N` exact matches and a required `other`, selected with `Intl.PluralRules` for the locale.
 Numbers go through a cached `Intl.NumberFormat`; `formatNumber` and `formatDate` give locale
-conventions for the rest, and `src/features/units/units.ts` (`formatWeight`, `formatMoney`) now formats with the
+conventions for the rest, and `packages/spoolsync-web-shared/src/features/units/units.ts` (`formatWeight`, `formatMoney`) now formats with the
 page language too. Braces are reserved (no literal braces in a message). Locales are `en`, `de`,
 `es`, `fr`, `nl`; `setLocale` stores the choice (`spoolsync:language`, English stores nothing), sets
 `<html lang>`, and fires `spoolsync:locale-changed` so open panels redraw. The app's Settings has the language selector, with each language named in itself; the

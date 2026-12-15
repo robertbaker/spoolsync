@@ -1,4 +1,4 @@
-import type { PwaController } from "~/features/offline/install-controller";
+import type { PwaController } from "@spoolsync/web-shared/features/offline/install-controller";
 
 /**
  * Loopback hosts never get a service worker. The CLI (`spoolsync web`) serves the same build on

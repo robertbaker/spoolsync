@@ -1,0 +1,151 @@
+/*
+ * The home page's tool matrix and navigation behaviour.
+ *
+ * Modern platform features are used only where they degrade cleanly: cross-document view
+ * transitions are opt-in for people who have not asked for reduced motion, container queries
+ * size the matrix by its own width, and dynamic viewport units and safe-area insets keep the fixed
+ * mobile bar clear of browser toolbars and device notches.
+ */
+
+/* Cross-document view transitions (Chromium, Safari 18.2+): a short fade between pages. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* The header stays put instead of cross-fading with the page. */
+  #main-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-timing-function: ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Dynamic viewport height so mobile browser toolbars do not leave a gap or a scroll. */
+@supports (min-height: 100dvh) {
+  body,
+  .site-body,
+  .min-h-screen {
+    min-height: 100dvh;
+    min-block-size: 100dvb;
+  }
+}
+
+.service-matrix {
+  container-type: inline-size;
+  container-name: matrix;
+}
+
+.service-matrix__head {
+  display: none;
+}
+
+.service-matrix__row {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  corner-shape: squircle;
+  background: var(--card);
+}
+
+.service-matrix__row[hidden] {
+  display: none;
+}
+
+.service-matrix__tool {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.service-matrix__cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.service-matrix__cells > div {
+  min-inline-size: 0;
+}
+
+.service-matrix__cells dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.service-matrix__cells dd {
+  min-inline-size: 0;
+  margin: 0.25rem 0 0;
+}
+
+.service-matrix__cells dd > * {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+@container matrix (min-width: 60rem) {
+  .service-matrix__head,
+  .service-matrix__row {
+    grid-template-columns: minmax(14rem, 2fr) 1.2fr 1.1fr 1.4fr 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .service-matrix__head {
+    display: grid;
+    padding-inline: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* The cells line up with the heading row through a subgrid of the row's own columns. */
+  .service-matrix__cells {
+    grid-column: 2 / 6;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
+  /* Column labels live in the heading row but stay available to assistive technology. */
+  .service-matrix__cells dt {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .service-matrix__cells dd {
+    margin: 0;
+  }
+}
+
+@media print {
+  .service-matrix__row {
+    break-inside: avoid;
+    content-visibility: visible;
+  }
+}

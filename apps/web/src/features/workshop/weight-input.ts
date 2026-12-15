@@ -1,7 +1,6 @@
 import type { WeightUnit } from "@spoolsync/core/core/weight-units";
-
-import { gramsToUnit } from "~/features/units/units";
-import { parseScaleInput } from "~/features/weigh-in/saved-tares";
+import { gramsToUnit } from "@spoolsync/web-shared/features/units/units";
+import { parseScaleInput } from "@spoolsync/web-shared/features/weigh-in/saved-tares";
 
 /** A weight as the visitor would type it: in the display unit, no unit suffix, no grouping. */
 export function weightInputValue(grams: number, unit: WeightUnit): string {

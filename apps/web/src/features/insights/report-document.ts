@@ -5,8 +5,7 @@ import {
   type ReportFormat,
   type ReportRow,
 } from "@spoolsync/core/workflow";
-
-import { h } from "~/browser/dom-elements";
+import { h } from "@spoolsync/web-shared/browser/dom-elements";
 
 /** Standalone styles for the downloaded HTML file, which has none of the site's CSS. */
 const DOWNLOAD_STYLE = `body{font:14px/1.5 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}

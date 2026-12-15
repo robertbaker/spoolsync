@@ -24,7 +24,7 @@
   import { forgetFile, readFileHistory, recordFile } from "./file-history-storage";
   import { readPreferences, updatePreferences } from "../settings/preferences";
   import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "./sample-data";
-  import { acceptAllFiles, SERVICE_VIEWS, serviceView } from "~/features/services/services";
+  import { acceptAllFiles, SERVICE_VIEWS, serviceView } from "@spoolsync/web-shared/features/services/services";
   import { changedConnectionSource, CONNECTION_CHANGED } from "./connection-events";
   import { isMappableFile } from "./load-import-mapper";
   import { markSourceUsed, orderByRecent, readRecentSources, shouldAutoFetch } from "./load-sources";

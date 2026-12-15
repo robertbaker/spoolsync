@@ -1,6 +1,5 @@
 import { sanitizeBulkEdit, type BulkEdit } from "@spoolsync/core/core/compare";
-
-import { read, session, write } from "~/browser/storage-access";
+import { read, session, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const KEY = "spoolsync:bulk-edits";
 /** Upper bound on stored groups, so damaged storage cannot grow without limit. */

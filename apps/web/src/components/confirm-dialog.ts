@@ -1,5 +1,5 @@
-import { enableBackdropDismiss } from "~/browser/dialog-dismiss";
-import { h } from "~/browser/dom-elements";
+import { enableBackdropDismiss } from "@spoolsync/web-shared/browser/dialog-dismiss";
+import { h } from "@spoolsync/web-shared/browser/dom-elements";
 
 type Content = Node | string;
 

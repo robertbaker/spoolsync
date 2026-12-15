@@ -1,8 +1,7 @@
 import { canonicalDecisions } from "@spoolsync/core/core/match";
 import type { SyncHistory, SyncHistoryEntry, SyncPersistence } from "@spoolsync/core/workflow";
 import { syncHistoryLimit } from "@spoolsync/core/workflow";
-
-import { read, session, write } from "~/browser/storage-access";
+import { read, session, write } from "@spoolsync/web-shared/browser/storage-access";
 
 import { sanitizeBulkEdits } from "../review/bulk-edit-storage";
 import { sanitizeResolutions } from "../review/match-decision-storage";

@@ -4,10 +4,10 @@
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { formatReorderList, spoolKey, type ReorderItem } from "@spoolsync/core/workflow";
 
-  import { SITE_URL } from "~/config/site";
-  import { programsOf, type BuyLink } from "~/features/affiliates";
+  import { SITE_URL } from "@spoolsync/web-shared/config/site";
+  import { programsOf, type BuyLink } from "@spoolsync/web-shared/features/affiliates";
   import { groupByBrand, itemLabel, NO_BRAND, reorderCsv, reorderFilename, spoolBuyLinks } from "./reorder-list";
-  import { formatWeight } from "~/features/units/units";
+  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
   import { download } from "../../browser/file-download";
 
   import { tr } from "../../i18n";

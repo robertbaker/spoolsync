@@ -3,8 +3,7 @@ import {
   type SelectionHistory,
   type SelectionStep,
 } from "@spoolsync/core/workflow";
-
-import { read, session, write } from "~/browser/storage-access";
+import { read, session, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const savedPreviewLimit = 20;
 

@@ -7,8 +7,7 @@ import type { SpoolmanConnection } from "@spoolsync/core/adapters/spoolman/clien
 import type { TigertagSession } from "@spoolsync/core/adapters/tigertag/cloud";
 import type { ApplyAndReloadResult } from "@spoolsync/core/apply";
 import type { PlannedChange } from "@spoolsync/core/core/compare";
-
-import { t } from "~/i18n";
+import { t } from "@spoolsync/web-shared/i18n";
 
 import {
   loadBambuddyConnection,

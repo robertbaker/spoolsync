@@ -1,6 +1,5 @@
 import type { TigertagSession } from "@spoolsync/core/adapters/tigertag/cloud";
-
-import { read, write, local, session } from "~/browser/storage-access";
+import { read, write, local, session } from "@spoolsync/web-shared/browser/storage-access";
 
 import { invalidateApiInventory } from "./invalidate-inventory";
 

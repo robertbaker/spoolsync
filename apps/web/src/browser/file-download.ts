@@ -1,5 +1,5 @@
-import { h } from "~/browser/dom-elements";
-import { showToast } from "~/browser/notifications";
+import { h } from "@spoolsync/web-shared/browser/dom-elements";
+import { showToast } from "@spoolsync/web-shared/browser/notifications";
 
 export function download(filename: string, content: string | Uint8Array, type: string): void {
   const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));

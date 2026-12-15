@@ -60,7 +60,7 @@ describe("record edits in the plan", () => {
       new Map(),
       suggestions,
       new Map(),
-      new Map([["tigertag:T", { purchasedOn: "2026-01-01", price: 12.5 }]]),
+      new Map([["tigertag:T", { purchasedOn: "2026-01-01", archived: true }]]),
     );
     expect(
       (result.get("tigertag") ?? []).flatMap((change) =>

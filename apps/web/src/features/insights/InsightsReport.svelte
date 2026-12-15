@@ -16,7 +16,7 @@
     type ReportFormat,
   } from "@spoolsync/core/workflow";
   import { loadLowStockPolicy } from "../inventory/low-stock-storage";
-  import { formatMoney, formatWeight, readDisplaySettings } from "~/features/units/units";
+  import { formatMoney, formatWeight, readDisplaySettings } from "@spoolsync/web-shared/features/units/units";
   import { reportDocument, reportElement } from "./report-document";
   import { download } from "../../browser/file-download";
 

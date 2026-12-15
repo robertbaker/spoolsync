@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 import { checkBudgets } from "./bundle-budget/check";
 
-const directory = process.argv[2] ?? "dist/_astro";
+const directory = process.argv[2] ?? "apps/site/dist/_astro";
 const files = (await readdir(directory)).filter((file) => /\.(js|css)$/.test(file));
 const assets = await Promise.all(
   files.map(async (file) => ({

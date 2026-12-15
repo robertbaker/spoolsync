@@ -1,9 +1,9 @@
 /**
- * Builds the reference-data snapshots the site serves (`public/reference/*.json`), so visitors
- * download a catalog from SpoolSync once instead of every visitor fetching it from its service.
- * Runs before `astro build`. A service being down never fails the build; pass `--strict` to make a
- * provider with no snapshot at all an error, and `--force` to refetch and accept a smaller catalog.
- * `SKIP_REFERENCE_SNAPSHOT=1` skips it for an offline build.
+ * Builds the reference-data snapshots the site serves (`apps/site/public/reference/*.json`), so
+ * visitors download a catalog from SpoolSync once instead of every visitor fetching it from its
+ * service. Runs before `astro build`. A service being down never fails the build; pass `--strict`
+ * to make a provider with no snapshot at all an error, and `--force` to refetch and accept a
+ * smaller catalog. `SKIP_REFERENCE_SNAPSHOT=1` skips it for an offline build.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -19,7 +19,7 @@ if (process.env["SKIP_REFERENCE_SNAPSHOT"] === "1") {
 }
 
 const rawArgs = process.argv.slice(2);
-let outDir = "public";
+let outDir = "apps/site/public";
 let force = false;
 let strict = false;
 for (let i = 0; i < rawArgs.length; i++) {

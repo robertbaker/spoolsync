@@ -1,6 +1,6 @@
 /**
- * Renders the app icons from `public/favicon.svg`. Run `bun tools/generate-pwa-icons.ts` after
- * changing the favicon and commit the PNGs in `public/icons/`.
+ * Renders the app icons from `apps/site/public/favicon.svg`. Run `bun tools/generate-pwa-icons.ts`
+ * after changing the favicon and commit the PNGs in `apps/site/public/icons/`.
  *
  * - `icon-192.png` and `icon-512.png` keep the favicon's rounded square ("any" purpose).
  * - `icon-maskable-512.png` is full-bleed orange with the mark inside the central 80% safe zone, so
@@ -13,10 +13,10 @@ import path from "node:path";
 import sharp from "sharp";
 
 const root = path.join(import.meta.dir, "..");
-const out = path.join(root, "public", "icons");
+const out = path.join(root, "apps/site/public", "icons");
 const BRAND = "#f97316";
 
-const svg = await readFile(path.join(root, "public", "favicon.svg"));
+const svg = await readFile(path.join(root, "apps/site/public", "favicon.svg"));
 await mkdir(out, { recursive: true });
 
 async function rounded(size: number): Promise<Buffer> {
@@ -41,5 +41,5 @@ const files: Record<string, Buffer> = {
 };
 for (const [name, data] of Object.entries(files)) {
   await writeFile(path.join(out, name), data);
-  console.log(`public/icons/${name} (${data.length} bytes)`);
+  console.log(`apps/site/public/icons/${name} (${data.length} bytes)`);
 }

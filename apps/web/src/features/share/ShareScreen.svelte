@@ -14,7 +14,7 @@
   } from "@spoolsync/core/workflow";
   import { loadLowStockPolicy } from "../inventory/low-stock-storage";
   import { isSampleInventory } from "../sources/sample-data";
-  import { formatMoney, formatWeight } from "~/features/units/units";
+  import { formatMoney, formatWeight } from "@spoolsync/web-shared/features/units/units";
   import { download } from "../../browser/file-download";
 
   import { tryLoadSampleInventories } from "../sources/sample-loader";

@@ -5,8 +5,7 @@ import {
   type LoadResult,
   type SourceId,
 } from "@spoolsync/core/core/model";
-
-import { read, write, session } from "~/browser/storage-access";
+import { read, write, session } from "@spoolsync/web-shared/browser/storage-access";
 
 const LOAD_KEY_PREFIX = "spoolsync:load:";
 

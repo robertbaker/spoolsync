@@ -2,10 +2,10 @@
   import { revealSection } from "../shell/reveal";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { local, read, write } from "~/browser/storage-access";
-  import { pushRecent, resultsFor } from "~/features/command-palette/rank";
+  import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
+  import { pushRecent, resultsFor } from "@spoolsync/web-shared/features/command-palette/rank";
 
-  import { readDisplaySettings, updateDisplaySettings } from "~/features/units/units";
+  import { readDisplaySettings, updateDisplaySettings } from "@spoolsync/web-shared/features/units/units";
 
   import { assistantChat } from "../assistant/assistant-chat.svelte";
   import { combinedCsvFile, downloadTextFile } from "../inventory/inventory-export";

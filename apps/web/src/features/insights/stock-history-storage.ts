@@ -1,7 +1,6 @@
 import { SOURCE_IDS, type SourceId } from "@spoolsync/core/core/model";
 import type { StockHistory, StockPoint } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const KEY = "spoolsync:stock-history";
 /** Points kept per service; the oldest are dropped first, so the stored size stays bounded. */

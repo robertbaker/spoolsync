@@ -1,7 +1,5 @@
 import type { ComparableField } from "@spoolsync/core/core/model";
 import type { HealthIssue } from "@spoolsync/core/workflow";
-import { createSubscriber } from "svelte/reactivity";
-
 import {
   LOCALE_CHANGED,
   formatDate,
@@ -13,7 +11,8 @@ import {
   type Locale,
   type MessageKey,
   type MessageParams,
-} from "~/i18n";
+} from "@spoolsync/web-shared/i18n";
+import { createSubscriber } from "svelte/reactivity";
 
 /**
  * Redraws whatever read text through these helpers when the language changes. The shared module

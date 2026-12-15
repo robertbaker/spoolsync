@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@spoolsync/core": ["../../packages/spoolsync-core/src/index.ts"],
+      "@spoolsync/core/*": ["../../packages/spoolsync-core/src/*"],
+      "~/*": ["./src/*"],
+      "@layouts/*": ["./src/layouts/*"],
+      "@/types": ["./src/types/index.ts"],
+      "@/types/*": ["./src/types/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/features/*": ["./src/features/*"]
+    },
+    "tsBuildInfoFile": "../../node_modules/.cache/spoolsync-site.tsbuildinfo"
+  },
+  "include": [".astro/types.d.ts", "src", "worker"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/components/starwind/blocks/site/Footer/FooterNav.astro",
+    "src/components/starwind/blocks/site/Footer/SocialLinks.astro",
+    "src/components/starwind/blocks/site/SiteHeader/DesktopMegaNav.astro",
+    "src/components/starwind/blocks/site/SiteHeader/HeaderLogo.astro",
+    "src/components/starwind/controls/SEO/SEO.astro",
+    "src/components/starwind/layouts/SiteBaseLayout.astro"
+  ]
+}

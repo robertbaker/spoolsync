@@ -1,4 +1,4 @@
-import type { MessageKey } from "~/i18n";
+import type { MessageKey } from "@spoolsync/web-shared/i18n";
 
 /** The part of a keyboard event the shortcut rules read, so they can be tested without a browser. */
 export interface ShortcutKey {

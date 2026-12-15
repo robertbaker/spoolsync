@@ -1,7 +1,6 @@
 import type { BambuddyConnection } from "@spoolsync/core/adapters/bambuddy";
 import type { FilamentDbConnection } from "@spoolsync/core/adapters/filamentdb";
-
-import { read, write, session } from "~/browser/storage-access";
+import { read, write, session } from "@spoolsync/web-shared/browser/storage-access";
 
 import { invalidateApiInventory } from "./invalidate-inventory";
 

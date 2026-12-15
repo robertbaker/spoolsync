@@ -2,8 +2,7 @@ import type { MatchDecisions } from "@spoolsync/core/core/match";
 import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
 import type { LowStockThreshold } from "@spoolsync/core/core/stock";
 import { uniqueSpools } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 import { DEFAULT_LABEL_PRESET, labelPreset, selectLabelSpools } from "./labels";
 

@@ -1,7 +1,6 @@
 import { SOURCE_IDS, type SourceId } from "@spoolsync/core/core/model";
 import type { SpoolFingerprint } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 export const SNAPSHOTS_KEY = "spoolsync:inventory-snapshots";
 export const WATCHLIST_KEY = "spoolsync:watchlist";

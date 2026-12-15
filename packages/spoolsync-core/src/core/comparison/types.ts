@@ -67,6 +67,12 @@ export interface PlannedCreate {
   metadata?: {
     tags?: readonly string[];
     purchaseUrl?: string | null;
+    /** A picture of the filament (http or https), for services that can show one. */
+    imageUrl?: string;
+    /** Recommended drying temperature in Celsius, 1 to 255. */
+    dryingTemp?: number;
+    /** Recommended drying time in hours, 1 to 255. */
+    dryingTime?: number;
   };
 }
 

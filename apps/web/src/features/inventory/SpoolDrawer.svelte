@@ -28,7 +28,7 @@
   import { buildLabel, labelPreset } from "../workshop/labels";
   import { readVisits } from "../insights/since-visit";
   import { announceChange } from "../sources/load-state";
-  import { formatMoney, formatWeight, type WeightUnit } from "~/features/units/units";
+  import { formatMoney, formatWeight, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
   import { readLabelOptions } from "../workshop/label-options";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { weighInTarget } from "@spoolsync/core/workflow";

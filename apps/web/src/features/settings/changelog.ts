@@ -1,4 +1,4 @@
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 import {
   CHANGELOG_URL,
   findRelease,
@@ -6,7 +6,7 @@ import {
   parseChangelog,
   releasesSince,
   type ChangelogRelease,
-} from "~/features/changelog/changelog";
+} from "@spoolsync/web-shared/features/changelog/changelog";
 
 import cliPackage from "../../../../../packages/spoolsync-cli/package.json";
 import { tr } from "../../i18n";

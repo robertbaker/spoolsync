@@ -7,8 +7,7 @@ import {
   type PlannedChange,
 } from "@spoolsync/core/core/compare";
 import { COMPARABLE_FIELDS } from "@spoolsync/core/core/model";
-
-import { t, type MessageKey } from "~/i18n";
+import { t, type MessageKey } from "@spoolsync/web-shared/i18n";
 
 import { spoolTitle } from "../inventory/spool-title";
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
-  import { formatWeight, readDisplaySettings } from "~/features/units/units";
+  import { formatWeight, readDisplaySettings } from "@spoolsync/web-shared/features/units/units";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import {
     NO_BRAND_KEY,
@@ -12,7 +12,7 @@
     resolveTare,
     saveTare,
     weighIn,
-  } from "~/features/weigh-in/saved-tares";
+  } from "@spoolsync/web-shared/features/weigh-in/saved-tares";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { stageWeighIn, type WeighInTarget } from "@spoolsync/core/workflow";
   import { weightInputValue } from "./weight-input";

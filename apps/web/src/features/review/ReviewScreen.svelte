@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
+  import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
   import { fieldLabel, tr } from "../../i18n";
   import { tick } from "svelte";
   import { compareGroup } from "@spoolsync/core/core/compare";

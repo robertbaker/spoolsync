@@ -1,0 +1,19 @@
+{
+  "name": "@spoolsync/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "cf dev",
+    "deploy": "cf deploy"
+  },
+  "dependencies": {
+    "@spoolsync/web-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "cf": "^1.1.0",
+    "wrangler": "^4.173.1"
+  }
+}

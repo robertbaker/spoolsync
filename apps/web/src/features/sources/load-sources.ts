@@ -5,9 +5,8 @@ import {
   type SourceId,
 } from "@spoolsync/core/core/model";
 import { spoolName } from "@spoolsync/core/core/spool-name";
-
-import { local, read, write } from "~/browser/storage-access";
-import type { ServiceView } from "~/features/services/services";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
+import type { ServiceView } from "@spoolsync/web-shared/features/services/services";
 
 import type { Preferences } from "../settings/preferences";
 

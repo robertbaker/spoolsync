@@ -25,7 +25,7 @@
     saveReferenceSettings,
     touchReferenceCache,
   } from "./reference-storage";
-  import type { MessageKey } from "~/i18n";
+  import type { MessageKey } from "@spoolsync/web-shared/i18n";
   import { tr as t } from "../../i18n";
   import {
     FILTERS,

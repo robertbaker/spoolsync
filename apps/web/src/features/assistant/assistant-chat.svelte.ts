@@ -14,9 +14,8 @@ import {
   type AssistantToolEffect,
   type AssistantVisual,
 } from "@spoolsync/core/assistant";
-
-import { readDisplaySettings } from "~/features/units/units";
-import { t, type MessageKey } from "~/i18n";
+import { readDisplaySettings } from "@spoolsync/web-shared/features/units/units";
+import { t, type MessageKey } from "@spoolsync/web-shared/i18n";
 
 import { loadLowStockPercent } from "../inventory/low-stock-storage";
 import {

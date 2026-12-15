@@ -3,8 +3,7 @@ import {
   serializeOrganizeState,
   type OrganizeState,
 } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const ORGANIZE_KEY = "spoolsync:organize";
 

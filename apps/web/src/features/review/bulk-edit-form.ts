@@ -1,7 +1,6 @@
 import type { BulkEdit } from "@spoolsync/core/core/compare";
 import { bulkEditFromInput, type BulkEditInput } from "@spoolsync/core/workflow";
-
-import { t } from "~/i18n";
+import { t } from "@spoolsync/web-shared/i18n";
 
 export type BulkEditFormValues = BulkEditInput;
 

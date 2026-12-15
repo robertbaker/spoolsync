@@ -1,7 +1,6 @@
 import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
-
-import { spoolItems, type PaletteItem } from "~/features/command-palette/items";
-import type { MessageKey } from "~/i18n";
+import { spoolItems, type PaletteItem } from "@spoolsync/web-shared/features/command-palette/items";
+import type { MessageKey } from "@spoolsync/web-shared/i18n";
 
 import { tr } from "../../i18n";
 

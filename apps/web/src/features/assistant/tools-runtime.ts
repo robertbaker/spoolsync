@@ -40,14 +40,13 @@ import {
   type Shelf,
 } from "@spoolsync/core/workflow";
 import type { SyncSession } from "@spoolsync/core/workflow";
-
 import {
   readDisplaySettings,
   updateDisplaySettings,
   type CurrencyCode,
   type WeightUnit,
-} from "~/features/units/units";
-import { getLocale, setLocale, type Locale } from "~/i18n";
+} from "@spoolsync/web-shared/features/units/units";
+import { getLocale, setLocale, type Locale } from "@spoolsync/web-shared/i18n";
 
 import {
   currentLowStockRule,

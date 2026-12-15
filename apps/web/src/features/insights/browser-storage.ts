@@ -1,10 +1,10 @@
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 import {
   formatMoney,
   formatWeight,
   gramsToUnit,
   readDisplaySettings,
-} from "~/features/units/units";
+} from "@spoolsync/web-shared/features/units/units";
 
 import { loadCleanupSettings } from "../cleanup/cleanup-storage";
 import { loadMatchDecisions } from "../review/match-decision-storage";

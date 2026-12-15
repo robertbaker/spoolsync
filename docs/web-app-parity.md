@@ -27,25 +27,25 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 
 ## Inventory view
 
-| Feature                                               | Astro source                                                                                | Status |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------ |
-| Searchable, filterable spool table                    | `load/inventory-table.ts`                                                                   | Done   |
-| Column choice, sort, windowed rendering               | `load/table-tools.ts`, `apps/web/src/features/inventory/table-columns.ts`                   | Done   |
-| Table export (CSV)                                    | core `workflow/export/view-export.ts`                                                       | Done   |
-| Combined CSV of every loaded spool                    | core `workflow/export/combined.ts`                                                          | Done   |
-| Saved views                                           | `load/views-panel.ts`, `apps/web/src/features/inventory/saved-views.ts`                     | Done   |
-| Spool detail drawer                                   | `load/spool-drawer*.ts`                                                                     | Done   |
-| Per-service stat cards                                | `load/loaded-stats.ts`                                                                      | Done   |
-| Remaining-filament chart (service, material, brand)   | `load/loaded-chart.ts`                                                                      | Done   |
-| Stock trend and cost charts                           | `load/trend-chart.ts`, `load/cost-chart.ts`                                                 | Done   |
-| Insights (duplicates, changes since visit, watchlist) | `load/insights*.ts`, `load/since-visit-panel.ts`                                            | Done   |
-| Low-stock threshold and per-material rules            | `load/low-stock-rules.ts`                                                                   | Done   |
-| Grams/ounces toggle                                   | `src/features/units/units.ts`, sidebar                                                      | Done   |
-| Camera QR scan to find a spool                        | `load/camera-scanner.ts`, core `workflow/workshop/spool-scan.ts`                            | Done   |
-| Printable labels with QR codes                        | `load/label-sheet.ts`, `apps/web/src/features/workshop/`                                    | Done   |
-| Drying guide panel                                    | `load/drying-panel.ts`                                                                      | Done   |
-| Weigh-in                                              | `load/weigh-in-panel.ts`, `src/features/weigh-in/saved-tares.ts`                            | Done   |
-| Inventory report (view, download, print)              | `load/report-panel.ts`, `packages/spoolsync-core/src/workflow/insights/inventory-report.ts` | Done   |
+| Feature                                               | Astro source                                                                                   | Status |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------ |
+| Searchable, filterable spool table                    | `load/inventory-table.ts`                                                                      | Done   |
+| Column choice, sort, windowed rendering               | `load/table-tools.ts`, `apps/web/src/features/inventory/table-columns.ts`                      | Done   |
+| Table export (CSV)                                    | core `workflow/export/view-export.ts`                                                          | Done   |
+| Combined CSV of every loaded spool                    | core `workflow/export/combined.ts`                                                             | Done   |
+| Saved views                                           | `load/views-panel.ts`, `apps/web/src/features/inventory/saved-views.ts`                        | Done   |
+| Spool detail drawer                                   | `load/spool-drawer*.ts`                                                                        | Done   |
+| Per-service stat cards                                | `load/loaded-stats.ts`                                                                         | Done   |
+| Remaining-filament chart (service, material, brand)   | `load/loaded-chart.ts`                                                                         | Done   |
+| Stock trend and cost charts                           | `load/trend-chart.ts`, `load/cost-chart.ts`                                                    | Done   |
+| Insights (duplicates, changes since visit, watchlist) | `load/insights*.ts`, `load/since-visit-panel.ts`                                               | Done   |
+| Low-stock threshold and per-material rules            | `load/low-stock-rules.ts`                                                                      | Done   |
+| Grams/ounces toggle                                   | `packages/spoolsync-web-shared/src/features/units/units.ts`, header                            | Done   |
+| Camera QR scan to find a spool                        | `load/camera-scanner.ts`, core `workflow/workshop/spool-scan.ts`                               | Done   |
+| Printable labels with QR codes                        | `load/label-sheet.ts`, `apps/web/src/features/workshop/`                                       | Done   |
+| Drying guide panel                                    | `load/drying-panel.ts`                                                                         | Done   |
+| Weigh-in                                              | `load/weigh-in-panel.ts`, `packages/spoolsync-web-shared/src/features/weigh-in/saved-tares.ts` | Done   |
+| Inventory report (view, download, print)              | `load/report-panel.ts`, `packages/spoolsync-core/src/workflow/insights/inventory-report.ts`    | Done   |
 
 ## Health and cleanup
 
@@ -77,20 +77,20 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 
 ## Settings and app shell
 
-| Feature                                                | Astro source                                                           | Status |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- | ------ |
-| Sync history with saved rollbacks                      | Svelte only                                                            | Done   |
-| Sync history filter, copy, JSON export, clear          | `sync/history-view.ts`                                                 | Done   |
-| Saved settings: list, forget per group                 | `saved-data-dialog.ts`, `apps/web/src/features/settings/saved-data.ts` | Done   |
-| Settings export and import (`spoolsync-settings` JSON) | `apps/web/src/features/settings/settings-transfer.ts`                  | Done   |
-| Backups                                                | `backup-section.ts`, `apps/web/src/features/settings/backup.ts`        | Done   |
-| Theme and palette picker                               | `display-settings.ts`, `palette-picker.ts`                             | Done   |
-| Price currency symbol                                  | `display-settings.ts`                                                  | Done   |
-| Language picker (en, de, es, fr, nl)                   | `display-settings.ts`, `src/i18n/`                                     | Done   |
-| Command palette and keyboard shortcuts help            | `src/features/command-palette/`, `shortcuts*.ts`                       | Done   |
-| "Updated to vX" notice; palette section commands       | `changelog-announce.ts`, `palette/`                                    | Done   |
-| Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`                                      | Done   |
-| Installable PWA and offline page                       | `src/features/offline/`, `pages/offline.astro`                         | Done   |
+| Feature                                                | Astro source                                                                   | Status |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ | ------ |
+| Sync history with saved rollbacks                      | Svelte only                                                                    | Done   |
+| Sync history filter, copy, JSON export, clear          | `sync/history-view.ts`                                                         | Done   |
+| Saved settings: list, forget per group                 | `saved-data-dialog.ts`, `apps/web/src/features/settings/saved-data.ts`         | Done   |
+| Settings export and import (`spoolsync-settings` JSON) | `apps/web/src/features/settings/settings-transfer.ts`                          | Done   |
+| Backups                                                | `backup-section.ts`, `apps/web/src/features/settings/backup.ts`                | Done   |
+| Theme and palette picker                               | `display-settings.ts`, `palette-picker.ts`                                     | Done   |
+| Price currency symbol                                  | `display-settings.ts`                                                          | Done   |
+| Language picker (en, de, es, fr, nl)                   | `display-settings.ts`, `packages/spoolsync-web-shared/src/i18n/`               | Done   |
+| Command palette and keyboard shortcuts help            | `packages/spoolsync-web-shared/src/features/command-palette/`, `shortcuts*.ts` | Done   |
+| "Updated to vX" notice; palette section commands       | `changelog-announce.ts`, `palette/`                                            | Done   |
+| Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`                                              | Done   |
+| Installable PWA and offline page                       | `packages/spoolsync-web-shared/src/features/offline/`, `pages/offline.astro`   | Done   |
 
 ## Where the app differs from the Astro pages
 
@@ -111,7 +111,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
   it. Text that comes from core, adapters or the CLI stays English: service names, service and
   Spoolman messages, cleanup rule names and match, skip and conflict reasons, catalog notes, report
   and export files, printed labels and shared card images. App text lives under `app.*` keys in
-  `src/i18n/`; components read it through `tr()` in `apps/web/src/i18n.ts`, which redraws
+  `packages/spoolsync-web-shared/src/i18n/`; components read it through `tr()` in `apps/web/src/i18n.ts`, which redraws
   them when the language changes. The German, Spanish, French and Dutch text is machine-assisted and
   needs a native speaker's review.
 - Reference catalogs are read from the website (`/reference/*`, CORS enabled) because the app's own
@@ -121,7 +121,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 
 ## Cutover notes
 
-- The app is served from its own Worker at `https://app.spoolsync.com` (see `apps/web/wrangler.jsonc`).
+- The app is served from its own Worker at `https://app.spoolsync.com` (see `apps/web/cloudflare.config.ts`).
   Browser storage is per origin, so connections, preferences, and saved history from
   `www.spoolsync.com` do not carry over. Settings → Move to another browser exports and imports
   preferences and match answers; connections are entered again.

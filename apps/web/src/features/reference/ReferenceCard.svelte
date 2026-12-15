@@ -2,7 +2,7 @@
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { NO_REFERENCE, type ReferenceItem, type ReferenceProposal } from "@spoolsync/core/core/reference";
 
-  import type { MessageKey } from "~/i18n";
+  import type { MessageKey } from "@spoolsync/web-shared/i18n";
   import { fieldLabel, tr as t } from "../../i18n";
   import { displayValue } from "../cleanup/cleanup-values";
   import type { ProposalStatus, ReferenceController } from "./reference-controller";

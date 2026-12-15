@@ -1,4 +1,4 @@
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 /** The columns of the loaded-spools table, in display order. */
 export const TABLE_COLUMNS = [

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { DEFAULT_LOW_STOCK_PERCENT, LOW_STOCK_CHOICES, loadLowStockPercent, saveLowStockPercent } from "../inventory/low-stock-storage";
   import { readPreferences, updatePreferences } from "./preferences";
-  import { CURRENCIES, readDisplaySettings, updateDisplaySettings, type CurrencyCode, type WeightUnit } from "~/features/units/units";
-  import { LOCALE_NAMES, LOCALES, setLocale, type Locale } from "~/i18n";
+  import { CURRENCIES, readDisplaySettings, updateDisplaySettings, type CurrencyCode, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
+  import { LOCALE_NAMES, LOCALES, setLocale, type Locale } from "@spoolsync/web-shared/i18n";
   import { currentLocale, tr } from "../../i18n";
 
   const UNITS = ["g", "oz"] as const satisfies readonly WeightUnit[];

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { LoadResult } from "@spoolsync/core/core/model";
-  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
+  import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
 
   import type { PaletteDestination } from "../command-palette/commands";
   import { ShortcutSequence } from "./shell-shortcuts";

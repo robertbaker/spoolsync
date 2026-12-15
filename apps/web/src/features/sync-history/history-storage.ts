@@ -1,6 +1,5 @@
 import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const KEY = "spoolsync:sync-history";
 export const SYNC_ROLLBACKS_KEY = "spoolsync:history-rollbacks";

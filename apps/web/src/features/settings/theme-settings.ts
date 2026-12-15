@@ -3,7 +3,7 @@ import {
   PALETTE_STORAGE_KEY,
   isPaletteId,
   type PaletteId,
-} from "~/features/theme/accent-palettes";
+} from "@spoolsync/web-shared/features/theme/accent-palettes";
 
 /**
  * Light, dark, or follow the system. Uses the website's storage key and values, so a settings

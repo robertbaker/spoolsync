@@ -1,8 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { LoadResult } from "@spoolsync/core/core/model";
-
-import { resultsFor } from "~/features/command-palette/rank";
+import { resultsFor } from "@spoolsync/web-shared/features/command-palette/rank";
 
 import { paletteCommands, paletteSpools, spoolHash, type PaletteContext } from "./commands";
 

@@ -12,8 +12,7 @@ import {
   type ReferenceFilament,
   type ReferenceSettings,
 } from "@spoolsync/core/core/reference";
-
-import { local, read, session, write } from "~/browser/storage-access";
+import { local, read, session, write } from "@spoolsync/web-shared/browser/storage-access";
 
 import { browserCatalogBodies, type CatalogBodies } from "./catalog-db";
 

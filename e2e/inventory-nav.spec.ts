@@ -1,66 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Sidebar navigation", () => {
-  test("collapse state is kept across pages and toggles with Ctrl+B", async ({ page }) => {
-    await page.goto("/");
-    const html = page.locator("html");
-    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
-    await expect(html).toHaveAttribute("data-sidebar", "expanded");
-    await collapse.click();
-    await expect(html).toHaveAttribute("data-sidebar", "collapsed");
-    // On the desktop rail the logo is the expand control and the chevron button is hidden.
-    await expect(page.getByRole("link", { name: "Expand sidebar" })).toBeVisible();
-    const chevron = page.locator("[data-sb-collapse]");
-    await expect(chevron).toBeHidden();
-    await expect(chevron).toHaveAttribute("aria-expanded", "false");
-    // Links keep their accessible names when only icons are shown.
-    await expect(
-      page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: "CLI", exact: true }),
-    ).toBeVisible();
-
+test.describe("Top navigation", () => {
+  test("lists the main pages and marks the current one", async ({ page }) => {
     await page.goto("/cli");
-    await expect(html).toHaveAttribute("data-sidebar", "collapsed");
-    await page.keyboard.press("Control+b");
-    await expect(html).toHaveAttribute("data-sidebar", "expanded");
-    await page.reload();
-    await expect(html).toHaveAttribute("data-sidebar", "expanded");
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(nav.getByRole("link", { name: "Resources" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "CLI" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("the command palette can toggle the sidebar", async ({ page }) => {
+  test("has no command palette or shortcuts dialog", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Control+k");
-    await page.getByRole("combobox").fill("toggle sidebar");
-    await page.keyboard.press("Enter");
-    await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
+    await expect(page.getByRole("combobox", { name: "Command palette" })).toHaveCount(0);
+    await page.keyboard.press("?");
+    await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
+  });
+
+  test("the accent picker changes the accent color", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-accent-picker] summary:visible").click();
+    await page.locator("[data-accent-picker] [data-palette-id=ocean]:visible").click();
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "ocean");
   });
 
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 800 } });
 
-    test("a bottom bar holds the main pages and More opens the full menu as a drawer", async ({
-      page,
-    }) => {
-      await page.goto("/cli");
-      const bar = page.getByRole("navigation", { name: "Quick links" });
-      await expect(bar).toBeVisible();
-      await expect(bar.getByRole("link", { name: "CLI" })).toHaveAttribute("aria-current", "page");
-      const nav = page.locator("#app-sidebar");
-      await expect(nav).toBeHidden();
-
-      await bar.getByRole("button", { name: "More" }).click();
-      const drawer = page.getByRole("dialog", { name: "Main" });
-      await expect(drawer).toBeVisible();
-      await expect(drawer.getByRole("button", { name: "Keyboard shortcuts" })).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(nav).toBeHidden();
-
-      await bar.getByRole("button", { name: "More" }).click();
-      await expect(drawer).toBeVisible();
-      await drawer.getByRole("button", { name: "Keyboard shortcuts" }).click();
-      await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
-      await expect(nav).toBeHidden();
+    test("the menu button opens the page links", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: /menu/i }).first().click();
+      await expect(page.getByRole("link", { name: "CLI", exact: true }).first()).toBeVisible();
     });
 
     test("the page does not scroll sideways", async ({ page }) => {
@@ -70,31 +39,6 @@ test.describe("Sidebar navigation", () => {
       );
       expect(scrolls).toBe(false);
     });
-  });
-
-  test.describe("on a tablet", () => {
-    test.use({ viewport: { width: 900, height: 800 } });
-
-    test("the rail is collapsed and expands while focused", async ({ page }) => {
-      await page.goto("/");
-      // Headless Linux starts the pointer at (0,0), over the sidebar, which would expand the rail.
-      await page.mouse.move(800, 400);
-      const sidebar = page.locator("#app-sidebar");
-      const narrow = (await sidebar.boundingBox())?.width ?? 0;
-      expect(narrow).toBeLessThan(100);
-      await sidebar.getByRole("link", { name: "CLI", exact: true }).focus();
-      await page.keyboard.press("Tab");
-      await expect.poll(async () => (await sidebar.boundingBox())?.width ?? 0).toBeGreaterThan(200);
-    });
-  });
-
-  test("a skip link jumps to the navigation", async ({ page }) => {
-    await page.goto("/");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Skip to navigation" })).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#app-sidebar")).toBeFocused();
   });
 });
 

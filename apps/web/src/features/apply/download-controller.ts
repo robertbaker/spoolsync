@@ -1,9 +1,8 @@
 import type { PlannedChange } from "@spoolsync/core/core/compare";
 import type { LoadResult, WritableSourceId } from "@spoolsync/core/core/model";
 import type { exportInventory } from "@spoolsync/core/workflow";
-
-import { h } from "~/browser/dom-elements";
-import { notice } from "~/browser/notifications";
+import { h } from "@spoolsync/web-shared/browser/dom-elements";
+import { notice } from "@spoolsync/web-shared/browser/notifications";
 
 import { cleanErrorText, type SyncHistoryRecord } from "../sync-history/history-storage";
 import { downloadPresentation, type DownloadPresentation } from "./download-presentation";

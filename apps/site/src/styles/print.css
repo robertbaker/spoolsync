@@ -1,0 +1,40 @@
+/* Printing a page drops navigation and controls, expands disclosures, and keeps cards whole. */
+@media print {
+  header,
+  footer,
+  nav,
+  button,
+  input,
+  [data-print="hide"],
+  dialog {
+    display: none !important;
+  }
+
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .app-card,
+  article,
+  figure,
+  tr {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  details::details-content {
+    content-visibility: visible;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #444;
+  }
+}

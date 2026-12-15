@@ -1,4 +1,4 @@
-import { t } from "~/i18n";
+import { t } from "@spoolsync/web-shared/i18n";
 
 export interface JumpBarState {
   /** Changes ready to apply. */

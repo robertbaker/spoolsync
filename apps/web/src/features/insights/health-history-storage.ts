@@ -1,4 +1,4 @@
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const KEY = "spoolsync:health-history";
 /** Points kept; the oldest are dropped first, so the stored size stays bounded. */

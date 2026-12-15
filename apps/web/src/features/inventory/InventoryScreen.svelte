@@ -13,7 +13,7 @@
   import { sanitizeSettings, type ViewSettings } from "./saved-views";
   import { readColumns, saveColumns, type TableColumn } from "./table-columns";
   import { WINDOW_STEP, nextLimit, windowSections } from "./table-window";
-  import { DISPLAY_CHANGED, formatWeight, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "~/features/units/units";
+  import { DISPLAY_CHANGED, formatWeight, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
   import { combinedCsvFile, downloadTextFile, viewCsvFile, viewJsonFile } from "./inventory-export";
   import { percentChoices } from "./low-stock-choices";
   import {

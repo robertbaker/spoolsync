@@ -1,0 +1,27 @@
+{
+  "name": "@spoolsync/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "dev:fast": "ASTRO_TELEMETRY_DISABLED=1 DISABLE_ASTRO_TOOLBAR=true astro dev --host",
+    "build": "bun run --cwd ../.. snapshot:reference && astro build",
+    "preview": "wrangler dev",
+    "deploy": "cf deploy",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@iconify-json/material-symbols": "^1.2.103",
+    "@iconify-json/simple-icons": "^1.2.107",
+    "@iconify-json/tabler": "^1.2.51",
+    "@spoolsync/web-shared": "workspace:*",
+    "astro-icon": "^1.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "cf": "^1.1.0",
+    "wrangler": "^4.173.1"
+  }
+}

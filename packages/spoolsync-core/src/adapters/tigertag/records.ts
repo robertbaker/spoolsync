@@ -239,6 +239,10 @@ function setField(
         Math.round((value as number | null) ?? grams(target as TtagRecord) ?? 0),
       );
       break;
+    case "price":
+      if (value == null) delete target["price"];
+      else target["price"] = value;
+      break;
     case "emptySpoolWeight":
       if (value == null) delete target["container_weight"];
       else target["container_weight"] = value;
@@ -293,7 +297,7 @@ export function locationWarnings(
   ];
 }
 
-/** A chipless filament record, as `tools/tigertag/spoolman-to-ttag.ts` builds it. */
+/** A chipless filament record. */
 function newRecord(
   values: SpoolValues,
   runtime: AdapterRuntime,
@@ -326,6 +330,7 @@ function newRecord(
     "initialWeight",
     "remainingWeight",
     "emptySpoolWeight",
+    "price",
     "location",
     "comment",
   ] as const) {
@@ -373,6 +378,10 @@ export function createdRecord(
   if (note !== comment) record["message"] = note;
   const tags = enrichmentTags(change.values, change.metadata);
   if (tags.length) record["tags"] = tags;
+  // Settings Studio shows on a chipless record: drying (data4 in degrees, data5 in hours) and a picture.
+  if (change.metadata?.dryingTemp) record["data4"] = change.metadata.dryingTemp;
+  if (change.metadata?.dryingTime) record["data5"] = change.metadata.dryingTime;
+  if (change.metadata?.imageUrl) record["url_img"] = change.metadata.imageUrl;
 
   return record as TtagRecord;
 }

@@ -1,5 +1,9 @@
-import { SERVICE_COUNT, SERVICE_COUNT_WORD, SERVICE_VIEWS } from "~/features/services/services";
-import { getLocale, t, type MessageKey } from "~/i18n";
+import {
+  SERVICE_COUNT,
+  SERVICE_COUNT_WORD,
+  SERVICE_VIEWS,
+} from "@spoolsync/web-shared/features/services/services";
+import { getLocale, t, type MessageKey } from "@spoolsync/web-shared/i18n";
 
 const apiWriteNames = SERVICE_VIEWS.filter((service) => service.apiWriteInBrowser).map(
   (service) => service.connectionName,

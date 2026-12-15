@@ -1,47 +1,9 @@
 {
-  "extends": "astro/tsconfigs/strictest",
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "paths": {
-      "@spoolsync/core": ["./packages/spoolsync-core/src/index.ts"],
-      "@spoolsync/core/*": ["./packages/spoolsync-core/src/*"],
-      "~/*": ["./src/*"],
-      "@layouts/*": ["./src/layouts/*"],
-      "@/types": ["./src/types/index.ts"],
-      "@/types/*": ["./src/types/*"],
-      "@/components/*": ["./src/components/*"],
-      "@/features/*": ["./src/features/*"]
-    },
-    "target": "esnext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": false,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "noPropertyAccessFromIndexSignature": false,
-    "types": ["bun-types", "@types/node"],
-    "incremental": true,
-    "tsBuildInfoFile": "./node_modules/.cache/spoolsync-web.tsbuildinfo"
+    "tsBuildInfoFile": "./node_modules/.cache/spoolsync-root.tsbuildinfo",
+    "types": ["bun-types", "@types/node"]
   },
-  "include": [".astro/types.d.ts", "src", "tests", "e2e", "packages/*/src", "worker"],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "src/components/starwind/blocks/site/Footer/FooterNav.astro",
-    "src/components/starwind/blocks/site/Footer/SocialLinks.astro",
-    "src/components/starwind/blocks/site/SiteHeader/DesktopMegaNav.astro",
-    "src/components/starwind/blocks/site/SiteHeader/HeaderLogo.astro",
-    "src/components/starwind/controls/SEO/SEO.astro",
-    "src/components/starwind/layouts/SiteBaseLayout.astro"
-  ]
+  "include": ["tests", "e2e", "tests/bun-test-matchers.d.ts"],
+  "exclude": ["node_modules"]
 }

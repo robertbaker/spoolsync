@@ -3,7 +3,7 @@
   import { groupDrying, spoolsToDry, type DryingAdvice } from "@spoolsync/core/core/drying";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { spoolKey } from "@spoolsync/core/workflow";
-  import { formatWeight } from "~/features/units/units";
+  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
   import { driedText, forgetDried, isoDay, markDried, readDryingLog } from "./drying-log";
   import { spoolLabel } from "./scan-messages";
   import { ButtonRoot } from "../../components/starwind-primitives/button";

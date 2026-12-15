@@ -4,7 +4,7 @@
   import type { MatchSuggestion, SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_IDS, SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { syncGroupTitle as groupName } from "@spoolsync/core/workflow";
-  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
+  import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
   import { ReviewQueue, suggestionId } from "@spoolsync/core/workflow";
   import { pairAnnouncement, resultAnnouncement } from "./review-announcements";
   import { attachSwipe } from "./swipe";

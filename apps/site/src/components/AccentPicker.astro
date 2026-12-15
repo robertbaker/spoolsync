@@ -1,0 +1,28 @@
+---
+/**
+ * The accent-color picker: a button that opens a row of swatches (a radio group). The header
+ * renders its actions twice (phone and desktop), so this uses no ids; `features/theme/accent-picker.ts`
+ * wires every copy.
+ */
+import { PALETTES } from "@spoolsync/web-shared/features/theme/accent-palettes";
+---
+
+<details class="accent-picker" data-accent-picker data-print="hide">
+  <summary class="accent-picker__button" aria-label="Accent color" title="Choose an accent color">
+    <span class="accent-swatch" aria-hidden="true"></span>
+  </summary>
+  <div class="accent-picker__grid" role="radiogroup" aria-label="Accent color">
+    {PALETTES.map((palette) => (
+      <button
+        type="button"
+        role="radio"
+        aria-checked="false"
+        aria-label={palette.label}
+        title={palette.label}
+        data-palette-id={palette.id}
+      >
+        <span class="accent-swatch" style={`background:${palette.swatch}`} aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+</details>

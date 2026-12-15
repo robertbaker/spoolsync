@@ -2,7 +2,7 @@
   import { tr } from "../../i18n";
   import type { SourceId } from "@spoolsync/core/core/model";
   import { readPreferences, updatePreferences } from "../settings/preferences";
-  import type { ServiceView } from "~/features/services/services";
+  import type { ServiceView } from "@spoolsync/web-shared/features/services/services";
   import { matchesSourceFilter, SOURCE_FILTERS, type SourceFilter } from "./load-sources";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";

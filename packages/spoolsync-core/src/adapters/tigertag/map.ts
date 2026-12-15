@@ -118,7 +118,7 @@ export function tigertagToCommon(
     emptySpoolWeight:
       toNonNegativeNumber(record["container_weight"]) ?? containerWeight(record["container_id"]),
     location: rackLocation(record, options.racksById),
-    price: null,
+    price: toNonNegativeNumber(record["price"]),
     purchasedOn: null,
     lotNr: null,
     finish: finishOf(record),

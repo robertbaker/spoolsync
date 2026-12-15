@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
-  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
+  import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
   import {
     EMPTY_VIEW,
     MAX_VIEW_NAME,

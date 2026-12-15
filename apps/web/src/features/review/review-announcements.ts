@@ -1,6 +1,5 @@
 import type { ReviewPosition } from "@spoolsync/core/workflow";
-
-import { t } from "~/i18n";
+import { t } from "@spoolsync/web-shared/i18n";
 
 /** Screen reader text for the pair now showing. */
 export function pairAnnouncement(view: ReviewPosition, description: string): string {

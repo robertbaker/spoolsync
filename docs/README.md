@@ -7,5 +7,5 @@
 - [CLI guide](../packages/spoolsync-cli/README.md): installation, planning, exports, remote writes, and releases.
 - [MCP server](../packages/spoolsync-mcp/README.md): documentation resources, CLI previews, and local web app controls.
 - [Shared sync package](../packages/spoolsync-core/README.md): workflow functions, adapters, and package checks.
-- [Spoolman to TigerTag converter](../tools/tigertag/README.md): standalone conversion from an API or JSON file.
-- [Starwind components](../src/components/starwind/UPSTREAM.md): license notice for the MIT-licensed Starwind UI code.
+- [Shared browser package](../packages/spoolsync-web-shared/README.md): i18n, storage helpers, and features the website and the app both import.
+- [Starwind components](../apps/site/src/components/starwind/UPSTREAM.md): license notice for the MIT-licensed Starwind UI code.

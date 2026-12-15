@@ -4,10 +4,10 @@ import brands from "./reference-data/id_brand.json" with { type: "json" };
 import materials from "./reference-data/id_material.json" with { type: "json" };
 
 /**
- * TigerTag's reference ids for brands and materials (the same files `tools/tigertag` uses). Records
- * store ids; the labels are for display and matching. The tables list only the fields read here,
- * taken from TigerTag's public reference data (TigerTag-Studio-Manager, MIT). "TigerTag" is a
- * trademark of the TigerTag Project, used only to describe compatibility.
+ * TigerTag's reference ids for brands and materials. Records store ids; the labels are for display
+ * and matching. The tables list only the fields read here, taken from TigerTag's public reference
+ * data (TigerTag-Studio-Manager, MIT). "TigerTag" is a trademark of the TigerTag Project, used only
+ * to describe compatibility.
  */
 
 export const GENERIC_ID = 65535;

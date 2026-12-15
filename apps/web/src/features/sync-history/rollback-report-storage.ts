@@ -8,8 +8,7 @@ import {
   type RollbackOutcome,
   type RollbackReport,
 } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 import type { HistoryRollback } from "./history-rollback";
 import { cleanErrorText, SYNC_ROLLBACK_RESULTS_KEY } from "./history-storage";

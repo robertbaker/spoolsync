@@ -28,12 +28,17 @@ test("every named icon exists in its installed icon set", () => {
   const sets = new Map<string, IconSet>(
     SETS.map((name) => [
       name,
-      JSON.parse(readFileSync(`node_modules/@iconify-json/${name}/icons.json`, "utf8")) as IconSet,
+      JSON.parse(
+        readFileSync(`apps/site/node_modules/@iconify-json/${name}/icons.json`, "utf8"),
+      ) as IconSet,
     ]),
   );
   const used = new Map<string, string>();
   const pattern = new RegExp(`["'\`](${SETS.join("|")}):([a-z0-9-]+)["'\`]`, "g");
-  for (const file of sourceFiles("src")) {
+  for (const file of [
+    ...sourceFiles("apps/site/src"),
+    ...sourceFiles("packages/spoolsync-web-shared/src"),
+  ]) {
     for (const match of readFileSync(file, "utf8").matchAll(pattern))
       used.set(`${match[1]}:${match[2]}`, file);
   }

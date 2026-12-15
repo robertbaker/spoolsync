@@ -5,8 +5,7 @@ import {
   type SavedMapping,
   type SavedMappings,
 } from "@spoolsync/core/import-mapper/mappings";
-
-import { local, read, write } from "~/browser/storage-access";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 /** Column mappings remembered per column layout (see `headerSignature`). */
 export const COLUMN_MAPS_KEY = "spoolsync:column-maps";

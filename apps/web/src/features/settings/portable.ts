@@ -1,10 +1,9 @@
 import { isProviderId, sanitizeReferenceSettings } from "@spoolsync/core/core/reference";
 import { isLowStockPercent, sanitizeLowStockOverrides } from "@spoolsync/core/core/stock";
-
-import { isPaletteId } from "~/features/theme/accent-palettes";
-import { sanitizeDisplaySettings } from "~/features/units/units";
-import { sanitizeTares } from "~/features/weigh-in/saved-tares";
-import { isLocale } from "~/i18n";
+import { isPaletteId } from "@spoolsync/web-shared/features/theme/accent-palettes";
+import { sanitizeDisplaySettings } from "@spoolsync/web-shared/features/units/units";
+import { sanitizeTares } from "@spoolsync/web-shared/features/weigh-in/saved-tares";
+import { isLocale } from "@spoolsync/web-shared/i18n";
 
 import { sanitizeHealthHistory } from "../insights/health-history-storage";
 import { sanitizeWatchlist } from "../insights/snapshot-storage";

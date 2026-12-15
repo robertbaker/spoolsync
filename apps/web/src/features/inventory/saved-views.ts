@@ -1,8 +1,7 @@
 import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
 import { HEALTH_ISSUES } from "@spoolsync/core/workflow";
-
-import { local, read, write } from "~/browser/storage-access";
-import { t } from "~/i18n";
+import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
+import { t } from "@spoolsync/web-shared/i18n";
 
 import type { SortKey } from "../settings/preferences";
 

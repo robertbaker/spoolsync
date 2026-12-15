@@ -4,7 +4,7 @@ Thanks for considering a contribution. For a large change, open an issue first s
 
 ## Development setup
 
-SpoolSync uses Bun (version 1.2 or later), Astro, TypeScript, and Tailwind. Starwind UI components are vendored in `src/components/starwind/`; dependencies install from the package manifests without a GitHub Packages token.
+SpoolSync uses Bun (version 1.2 or later), Astro, TypeScript, and Tailwind. Starwind UI components are vendored in `apps/site/src/components/starwind/`; dependencies install from the package manifests without a GitHub Packages token.
 
 ```sh
 bun install
@@ -19,13 +19,14 @@ or later for the built CLI and its integration tests. Dependency versions are re
 `bun.lock`; use `bun install --frozen-lockfile` to reproduce the locked installation.
 
 The development site runs at `http://localhost:4321`. For the built site, run `bun run build`
-followed by `bun run preview`, which serves through Wrangler at `http://127.0.0.1:4324`, and
+followed by `bun run preview`, which serves the built site through Wrangler at `http://127.0.0.1:4324`, and
 `bun run preview:app` for the inventory app at `http://127.0.0.1:4325`. Set `PUBLIC_APP_URL` when
 building the site to point its app links somewhere other than `https://app.spoolsync.com/`.
-Deployment targets the maintainer's Cloudflare domain (`wrangler.jsonc` for the site,
-`apps/web/wrangler.jsonc` for the app) and needs
-`CLOUDFLARE_ACCOUNT_ID` or a Wrangler login; contributors do not need to deploy to verify a change.
-The `Deploy site` workflow (`.github/workflows/deploy.yml`) builds and deploys both Workers after
+Deployment targets the maintainer's Cloudflare domain (`apps/site/cloudflare.config.ts` for the site,
+`apps/web/cloudflare.config.ts` for the app) and needs
+`CLOUDFLARE_ACCOUNT_ID` or a `cf auth login` session; contributors do not need to deploy to verify a change.
+The repository is a Turborepo (`turbo.json`): `bun run build` builds the site and the app together and `bun run deploy` builds and deploys both Workers.
+The `Deploy site` workflow (`.github/workflows/deploy.yml`) runs `bun run deploy` after
 `Release CLI` succeeds on `main`; it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 ## Checks
@@ -42,7 +43,7 @@ bun run docs:services:check
 ```
 
 The supported-tools list lives in one registry (`packages/spoolsync-core/src/core/services.ts`, plus web
-text in `src/features/services/services.ts`). After editing it, run `bun run docs:services` to refresh the generated
+text in `packages/spoolsync-web-shared/src/features/services/services.ts`). After editing it, run `bun run docs:services` to refresh the generated
 regions in the README files.
 
 For changes to browser flows, run the end-to-end suite as well:
@@ -52,10 +53,10 @@ bunx playwright install chromium
 bun run e2e
 ```
 
-The end-to-end suite builds the site and the app and starts both Wrangler preview servers
+The end-to-end suite builds the site and the app and starts both preview servers (Wrangler for the site, `cf dev` for the app)
 automatically (`e2e/app-url.ts` names the app's address).
 `bun run build` first fetches the reference-data snapshots (`bun run snapshot:reference`, about a
-minute, written to the git-ignored `public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that
+minute, written to the git-ignored `apps/site/public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that
 when offline.
 It includes axe-core accessibility checks of the website and app in light and dark themes;
 fix any reported violation rather than excluding rules.
@@ -76,14 +77,15 @@ performs additional read-only round-trip checks; personal exports are not requir
 
 ## Project structure
 
-- `src/` contains the Astro website and browser-only UI.
-- `apps/web/` contains the dedicated Svelte inventory app and local tools.
+- `apps/site/` contains the Astro website, its Worker, and its `cloudflare.config.ts` (`wrangler.jsonc` remains only for `bun run preview`).
+- `apps/web/` contains the dedicated Svelte inventory app.
+- `packages/spoolsync-web-shared/` contains the browser modules (i18n, storage, units, services text) both apps import.
 - `packages/spoolsync-core/` contains the shared inventory model, matching, planning, and service adapters.
 - `packages/spoolsync-cli/` contains the command-line interface.
 - `packages/spoolsync-mcp/` contains the optional MCP server and its local controls.
 - `e2e/` contains Playwright browser flow tests.
 
-Keep shared inventory behavior in `packages/spoolsync-core/` when it applies to both the website and CLI. Keep browser-specific behavior in `src/`.
+Keep shared inventory behavior in `packages/spoolsync-core/` when it applies to both the website and CLI. Keep browser-specific behavior in `apps/site/` or `apps/web/`, and browser code both use in `packages/spoolsync-web-shared/`.
 
 See [the architecture guide](docs/architecture.md) for the inventory lifecycle and
 [the documentation index](docs/README.md) for package and converter guides.

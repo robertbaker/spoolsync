@@ -4,7 +4,7 @@
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import type { DuplicateGroup } from "@spoolsync/core/workflow";
 
-  import { formatWeight } from "~/features/units/units";
+  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
 
   import { spoolLabel } from "./cleanup-presentation";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";

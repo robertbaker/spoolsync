@@ -1,9 +1,9 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "../../node_modules/.cache/spoolsync-app.tsbuildinfo",
     "types": ["svelte", "bun-types", "node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "../../src/env.d.ts"],
-  "exclude": ["../../src/**/*.test.ts", "../../packages/**/*.test.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "../../packages/spoolsync-web-shared/src/env.d.ts"],
+  "exclude": ["../../packages/**/*.test.ts"]
 }

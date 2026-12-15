@@ -10,10 +10,10 @@ async function generateSocialCard() {
   console.log("Generating social card...");
 
   const interWoff2 = readFileSync(
-    resolve("public/fonts/inter-latin-variable-wghtOnly-normal.woff2"),
+    resolve("apps/site/public/fonts/inter-latin-variable-wghtOnly-normal.woff2"),
   ).toString("base64");
   const spaceGroteskWoff2 = readFileSync(
-    resolve("public/fonts/space-grotesk-latin-variable-wghtOnly-normal.woff2"),
+    resolve("apps/site/public/fonts/space-grotesk-latin-variable-wghtOnly-normal.woff2"),
   ).toString("base64");
 
   const html = socialCardHtml({ interWoff2, spaceGroteskWoff2 });
@@ -35,9 +35,9 @@ async function generateSocialCard() {
   const pngBuffer = await page.screenshot({ type: "png" });
   await browser.close();
 
-  mkdirSync(resolve("src/assets/images"), { recursive: true });
+  mkdirSync(resolve("apps/site/src/assets/images"), { recursive: true });
 
-  for (const directory of ["src/assets/images", "public"]) {
+  for (const directory of ["apps/site/src/assets/images", "apps/site/public"]) {
     await sharp(pngBuffer).png({ quality: 95 }).toFile(resolve(directory, "social-card.png"));
     await sharp(pngBuffer)
       .avif({ quality: 85, effort: 6 })
@@ -45,10 +45,10 @@ async function generateSocialCard() {
   }
 
   console.log("Social card generated successfully at:");
-  console.log(" - src/assets/images/social-card.avif");
-  console.log(" - src/assets/images/social-card.png");
-  console.log(" - public/social-card.avif");
-  console.log(" - public/social-card.png");
+  console.log(" - apps/site/src/assets/images/social-card.avif");
+  console.log(" - apps/site/src/assets/images/social-card.png");
+  console.log(" - apps/site/public/social-card.avif");
+  console.log(" - apps/site/public/social-card.png");
 }
 
 generateSocialCard().catch((err) => {

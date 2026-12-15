@@ -4,8 +4,7 @@ import {
   type ReferenceProviderId,
   type ReferenceSnapshot,
 } from "@spoolsync/core/core/reference";
-
-import { SITE_URL } from "~/config/site";
+import { SITE_URL } from "@spoolsync/web-shared/config/site";
 
 import type { ReferenceSnapshots } from "./reference-controller";
 

@@ -10,9 +10,8 @@ import {
 } from "@spoolsync/core/core/model";
 import { snapshotMatchesTarget } from "@spoolsync/core/core/target";
 import type { RollbackDocument } from "@spoolsync/core/workflow";
-
-import { notice } from "~/browser/notifications";
-import { t } from "~/i18n";
+import { notice } from "@spoolsync/web-shared/browser/notifications";
+import { t } from "@spoolsync/web-shared/i18n";
 
 import { confirmDialog } from "../../components/confirm-dialog";
 import { cleanErrorText, type SyncHistoryRecord } from "../sync-history/history-storage";

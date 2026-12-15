@@ -29,11 +29,6 @@ export default defineConfig({
   cacheDir: path.join(repositoryRoot, "node_modules/.vite-web"),
   base: "./",
   plugins: [tailwindcss(), svelte(), serviceWorker()],
-  resolve: {
-    alias: {
-      "~": path.join(repositoryRoot, "src"),
-    },
-  },
   build: {
     outDir,
     emptyOutDir: true,

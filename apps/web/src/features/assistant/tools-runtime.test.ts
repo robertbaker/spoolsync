@@ -7,9 +7,8 @@ import {
   serializeOrganizeState,
   type OrganizeState,
 } from "@spoolsync/core/workflow";
-
-import { CURRENCIES } from "~/features/units/units";
-import { LOCALES } from "~/i18n";
+import { CURRENCIES } from "@spoolsync/web-shared/features/units/units";
+import { LOCALES } from "@spoolsync/web-shared/i18n";
 
 import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./tools-runtime";
 

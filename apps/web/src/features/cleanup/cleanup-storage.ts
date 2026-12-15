@@ -5,8 +5,7 @@ import {
   type AcceptedCleanup,
   type CleanupSettings,
 } from "@spoolsync/core/core/cleanup";
-
-import { local, read, session, write } from "~/browser/storage-access";
+import { local, read, session, write } from "@spoolsync/web-shared/browser/storage-access";
 
 const SETTINGS_KEY = "spoolsync:cleanup-settings";
 const ACCEPTED_KEY = "spoolsync:cleanup-accepted";

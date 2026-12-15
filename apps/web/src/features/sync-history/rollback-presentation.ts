@@ -1,8 +1,7 @@
 import { formatValue, type FieldValue, type PlannedUpdate } from "@spoolsync/core/core/compare";
 import type { CommonSpool, ComparableField } from "@spoolsync/core/core/model";
 import type { RollbackOutcome } from "@spoolsync/core/workflow";
-
-import { h } from "~/browser/dom-elements";
+import { h } from "@spoolsync/web-shared/browser/dom-elements";
 
 import { fieldLabel, tr } from "../../i18n";
 import { spoolTitle } from "../inventory/spool-title";

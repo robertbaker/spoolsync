@@ -14,7 +14,7 @@ export { unflatten } from "./unflatten";
  * Reads:
  *
  * - API-shaped JSON: an array of spools with nested `filament` and `vendor` (what `GET /api/v1/spool`
- *   returns), or `{ "spools": [...] }` (what `tools/tigertag` accepts).
+ *   returns), or `{ "spools": [...] }`.
  * - Spoolman's own export (Settings → Export, or `GET /api/v1/export/spools`) in JSON or CSV: one
  *   flat object per spool with dot-separated keys (`filament.vendor.name`, `extra.<key>`) and no
  *   `remaining_weight`, which is derived from `initial_weight - used_weight`.

@@ -8,8 +8,7 @@ import {
   type SourceId,
   type WritableSourceId,
 } from "@spoolsync/core/core/model";
-
-import { read, write, local, session } from "~/browser/storage-access";
+import { read, write, local, session } from "@spoolsync/web-shared/browser/storage-access";
 
 const DECISIONS_KEY = "spoolsync:match-decisions";
 const RESOLUTIONS_KEY = "spoolsync:resolutions";

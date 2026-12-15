@@ -1,6 +1,5 @@
 import type { SourceId } from "@spoolsync/core/core/model";
-
-import { SERVICE_WEB } from "~/features/services/services";
+import { SERVICE_WEB } from "@spoolsync/web-shared/features/services/services";
 
 /**
  * What each service is called in the file picker and where its export comes from. The app's setup

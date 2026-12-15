@@ -4,8 +4,7 @@ import {
   type SourceId,
   type WritableSourceId,
 } from "@spoolsync/core/core/model";
-
-import { SERVICE_VIEWS } from "~/features/services/services";
+import { SERVICE_VIEWS } from "@spoolsync/web-shared/features/services/services";
 
 import { tr } from "../../i18n";
 import {

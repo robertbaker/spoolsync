@@ -43,7 +43,7 @@ export default defineConfig({
       },
     },
   ],
-  // The site and the dedicated app are separate Workers (`wrangler.jsonc`, `apps/web/wrangler.jsonc`).
+  // The site and the dedicated app are separate Workers (`apps/site/cloudflare.config.ts`, `apps/web/cloudflare.config.ts`).
   webServer: [
     {
       command: process.env.CI ? "bun run preview" : "bun run build:site && bun run preview",
@@ -61,7 +61,7 @@ export default defineConfig({
       },
     },
     {
-      // Builds separate outputs (`dist/`, `apps/web/dist/`), so the two servers can start together.
+      // Builds separate outputs (`apps/site/dist/`, `apps/web/dist/`), so the two servers can start together.
       command: process.env.CI ? "bun run preview:app" : "bun run build:web && bun run preview:app",
       url: APP_URL,
       reuseExistingServer: !process.env.CI || !!process.env.PLAYWRIGHT_REUSE_SERVER,

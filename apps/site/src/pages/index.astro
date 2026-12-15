@@ -1,0 +1,213 @@
+---
+import { Icon } from "astro-icon/components";
+
+import DryingGuide from "~/components/home/DryingGuide.astro";
+import FaqSection from "~/components/home/FaqSection.astro";
+import FilamentPalette from "~/components/home/FilamentPalette.astro";
+import HeroShowcase from "~/components/home/HeroShowcase.astro";
+import PrintEstimator from "~/components/home/PrintEstimator.astro";
+import ServiceMatrix from "~/components/home/ServiceMatrix.astro";
+import SyncVisualizer from "~/components/home/SyncVisualizer.astro";
+import TareCalculator from "~/components/home/TareCalculator.astro";
+import Button from "~/components/starwind/controls/Button/Button.astro";
+import Container from "~/components/starwind/controls/Container/Container.astro";
+import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionHeader.astro";
+import { SITE_DESCRIPTION, SITE_TITLE } from "~/config";
+import { APP_URL } from "@spoolsync/web-shared/config/site";
+import { SERVICE_COUNT_WORD } from "@spoolsync/web-shared/features/services/services";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <div class="relative isolate overflow-x-clip">
+    <div class="hero-glow-backdrop" aria-hidden="true"></div>
+
+    <Container class="relative z-10 py-12 sm:py-16">
+      <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <div class="max-w-3xl" id="tour-overview">
+          <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            Bring your spool lists together.
+          </h1>
+          <p class="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed sm:text-xl">
+            Compare filament inventories across {SERVICE_COUNT_WORD} tools, review every difference,
+            then update a service or download a file.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <Button
+              href={APP_URL}
+              color="primary"
+              size="lg"
+              icon="material-symbols:upload-file-outline-rounded"
+              iconPosition="left"
+              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              Load inventories
+            </Button>
+            <Button
+              href={`${APP_URL}#/load?sample=1`}
+              variant="outline"
+              size="lg"
+              icon="material-symbols:play-circle-outline-rounded"
+              iconPosition="left"
+              class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+            >
+              Explore sample inventories
+            </Button>
+          </div>
+
+          <div class="text-muted-foreground mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-sm">
+            <span class="text-foreground font-semibold">
+              No SpoolSync account or inventory server.
+            </span>
+            <a
+              href="#supported-tools"
+              class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              See supported tools and formats{" "}
+              <Icon
+                name="material-symbols:arrow-forward-rounded"
+                class="ml-1 size-4"
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              href="/cli"
+              class="text-foreground/80 hover:text-foreground focus-visible:outline-primary inline-flex min-h-11 items-center gap-1.5 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <Icon
+                name="material-symbols:terminal"
+                class="text-primary-text size-4"
+                aria-hidden="true"
+              />
+              Use the CLI
+            </a>
+          </div>
+        </div>
+
+        <HeroShowcase />
+      </div>
+
+      <ul
+        role="list"
+        class="glass-surface border-primary/15 sm:divide-border/60 mt-12 grid gap-4 rounded-2xl border p-4 shadow-xs sm:grid-cols-3 sm:divide-x sm:p-5"
+      >
+        <li class="flex items-start gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0">
+          <Icon
+            name="material-symbols:lock-outline"
+            class="text-primary-text mt-0.5 size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <p class="text-foreground text-sm font-bold">Your files stay in the browser</p>
+            <p class="text-muted-foreground mt-0.5 text-xs">They are read and compared locally.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0">
+          <Icon
+            name="material-symbols:compare-arrows"
+            class="text-primary-text mt-0.5 size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <p class="text-foreground text-sm font-bold">You decide what matches</p>
+            <p class="text-muted-foreground mt-0.5 text-xs">Suggestions wait for your review.</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0">
+          <Icon
+            name="material-symbols:sync-alt"
+            class="text-primary-text mt-0.5 size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <div>
+            <p class="text-foreground text-sm font-bold">Choose how to update</p>
+            <p class="text-muted-foreground mt-0.5 text-xs">
+              Apply supported changes or export a file.
+            </p>
+          </div>
+        </li>
+      </ul>
+
+      <section class="mt-20 scroll-mt-20">
+        <SectionHeader
+          align="left"
+          eyebrow="The workflow"
+          title="Review before anything changes"
+          subtitle="Step through loading, matching, resolving differences, and applying or exporting."
+        />
+        <SyncVisualizer />
+      </section>
+
+      <div class="glass-surface border-primary/25 from-primary/10 via-primary/5 shadow-layered relative mt-12 overflow-hidden rounded-3xl border bg-gradient-to-br to-transparent p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-10">
+        <div class="max-w-xl">
+          <h2 class="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">
+            See the review flow with sample data
+          </h2>
+          <p class="text-muted-foreground mt-2 text-sm sm:text-base">
+            Try matching and conflict resolution with two sample inventories. Nothing leaves your
+            browser.
+          </p>
+        </div>
+        <div class="mt-6 flex shrink-0 flex-wrap justify-center gap-3 sm:mt-0 sm:justify-start">
+          <Button
+            href={`${APP_URL}#/load?sample=1`}
+            color="primary"
+            size="lg"
+            icon="material-symbols:arrow-forward"
+            iconPosition="right"
+            class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+          >
+            Explore sample inventories
+          </Button>
+        </div>
+      </div>
+
+      <ServiceMatrix />
+
+      <section class="mt-20 scroll-mt-20">
+        <SectionHeader
+          align="left"
+          eyebrow="For the workshop"
+          title="Useful tools for everyday printing"
+          subtitle="Check filament specs, estimate remaining weight, calculate print cost, and look up drying times."
+        />
+        <nav
+          class="border-border/60 mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t pt-3 text-sm"
+          aria-label="Workshop tools"
+        >
+          <a
+            class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            href="#filament-palette-section"
+          >
+            Filament details
+          </a>
+          <a
+            class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            href="#tare-calculator-section"
+          >
+            Spool tare
+          </a>
+          <a
+            class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            href="#print-estimator-section"
+          >
+            Print estimate
+          </a>
+          <a
+            class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            href="#drying-guide-section"
+          >
+            Drying guide
+          </a>
+        </nav>
+        <FilamentPalette />
+        <TareCalculator />
+        <PrintEstimator />
+        <DryingGuide />
+      </section>
+
+      <FaqSection />
+    </Container>
+  </div>
+</BaseLayout>

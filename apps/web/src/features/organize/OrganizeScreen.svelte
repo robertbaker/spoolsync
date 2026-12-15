@@ -56,7 +56,7 @@
   } from "@spoolsync/core/workflow";
   import { spoolName } from "@spoolsync/core/core/spool-name";
 
-  import { local, read, write } from "~/browser/storage-access";
+  import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
   import { download } from "../../browser/file-download";
   import type { SyncSession } from "@spoolsync/core/workflow";
 

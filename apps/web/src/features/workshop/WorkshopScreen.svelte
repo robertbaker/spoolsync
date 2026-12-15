@@ -4,7 +4,7 @@
   import { tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
-  import { formatWeight } from "~/features/units/units";
+  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { weighInTarget } from "@spoolsync/core/workflow";
   import { spoolLabel } from "./scan-messages";

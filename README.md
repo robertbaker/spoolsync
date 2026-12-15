@@ -161,7 +161,7 @@ For standalone Linux installs, update your `.env` file and restart the service
   service must be loaded again before applying more changes.
 - Not every service stores every field:
   - **Spoolio** does not store density, barcode, location, or archived status, and cannot hold an unknown price or remaining weight (stored as 0).
-  - **TigerTag** does not store location, price, purchase date, or archived status.
+  - **TigerTag** does not store purchase date or archived status, and `.ttag` files cannot hold a location.
   - **3DFilamentProfiles** does not store diameter, density, max temperatures, barcode, initial weight, or archived status. New rows follow the shape of its own exports, and a Spoolstock link is kept as a `Lot:` line in the notes.
   - **Bambuddy** does not store diameter, density, bed temperatures, barcode, purchase date, or archived status. Its CSV importer only creates new spools and cannot transfer empty spool weights.
   - **FilaMeter** does not store diameter, density, temperatures, barcode, empty spool weight, purchase date, or archived status.
@@ -185,20 +185,20 @@ For setup, verification, and pull request guidance, start with [CONTRIBUTING.md]
 The [documentation index](docs/README.md) links to architecture and package-specific guides.
 
 Bun 1.2 or later, Astro 7 (static output), Tailwind 4, and Starwind UI. Starwind components are
-vendored in `src/components/starwind/`, so installing dependencies does not require a GitHub token.
+vendored in `apps/site/src/components/starwind/`, so installing dependencies does not require a GitHub token.
 
 ```bash
 bun install
-bun run dev          # http://localhost:4321
+bun run dev          # website at http://localhost:4321
 bun run dev:web      # Svelte app at http://localhost:5173
-bun run check        # Astro and TypeScript checks
+bun run check        # Astro (site), Svelte (app), and root TypeScript checks
 bun run check:packages # shared library and CLI TypeScript checks
 bun run lint
 bun run test         # unit tests
 bun run test:cli     # build the CLI and test it under Node
 bun run e2e          # Playwright end-to-end tests
 # or run all checks with: bun run ci
-bun run build
+bun run build        # Turborepo: builds the website and the app
 bun run preview      # built site at http://127.0.0.1:4324
 bun run preview:app  # built app at http://127.0.0.1:4325
 bun run deploy       # build and deploy the site and the app to Cloudflare Workers
@@ -252,14 +252,18 @@ npm release credentials and a clean working tree; running the CLI or its build d
   matching, sync planning, inventory import/export workflows, and API adapters for each service.
 - `apps/web`: the inventory app (Svelte), served at app.spoolsync.com; one folder per feature in
   `apps/web/src/features`.
-- `src`: the website. Its browser code is one folder per feature in `src/features`; `src/i18n` and
-  `src/browser` are shared with the app.
+- `apps/site`: the website (Astro) and its Worker. Its browser code is one folder per feature in
+  `apps/site/src/features`.
+- `packages/spoolsync-web-shared`: the `@spoolsync/web-shared` workspace package; i18n, storage helpers,
+  units, and service text shared by the website and the app.
+
+The repository is a Turborepo (`turbo.json`); `bun run build` and `bun run deploy` cover the site and the app.
+
 - `packages/spoolsync-cli`: public npm CLI package, built from the shared sync library.
-- `tools/tigertag/spoolman-to-ttag.ts`: standalone converter that turns a Spoolman inventory into a `.ttag`.
 - `docs/architecture.md`: current code organization and inventory lifecycle.
 
-Deployed as static assets on two Workers: the website (`wrangler.jsonc`) at `www.spoolsync.com` and
-the inventory app (`apps/web/wrangler.jsonc`) at `app.spoolsync.com`. The website redirects its old
+Deployed as static assets on two Workers: the website (`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and
+the inventory app (`apps/web/cloudflare.config.ts`) at `app.spoolsync.com`. The website redirects its old
 `/app/` address to the app.
 
 ## Support the project
@@ -273,7 +277,7 @@ SpoolSync is free and maintained in spare time. If it saves you effort, you can
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and pull request guidance. SpoolSync
 is open source under the GNU AGPL version 3; see [LICENSE](LICENSE) for the full terms. The
 Starwind components include MIT-licensed code; see
-[src/components/starwind/UPSTREAM.md](src/components/starwind/UPSTREAM.md). Third-party asset credits
+[apps/site/src/components/starwind/UPSTREAM.md](apps/site/src/components/starwind/UPSTREAM.md). Third-party asset credits
 and icon attributions are listed in [CREDITS](CREDITS.md).
 
 ## Trademarks

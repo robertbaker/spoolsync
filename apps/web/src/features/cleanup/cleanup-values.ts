@@ -1,8 +1,7 @@
 import type { CleanupProposal } from "@spoolsync/core/core/cleanup";
 import { formatValue } from "@spoolsync/core/core/compare";
 import type { ComparableField } from "@spoolsync/core/core/model";
-
-import { formatMoney, formatWeight } from "~/features/units/units";
+import { formatMoney, formatWeight } from "@spoolsync/web-shared/features/units/units";
 
 const WEIGHT_FIELDS: readonly ComparableField[] = [
   "initialWeight",

@@ -1,0 +1,33 @@
+---
+import type { SourceId } from "@spoolsync/core/core/model";
+import { Icon } from "astro-icon/components";
+/** A tool's logo: an optimized raster image when available, otherwise its icon. Decorative. */
+import { Image } from "astro:assets";
+
+import { serviceLogoAsset } from "~/features/services/service-logos";
+import { serviceView } from "@spoolsync/web-shared/features/services/services";
+
+interface Props {
+  id: SourceId;
+  class?: string;
+}
+
+const { id, class: className = "size-5" } = Astro.props;
+const logo = serviceLogoAsset(id);
+const icon = serviceView(id).icon;
+---
+
+{logo ? (
+  <Image
+    src={logo}
+    alt=""
+    width={48}
+    height={48}
+    format={logo.format === "svg" ? "svg" : "avif"}
+    class:list={["shrink-0 object-contain", className]}
+    loading="lazy"
+    decoding="async"
+  />
+) : (
+  <Icon name={icon} class:list={["shrink-0", className]} aria-hidden="true" />
+)}

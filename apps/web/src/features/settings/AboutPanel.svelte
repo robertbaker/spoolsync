@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { SITE_URL } from "~/config/site";
-  import { allServiceNames } from "~/features/services/services";
+  import { SITE_URL } from "@spoolsync/web-shared/config/site";
+  import { allServiceNames } from "@spoolsync/web-shared/features/services/services";
 
   import { tr } from "../../i18n";
 

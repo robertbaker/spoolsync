@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../../i18n";
   import { onMount } from "svelte";
-  import { PwaController, type InstallPromptEvent } from "~/features/offline/install-controller";
+  import { PwaController, type InstallPromptEvent } from "@spoolsync/web-shared/features/offline/install-controller";
 
   import { registerServiceWorker, shouldRegisterServiceWorker } from "./register";
   import { APP_VERSION, takeUpdateNotice } from "../settings/changelog";

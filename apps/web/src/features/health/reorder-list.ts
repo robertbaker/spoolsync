@@ -1,8 +1,7 @@
 import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
 import type { ReorderItem } from "@spoolsync/core/workflow";
-
-import { SITE_URL } from "~/config/site";
-import { buyLinks, type BuyLink } from "~/features/affiliates";
+import { SITE_URL } from "@spoolsync/web-shared/config/site";
+import { buyLinks, type BuyLink } from "@spoolsync/web-shared/features/affiliates";
 
 /**
  * The smart reorder list: low-stock spools grouped by brand, with shop links and a spreadsheet-safe
