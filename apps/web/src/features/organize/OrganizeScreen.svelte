@@ -17,7 +17,6 @@
     filterOrganizeCards,
     duplicateStorage,
     emptyStorage,
-    estimatedFilamentMeters,
     findOrganizeCards,
     formatOrganizeMoves,
     importTigertagRacks,
@@ -40,7 +39,6 @@
     serializeOrganizePlan,
     serializeOrganizeState,
     shelfLocations,
-    spoolFillPercent,
     storageRacks,
     swapOrganizeSpools,
     toggleLockedSlot,
@@ -73,12 +71,12 @@
 
   import { WRITABLE_API_SOURCES } from "../sources/server-connections";
   import { createWorkspaceApply } from "../apply/workspace-apply";
+  import OrganizeCheckCard from "./OrganizeCheckCard.svelte";
   import OrganizeShelfMap from "./OrganizeShelfMap.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";
 
-  const SWIPE_DISTANCE = 90;
   const VIEW_KEY = "spoolsync:organize-view";
   const VIEWS = [
     { id: "cards" },
@@ -109,8 +107,6 @@
   let query = $state("");
   let message = $state("");
   let saved = $state(true);
-  let dragFrom: number | null = null;
-  let drag = $state(0);
   let editingCardLocation = $state(false);
   let cardLocationDraft = $state("");
   let focusedKey = $state<string | null>(null);
@@ -355,23 +351,6 @@
     event.preventDefault();
   }
 
-  function startDrag(event: PointerEvent): void {
-    dragFrom = event.clientX;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  }
-
-  function moveDrag(event: PointerEvent): void {
-    if (dragFrom !== null) drag = event.clientX - dragFrom;
-  }
-
-  function endDrag(cancelled = false): void {
-    const distance = drag;
-    dragFrom = null;
-    drag = 0;
-    if (cancelled || !card || Math.abs(distance) < SWIPE_DISTANCE) return;
-    decide(card, distance > 0 ? "placed" : "missing");
-  }
-
   async function importFile(event: Event, kind: "plan" | "progress"): Promise<void> {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -566,51 +545,7 @@
         {/if}
       {/if}
     {#if card}
-      {@const meters = estimatedFilamentMeters(card.spool)}
-      {@const fillPct = spoolFillPercent(card.spool)}
-      <article class="card" aria-label={tr("app.org.toCheck")} style:translate={`${drag}px 0`}
-        style:rotate={`${drag / 40}deg`}
-        data-swipe={drag >= SWIPE_DISTANCE ? "placed" : drag <= -SWIPE_DISTANCE ? "missing" : undefined}
-        onpointerdown={startDrag} onpointermove={moveDrag}
-        onpointerup={() => endDrag()} onpointercancel={() => endDrag(true)}>
-        <div class="card-top">
-          <span class="card-pill">{tr("app.org.cardProgress", { current: 1, total: pendingCards.length })}</span>
-          <span class="card-pill">{SOURCE_LABELS[card.spool.source]}</span>
-        </div>
-        {#if drag >= SWIPE_DISTANCE / 2}
-          <span class="swipe-stamp swipe-stamp--placed" aria-hidden="true">{tr("app.org.inPlace")}</span>
-        {:else if drag <= -SWIPE_DISTANCE / 2}
-          <span class="swipe-stamp swipe-stamp--missing" aria-hidden="true">{tr("app.org.notAvailable")}</span>
-        {/if}
-        {#if isOrganizeMove(card)}
-          <p class="move-from">{tr("app.org.moveFrom", { location: card.spool.location?.trim() || tr("app.org.none") })}</p>
-        {/if}
-        <p class="target">{card.target || tr("app.org.noLocationSet")}</p>
-        {#if cardShelfLocator}
-          <div class="mini-shelf" role="img" aria-label={tr("app.org.miniMapLabel", { unit: cardShelfLocator.unit })}>
-            {#each cardShelfLocator.slots as slot (slot.slot)}
-              <span
-                class="mini-slot"
-                data-target={slot.slot === cardShelfLocator.targetSlot ? "true" : undefined}
-                data-occupied={slot.cards.length > 0 ? "true" : undefined}
-              >{slot.slot}</span>
-            {/each}
-          </div>
-        {/if}
-        {@render swatch(card.spool.colors)}
-        <h2>{title(card)}</h2>
-        <p class="meta">
-          #{card.spool.sourceId}{#if card.spool.diameter}{" · "}{card.spool.diameter} mm{/if}{#if card.spool.remainingWeight !== null}{" · "}{tr("app.org.left", { grams: Math.round(card.spool.remainingWeight) })}{/if}{#if meters !== null}{" · "}{tr("app.org.metersLeft", { meters })}{/if}
-        </p>
-        {#if fillPct !== null}
-          <div class="card-fill" aria-hidden="true">
-            <span class="card-fill-bar" style={`width: ${fillPct}%;`}></span>
-          </div>
-        {/if}
-        {#if card.spool.comment}
-          <p class="meta card-notes">{card.spool.comment}</p>
-        {/if}
-      </article>
+      <OrganizeCheckCard {card} total={pendingCards.length} locator={cardShelfLocator} onDecide={decide} />
       <div class="actions">
         <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← {tr("app.org.notAvailable")}</ButtonRoot>
         <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>{tr("app.org.skip")}</ButtonRoot>
@@ -748,63 +683,14 @@
   progress::-webkit-progress-bar { background: var(--secondary); }
   progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
   progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
-  .card {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    max-width: 34rem;
-    width: 100%;
-    margin: 16px auto 0;
-    padding: 20px 24px 24px;
-    border: 2px solid var(--line-strong);
-    border-radius: 18px;
-    corner-shape: squircle;
-    background: var(--paper);
-    text-align: center;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-  }
-  .card-top { display: flex; justify-content: space-between; width: 100%; gap: 8px; }
-  .card-pill { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--muted); }
-  .swipe-stamp {
-    position: absolute;
-    top: 46px;
-    padding: 4px 10px;
-    border: 2px solid currentColor;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    pointer-events: none;
-    background: var(--paper);
-  }
-  .swipe-stamp--placed { right: 16px; color: var(--success); }
-  .swipe-stamp--missing { left: 16px; color: var(--danger); }
-  .move-from { margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; }
-  .card-fill { width: 100%; max-width: 14rem; height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
-  .card-fill-bar { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
-  .card-notes { max-width: 24rem; overflow-wrap: anywhere; }
   .card-location-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 30rem; margin-top: 10px; }
   .card-location-form input { flex: 1 1 12rem; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
   .card-help { max-width: 30rem; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-  .mini-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--secondary); }
-  .mini-slot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; font-size: 10px; color: var(--muted); background: var(--paper); }
-  .mini-slot[data-occupied="true"] { border-color: var(--line-strong); color: var(--ink); }
-  .mini-slot[data-target="true"] { border-color: var(--primary); background: var(--primary); color: var(--primary-ink, #fff); font-weight: 700; transform: scale(1.08); }
   :global(.org-guide) { margin-top: 8px; }
   :global(.org-guide-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
   :global(.org-guide-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .org-guide-steps { margin: 6px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-  .card[data-swipe="placed"] { border-color: var(--success); }
-  .card[data-swipe="missing"] { border-color: var(--danger); }
-  .card h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
-  .card .swatch { width: 96px; height: 96px; }
-  .target { margin: 0; font-size: 22px; font-weight: 760; color: var(--accent-text); }
   .meta { color: var(--muted); font-size: 13px; }
-  .card .meta { margin: 0; }
   .swatch { flex: none; width: 18px; height: 18px; border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius: 50%; }
   .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 14px; }
   input[type="search"] {
