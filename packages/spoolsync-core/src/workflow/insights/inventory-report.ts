@@ -164,7 +164,7 @@ export function buildInventoryReport(
         label: title(spool),
         brand: clean(spool.vendor) || NO_BRAND,
         service: SOURCE_LABELS[spool.source],
-        remainingGrams: spool.remainingWeight === null ? null : Math.round(spool.remainingWeight),
+        remainingGrams: rem === null ? null : Math.round(rem),
         percent,
         location: clean(spool.location) || null,
         sort: percent ?? 101,

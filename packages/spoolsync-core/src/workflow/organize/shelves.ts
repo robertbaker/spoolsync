@@ -192,6 +192,8 @@ export function importTigertagRacks(
     if (rack.printer) continue;
     const name = rack.name.trim();
     if (!name || parseShelfPosition(name).unit !== name) continue;
+    // A rack without usable dimensions is skipped rather than aborting the whole import.
+    if (![rack.level, rack.position, rack.depth ?? 1].every(Number.isFinite)) continue;
     const rows = Math.min(26, Math.max(1, Math.round(rack.depth ?? 1)));
     const tiers = Math.min(100, Math.max(1, Math.round(rack.level)));
     const slots = Math.min(100, Math.max(1, Math.round(rack.position)));

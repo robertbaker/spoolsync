@@ -334,6 +334,23 @@ describe("catalog matching", () => {
     expect(match.candidates[0]!.reasons).toContain("same barcode");
   });
 
+  test("a 12 digit UPC matches the same product's 13 digit EAN with a leading zero", () => {
+    const barcoded = new ReferenceCatalog([
+      ref({ id: "a", barcode: "0123456789012" }),
+      ref({ id: "b", vendor: "Other", barcode: "9999999999999" }),
+    ]);
+    for (const upc of ["123456789012", "0123456789012"]) {
+      const match = barcoded.match(makeSpool("spoolman", "1", { vendor: null, upc }));
+      expect(match.candidates[0]!.reference.id).toBe("a");
+      expect(match.candidates[0]!.reasons).toContain("same barcode");
+    }
+    expect(
+      new ReferenceCatalog([ref({ id: "a", barcode: "123456789012" })]).match(
+        makeSpool("spoolman", "1", { vendor: null, upc: "0123456789012" }),
+      ).candidates[0]!.reasons,
+    ).toContain("same barcode");
+  });
+
   test("explains why nothing matched", () => {
     expect(catalog.match(makeSpool("spoolman", "1", { vendor: null })).note).toContain(
       "no brand or barcode",

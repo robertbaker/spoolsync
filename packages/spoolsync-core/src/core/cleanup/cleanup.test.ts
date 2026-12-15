@@ -318,6 +318,11 @@ describe("temperature", () => {
     expect(min?.bundle).toBe(max?.bundle);
   });
 
+  test("a maximum of 0 is unset, so the range is not swapped", () => {
+    const result = propose({ bedTempMin: 60, bedTempMax: 0 });
+    expect(result.proposals).toEqual([]);
+  });
+
   test("implausible temperatures are flagged", () => {
     expect(propose({ nozzleTempMax: 900 }).warnings).toHaveLength(1);
     expect(propose({ bedTempMin: -20 }).warnings).toHaveLength(1);

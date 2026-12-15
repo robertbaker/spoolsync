@@ -115,6 +115,16 @@ test("lists spools running low, emptiest first, with their location", () => {
   ]);
 });
 
+test("a low spool with a negative weight reports 0 g, as the totals do", () => {
+  const report = buildInventoryReport(
+    unique(makeSpool("spoolman", "9", { remainingWeight: -40, initialWeight: 1000 })),
+    DEFAULT_LOW_STOCK,
+    now,
+  );
+  expect(report.remainingGrams).toBe(0);
+  expect(report.low.map((row) => row.remainingGrams)).toEqual([0]);
+});
+
 test("archived spools are counted only when asked for", () => {
   const report = buildInventoryReport(spools, DEFAULT_LOW_STOCK, now, { includeArchived: true });
   expect(report.spools).toBe(5);

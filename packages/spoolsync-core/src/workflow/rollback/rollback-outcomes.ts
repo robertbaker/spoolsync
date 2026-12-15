@@ -94,11 +94,18 @@ export function verifyRollbackOutcomes(
     if (!spools) {
       return { ...row, status: "unverified", reason: "SpoolSync couldn’t read back this field." };
     }
+    // A server may store the restored value in its own spelling or precision ("shelf a"). That is
+    // the restore, unless the value also reads as the pre-rollback one.
+    const isRestored =
+      !!current &&
+      (strictValuesEqual(current[field], to) ||
+        (valuesEqual(field, current[field], to, inventory.source) &&
+          !valuesEqual(field, current[field], from, inventory.source)));
     if (
       !current ||
-      (!strictValuesEqual(current[field], from) &&
-        !valuesEqual(field, current[field], from, inventory.source) &&
-        !strictValuesEqual(current[field], to))
+      (!isRestored &&
+        !strictValuesEqual(current[field], from) &&
+        !valuesEqual(field, current[field], from, inventory.source))
     ) {
       return {
         ...row,
@@ -108,7 +115,7 @@ export function verifyRollbackOutcomes(
           : "The spool is no longer in Spoolman.",
       };
     }
-    if (strictValuesEqual(current[field], to)) return { ...row, status: "restored", reason: "" };
+    if (isRestored) return { ...row, status: "restored", reason: "" };
     return {
       ...row,
       status: "failed",

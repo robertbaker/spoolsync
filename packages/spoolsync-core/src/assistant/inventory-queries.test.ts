@@ -4,6 +4,7 @@ import { DEFAULT_LOW_STOCK } from "../core/stock";
 import { makeSpool } from "../core/testing";
 import {
   clampLimit,
+  healthReportAnswer,
   inventoryStatsAnswer,
   listSpoolsAnswer,
   NO_DECISIONS,
@@ -47,4 +48,24 @@ test("inventory stats count a linked physical spool once across all groupings", 
   expect(inventoryStatsAnswer(inventories, "source", NO_DECISIONS).breakdown[0]?.name).toBe(
     "TigerTag",
   );
+});
+
+test("healthReportAnswer names the valid ids for an unknown issue and still filters known ones", () => {
+  const inventory = {
+    source: "spoolman" as const,
+    spools: [makeSpool("spoolman", "1", { location: null })],
+    warnings: [],
+    loadedAt: "2026-01-01T00:00:00Z",
+  };
+  const unknown = healthReportAnswer([inventory], { issue: "missing-wieght" }) as {
+    error?: string;
+    validIssues?: string[];
+  };
+  expect(unknown.error).toContain("Unknown issue missing-wieght");
+  expect(unknown.validIssues).toContain("missing-weight");
+  const known = healthReportAnswer([inventory], { issue: "missing-location" }) as {
+    findings: unknown[];
+  };
+  expect(known.findings).toHaveLength(1);
+  expect(healthReportAnswer([inventory], {})).toHaveProperty("findings");
 });

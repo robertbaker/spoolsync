@@ -93,6 +93,9 @@ export function tokenSimilarity(a: ReadonlySet<string>, b: ReadonlySet<string>):
   return (2 * shared) / (a.size + b.size);
 }
 
+/** A barcode's digits without leading zeros, so a 12 digit UPC equals its 13 or 14 digit EAN/GTIN. */
+const barcodeKey = (code: string): string => code.replace(/^0+/, "");
+
 const materialCore = (parsed: ParsedMaterial) => formatMaterial(parsed, false);
 
 function confidenceFor(score: number): ReferenceConfidence {
@@ -137,10 +140,11 @@ export class ReferenceCatalog {
         list.push(item);
         this.byVendor.set(item.vendorId, list);
       }
-      if (item.reference.barcode) {
-        const list = this.byBarcode.get(item.reference.barcode) ?? [];
+      const code = item.reference.barcode ? barcodeKey(item.reference.barcode) : "";
+      if (code) {
+        const list = this.byBarcode.get(code) ?? [];
         list.push(item);
-        this.byBarcode.set(item.reference.barcode, list);
+        this.byBarcode.set(code, list);
       }
     }
   }
@@ -154,10 +158,10 @@ export class ReferenceCatalog {
    * do not, so a 12 digit UPC finds the same product as its 13 or 14 digit EAN/GTIN form.
    */
   lookupBarcode(input: string): ReferenceFilament[] {
-    const wanted = (normalizeBarcode(input) ?? "").replace(/^0+/, "");
+    const wanted = barcodeKey(normalizeBarcode(input) ?? "");
     if (wanted.length < 6) return [];
     return this.entries.filter(
-      (entry) => entry.barcode !== null && entry.barcode.replace(/^0+/, "") === wanted,
+      (entry) => entry.barcode !== null && barcodeKey(entry.barcode) === wanted,
     );
   }
 
@@ -207,7 +211,7 @@ export class ReferenceCatalog {
   /** Ranked candidates for one spool and what to do with them. */
   match(spool: CatalogQuery): ReferenceMatch {
     const vendorId = this.vendorIdentity(spool.vendor);
-    const barcode = spool.upc ? normalizeBarcode(spool.upc) : null;
+    const barcode = (spool.upc ? barcodeKey(normalizeBarcode(spool.upc) ?? "") : "") || null;
     const pool = new Map<string, { item: Indexed; vendorExact: boolean }>();
     if (vendorId) {
       for (const item of this.byVendor.get(vendorId) ?? [])
@@ -249,11 +253,12 @@ export class ReferenceCatalog {
       const { reference } = item;
       let score = 0;
       const reasons: string[] = [];
-      const barcodeMatch = Boolean(barcode && reference.barcode === barcode);
+      const referenceCode = reference.barcode ? barcodeKey(reference.barcode) : "";
+      const barcodeMatch = Boolean(barcode && referenceCode === barcode);
       if (barcodeMatch) {
         score += 60;
         reasons.push("same barcode");
-      } else if (barcode && reference.barcode) {
+      } else if (barcode && referenceCode) {
         score -= 25;
         reasons.push("different barcode");
       }

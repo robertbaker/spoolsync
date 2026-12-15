@@ -249,6 +249,16 @@ test("serializes a storage plan CSV that parses back cleanly", () => {
   expect(parseOrganizePlan(csv)).toEqual({ "spoolman:1": "Shelf - Tier 1, Slot 1" });
 });
 
+test("a spool the arrange step cleared stays cleared after a plan CSV round trip", () => {
+  const spools = [spool("1", { location: "Old Box" }), spool("2")];
+  const state = { ...emptyOrganizeState(), plan: { "spoolman:1": "" } };
+  const csv = serializeOrganizePlan(organizeCards(spools, state));
+  const plan = parseOrganizePlan(csv);
+  expect(plan).toEqual({ "spoolman:1": "" });
+  const back = organizeCards(spools, { ...emptyOrganizeState(), plan });
+  expect(back.find((card) => card.spool.sourceId === "1")!.target).toBe("");
+});
+
 test("batch decides, resets decisions, clears plan, and swaps spools", () => {
   let state: OrganizeState = {
     ...emptyOrganizeState(),
@@ -343,6 +353,13 @@ test("locks slots against arrange, imports TigerTag racks, and estimates filamen
   ]);
   expect(Object.keys(state.layout)).toEqual(["Main Rack"]);
   expect(state.layout["Main Rack"]).toEqual({ "Tier 1": 3, "Tier 2": 3 });
+  // A rack with unusable dimensions is skipped instead of aborting the import.
+  const lenient = importTigertagRacks(emptyOrganizeState(), [
+    { name: "Bad Level", level: Number.NaN, position: 3 },
+    { name: "Bad Depth", level: 1, position: 3, depth: Number.NaN },
+    { name: "Good Rack", level: 1, position: 3 },
+  ]);
+  expect(Object.keys(lenient.layout)).toEqual(["Good Rack"]);
 
   state = toggleLockedSlot(state, "Main Rack - Tier 1, Slot 1");
   expect(state.lockedSlots).toEqual(["Main Rack - Tier 1, Slot 1"]);

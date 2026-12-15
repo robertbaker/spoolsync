@@ -138,7 +138,9 @@ const LOCATION_HEADERS = ["suggested spoolman location", "target location", "loc
 
 /**
  * Reads a storage plan CSV. It needs an `ID` column and a location column; a `Service` column, when
- * present, keeps ids from different inventories apart. Rows without a location are ignored.
+ * present, keeps ids from different inventories apart. Rows without a location are ignored, except
+ * in an exported plan (`Target Location` beside `Current Location`): a blank target on a spool that
+ * has a current location means the arrange step cleared it, and stays cleared.
  */
 export function parseOrganizePlan(text: string): Record<string, string> {
   const { data, meta } = Papa.parse<Record<string, string>>(text.replace(/^﻿/, ""), {
@@ -155,9 +157,10 @@ export function parseOrganizePlan(text: string): Record<string, string> {
   for (const row of data) {
     const id = row[idField]?.trim();
     const location = row[locationField]?.trim();
-    if (!id || !location) continue;
+    const cleared = locationField === "target location" && Boolean(row["current location"]?.trim());
+    if (!id || (!location && !cleared)) continue;
     const service = row["service"]?.trim().toLowerCase();
-    plan[service ? `${service}:${id}` : id] = location;
+    plan[service ? `${service}:${id}` : id] = location ?? "";
   }
   return plan;
 }

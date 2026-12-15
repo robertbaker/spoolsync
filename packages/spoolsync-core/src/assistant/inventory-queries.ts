@@ -120,8 +120,14 @@ export function healthReportAnswer(
   inventories: readonly LoadResult[],
   filters: { issue?: unknown; limit?: unknown },
 ) {
+  const requested = typeof filters.issue === "string" ? filters.issue.trim() : "";
+  if (requested && !HEALTH_ISSUES.some((issue) => issue === requested))
+    return {
+      error: `Unknown issue ${requested}. Use one of: ${HEALTH_ISSUES.join(", ")}.`,
+      validIssues: [...HEALTH_ISSUES],
+    };
   const report = checkInventoryHealth(inventories);
-  const issueFilter = HEALTH_ISSUES.find((issue) => issue === filters.issue);
+  const issueFilter = HEALTH_ISSUES.find((issue) => issue === requested);
   const limit = clampLimit(filters.limit, 25, 100);
   const byKey = new Map<string, CommonSpool>();
   for (const inv of inventories) {

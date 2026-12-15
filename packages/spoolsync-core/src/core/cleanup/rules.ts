@@ -475,7 +475,8 @@ const temperature: CleanupRule = {
       }
       const a = final.get(low);
       const b = final.get(high);
-      if (a !== undefined && b !== undefined && a > b) {
+      // A maximum of 0 is an unset value (adapters write 0 for none), so it is not a real maximum.
+      if (a !== undefined && b !== undefined && b > 0 && a > b) {
         const bundle = `${label}-temp-order`;
         const reason = `Minimum ${a} °C is above maximum ${b} °C; swapped.`;
         step(out, low, b, "review", reason, bundle);
