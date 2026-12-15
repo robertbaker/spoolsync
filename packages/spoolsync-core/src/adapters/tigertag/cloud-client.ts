@@ -194,7 +194,11 @@ export class TigertagCloud implements TigertagInventoryClient {
         }
         pageToken = body.nextPageToken;
         if (pageToken) {
-          if (pageTokens.has(pageToken)) break;
+          if (pageTokens.has(pageToken))
+            throw new TigertagCloudError(
+              "TigerTag repeated a rack page token. Reload the racks before syncing.",
+              "INVALID_RESPONSE",
+            );
           pageTokens.add(pageToken);
         }
       } while (pageToken);

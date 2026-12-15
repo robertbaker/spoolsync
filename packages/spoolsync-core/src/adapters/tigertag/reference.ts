@@ -97,7 +97,9 @@ export function diameterFromId(id: unknown): number | null {
 }
 
 export function diameterId(diameter: number | null): number {
-  return (diameter ?? 1.75) < 2.3 ? 56 : 221;
+  // Null and non-finite diameters are unset: NaN must not compare its way to the 2.85 mm id.
+  const known = diameter !== null && Number.isFinite(diameter) ? diameter : 1.75;
+  return known < 2.3 ? 56 : 221;
 }
 
 /**

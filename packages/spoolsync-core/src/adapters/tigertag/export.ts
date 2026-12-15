@@ -85,7 +85,9 @@ export function exportTtag(
 
   const backups = loaded.file.rfidBackups ?? {};
   const rfidBackups = Object.fromEntries(
-    records.flatMap((record) => (record.uid in backups ? [[record.uid, backups[record.uid]]] : [])),
+    records.flatMap((record) =>
+      Object.hasOwn(backups, record.uid) ? [[record.uid, backups[record.uid]]] : [],
+    ),
   );
   const file = {
     format: "tigertag",

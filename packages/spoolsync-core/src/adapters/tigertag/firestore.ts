@@ -37,8 +37,12 @@ export function decodeFields(fields: Record<string, FirestoreValue>): Record<str
 export function encodeValue(value: unknown): FirestoreValue {
   if (value === null || value === undefined) return { nullValue: null };
   if (typeof value === "boolean") return { booleanValue: value };
-  if (typeof value === "number")
-    return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  if (typeof value === "number") {
+    if (!Number.isFinite(value))
+      throw new RangeError(`Firestore cannot store the non-finite number ${value}.`);
+    // integerValue is a signed 64-bit string; larger magnitudes (String gives "1e+21") go as doubles.
+    return Number.isSafeInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  }
   if (typeof value === "string") return { stringValue: value };
   if (Array.isArray(value)) return { arrayValue: { values: value.map(encodeValue) } };
   if (typeof value === "object") {
