@@ -20,16 +20,24 @@ export function isTypingTarget(element: Element | null): boolean {
 export function wireSlashFocus(
   input: HTMLInputElement | null,
   enabled: () => boolean = () => true,
-): void {
-  if (!input) return;
-  document.addEventListener("keydown", (event) => {
+): () => void {
+  if (!input) return () => {};
+  const onKeydown = (event: KeyboardEvent) => {
+    // A field that has left the page can never take focus again; stop listening for it.
+    if (!input.isConnected) {
+      dispose();
+      return;
+    }
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.defaultPrevented || isTypingTarget(document.activeElement) || !enabled()) return;
     if (input.offsetParent === null && getComputedStyle(input).position !== "fixed") return;
     event.preventDefault();
     input.focus();
     input.select();
-  });
+  };
+  const dispose = () => document.removeEventListener("keydown", onKeydown);
+  document.addEventListener("keydown", onKeydown);
+  return dispose;
 }
 
 /** Clears a search input on Escape when it has text, dispatching an input event so listeners update. */

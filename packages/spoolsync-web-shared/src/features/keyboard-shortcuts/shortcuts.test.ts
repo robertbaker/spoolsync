@@ -31,7 +31,7 @@ test("slash focuses the field unless typing, using a modifier, or disabled", () 
   input.type = "search";
   document.body.append(input);
   let enabled = true;
-  wireSlashFocus(input, () => enabled);
+  const dispose = wireSlashFocus(input, () => enabled);
 
   expect(press("a").defaultPrevented).toBe(false);
   expect(press("/", { ctrlKey: true }).defaultPrevented).toBe(false);
@@ -43,6 +43,26 @@ test("slash focuses the field unless typing, using a modifier, or disabled", () 
   expect(press("/").defaultPrevented).toBe(true);
   expect(document.activeElement).toBe(input);
   // Typing a slash inside the field must not be swallowed.
+  expect(press("/").defaultPrevented).toBe(false);
+  dispose();
+});
+
+test("a field removed from the page stops listening, and the disposer detaches it", () => {
+  document.body.replaceChildren();
+  const input = document.createElement("input");
+  document.body.append(input);
+  Object.defineProperty(input, "offsetParent", { value: document.body });
+  const dispose = wireSlashFocus(input);
+  input.blur();
+  expect(press("/").defaultPrevented).toBe(true);
+  dispose();
+  expect(press("/").defaultPrevented).toBe(false);
+
+  const gone = document.createElement("input");
+  document.body.append(gone);
+  Object.defineProperty(gone, "offsetParent", { value: document.body });
+  wireSlashFocus(gone);
+  gone.remove();
   expect(press("/").defaultPrevented).toBe(false);
 });
 

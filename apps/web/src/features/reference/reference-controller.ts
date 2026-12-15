@@ -3,123 +3,57 @@ import { allSpools, type LoadResult, type SourceId } from "@spoolsync/core/core/
 import {
   NO_REFERENCE,
   ReferenceCatalog,
-  ReferenceFetchError,
   acceptedReferences,
   analyzeReference,
   buildFetchConfig,
-  cacheKey,
-  fetchReferenceCatalog,
-  isNotable,
-  passesReferenceFilter,
-  type ReferenceFilter,
   isFresh,
-  mappingOverrides,
+  isNotable,
   needsChoice,
   parseReferenceFile,
-  probeFreshness,
-  providerById,
-  ttlMs,
+  passesReferenceFilter,
   type AcceptedReference,
   type FetchProgress,
   type ProviderSettings,
   type ReferenceAnalysis,
-  type ReferenceCacheEntry,
   type ReferenceCacheMeta,
   type ReferenceFilament,
+  type ReferenceFilter,
   type ReferenceIO,
   type ReferenceItem,
-  type ReferenceMapping,
   type ReferencePolicy,
   type ReferenceProposal,
   type ReferenceProviderId,
   type ReferenceSettings,
-  type ReferenceSnapshot,
-  type ReferenceSummary,
 } from "@spoolsync/core/core/reference";
 
+import {
+  fetchProviderCatalog,
+  keyFor,
+  type ProviderFetchHost,
+  type ProviderFetchOptions,
+} from "./reference-provider-fetch";
+import {
+  FILTERS,
+  type CatalogInfo,
+  type FetchOutcome,
+  type ProposalStatus,
+  type ReferenceCounts,
+  type ReferenceSnapshots,
+  type ReferenceStore,
+} from "./reference-types";
+
+// Public entry point: callers import these types and values from here.
+export { FILTERS };
+export type {
+  CatalogInfo,
+  FetchOutcome,
+  ProposalStatus,
+  ReferenceCounts,
+  ReferenceSnapshots,
+  ReferenceStore,
+};
+
 const MAX_UNDO = 50;
-
-/** Storage the controller reads and writes; the browser supplies localStorage and sessionStorage. */
-export interface ReferenceStore {
-  loadSettings(): ReferenceSettings;
-  saveSettings(settings: ReferenceSettings): void;
-  loadAccepted(): AcceptedReference[];
-  saveAccepted(accepted: readonly AcceptedReference[]): void;
-  loadChoices(): Map<string, string>;
-  saveChoices(choices: ReadonlyMap<string, string>): void;
-  /** Spools ruled out ("none of these"), remembered across visits. */
-  loadRuledOut(): string[];
-  saveRuledOut(keys: readonly string[]): void;
-  /** What is kept, without the records (small, so it can be read at once). */
-  loadCache(): Record<string, ReferenceCacheMeta>;
-  /** The kept records of one provider; `null` when none are kept or they cannot be read. */
-  loadCatalog(providerId: string): Promise<ReferenceFilament[] | null>;
-  /** Keeps a catalog; `false` when it could not be stored (the page still works from memory). */
-  saveCache(entry: ReferenceCacheEntry): Promise<boolean>;
-  /** Marks the kept catalog as confirmed current at `fetchedAt`, without rewriting its records. */
-  touchCache(providerId: string, fetchedAt: number): void;
-  clearCache(providerId?: string): Promise<void>;
-}
-
-/** The catalog built into the site at deploy time (see `tools/reference-snapshot.ts`). */
-export interface ReferenceSnapshots {
-  /** `null` when the site has no snapshot for the provider or it cannot be read. */
-  load(providerId: ReferenceProviderId, signal?: AbortSignal): Promise<ReferenceSnapshot | null>;
-}
-
-export type ProposalStatus = "pending" | "accepted" | "rejected";
-
-export const FILTERS: ReadonlyArray<readonly [ReferenceFilter, string]> = [
-  ["all", "Everything to review"],
-  ["missing", "Missing data"],
-  ["differs", "Differs"],
-  ["color", "Color check"],
-  ["ambiguous", "Needs a choice"],
-  ["unmatched", "No match"],
-];
-
-/** Where the catalog in use came from, and the credit line that goes with it. */
-export interface CatalogInfo {
-  providerId: ReferenceProviderId;
-  providerLabel: string;
-  attribution: string;
-  license: string | null;
-  /** The file name, or the endpoint's host. */
-  name: string;
-  /**
-   * - `file`: a file you loaded.
-   * - `fetch`: downloaded from the service just now.
-   * - `cache`: the copy this browser kept.
-   * - `snapshot`: the copy built into the site, so the service was not contacted for the catalog.
-   */
-  origin: "file" | "fetch" | "cache" | "snapshot";
-  records: number;
-  usable: number;
-  skipped: number;
-  warnings: string[];
-  /** Milliseconds since the epoch the data was fetched or last confirmed current. */
-  loadedAt: number;
-  /** Something to tell the person about how the data was obtained, or `null`. */
-  note: string | null;
-}
-
-export type FetchOutcome =
-  | { kind: "ok"; info: CatalogInfo }
-  | { kind: "stale" }
-  | { kind: "invalid"; errors: string[] }
-  | { kind: "error"; message: string; cancelled: boolean };
-
-export interface ReferenceCounts extends ReferenceSummary {
-  accepted: number;
-  rejected: number;
-  /** Proposals nobody has decided that a service could take. */
-  pending: number;
-  notApplicable: number;
-  /** Spools still waiting for a choice among several records. */
-  needChoice: number;
-  /** Spools whose reference matches on every field they share. */
-  inSync: number;
-}
 
 interface Checkpoint {
   label: string;
@@ -147,18 +81,6 @@ const EMPTY: ReferenceAnalysis = {
     applicable: 0,
   },
 };
-
-/** Identifies the endpoint and mapping a catalog came from, so a changed setting misses the cache. */
-const keyFor = (config: {
-  urlTemplate: string;
-  mapping: ReferenceMapping;
-  pagination: unknown;
-}): string =>
-  cacheKey({
-    urlTemplate: config.urlTemplate,
-    mapping: mappingOverrides(config.mapping),
-    pagination: config.pagination,
-  });
 
 /**
  * Holds the state of the "Reference data" panel: the catalog in use, what it says about each loaded
@@ -230,7 +152,10 @@ export class ReferenceController {
     const spools = this.spools();
     this.analysis =
       this.catalog && spools.length
-        ? analyzeReference(spools, this.catalog, { policy: this.policy, choices: this.choices })
+        ? analyzeReference(spools, this.catalog, {
+            policy: this.policy,
+            choices: this.choices,
+          })
         : EMPTY;
   }
 
@@ -398,200 +323,34 @@ export class ReferenceController {
   }
 
   /**
-   * Gets a provider's catalog with as little traffic to the service as possible, newest data first:
-   *
-   * 1. A copy this browser kept, or the snapshot built into the site (whichever is newer), is used
-   *    while it is fresh (the TTL, default 24 hours).
-   * 2. Once stale, one small request asks the service whether anything changed; if not, the copy is
-   *    kept and marked current. If the service cannot be reached the copy is used and the person is
-   *    told.
-   * 3. Only when the data changed, there is no copy, or `force` is set, is the catalog downloaded, and
-   *    it is kept for next time.
-   *
-   * Snapshots and the freshness check apply to a provider's built-in address and mapping only. Only
-   * the latest request is applied.
+   * Gets a provider's catalog, from the kept copy, the site snapshot or the service; see
+   * `fetchProviderCatalog`.
    */
-  async fetchProvider(
+  fetchProvider(
     providerId: ReferenceProviderId,
-    options: {
-      force?: boolean;
-      /** Ask the service whether anything changed even if the copy in hand is still fresh. */
-      check?: boolean;
-      onProgress?: (progress: FetchProgress) => void;
-    } = {},
+    options: ProviderFetchOptions = {},
   ): Promise<FetchOutcome> {
-    const provider = providerById(providerId);
-    const settings = this.settings.providers[providerId];
-    const built = buildFetchConfig(providerId, settings);
-    if (!provider || !built.ok)
-      return { kind: "invalid", errors: built.ok ? ["Unknown provider."] : built.errors };
-    const key = keyFor(built.config);
-    const host = new URL(built.config.urlTemplate.replace(/\{(offset|page|limit)\}/g, "0")).host;
-    const ttl = ttlMs(settings?.ttlHours ?? 24);
-    const dateOf = (at: number) => new Date(at).toLocaleDateString("en-GB");
+    return fetchProviderCatalog(this.fetchHost(), providerId, options);
+  }
 
-    const { revision, signal } = this.begin();
-    this.progress = { pages: 0, records: 0 };
-    const superseded = () => revision !== this.revision;
-    const infoFor = (
-      origin: CatalogInfo["origin"],
-      meta: Pick<ReferenceCacheMeta, "attribution" | "license" | "fetchedAt">,
-      usable: number,
-      extra: Partial<CatalogInfo> = {},
-    ): CatalogInfo => ({
-      providerId,
-      providerLabel: provider.info.label,
-      attribution: meta.attribution,
-      license: meta.license,
-      name: host,
-      origin,
-      records: usable,
-      usable,
-      skipped: 0,
-      warnings: [],
-      loadedAt: meta.fetchedAt,
-      note: null,
-      ...extra,
-    });
-
-    try {
-      let base: {
-        meta: ReferenceCacheMeta;
-        filaments: ReferenceFilament[];
-        from: "cache" | "snapshot";
-      } | null = null;
-      if (!options.force) {
-        const meta = this.store.loadCache()[providerId];
-        if (meta && meta.key === key) {
-          const filaments = await this.store.loadCatalog(providerId);
-          if (superseded()) return { kind: "stale" };
-          if (filaments) base = { meta, filaments, from: "cache" };
-        }
-        if (built.builtIn && this.snapshots) {
-          const snapshot = await this.snapshots.load(providerId, signal).catch(() => null);
-          if (superseded()) return { kind: "stale" };
-          if (snapshot && (!base || snapshot.generatedAt > base.meta.fetchedAt)) {
-            const snapshotMeta: ReferenceCacheMeta = {
-              providerId,
-              key,
-              fetchedAt: snapshot.generatedAt,
-              ttlMs: ttl,
-              attribution: snapshot.attribution,
-              license: snapshot.license,
-              sourceToken: snapshot.sourceToken,
-              via: "snapshot",
-              count: snapshot.filaments.length,
-            };
-            base = { meta: snapshotMeta, filaments: snapshot.filaments, from: "snapshot" };
-            // Kept in this browser, so the next visit does not even download the snapshot.
-            void this.store.saveCache({ ...snapshotMeta, filaments: snapshot.filaments });
-          }
-        }
-      }
-
-      const use = (note: string | null, fetchedAt = base!.meta.fetchedAt): FetchOutcome => {
-        const info = infoFor(base!.from, { ...base!.meta, fetchedAt }, base!.filaments.length, {
-          note,
-        });
-        this.setCatalog(base!.filaments, info);
-        return { kind: "ok", info };
-      };
-
-      let token: string | null = null;
-      const checkable = built.builtIn && provider.defaults?.freshness !== undefined;
-      if (base) {
-        const now = this.io.now();
-        if (
-          !options.check &&
-          isFresh({ fetchedAt: base.meta.fetchedAt, ttlMs: base.meta.ttlMs }, now)
-        )
-          return use(null);
-        if (checkable) {
-          token = await probeFreshness(provider, this.io, signal);
-          if (superseded()) return { kind: "stale" };
-          if (token === null)
-            return use(
-              `Could not check ${host} for newer data, so the copy from ${dateOf(base.meta.fetchedAt)} is in use.`,
-            );
-          if (token === base.meta.sourceToken) {
-            // The service says nothing changed: keep the copy and count it as current from now.
-            this.store.touchCache(providerId, now);
-            return use("Checked: nothing has changed at the source.", now);
-          }
-        }
-      } else if (checkable) {
-        token = await probeFreshness(provider, this.io, signal);
-        if (superseded()) return { kind: "stale" };
-      }
-
-      // A snapshot-only catalog has no address a browser can fetch.
-      if (provider.snapshotOnly) {
-        if (base)
-          return use(
-            `The copy from ${dateOf(base.meta.fetchedAt)} is the newest this site has; newer data may exist at the source.`,
-          );
-        return {
-          kind: "error",
-          message: `${provider.info.label} is not built into this copy of the site. Convert it with tools/openprinttag-to-reference.ts and load the result as a reference file.`,
-          cancelled: false,
-        };
-      }
-
-      let fetched;
-      try {
-        fetched = await fetchReferenceCatalog(provider, built.config, this.io, {
-          signal,
-          onProgress: (progress) => {
-            if (superseded()) return;
-            this.progress = progress;
-            options.onProgress?.(progress);
-          },
-        });
-      } catch (error) {
-        if (superseded()) return { kind: "stale" };
-        const cancelled = error instanceof ReferenceFetchError && error.kind === "aborted";
-        const message = error instanceof Error ? error.message : String(error);
-        // A copy that is only out of date is better than nothing when the service is unreachable.
-        if (base && !cancelled)
-          return use(
-            `Could not reach ${host} (${message}), so the copy from ${dateOf(base.meta.fetchedAt)} is in use.`,
-          );
-        return { kind: "error", message, cancelled };
-      }
-      if (superseded()) return { kind: "stale" };
-      const info = infoFor(
-        "fetch",
-        {
-          attribution: fetched.attribution,
-          license: fetched.license,
-          fetchedAt: fetched.fetchedAt,
-        },
-        fetched.filaments.length,
-        {
-          records: fetched.filaments.length + fetched.skipped,
-          skipped: fetched.skipped,
-          warnings: fetched.warnings,
-        },
-      );
-      this.setCatalog(fetched.filaments, info);
-      await this.store.saveCache({
-        providerId,
-        key,
-        fetchedAt: fetched.fetchedAt,
-        ttlMs: ttl,
-        attribution: fetched.attribution,
-        license: fetched.license,
-        sourceToken: token,
-        via: "fetch",
-        filaments: fetched.filaments,
-      });
-      return { kind: "ok", info };
-    } finally {
-      if (!superseded()) {
+  private fetchHost(): ProviderFetchHost {
+    return {
+      store: this.store,
+      io: this.io,
+      snapshots: this.snapshots,
+      settings: this.settings,
+      begin: () => this.begin(),
+      isCurrent: (revision) => revision === this.revision,
+      setProgress: (progress) => {
+        this.progress = progress;
+      },
+      setCatalog: (filaments, info) => this.setCatalog(filaments, info),
+      finish: (revision) => {
+        if (revision !== this.revision) return;
         this.abort = null;
         this.progress = null;
-      }
-    }
+      },
+    };
   }
 
   // ---- Settings -----------------------------------------------------------------------------

@@ -34,7 +34,11 @@ export function loadFilamentDbConnection(): FilamentDbConnection | null {
     const parsed = JSON.parse(
       read(session, FILAMENTDB_CONNECTION_KEY) ?? "null",
     ) as Partial<FilamentDbConnection> | null;
-    return parsed && typeof parsed.baseUrl === "string" ? (parsed as FilamentDbConnection) : null;
+    return parsed &&
+      typeof parsed.baseUrl === "string" &&
+      (parsed.token === undefined || typeof parsed.token === "string")
+      ? (parsed as FilamentDbConnection)
+      : null;
   } catch {
     return null;
   }

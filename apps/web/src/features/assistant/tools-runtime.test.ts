@@ -122,6 +122,15 @@ describe("assistant-tools-runtime", () => {
     expect((stats.content as { totalRemainingG: number }).totalRemainingG).toBe(950);
   });
 
+  it("fails a health report for an unknown issue id instead of listing everything", async () => {
+    const result = await runSpoolSyncAssistantTool(
+      { id: "h", name: "health_report", arguments: { issue: "no-such-issue" } },
+      makeContext(),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("Unknown issue");
+  });
+
   it("navigates the app and stages health fixes", async () => {
     let navigated = "";
     let stagedIssue = "";

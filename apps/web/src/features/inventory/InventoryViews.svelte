@@ -13,6 +13,7 @@
     parseGrams,
     readViews,
     renameView,
+    SAVED_VIEWS_KEY,
     sameSettings,
     saveViews,
     updateView,
@@ -58,6 +59,19 @@
       maxText = max;
     }
   });
+
+  /**
+   * The list as stored now. Another tab may have changed it since this one last looked, so every
+   * change starts from here and is merged by id and name rather than overwriting the whole list.
+   */
+  function fresh(): SavedView[] {
+    views = readViews();
+    return views;
+  }
+
+  function onStorage(event: StorageEvent): void {
+    if (event.key === null || event.key === SAVED_VIEWS_KEY) views = readViews();
+  }
 
   /** Saves the list and reports `message`, unless storage refused it and the view is not kept. */
   function persist(message: string): void {
@@ -110,7 +124,7 @@
   function remove(): void {
     const view = selected;
     if (!view) return;
-    views = deleteView(views, view.id);
+    views = deleteView(fresh(), view.id);
     selectedId = "";
     name = "";
     persist(tr("views.deleted", { name: view.name }));
@@ -151,6 +165,7 @@
 </script>
 
 <svelte:document onkeydown={cycle} />
+<svelte:window onstorage={onStorage} />
 
 <div class="views">
   <div class="views-row">
@@ -169,9 +184,9 @@
     </label>
   </div>
   <div class="button-row">
-    <ButtonRoot class="button secondary" onclick={() => finish(addView(views, name, current), tr("views.saved", { name: name.trim() }))}>{tr("views.save")}</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(views, selected.id, current), tr("views.updated", { name: selected.name }))}>{tr("views.update")}</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(views, selected.id, name), tr("views.renamed", { name: name.trim() }))}>{tr("views.rename")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => finish(addView(fresh(), name, current), tr("views.saved", { name: name.trim() }))}>{tr("views.save")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(fresh(), selected.id, current), tr("views.updated", { name: selected.name }))}>{tr("views.update")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(fresh(), selected.id, name), tr("views.renamed", { name: name.trim() }))}>{tr("views.rename")}</ButtonRoot>
     <AlertDialog.Root bind:open={confirmingDelete}>
       <AlertDialog.Trigger class="button secondary" disabled={!selected}>{tr("views.delete")}</AlertDialog.Trigger>
       <AlertDialog.Portal>

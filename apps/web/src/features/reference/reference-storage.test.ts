@@ -132,7 +132,11 @@ describe("reference cache", () => {
       via: "snapshot",
       count: 2,
     });
-    expect(meta["filamentcolors"]).toMatchObject({ sourceToken: null, via: "fetch", count: 2 });
+    expect(meta["filamentcolors"]).toMatchObject({
+      sourceToken: null,
+      via: "fetch",
+      count: 2,
+    });
     expect(localStorage.getItem("spoolsync:reference-cache")).not.toContain("filaments");
     expect((await loadReferenceCatalog("filamentcolors"))!.map((f) => f.id)).toEqual(["f0", "f1"]);
     expect(await loadReferenceCatalog("never-stored")).toBeNull();
@@ -181,7 +185,12 @@ describe("reference cache", () => {
     localStorage.setItem(
       "spoolsync:reference-cache",
       JSON.stringify({
-        filamentcolors: { key: "abc", fetchedAt: 1, ttlMs: 1, filaments: [{ id: "x" }] },
+        filamentcolors: {
+          key: "abc",
+          fetchedAt: 1,
+          ttlMs: 1,
+          filaments: [{ id: "x" }],
+        },
       }),
     );
     expect(loadReferenceCache()).toEqual({});
@@ -296,7 +305,9 @@ describe("saved data", () => {
         format: "spoolsync-settings",
         version: 1,
         entries: {
-          "spoolsync:reference-settings": JSON.stringify({ providerId: "nope" }),
+          "spoolsync:reference-settings": JSON.stringify({
+            providerId: "nope",
+          }),
           "spoolsync:reference-cache": "{}",
         },
       }),
@@ -320,6 +331,8 @@ describe("browser sleep", () => {
     const waiting = sleep(10_000, controller.signal);
     controller.abort();
     expect(waiting).rejects.toMatchObject({ name: "AbortError" });
-    expect(sleep(1, controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+    expect(sleep(1, controller.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
   });
 });

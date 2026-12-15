@@ -166,8 +166,17 @@ describe("ReferenceController with a file", () => {
     expect(controller.counts().spools).toBe(0);
     expect(controller.visible()).toEqual([]);
     const info = controller.loadFile("ref.json", referenceFile);
-    expect(info).toMatchObject({ providerId: "file", origin: "file", usable: 2, skipped: 0 });
-    expect(controller.counts()).toMatchObject({ spools: 3, matched: 2, unmatched: 1 });
+    expect(info).toMatchObject({
+      providerId: "file",
+      origin: "file",
+      usable: 2,
+      skipped: 0,
+    });
+    expect(controller.counts()).toMatchObject({
+      spools: 3,
+      matched: 2,
+      unmatched: 1,
+    });
     expect(controller.analysis.proposals.map((p) => p.id)).toContain("spoolman:1#density");
   });
 
@@ -273,7 +282,10 @@ describe("ReferenceController with a file", () => {
     controller.setPolicy({ fields: ["diameter"], overwrite: [] });
     expect(memory.state.accepted).toEqual([]);
     expect(controller.dropped).toBe(1);
-    expect(memory.state.settings.policy).toEqual({ fields: ["diameter"], overwrite: [] });
+    expect(memory.state.settings.policy).toEqual({
+      fields: ["diameter"],
+      overwrite: [],
+    });
   });
 
   test("clearing choices forgets accepts and rejects", () => {
@@ -288,8 +300,20 @@ describe("ReferenceController with a file", () => {
 
 describe("ReferenceController choices and held entries", () => {
   const twins = JSON.stringify([
-    { brand: "Acme", material: "PLA", color_name: "Red", hex: "FF0000", diameter: 1.75 },
-    { brand: "Acme", material: "PLA", color_name: "Red", hex: "FE0000", diameter: 2.85 },
+    {
+      brand: "Acme",
+      material: "PLA",
+      color_name: "Red",
+      hex: "FF0000",
+      diameter: 1.75,
+    },
+    {
+      brand: "Acme",
+      material: "PLA",
+      color_name: "Red",
+      hex: "FE0000",
+      diameter: 2.85,
+    },
   ]);
   const acme = () =>
     new Map<SourceId, LoadResult>([
@@ -313,7 +337,11 @@ describe("ReferenceController choices and held entries", () => {
     const controller = new ReferenceController(acme(), memory.store, idleIO);
     controller.refresh();
     controller.loadFile("twins.json", twins);
-    expect(controller.counts()).toMatchObject({ ambiguous: 1, needChoice: 1, proposals: 0 });
+    expect(controller.counts()).toMatchObject({
+      ambiguous: 1,
+      needChoice: 1,
+      proposals: 0,
+    });
     controller.setFilter("ambiguous");
     expect(controller.visible()).toHaveLength(1);
     const candidates = controller.visible()[0]!.match.candidates;
@@ -355,7 +383,10 @@ describe("ReferenceController choices and held entries", () => {
     controller.loadFile("twins.json", twins);
     expect(controller.chooseReference("spoolman:9", NO_REFERENCE)).toBe(true);
     expect(controller.chooseReference("spoolman:9", NO_REFERENCE)).toBe(false);
-    expect(controller.analysis.items[0]).toMatchObject({ selected: null, chosen: true });
+    expect(controller.analysis.items[0]).toMatchObject({
+      selected: null,
+      chosen: true,
+    });
     expect(controller.counts().needChoice).toBe(0);
     expect(controller.clearReference("spoolman:9")).toBe(true);
     expect(controller.clearReference("spoolman:9")).toBe(false);
@@ -510,7 +541,9 @@ describe("ReferenceController fetching", () => {
     expect(reused.kind === "ok" && reused.info.origin).toBe("cache");
     expect(calls).toHaveLength(1);
 
-    const forced = await controller.fetchProvider("filamentcolors", { force: true });
+    const forced = await controller.fetchProvider("filamentcolors", {
+      force: true,
+    });
     expect(forced.kind).toBe("ok");
     expect(calls).toHaveLength(2);
 
@@ -536,7 +569,9 @@ describe("ReferenceController fetching", () => {
       throw new TypeError("Failed to fetch");
     });
     controller.loadFile("ref.json", referenceFile);
-    const outcome = await controller.fetchProvider("filamentcolors", { force: true });
+    const outcome = await controller.fetchProvider("filamentcolors", {
+      force: true,
+    });
     expect(outcome.kind === "error" && outcome.message).toContain("CORS");
     expect(controller.info?.name).toBe("ref.json");
     expect(controller.busy).toBe(false);
@@ -603,7 +638,10 @@ describe("ReferenceController snapshot and update checks", () => {
         if (state.offline) throw new TypeError("Failed to fetch");
         if (url.endsWith("page_size=1")) {
           state.probes += 1;
-          return reply({ count: state.total, results: [{ id: state.total, date_published: "d" }] });
+          return reply({
+            count: state.total,
+            results: [{ id: state.total, date_published: "d" }],
+          });
         }
         if (state.downloadsFail) throw new TypeError("Failed to fetch");
         state.downloads += 1;
@@ -661,9 +699,14 @@ describe("ReferenceController snapshot and update checks", () => {
   });
 
   test("a fresh snapshot is used without contacting the service, and kept in the browser", async () => {
-    const { state, controller, memory } = world({ snapshot: snapshotOf(5, 99 * HOUR, "5:5:d") });
+    const { state, controller, memory } = world({
+      snapshot: snapshotOf(5, 99 * HOUR, "5:5:d"),
+    });
     const outcome = await controller.fetchProvider("filamentcolors");
-    expect(outcome.kind === "ok" && outcome.info).toMatchObject({ origin: "snapshot", usable: 5 });
+    expect(outcome.kind === "ok" && outcome.info).toMatchObject({
+      origin: "snapshot",
+      usable: 5,
+    });
     expect(state.probes + state.downloads).toBe(0);
     await Promise.resolve();
     expect(memory.state.cache["filamentcolors"]).toMatchObject({
@@ -675,7 +718,9 @@ describe("ReferenceController snapshot and update checks", () => {
   });
 
   test("a stale snapshot that is still current costs one small check, then counts as fresh", async () => {
-    const { state, controller, memory } = world({ snapshot: snapshotOf(5, 52 * HOUR, "5:5:d") });
+    const { state, controller, memory } = world({
+      snapshot: snapshotOf(5, 52 * HOUR, "5:5:d"),
+    });
     const outcome = await controller.fetchProvider("filamentcolors");
     expect(outcome.kind === "ok" && outcome.info.note).toContain("nothing has changed");
     expect(state).toMatchObject({ probes: 1, downloads: 0 });
@@ -694,7 +739,10 @@ describe("ReferenceController snapshot and update checks", () => {
       snapshot: snapshotOf(5, 52 * HOUR, "5:5:d"),
     });
     const outcome = await controller.fetchProvider("filamentcolors");
-    expect(outcome.kind === "ok" && outcome.info).toMatchObject({ origin: "fetch", usable: 7 });
+    expect(outcome.kind === "ok" && outcome.info).toMatchObject({
+      origin: "fetch",
+      usable: 7,
+    });
     expect(state).toMatchObject({ probes: 1, downloads: 1 });
     expect(memory.state.cache["filamentcolors"]).toMatchObject({
       via: "fetch",
@@ -704,10 +752,15 @@ describe("ReferenceController snapshot and update checks", () => {
   });
 
   test("when the service cannot be reached the copy in hand is used and the person is told", async () => {
-    const { state, controller } = world({ snapshot: snapshotOf(5, 52 * HOUR, "5:5:d") });
+    const { state, controller } = world({
+      snapshot: snapshotOf(5, 52 * HOUR, "5:5:d"),
+    });
     state.offline = true;
     const outcome = await controller.fetchProvider("filamentcolors");
-    expect(outcome.kind === "ok" && outcome.info).toMatchObject({ origin: "snapshot", usable: 5 });
+    expect(outcome.kind === "ok" && outcome.info).toMatchObject({
+      origin: "snapshot",
+      usable: 5,
+    });
     expect(outcome.kind === "ok" && outcome.info.note).toContain("Could not check");
   });
 
@@ -724,25 +777,40 @@ describe("ReferenceController snapshot and update checks", () => {
   });
 
   test("asking for updates checks the source even while the copy is fresh", async () => {
-    const { state, controller } = world({ snapshot: snapshotOf(5, 99 * HOUR, "5:5:d") });
+    const { state, controller } = world({
+      snapshot: snapshotOf(5, 99 * HOUR, "5:5:d"),
+    });
     await controller.fetchProvider("filamentcolors");
     expect(state.probes).toBe(0);
 
-    const same = await controller.fetchProvider("filamentcolors", { check: true });
+    const same = await controller.fetchProvider("filamentcolors", {
+      check: true,
+    });
     expect(state).toMatchObject({ probes: 1, downloads: 0 });
     expect(same.kind === "ok" && same.info.note).toContain("nothing has changed");
 
     state.total = 8;
-    const changed = await controller.fetchProvider("filamentcolors", { check: true });
+    const changed = await controller.fetchProvider("filamentcolors", {
+      check: true,
+    });
     expect(state).toMatchObject({ probes: 2, downloads: 1 });
-    expect(changed.kind === "ok" && changed.info).toMatchObject({ origin: "fetch", usable: 8 });
+    expect(changed.kind === "ok" && changed.info).toMatchObject({
+      origin: "fetch",
+      usable: 8,
+    });
   });
 
   test("a download that fails after the check falls back to the older copy", async () => {
-    const { state, controller } = world({ total: 7, snapshot: snapshotOf(5, 52 * HOUR, "5:5:d") });
+    const { state, controller } = world({
+      total: 7,
+      snapshot: snapshotOf(5, 52 * HOUR, "5:5:d"),
+    });
     state.downloadsFail = true;
     const outcome = await controller.fetchProvider("filamentcolors");
-    expect(outcome.kind === "ok" && outcome.info).toMatchObject({ origin: "snapshot", usable: 5 });
+    expect(outcome.kind === "ok" && outcome.info).toMatchObject({
+      origin: "snapshot",
+      usable: 5,
+    });
     expect(outcome.kind === "ok" && outcome.info.note).toContain("Could not reach");
   });
 

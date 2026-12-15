@@ -5,6 +5,21 @@ import { invalidateApiInventory } from "./invalidate-inventory";
 
 const TIGERTAG_SESSION_KEY = "spoolsync:tigertag-session";
 
+function isTigertagSession(value: unknown): value is TigertagSession {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const session = value as Record<string, unknown>;
+  return (
+    typeof session["uid"] === "string" &&
+    session["uid"] !== "" &&
+    typeof session["refreshToken"] === "string" &&
+    session["refreshToken"] !== "" &&
+    typeof session["email"] === "string" &&
+    typeof session["idToken"] === "string" &&
+    typeof session["expiresAt"] === "number" &&
+    Number.isFinite(session["expiresAt"])
+  );
+}
+
 /**
  * The TigerTag cloud session (tokens, never the password). Kept in localStorage when the user chose
  * to stay signed in, otherwise for this tab only.
@@ -17,8 +32,8 @@ export function loadTigertagSession(): (TigertagSession & { remember: boolean })
     const raw = read(storage, TIGERTAG_SESSION_KEY);
     if (!raw) continue;
     try {
-      const parsed = JSON.parse(raw) as TigertagSession;
-      if (parsed.uid && parsed.refreshToken) return { ...parsed, remember };
+      const parsed: unknown = JSON.parse(raw);
+      if (isTigertagSession(parsed)) return { ...parsed, remember };
     } catch {
       // fall through
     }

@@ -151,8 +151,12 @@ export async function runSpoolSyncAssistantTool(
         ),
       };
 
-    case "health_report":
-      return { ok: true, content: healthReportAnswer(ctx.inventories, args) };
+    case "health_report": {
+      const answer = healthReportAnswer(ctx.inventories, args);
+      if ("error" in answer && typeof answer.error === "string")
+        return { ok: false, error: answer.error };
+      return { ok: true, content: answer };
+    }
 
     case "reorder_list":
       return {

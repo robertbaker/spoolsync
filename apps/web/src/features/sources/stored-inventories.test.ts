@@ -9,7 +9,11 @@ import {
   saveMatchDecisions,
   loadMatchDecisions,
 } from "../review/match-decision-storage";
-import { saveBambuddyConnection, saveFilamentDbConnection } from "./api-connection-storage";
+import {
+  loadFilamentDbConnection,
+  saveBambuddyConnection,
+  saveFilamentDbConnection,
+} from "./api-connection-storage";
 import { hasLoadResult, readLoadResult, saveLoadResult } from "./inventory-storage";
 import { saveSpoolmanConnection } from "./spoolman-connection-storage";
 import {
@@ -236,4 +240,30 @@ test("match decisions saved before % and | were escaped in pair keys are read in
   expect(loadMatchDecisions().confirmed).toEqual([key]);
   expect(loadMatchDecisions().rejected).toEqual([pairKey("spoolio:b", "spoolman:50%")]);
   localStorage.clear();
+});
+
+test("stored FilamentDB connections and TigerTag sessions of the wrong shape are ignored", () => {
+  sessionStorage.setItem(
+    "spoolsync:filamentdb-connection",
+    JSON.stringify({ baseUrl: "http://x", token: 5 }),
+  );
+  expect(loadFilamentDbConnection()).toBeNull();
+  sessionStorage.setItem(
+    "spoolsync:filamentdb-connection",
+    JSON.stringify({ baseUrl: "http://x" }),
+  );
+  expect(loadFilamentDbConnection()).toEqual({ baseUrl: "http://x" });
+
+  for (const bad of [
+    { uid: "u", refreshToken: 7, email: "e", idToken: "i", expiresAt: 1 },
+    { uid: "u", refreshToken: "r" },
+    ["u"],
+  ])
+    sessionStorage.setItem("spoolsync:tigertag-session", JSON.stringify(bad));
+  expect(loadTigertagSession()).toBeNull();
+  saveTigertagSession(
+    { uid: "u", email: "e", idToken: "i", refreshToken: "r", expiresAt: 1 },
+    false,
+  );
+  expect(loadTigertagSession()).toMatchObject({ uid: "u", refreshToken: "r" });
 });

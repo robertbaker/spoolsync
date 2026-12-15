@@ -28,6 +28,7 @@ import {
   saveAssistantPrefs,
 } from "./ai-settings";
 import { requestAiCompletion, fetchAiModels, type AiModelOption } from "./ai-transport";
+import { parseStoredChat } from "./chat-storage";
 import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./tools-runtime";
 
 export type AssistantChatEntry =
@@ -395,18 +396,9 @@ export class AssistantChatStore {
     try {
       const raw = window.sessionStorage.getItem(CHAT_STORAGE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        entries?: AssistantChatEntry[];
-        transcript?: AssistantMessage[];
-      };
-      if (Array.isArray(parsed.entries)) {
-        this.entries = parsed.entries.map((entry) =>
-          entry.kind === "confirm" && entry.status === "pending"
-            ? { ...entry, status: "declined" }
-            : entry,
-        );
-      }
-      if (Array.isArray(parsed.transcript)) this.transcript = parsed.transcript;
+      const { entries, transcript } = parseStoredChat(raw);
+      this.entries = entries;
+      this.transcript = transcript;
     } catch {
       // Ignore corrupt session data.
     }
