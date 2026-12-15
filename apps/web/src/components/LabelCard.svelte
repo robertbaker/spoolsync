@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
-  import type { Label, LabelPreset } from "~/lib/labels/labels";
-  import { qrSvgPath } from "~/lib/labels/qr";
+  import type { Label, LabelPreset } from "../lib/labels/labels";
+  import { qrSvgPath } from "../lib/labels/qr";
 
   let { label, preset }: { label: Label; preset: LabelPreset } = $props();
 

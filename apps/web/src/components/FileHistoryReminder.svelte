@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr, trNumber } from "../lib/i18n";
   import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
-  import type { FileHistory } from "~/lib/browser/storage";
+  import type { FileHistory } from "../lib/browser/storage";
   import { formatFileSize, formatLoadedDate } from "../lib/load-sources";
   import { ButtonRoot } from "./starwind-primitives/button";
 

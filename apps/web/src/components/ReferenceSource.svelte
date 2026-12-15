@@ -15,7 +15,7 @@
     type ReferenceProviderId,
   } from "@spoolsync/core/core/reference";
 
-  import type { ReferenceController, ReferenceStore } from "~/scripts/load/reference-controller";
+  import type { ReferenceController, ReferenceStore } from "../lib/load/reference-controller";
 
   import ReferenceRemote from "./ReferenceRemote.svelte";
   import { Collapsible } from "./starwind-primitives/collapsible";

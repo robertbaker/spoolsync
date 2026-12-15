@@ -3,7 +3,7 @@
   import { formatValue } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type ApplyLogEntry } from "@spoolsync/core/core/model";
   import { parseRollback, planRollback, type RollbackDocument, type RollbackPlan } from "@spoolsync/core/workflow";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { WRITABLE_API_SOURCES } from "../lib/server-connections";
   import { createWorkspaceApply } from "../lib/workspace-apply";
   import { ButtonRoot } from "./starwind-primitives/button";

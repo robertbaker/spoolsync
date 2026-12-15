@@ -1,6 +1,6 @@
 <script lang="ts">
   import { currentLocale, tr } from "../lib/i18n";
-  import { jumpBarSummary } from "~/scripts/sync/jump-bar";
+  import { jumpBarSummary } from "../lib/sync/jump-bar";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { pending, changes, services, onReviewMatches, onReviewPlan }: {

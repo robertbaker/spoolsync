@@ -2,9 +2,9 @@
   import { onMount, tick } from "svelte";
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { HEALTH_ISSUES, type HealthCorrection } from "@spoolsync/core/workflow";
-  import { CONNECTION_CHANGED } from "~/scripts/connections/events";
-  import { INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import { CONNECTION_CHANGED } from "./lib/connections/events";
+  import { INVENTORIES_CHANGED_EVENT } from "./lib/load/state";
+  import type { SyncSession } from "./lib/sync/session";
 
   import ApplyScreen from "./components/ApplyScreen.svelte";
   import InventoryScreen from "./components/InventoryScreen.svelte";

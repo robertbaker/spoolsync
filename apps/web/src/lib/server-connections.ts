@@ -5,6 +5,8 @@ import {
   type WritableSourceId,
 } from "@spoolsync/core/core/model";
 
+import { SERVICE_VIEWS } from "~/lib/services";
+
 import {
   clearBambuddyConnection,
   clearFilamentDbConnection,
@@ -12,9 +14,7 @@ import {
   loadFilamentDbConnection,
   saveBambuddyConnection,
   saveFilamentDbConnection,
-} from "~/lib/browser/storage";
-import { SERVICE_VIEWS } from "~/lib/services";
-
+} from "./browser/storage";
 import { tr } from "./i18n";
 
 /** Address and credential as the form holds them; the secret is an API key or session token. */

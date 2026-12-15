@@ -20,7 +20,7 @@
     type ViewGroup,
     type ViewResult,
     type ViewSettings,
-  } from "~/lib/saved-views";
+  } from "../lib/saved-views";
   import { insightLabel, inventoryShareUrl, supportedInsight } from "../lib/inventory-views";
   import { AlertDialog } from "./starwind-primitives/alert-dialog";
   import { ButtonRoot } from "./starwind-primitives/button";

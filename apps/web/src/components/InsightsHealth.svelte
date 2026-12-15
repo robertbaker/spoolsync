@@ -3,7 +3,7 @@
   import { ButtonRoot } from "./starwind-primitives/button";
   import { tr, trDate } from "../lib/i18n";
 
-  import { healthTrend, type HealthPoint } from "~/lib/browser/storage/health-history";
+  import { healthTrend, type HealthPoint } from "../lib/browser/storage/health-history";
   import { factorLabel, factorTarget, gradeLabel, type InsightFilter } from "../lib/insights-panels";
 
   let { score, history = [], onFilter }: {

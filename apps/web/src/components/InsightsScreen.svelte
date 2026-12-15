@@ -11,8 +11,8 @@
   import InsightsDuplicates from "./InsightsDuplicates.svelte";
   import InsightsFilters from "./InsightsFilters.svelte";
   import InsightsHealth from "./InsightsHealth.svelte";
-  import { readHealthHistory, recordHealthPoint, type HealthPoint } from "~/lib/browser/storage/health-history";
-  import { INVENTORIES_CHANGED_EVENT } from "~/scripts/load/state";
+  import { readHealthHistory, recordHealthPoint, type HealthPoint } from "../lib/browser/storage/health-history";
+  import { INVENTORIES_CHANGED_EVENT } from "../lib/load/state";
   import InsightsReport from "./InsightsReport.svelte";
   import InsightsStats from "./InsightsStats.svelte";
   import InsightsWatchlist from "./InsightsWatchlist.svelte";

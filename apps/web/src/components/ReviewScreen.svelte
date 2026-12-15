@@ -19,9 +19,9 @@
   import SyncHistoryPanel from "./SyncHistoryPanel.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
-  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { readPreferences, updatePreferences } from "../lib/preferences";
   import { tryLoadSampleInventories } from "../lib/sample-loader";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
 
   let { session, targetSpool, onBack, onContinue }: {
     session: SyncSession;

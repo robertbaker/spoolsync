@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr, trDate } from "../lib/i18n";
-  import type { CatalogInfo, ReferenceController } from "~/scripts/load/reference-controller";
+  import type { CatalogInfo, ReferenceController } from "../lib/load/reference-controller";
 
   import ReferenceRecord from "./ReferenceRecord.svelte";
   import type { SourceMessage } from "./ReferenceSource.svelte";

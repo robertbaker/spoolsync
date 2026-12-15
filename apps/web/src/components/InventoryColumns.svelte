@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { REQUIRED_COLUMNS, TABLE_COLUMNS, type TableColumn } from "~/lib/table-columns";
+  import { REQUIRED_COLUMNS, TABLE_COLUMNS, type TableColumn } from "../lib/table-columns";
   import { columnLabel } from "../lib/inventory-table";
   import { tr } from "../lib/i18n";
   import { ButtonRoot } from "./starwind-primitives/button";

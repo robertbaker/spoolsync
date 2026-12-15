@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
   import type { LoadResult, SourceId } from "@spoolsync/core/core/model";
-  import { clearSampleData, isSampleInventory } from "~/lib/sample-data";
-  import { announceChange } from "~/scripts/load/state";
-  import { copyText } from "~/scripts/sync/clipboard";
+  import { clearSampleData, isSampleInventory } from "../lib/sample-data";
+  import { announceChange } from "../lib/load/state";
+  import { copyText } from "../lib/sync/clipboard";
   import { appSampleLink } from "../lib/review-extras";
   import { ButtonRoot } from "./starwind-primitives/button";
 

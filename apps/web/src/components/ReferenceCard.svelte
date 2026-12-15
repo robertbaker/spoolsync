@@ -4,8 +4,8 @@
 
   import type { MessageKey } from "~/lib/i18n";
   import { fieldLabel, tr as t } from "../lib/i18n";
-  import { displayValue } from "~/scripts/load/cleanup-values";
-  import type { ProposalStatus, ReferenceController } from "~/scripts/load/reference-controller";
+  import { displayValue } from "../lib/load/cleanup-values";
+  import type { ProposalStatus, ReferenceController } from "../lib/load/reference-controller";
 
   import { spoolLabel } from "../lib/cleanup-presentation";
   import { referenceName } from "../lib/reference-presentation";

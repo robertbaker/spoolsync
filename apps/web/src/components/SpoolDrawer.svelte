@@ -22,14 +22,14 @@
     type DetailRow,
     type WeightChange,
   } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions, readWatchlist, saveMatchDecisions, toggleWatched } from "~/lib/browser/storage";
-  import { readStockHistory } from "~/lib/browser/storage/stock-history";
-  import { buildLabel, labelPreset } from "~/lib/labels/labels";
-  import { readVisits } from "~/lib/since-visit";
-  import { announceChange } from "~/scripts/load/state";
+  import { loadMatchDecisions, readWatchlist, saveMatchDecisions, toggleWatched } from "../lib/browser/storage";
+  import { readStockHistory } from "../lib/browser/storage/stock-history";
+  import { buildLabel, labelPreset } from "../lib/labels/labels";
+  import { readVisits } from "../lib/since-visit";
+  import { announceChange } from "../lib/load/state";
   import { formatMoney, formatWeight, type WeightUnit } from "~/lib/units";
   import { readLabelOptions } from "../lib/workshop-labels";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { weighInTarget } from "../lib/workshop-weigh-in";
   import LabelCard from "./LabelCard.svelte";
   import WeighInPanel from "./WeighInPanel.svelte";

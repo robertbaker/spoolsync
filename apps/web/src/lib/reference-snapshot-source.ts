@@ -6,7 +6,8 @@ import {
 } from "@spoolsync/core/core/reference";
 
 import { SITE_URL } from "~/config/site";
-import type { ReferenceSnapshots } from "~/scripts/load/reference-controller";
+
+import type { ReferenceSnapshots } from "./load/reference-controller";
 
 /** Largest snapshot read; the biggest real one is about 5 MB of text. */
 const MAX_SNAPSHOT_CHARS = 60_000_000;

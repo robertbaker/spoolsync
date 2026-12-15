@@ -1,9 +1,8 @@
 import type { CommonSpool } from "@spoolsync/core/core/model";
 import { spoolName } from "@spoolsync/core/core/spool-name";
 
-import type { ScanResult } from "~/lib/labels/scan";
-
 import { tr } from "./i18n";
+import type { ScanResult } from "./labels/scan";
 
 export interface DetectedCode {
   rawValue?: string;

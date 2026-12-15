@@ -4,7 +4,8 @@ import type { LowStockThreshold } from "@spoolsync/core/core/stock";
 import { uniqueSpools } from "@spoolsync/core/workflow";
 
 import { local, read, write } from "~/lib/browser/storage/access";
-import { DEFAULT_LABEL_PRESET, labelPreset, selectLabelSpools } from "~/lib/labels/labels";
+
+import { DEFAULT_LABEL_PRESET, labelPreset, selectLabelSpools } from "./labels/labels";
 
 /** Shared with the Astro Load page's label dialog, so a remembered size carries over. */
 export const LABEL_OPTIONS_KEY = "spoolsync:label-options";

@@ -18,10 +18,9 @@ import {
   type WeightChange,
 } from "@spoolsync/core/workflow";
 
-import type { InventorySnapshot } from "~/lib/browser/storage";
-import { LoadInsights, type InsightFilter } from "~/scripts/load/insights";
-
+import type { InventorySnapshot } from "./browser/storage";
 import { healthIssueLabel, tr } from "./i18n";
+import { LoadInsights, type InsightFilter } from "./load/insights";
 
 export type { InsightFilter };
 

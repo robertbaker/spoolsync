@@ -2,8 +2,8 @@
   import { tr } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { markDifferent, spoolKey, type DuplicateGroup } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions, saveMatchDecisions } from "~/lib/browser/storage";
-  import { announceChange } from "~/scripts/load/state";
+  import { loadMatchDecisions, saveMatchDecisions } from "../lib/browser/storage";
+  import { announceChange } from "../lib/load/state";
 
   import { spoolLabel } from "../lib/insights-panels";
   import type { ChartFormat } from "../lib/insights-charts";

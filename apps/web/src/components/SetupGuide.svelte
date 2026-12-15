@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
-  import { SOURCE_GUIDES } from "~/lib/source-guides";
-  import { buildSteps, clampStep, dismissSetup, normalizeSelection } from "~/scripts/setup/steps";
+  import { SOURCE_GUIDES } from "../lib/source-guides";
+  import { buildSteps, clampStep, dismissSetup, normalizeSelection } from "../lib/setup/steps";
 
   import { shell } from "../lib/shell-state.svelte";
   import ShellDialog from "./ShellDialog.svelte";

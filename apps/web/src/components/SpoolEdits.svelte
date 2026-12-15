@@ -10,7 +10,7 @@
   import type { SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { spoolEditSources } from "@spoolsync/core/workflow";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { group, session, onChange }: {

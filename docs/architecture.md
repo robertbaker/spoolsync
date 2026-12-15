@@ -104,15 +104,15 @@ and request revisions, and reports notices as codes that `LoadScreen` words. `or
 the Organize screens' filters, shelf lookups, highlights, and arrange presets; the app reads and
 writes saved Organize progress through one injected `OrganizeStore`
 (`apps/web/src/lib/organize-store.ts`).
-The app uses the browser download and write controllers in `src/scripts/sync`.
+The app uses the browser download and write controllers in `apps/web/src/lib/sync`.
 
 ## Code boundaries
 
 | Location                                        | Responsibility                                                         |
 | ----------------------------------------------- | ---------------------------------------------------------------------- |
-| `apps/web/src/`                                 | Svelte views, browser adapters, local tools, and settings              |
+| `apps/web/src/`                                 | Svelte views, browser adapters, storage, local tools, and settings     |
 | `src/pages/`, `src/components/`, `src/scripts/` | Website pages, UI, and browser interactions                            |
-| `src/lib/browser/`                              | Browser session and preference storage                                 |
+| `src/lib/`                                      | Web text, preferences, and helpers the website and app both use        |
 | `packages/spoolsync-core/src/core/`             | Common inventory model, normalization, comparison, and matching        |
 | `packages/spoolsync-core/src/adapters/`         | Service formats, field mapping, and supported API clients              |
 | `packages/spoolsync-core/src/workflow/`         | Inventory workflows, reporting, health, weigh-in, mapper, and exports  |
@@ -145,11 +145,11 @@ assistant tools (staging health fixes, updating settings, loading samples, accep
 suggestions, clearing inventories) always prompt for explicit user confirmation before executing.
 
 Some browser controllers the app uses live outside `apps/web`. `LoadState`
-(`src/scripts/load/state.ts`) receives an `InventoryStorage` implementation and owns per-source
+(`apps/web/src/lib/load/state.ts`) receives an `InventoryStorage` implementation and owns per-source
 request revisions, restored inventories, persistence, and unloading. A file is given a revision only
 once it is accepted, so a dropped, oversize or unparseable file cannot cancel a server load in
 flight, and a server request is also checked against an API floor (`invalidateApi`) that a
-connection change raises. `SyncSession` (`src/scripts/sync/session.ts`) receives a `SyncPersistence`
+connection change raises. `SyncSession` (`apps/web/src/lib/sync/session.ts`) receives a `SyncPersistence`
 implementation and owns matching, resolution reconciliation, source selection, and group filtering
 without accessing browser storage or the DOM. `DownloadController` receives export, download, and
 date functions; it handles alternate files, combined warnings, status updates, and errors in one
@@ -227,7 +227,7 @@ least one spool count. Several matches are shown as choices and nothing is guess
 never merged without an explicit answer; match answers are saved in localStorage and can be reset.
 `combinedInventoryCsv` (core `workflow/combined.ts`) writes every loaded spool to one CSV tagged by
 service; cells that spreadsheets would read as formulas are prefixed with an apostrophe because
-inventory files are untrusted. `src/lib/sample-data.ts` provides invented inventories that are
+inventory files are untrusted. `apps/web/src/lib/sample-data.ts` provides invented inventories that are
 offered only when nothing is loaded, so they can never replace a real inventory.
 
 ## Adapter modules
@@ -586,7 +586,7 @@ exports anything.
 - **Changes since last time** compare a reloaded _file_ with a compact snapshot kept in
   `localStorage` under `spoolsync:inventory-snapshots`: per service, `[id, remaining grams, name]`
   for each spool, never the full record, notes, prices, or cross-service ids.
-  `src/lib/browser/storage/insights.ts` validates the entry on every read and caps it at 2000
+  `apps/web/src/lib/browser/storage/insights.ts` validates the entry on every read and caps it at 2000
   spools per service and about 400 KB in total; an inventory over the cap is not remembered, and the
   panel says so, rather than storing a partial snapshot that would later report spools as added.
   API loads and sample data neither read nor write snapshots. The comparison result is held in
@@ -594,10 +594,10 @@ exports anything.
 - **Watchlist** pins are `source:id` keys in `spoolsync:watchlist` (validated, capped at 200).
   A pinned spool whose weight dropped in the latest reload is highlighted in the table and listed
   in the watchlist panel with the text "Dropped N g", not by colour alone.
-- **Saved data**: `src/lib/saved-data.ts` lists both keys as "Previous inventory summaries" and
+- **Saved data**: `apps/web/src/lib/saved-data.ts` lists both keys as "Previous inventory summaries" and
   "Watchlist" so the app's Settings can show and forget them. The watchlist is portable in a
   settings export and validated on import; snapshots hold inventory contents and are excluded.
-- **Browser wiring**: `LoadInsights` (`src/scripts/load/insights.ts`) receives its storage as an
+- **Browser wiring**: `LoadInsights` (`apps/web/src/lib/load/insights.ts`) receives its storage as an
   `InsightsStorage` interface, recomputes reports on each render, and owns the table filter
   (duplicates, watched, or one health check). `inventory-table.ts` renders the filter chips (`aria-pressed` buttons) and the Watch toggles.
   Files report completion through the optional `LoadContext.fileLoaded` callback, called only after
@@ -619,7 +619,7 @@ Each file or API load records `(timestamp, totalGrams, spoolCount)` per service 
 read, capped at 120 points per service, and an unchanged total is not repeated within six hours.
 Sample data is not recorded. `packages/spoolsync-core/src/workflow/stock-trend.ts` sums each
 service's latest point at every moment, so a spool listed in several services counts in each, as in
-the by-service chart. `src/lib/browser/storage/stock-history.ts` owns persistence. The history is a
+the by-service chart. `apps/web/src/lib/browser/storage/stock-history.ts` owns persistence. The history is a
 "Stock history" group in `lib/saved-data.ts`, so it can be forgotten, exported, and imported with the
 other portable settings (imports are validated).
 
@@ -1071,7 +1071,7 @@ HTML (the same DOM serialized into a standalone document), Markdown and CSV down
 **Since your last visit.** `LoadInsights.fileLoaded` already diffs a freshly loaded file against the
 snapshot of the previous one. `packages/spoolsync-core/src/workflow/since-visit.ts` turns that diff
 into a compact `VisitSummary` per service (counts plus up to 40 listed spools). Browser persistence
-in `src/lib/since-visit.ts` keeps it under `spoolsync:since-visit` so the panel
+in `apps/web/src/lib/since-visit.ts` keeps it under `spoolsync:since-visit` so the panel
 survives a reload, and drops it as soon as the service holds a different inventory than the one it
 describes (`currentVisits`). It holds ids, names and weights only, like the snapshots, and is listed with
 them in the app's Settings and never exported.
@@ -1154,8 +1154,7 @@ The conversion rules live in `packages/spoolsync-core/src/workflow/import-mapper
 (field vocabulary, header aliases, `suggestMapping`, `headerSignature`, `validateMapping`),
 `mappings.ts` (validation and size limits for portable saved mappings), `convert.ts`
 (`parseSourceTable`, `parseLooseNumber`, `parseHexColor`, `convertToSpoolmanCsv`) and `report.ts`.
-The package exports narrow `@spoolsync/core/import-mapper/*` entry points; the old
-`src/lib/import-mapper/{fields,convert,report}.ts` paths remain compatibility re-exports. `convert.ts` is imported only when conversion is needed, so
+The package exports narrow `@spoolsync/core/import-mapper/*` entry points. `convert.ts` is imported only when conversion is needed, so
 papaparse is not loaded on every page. A column layout is recognised again by `headerSignature`
 (sorted, lower-cased, de-duplicated headers hashed with FNV-1a), whatever the column order. A mapping
 is valid when every mapped header exists, no header feeds two fields (the UI also moves a field when

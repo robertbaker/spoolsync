@@ -1,18 +1,17 @@
 import { HEALTH_ISSUES, HEALTH_LABELS, type HealthIssue } from "@spoolsync/core/workflow";
 
+import { healthIssueLabel, tr } from "./i18n";
 import {
   VIEW_PARAM,
   decodeViewParam,
   encodeViewParam,
   sanitizeSettings,
   type ViewSettings,
-} from "~/lib/saved-views";
-
-import { healthIssueLabel, tr } from "./i18n";
+} from "./saved-views";
 
 /**
  * Saved-view glue for the app's hash routes. The view rules (validation, naming, encoding) live in
- * `~/lib/saved-views`; this only maps them onto `#/inventory?…` addresses and the filters the app
+ * `./saved-views`; this only maps them onto `#/inventory?…` addresses and the filters the app
  * screen supports.
  */
 

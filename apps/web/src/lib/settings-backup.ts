@@ -1,7 +1,6 @@
-import type { BackupInspection, RestoreResult } from "~/lib/saved-data";
-import { SAVED_GROUPS } from "~/lib/saved-data/groups";
-
 import { savedGroupLabel, tr, trDate } from "./i18n";
+import type { BackupInspection, RestoreResult } from "./saved-data";
+import { SAVED_GROUPS } from "./saved-data/groups";
 
 /** A backup entry names its group by the English label; show it in the chosen language. */
 const groupName = (label: string | null): string => {

@@ -4,14 +4,14 @@
   import { SOURCE_LABELS, type CommonSpool, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
   import { isRunningLow } from "@spoolsync/core/core/stock";
   import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions, readWatchlist, toggleWatched } from "~/lib/browser/storage";
-  import { readScan } from "~/lib/labels/scan";
+  import { loadMatchDecisions, readWatchlist, toggleWatched } from "../lib/browser/storage";
+  import { readScan } from "../lib/labels/scan";
   import { tryLoadSampleInventories } from "../lib/sample-loader";
-  import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "~/lib/low-stock";
-  import { readPreferences, updatePreferences, type SortKey } from "~/lib/preferences";
-  import { sanitizeSettings, type ViewSettings } from "~/lib/saved-views";
-  import { readColumns, saveColumns, type TableColumn } from "~/lib/table-columns";
-  import { WINDOW_STEP, nextLimit, windowSections } from "~/lib/table-window";
+  import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "../lib/low-stock";
+  import { readPreferences, updatePreferences, type SortKey } from "../lib/preferences";
+  import { sanitizeSettings, type ViewSettings } from "../lib/saved-views";
+  import { readColumns, saveColumns, type TableColumn } from "../lib/table-columns";
+  import { WINDOW_STEP, nextLimit, windowSections } from "../lib/table-window";
   import { DISPLAY_CHANGED, formatWeight, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "~/lib/units";
   import { combinedCsvFile, downloadTextFile, viewCsvFile, viewJsonFile } from "../lib/inventory-export";
   import { percentChoices } from "../lib/inventory-low-stock";
@@ -25,7 +25,7 @@
     type TableSort,
   } from "../lib/inventory-table";
   import { inventoryHash, sharedViewFromHash, supportedInsight } from "../lib/inventory-views";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import InventoryColumns from "./InventoryColumns.svelte";
   import InventoryLowStockRules from "./InventoryLowStockRules.svelte";
   import InventoryViews from "./InventoryViews.svelte";

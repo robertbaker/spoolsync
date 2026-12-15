@@ -27,11 +27,11 @@
     readLoadResult,
     recordFile,
     saveLoadResult,
-  } from "~/lib/browser/storage";
-  import { readPreferences, updatePreferences } from "~/lib/preferences";
-  import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "~/lib/sample-data";
+  } from "../lib/browser/storage";
+  import { readPreferences, updatePreferences } from "../lib/preferences";
+  import { clearSampleData, isSampleInventory, sampleInventories, saveSampleInventories } from "../lib/sample-data";
   import { acceptAllFiles, SERVICE_VIEWS, serviceView } from "~/lib/services";
-  import { changedConnectionSource, CONNECTION_CHANGED } from "~/scripts/connections/events";
+  import { changedConnectionSource, CONNECTION_CHANGED } from "../lib/connections/events";
   import { isMappableFile } from "../lib/load-import-mapper";
   import { markSourceUsed, orderByRecent, readRecentSources, shouldAutoFetch } from "../lib/load-sources";
   import { BROWSER_API_SOURCES, SERVER_CONNECTIONS, type ServerConnectionService } from "../lib/server-connections";
@@ -46,7 +46,7 @@
   import { Collapsible } from "./starwind-primitives/collapsible";
   import { browserHistoryStorage } from "../lib/insights-browser";
   import { reconcileHistory } from "../lib/insights-history";
-  import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "~/scripts/load/state";
+  import { announceChange, INVENTORIES_CHANGED_EVENT, LoadState } from "../lib/load/state";
 
   let inventories = $state<LoadResult[]>([]);
   // Tasks are replaced, never mutated, so a raw array keeps files and results out of deep proxies.

@@ -1,7 +1,7 @@
 import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
 import { combinedInventoryCsv } from "@spoolsync/core/workflow";
 
-import { asLoadResult, viewFilename, viewJson } from "~/lib/table-export";
+import { asLoadResult, viewFilename, viewJson } from "./table-export";
 
 /**
  * Files the Inventory screen offers: the current view as CSV or JSON, and every loaded spool as one

@@ -5,7 +5,8 @@ import { spoolKey } from "@spoolsync/core/workflow";
 
 import { gramsToUnit } from "~/lib/units";
 import { parseScaleInput } from "~/lib/weigh-in";
-import type { SyncSession } from "~/scripts/sync/session";
+
+import type { SyncSession } from "./sync/session";
 
 /** What the weigh-in needs to know about one spool and the match group it sits in. */
 export interface WeighInTarget {

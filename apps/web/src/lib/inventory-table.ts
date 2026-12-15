@@ -6,21 +6,19 @@ import {
   type HealthIssue,
 } from "@spoolsync/core/workflow";
 
-import type { SortKey } from "~/lib/preferences";
+import { tr } from "./i18n";
+import type { SortKey } from "./preferences";
 import {
   groupSpools,
   matchesRange,
   type SpoolGroupSection,
   type ViewSettings,
-} from "~/lib/saved-views";
-import type { TableColumn } from "~/lib/table-columns";
-
-import { tr } from "./i18n";
+} from "./saved-views";
+import type { TableColumn } from "./table-columns";
 
 /**
  * Pure table rules for the app's Inventory screen: sort cycling, filtering, grouping and the
- * "linked to" summary. They mirror the Astro Load table (`src/scripts/load/inventory-table.ts` and
- * `inventory-row.ts`), whose modules also wire page DOM, so the app cannot import them directly.
+ * "linked to" summary.
  */
 
 export type TableSort = { key: SortKey; direction: "asc" | "desc" } | null;

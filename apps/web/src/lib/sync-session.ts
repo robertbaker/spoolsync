@@ -6,11 +6,10 @@ import {
   readLoadResult,
   saveMatchDecisions,
   saveResolutions,
-} from "~/lib/browser/storage";
-import { loadBulkEdits, saveBulkEdits } from "~/lib/browser/storage/bulk-edits";
-import { SyncSession } from "~/scripts/sync/session";
-
+} from "./browser/storage";
+import { loadBulkEdits, saveBulkEdits } from "./browser/storage/bulk-edits";
 import { syncHistoryDraft } from "./sync-history-draft";
+import { SyncSession } from "./sync/session";
 
 export function readLoadedInventories(): Map<SourceId, LoadResult> {
   return new Map(

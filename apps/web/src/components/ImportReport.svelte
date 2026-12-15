@@ -2,7 +2,7 @@
   import { tr } from "../lib/i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { importReportCsv, isCleanImport, type ImportReport, type ImportReportEntry } from "@spoolsync/core/workflow";
-  import { download } from "~/scripts/sync/presentation";
+  import { download } from "../lib/sync/presentation";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
 

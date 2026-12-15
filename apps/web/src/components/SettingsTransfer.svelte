@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
-  import { exportSettings, importSettings } from "~/lib/saved-data";
-  import { download } from "~/scripts/sync/presentation";
+  import { exportSettings, importSettings } from "../lib/saved-data";
+  import { download } from "../lib/sync/presentation";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { onImported }: { onImported?: () => void } = $props();

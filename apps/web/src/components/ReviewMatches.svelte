@@ -10,8 +10,8 @@
     resultAnnouncement,
     ReviewQueue,
     suggestionId,
-  } from "~/scripts/sync/review-queue";
-  import { attachSwipe } from "~/scripts/sync/swipe";
+  } from "../lib/sync/review-queue";
+  import { attachSwipe } from "../lib/sync/swipe";
   import { answersSummary, bulkAnswerLabel } from "../lib/review-extras";
   import PreviewPager from "./PreviewPager.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";

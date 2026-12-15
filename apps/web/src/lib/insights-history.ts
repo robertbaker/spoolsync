@@ -7,8 +7,8 @@ import {
   type VisitSummary,
 } from "@spoolsync/core/workflow";
 
-import type { InventorySnapshot } from "~/lib/browser/storage";
-import { LoadInsights } from "~/scripts/load/insights";
+import type { InventorySnapshot } from "./browser/storage";
+import { LoadInsights } from "./load/insights";
 
 /** The browser storage the history needs, injected so tests can supply their own. */
 export interface InsightsHistoryStorage {

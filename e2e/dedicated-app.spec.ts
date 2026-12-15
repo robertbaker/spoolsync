@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import { SYNC_ROLLBACK_RESULTS_KEY } from "../apps/web/src/lib/browser/storage/sync-history";
 import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
-import { SYNC_ROLLBACK_RESULTS_KEY } from "../src/lib/browser/storage/sync-history";
 import { APP_URL } from "./app-url";
 
 const spoolio = {

@@ -2,12 +2,12 @@ import { formatValue, type FieldValue, type PlannedUpdate } from "@spoolsync/cor
 import type { CommonSpool, ComparableField } from "@spoolsync/core/core/model";
 import type { RollbackOutcome } from "@spoolsync/core/workflow";
 
-import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
 import { h } from "~/scripts/dom";
-import { spoolTitle } from "~/scripts/sync/spool-title";
 
+import { formatHistoryTime } from "./browser/storage/sync-history";
 import { fieldLabel, tr } from "./i18n";
 import type { RollbackAttempt } from "./rollback-report-storage";
+import { spoolTitle } from "./sync/spool-title";
 
 export function rollbackOutcomeLabel(status: RollbackOutcome["status"]): string {
   return tr(`app.rb.status.${status}`);

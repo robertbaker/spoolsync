@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
   import type { SourceId } from "@spoolsync/core/core/model";
-  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { readPreferences, updatePreferences } from "../lib/preferences";
   import type { ServiceView } from "~/lib/services";
   import { matchesSourceFilter, SOURCE_FILTERS, type SourceFilter } from "../lib/load-sources";
   import { ButtonRoot } from "./starwind-primitives/button";

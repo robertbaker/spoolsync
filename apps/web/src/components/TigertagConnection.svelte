@@ -7,9 +7,9 @@
     loadTigertagSession,
     saveRefreshedTigertagSession,
     saveTigertagSession,
-  } from "~/lib/browser/storage";
-  import { announceConnectionChange } from "~/scripts/connections/events";
-  import { announceChange } from "~/scripts/load/state";
+  } from "../lib/browser/storage";
+  import { announceConnectionChange } from "../lib/connections/events";
+  import { announceChange } from "../lib/load/state";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";
 

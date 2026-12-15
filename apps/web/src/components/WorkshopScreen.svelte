@@ -5,7 +5,7 @@
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
   import { formatWeight } from "~/lib/units";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { weighInTarget } from "../lib/workshop-weigh-in";
   import { spoolLabel } from "../lib/workshop-scan";
   import { ButtonRoot } from "./starwind-primitives/button";

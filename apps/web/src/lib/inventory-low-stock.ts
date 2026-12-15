@@ -10,8 +10,7 @@ import { tr } from "./i18n";
 
 /**
  * Choices and labels for the Inventory screen's low-stock rules editor. The rules themselves (how a
- * spool, material or brand rule resolves) stay in core `stock.ts`; storage stays in
- * `~/lib/low-stock`.
+ * spool, material or brand rule resolves) stay in core `stock.ts`; storage stays in `./low-stock`.
  */
 
 /** Percentages offered for a custom rule. */

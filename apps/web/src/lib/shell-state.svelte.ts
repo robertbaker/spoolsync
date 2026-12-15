@@ -1,4 +1,4 @@
-import { isSetupDismissed, shouldAutoOpen } from "~/scripts/setup/steps";
+import { isSetupDismissed, shouldAutoOpen } from "./setup/steps";
 
 /**
  * Which shell overlay is open and what the install/update/offline state is. The rail, the mobile

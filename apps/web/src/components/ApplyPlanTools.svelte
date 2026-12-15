@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
   import { SOURCE_LABELS, type WritableSourceId } from "@spoolsync/core/core/model";
-  import type { CliCommand } from "~/scripts/sync/cli-command";
-  import { copyText } from "~/scripts/sync/clipboard";
+  import type { CliCommand } from "../lib/sync/cli-command";
+  import { copyText } from "../lib/sync/clipboard";
   import { ButtonRoot } from "./starwind-primitives/button";
 
   let { summary, cliCommand, fileSources, busy, disabled, onDownloadAll }: {

@@ -250,9 +250,9 @@ npm release credentials and a clean working tree; running the CLI or its build d
 
 - `packages/spoolsync-core`: the `@spoolsync/core` workspace library, with the common spool model,
   matching, sync planning, inventory import/export workflows, and API adapters for each service.
-- `src/lib/browser`: browser-only session and preference storage.
+- `src/lib`: web text and browser helpers the website and app share.
 - `apps/web`: the inventory app (Svelte), served at app.spoolsync.com.
-- `src/scripts/*`: website scripts, plus browser controllers the app shares.
+- `src/scripts/*`: website scripts.
 - `packages/spoolsync-cli`: public npm CLI package, built from the shared sync library.
 - `tools/tigertag/spoolman-to-ttag.ts`: standalone converter that turns a Spoolman inventory into a `.ttag`.
 - `docs/architecture.md`: current code organization and inventory lifecycle.

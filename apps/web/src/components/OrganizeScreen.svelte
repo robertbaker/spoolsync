@@ -57,8 +57,8 @@
   import { spoolName } from "@spoolsync/core/core/spool-name";
 
   import { local, read, write } from "~/lib/browser/storage/access";
-  import { download } from "~/scripts/sync/presentation";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import { download } from "../lib/sync/presentation";
+  import type { SyncSession } from "../lib/sync/session";
 
   import { ORGANIZE_CHANGED } from "../lib/organize-events";
   import { organizeStore } from "../lib/organize-store";

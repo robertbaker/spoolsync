@@ -12,10 +12,10 @@
     spoolKey,
     type ShareData,
   } from "@spoolsync/core/workflow";
-  import { loadLowStockPolicy } from "~/lib/low-stock";
-  import { isSampleInventory } from "~/lib/sample-data";
+  import { loadLowStockPolicy } from "../lib/low-stock";
+  import { isSampleInventory } from "../lib/sample-data";
   import { formatMoney, formatWeight } from "~/lib/units";
-  import { download } from "~/scripts/sync/presentation";
+  import { download } from "../lib/sync/presentation";
 
   import { tryLoadSampleInventories } from "../lib/sample-loader";
 

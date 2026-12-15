@@ -14,8 +14,8 @@
     type HealthCorrection,
   } from "@spoolsync/core/workflow";
 
-  import { loadMatchDecisions } from "~/lib/browser/storage";
-  import { loadLowStockPolicy } from "~/lib/low-stock";
+  import { loadMatchDecisions } from "../lib/browser/storage";
+  import { loadLowStockPolicy } from "../lib/low-stock";
   import { tryLoadSampleInventories } from "../lib/sample-loader";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";

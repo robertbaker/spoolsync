@@ -10,8 +10,8 @@ import {
 } from "@spoolsync/core/workflow";
 
 import { local, read, write } from "~/lib/browser/storage/access";
-import { cleanErrorText, SYNC_ROLLBACK_RESULTS_KEY } from "~/lib/browser/storage/sync-history";
 
+import { cleanErrorText, SYNC_ROLLBACK_RESULTS_KEY } from "./browser/storage/sync-history";
 import type { HistoryRollback } from "./history-rollback";
 
 const maxReports = 20;

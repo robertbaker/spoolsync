@@ -10,7 +10,7 @@
     type CorrectableHealthIssue,
     type HealthCorrection,
   } from "@spoolsync/core/workflow";
-  import { spoolTitle } from "~/scripts/sync/spool-title";
+  import { spoolTitle } from "../lib/sync/spool-title";
   import { healthHistoryLimit, stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "@spoolsync/core/workflow";
   import { readHealthEditor, saveHealthEditor } from "../lib/health-drafts";
   import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "@spoolsync/core/workflow";

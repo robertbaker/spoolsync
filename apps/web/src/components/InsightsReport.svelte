@@ -14,11 +14,11 @@
     summaryLines,
     type InventoryReport,
     type ReportFormat,
-  } from "~/lib/inventory-report";
-  import { loadLowStockPolicy } from "~/lib/low-stock";
+  } from "../lib/inventory-report";
+  import { loadLowStockPolicy } from "../lib/low-stock";
   import { formatMoney, formatWeight, readDisplaySettings } from "~/lib/units";
-  import { reportDocument, reportElement } from "~/scripts/load/report-panel";
-  import { download } from "~/scripts/sync/presentation";
+  import { reportDocument, reportElement } from "../lib/load/report-document";
+  import { download } from "../lib/sync/presentation";
 
   import { loadMatchDecisions } from "../lib/insights-browser";
 

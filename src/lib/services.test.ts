@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import { SOURCE_IDS } from "@spoolsync/core/core/model";
 
+import { SOURCE_GUIDES } from "../../apps/web/src/lib/source-guides";
 import {
   READ_ONLY_VIEWS,
   SERVICE_COUNT,
@@ -18,7 +19,6 @@ import {
   serviceNamesShort,
   serviceView,
 } from "./services";
-import { SOURCE_GUIDES } from "./source-guides";
 
 test("web presentation covers every source id", () => {
   expect(Object.keys(SERVICE_WEB).sort()).toEqual([...SOURCE_IDS].sort());

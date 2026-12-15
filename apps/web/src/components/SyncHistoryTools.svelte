@@ -8,9 +8,9 @@
     syncHistoryJson,
     type SyncHistoryEntry,
     type SyncHistoryFilter,
-  } from "~/lib/browser/storage/sync-history";
-  import { copyText } from "~/scripts/sync/clipboard";
-  import { download } from "~/scripts/sync/presentation";
+  } from "../lib/browser/storage/sync-history";
+  import { copyText } from "../lib/sync/clipboard";
+  import { download } from "../lib/sync/presentation";
 
   import { tr } from "../lib/i18n";
   import { AlertDialog } from "./starwind-primitives/alert-dialog";

@@ -3,7 +3,7 @@
   import { tick, untrack } from "svelte";
   import type { PlannedChange } from "@spoolsync/core/core/compare";
   import { previewPlanSelection } from "@spoolsync/core/workflow";
-  import { previewPlan } from "~/scripts/sync/plan-preview-data";
+  import { previewPlan } from "../lib/sync/plan-preview-data";
   import PreviewPager from "./PreviewPager.svelte";
   import PreviewSearch from "./PreviewSearch.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";

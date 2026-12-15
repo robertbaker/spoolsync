@@ -2,9 +2,9 @@
   import { fieldLabel, tr } from "../lib/i18n";
   import { onMount, tick, untrack } from "svelte";
   import { changeParts } from "@spoolsync/core/core/compare";
-  import { formatHistoryTime } from "~/lib/browser/storage/sync-history";
-  import { confirmDialog } from "~/scripts/confirm-dialog";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import { formatHistoryTime } from "../lib/browser/storage/sync-history";
+  import { confirmDialog } from "../lib/confirm-dialog";
+  import type { SyncSession } from "../lib/sync/session";
   import {
     changeRollbackSelection, latestRollbackFailures, newRollbackSelection,
     prepareRollbackRetry, restoreRollbackSelection, rollbackSelectionConflicts,

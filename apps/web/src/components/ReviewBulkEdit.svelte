@@ -7,8 +7,8 @@
     servicesSupporting,
   } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
-  import type { SyncSession } from "~/scripts/sync/session";
-  import { bulkEditFromForm, bulkEditResult } from "~/scripts/sync/bulk-edit-form";
+  import type { SyncSession } from "../lib/sync/session";
+  import { bulkEditFromForm, bulkEditResult } from "../lib/sync/bulk-edit-form";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";
 

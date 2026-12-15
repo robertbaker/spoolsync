@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { DEFAULT_LOW_STOCK_PERCENT, LOW_STOCK_CHOICES, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
-  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import { DEFAULT_LOW_STOCK_PERCENT, LOW_STOCK_CHOICES, loadLowStockPercent, saveLowStockPercent } from "../lib/low-stock";
+  import { readPreferences, updatePreferences } from "../lib/preferences";
   import { CURRENCIES, readDisplaySettings, updateDisplaySettings, type CurrencyCode, type WeightUnit } from "~/lib/units";
   import { LOCALE_NAMES, LOCALES, setLocale, type Locale } from "~/lib/i18n";
   import { currentLocale, tr } from "../lib/i18n";

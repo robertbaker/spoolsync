@@ -1,8 +1,9 @@
 import { buildRollback, parseRollback, serializeRollback } from "@spoolsync/core/workflow";
 
 import { local, read, write } from "~/lib/browser/storage/access";
-import { SYNC_ROLLBACKS_KEY, type SyncHistoryRecord } from "~/lib/browser/storage/sync-history";
-import type { CompletedWrite } from "~/scripts/sync/apply-controller";
+
+import { SYNC_ROLLBACKS_KEY, type SyncHistoryRecord } from "./browser/storage/sync-history";
+import type { CompletedWrite } from "./sync/apply-controller";
 
 const maxEntries = 20;
 const maxCharacters = 500_000;

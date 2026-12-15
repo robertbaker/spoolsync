@@ -6,9 +6,9 @@
 
   import { SITE_URL } from "~/config/site";
   import { programsOf, type BuyLink } from "~/lib/affiliates";
-  import { groupByBrand, itemLabel, NO_BRAND, reorderCsv, reorderFilename, spoolBuyLinks } from "~/lib/reorder-list";
+  import { groupByBrand, itemLabel, NO_BRAND, reorderCsv, reorderFilename, spoolBuyLinks } from "../lib/reorder-list";
   import { formatWeight } from "~/lib/units";
-  import { download } from "~/scripts/sync/presentation";
+  import { download } from "../lib/sync/presentation";
 
   import { tr } from "../lib/i18n";
   import { spoolHash } from "../lib/palette-commands";

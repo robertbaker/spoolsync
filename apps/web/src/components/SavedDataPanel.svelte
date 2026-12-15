@@ -2,9 +2,9 @@
   import { savedGroupDescription, savedGroupLabel, tr } from "../lib/i18n";
   import { tick } from "svelte";
 
-  import { forgetEverything, forgetGroup, formatBytes, listSavedData, type SavedItem } from "~/lib/saved-data";
-  import { announceConnectionChange } from "~/scripts/connections/events";
-  import { announceChange } from "~/scripts/load/state";
+  import { forgetEverything, forgetGroup, formatBytes, listSavedData, type SavedItem } from "../lib/saved-data";
+  import { announceConnectionChange } from "../lib/connections/events";
+  import { announceChange } from "../lib/load/state";
   import { applySavedAppearance } from "../lib/theme-settings";
   import { AlertDialog } from "./starwind-primitives/alert-dialog";
   import { ButtonRoot } from "./starwind-primitives/button";

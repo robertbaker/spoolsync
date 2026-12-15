@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "./**/*.{svelte,ts}";
-@source "../../../src/scripts/**/*.ts";
+@source "../../../src/scripts/dom.ts";
 
 @font-face {
   font-family: Inter;

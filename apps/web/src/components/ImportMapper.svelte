@@ -15,8 +15,8 @@
   } from "@spoolsync/core/import-mapper/fields";
   import type { ConvertResult, SourceTable } from "@spoolsync/core/import-mapper/convert";
   import type { ImportReport as ImportReportData } from "@spoolsync/core/workflow";
-  import { forgetColumnMapping, readSavedMapping, saveColumnMapping } from "~/lib/import-mapper/store";
-  import { download } from "~/scripts/sync/presentation";
+  import { forgetColumnMapping, readSavedMapping, saveColumnMapping } from "../lib/import-mapper/store";
+  import { download } from "../lib/sync/presentation";
   import {
     convertedFilename,
     describeMappingNote,

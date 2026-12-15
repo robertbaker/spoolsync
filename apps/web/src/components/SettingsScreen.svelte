@@ -3,16 +3,16 @@
   import { onMount, tick } from "svelte";
 
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
-  import { readLoadResult } from "~/lib/browser/storage";
-  import { announceChange } from "~/scripts/load/state";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import { readLoadResult } from "../lib/browser/storage";
+  import { announceChange } from "../lib/load/state";
+  import type { SyncSession } from "../lib/sync/session";
   import {
     describeHistoryEntry,
     filterSyncHistory,
     formatHistoryTime,
     readSyncHistory,
     type SyncHistoryFilter,
-  } from "~/lib/browser/storage/sync-history";
+  } from "../lib/browser/storage/sync-history";
   import { clearHealthDrafts } from "../lib/health-drafts";
   import { clearApplySelections } from "../lib/apply-selection";
   import { clearSyncHistoryDraft } from "../lib/sync-history-draft";

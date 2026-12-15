@@ -3,8 +3,8 @@
   import type { CleanupProposal } from "@spoolsync/core/core/cleanup";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
 
-  import type { ProposalStatus } from "~/scripts/load/cleanup-controller";
-  import { displayValue } from "~/scripts/load/cleanup-values";
+  import type { ProposalStatus } from "../lib/load/cleanup-controller";
+  import { displayValue } from "../lib/load/cleanup-values";
 
   import { spoolLabel } from "../lib/cleanup-presentation";
   import ToggleButton from "./ToggleButton.svelte";

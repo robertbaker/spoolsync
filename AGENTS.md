@@ -1,7 +1,7 @@
 # Working in SpoolSync
 
 - Run commands from the repository root with Bun. Read `docs/architecture.md` for boundaries and `CONTRIBUTING.md` for setup and checks.
-- Keep inventory rules in `packages/spoolsync-core`; browser DOM/storage belong in `src`, filesystem/process behavior in `packages/spoolsync-cli`.
+- Keep inventory rules in `packages/spoolsync-core`; browser DOM/storage belong in `apps/web/src` (app) or `src` (website, plus helpers both use), filesystem/process behavior in `packages/spoolsync-cli`.
 - Preserve public adapter and core entry-point imports when splitting modules. Internal modules should import each other directly, avoiding cycles through re-export barrels.
 - Split by responsibility, not line count. Share mapping/mutation rules between file and API paths; keep format-specific preservation and warnings explicit. Static data, fixtures, and vendored Starwind components do not need arbitrary splitting.
 - Use narrow interfaces, `satisfies`-checked strategy registries (`loadInventoryFile`, `exportInventory`, `createApplyServices`), and constructor/function injection for external IO, clocks, IDs, persistence, and presentation. Follow existing `AdapterRuntime`, transport/client, session, and CLI dependency patterns; add abstract classes or an IoC container only for a concrete need.

@@ -3,8 +3,9 @@ import type { SyncHistory, SyncHistoryEntry, SyncPersistence } from "@spoolsync/
 import { syncHistoryLimit } from "@spoolsync/core/workflow";
 
 import { read, session, write } from "~/lib/browser/storage/access";
-import { sanitizeBulkEdits } from "~/lib/browser/storage/bulk-edits";
-import { sanitizeResolutions } from "~/lib/browser/storage/choices";
+
+import { sanitizeBulkEdits } from "./browser/storage/bulk-edits";
+import { sanitizeResolutions } from "./browser/storage/choices";
 
 const key = "spoolsync:sync-history-draft";
 const maxCharacters = 1_000_000;

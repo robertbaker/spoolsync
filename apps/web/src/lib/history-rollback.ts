@@ -10,12 +10,11 @@ import {
   type RollbackWrite,
 } from "@spoolsync/core/workflow";
 
-import { loadSpoolmanConnection } from "~/lib/browser/storage";
-import type { WriteDetails } from "~/scripts/sync/apply-controller";
-import type { SyncSession } from "~/scripts/sync/session";
-
+import { loadSpoolmanConnection } from "./browser/storage";
 import { tr } from "./i18n";
 import { createSyncSession } from "./sync-session";
+import type { WriteDetails } from "./sync/apply-controller";
+import type { SyncSession } from "./sync/session";
 import { createWorkspaceApply } from "./workspace-apply";
 
 export interface HistoryRollback {

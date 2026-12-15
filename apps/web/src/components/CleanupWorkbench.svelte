@@ -9,13 +9,13 @@
     loadCleanupSettings,
     saveAcceptedCleanups,
     saveCleanupSettings,
-  } from "~/lib/browser/storage/cleanup";
+  } from "../lib/browser/storage/cleanup";
   import {
     CleanupController,
     type CleanupFilter,
     type CleanupStore,
     type ProposalStatus,
-  } from "~/scripts/load/cleanup-controller";
+  } from "../lib/load/cleanup-controller";
 
   import { CLEANUP_PAGE, indexSpools, syncResults } from "../lib/cleanup-presentation";
   import CleanupNotes from "./CleanupNotes.svelte";

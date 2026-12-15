@@ -3,10 +3,10 @@
   import { tick } from "svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
   import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
-  import { loadMatchDecisions } from "~/lib/browser/storage";
-  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage, qrPayload } from "~/lib/labels/labels";
-  import { smallestVersion } from "~/lib/labels/qr";
-  import { loadLowStockPolicy } from "~/lib/low-stock";
+  import { loadMatchDecisions } from "../lib/browser/storage";
+  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage, qrPayload } from "../lib/labels/labels";
+  import { smallestVersion } from "../lib/labels/qr";
+  import { loadLowStockPolicy } from "../lib/low-stock";
   import {
     WORKSHOP_LABEL_SELECTIONS,
     readLabelOptions,

@@ -13,7 +13,7 @@
     saveTare,
     weighIn,
   } from "~/lib/weigh-in";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { stageWeighIn, weightInputValue, type WeighInTarget } from "../lib/workshop-weigh-in";
 
   let { session, target }: { session: SyncSession; target: WeighInTarget } = $props();

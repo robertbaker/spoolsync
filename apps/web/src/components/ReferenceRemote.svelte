@@ -11,7 +11,7 @@
   } from "@spoolsync/core/core/reference";
   import { untrack } from "svelte";
 
-  import type { CatalogInfo, ReferenceController, ReferenceStore } from "~/scripts/load/reference-controller";
+  import type { CatalogInfo, ReferenceController, ReferenceStore } from "../lib/load/reference-controller";
 
   import type { SourceMessage } from "./ReferenceSource.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";

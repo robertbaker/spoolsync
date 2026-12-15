@@ -3,8 +3,7 @@ import { expect, test } from "bun:test";
 import type { SourceId } from "@spoolsync/core/core/model";
 import type { StockPoint, VisitSummary } from "@spoolsync/core/workflow";
 
-import type { InventorySnapshot } from "~/lib/browser/storage";
-
+import type { InventorySnapshot } from "./browser/storage";
 import { reconcileHistory, type InsightsHistoryStorage } from "./insights-history";
 import { spoolioInventory } from "./insights-test-data";
 

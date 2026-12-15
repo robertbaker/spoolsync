@@ -43,21 +43,21 @@ import {
 } from "@spoolsync/core/workflow";
 
 import { getLocale, setLocale, type Locale } from "~/lib/i18n";
-import { currentLowStockRule, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
-import { readPreferences, updatePreferences } from "~/lib/preferences";
-import { sampleInventories, saveSampleInventories } from "~/lib/sample-data";
 import {
   readDisplaySettings,
   updateDisplaySettings,
   type CurrencyCode,
   type WeightUnit,
 } from "~/lib/units";
-import { announceChange } from "~/scripts/load/state";
-import type { SyncSession } from "~/scripts/sync/session";
 
 import { readAssistantPrefs, saveAssistantPrefs } from "./ai-settings";
+import { announceChange } from "./load/state";
+import { currentLowStockRule, loadLowStockPercent, saveLowStockPercent } from "./low-stock";
 import { ORGANIZE_CHANGED } from "./organize-events";
 import { organizeStore } from "./organize-store";
+import { readPreferences, updatePreferences } from "./preferences";
+import { sampleInventories, saveSampleInventories } from "./sample-data";
+import type { SyncSession } from "./sync/session";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme-settings";
 
 export interface AssistantRuntimeContext {

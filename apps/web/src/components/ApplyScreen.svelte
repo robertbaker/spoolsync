@@ -7,7 +7,7 @@
     type CommonSpool,
     type WritableSourceId,
   } from "@spoolsync/core/core/model";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import {
     buildWorkspacePlan,
     changeSelectionHistory,
@@ -22,8 +22,8 @@
   } from "@spoolsync/core/workflow";
   import { onMount } from "svelte";
 
-  import type { ApplyController } from "~/scripts/sync/apply-controller";
-  import { readPreferences, updatePreferences } from "~/lib/preferences";
+  import type { ApplyController } from "../lib/sync/apply-controller";
+  import { readPreferences, updatePreferences } from "../lib/preferences";
   import { WRITABLE_API_SOURCES } from "../lib/server-connections";
   import { applySelectionId, readApplySelection, saveApplySelection } from "../lib/apply-selection";
   import { extraDownloadActions, sourceActionNote } from "../lib/apply-source-actions";

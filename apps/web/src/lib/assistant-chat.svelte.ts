@@ -16,7 +16,6 @@ import {
 } from "@spoolsync/core/assistant";
 
 import { t, type MessageKey } from "~/lib/i18n";
-import { loadLowStockPercent } from "~/lib/low-stock";
 import { readDisplaySettings } from "~/lib/units";
 
 import {
@@ -30,6 +29,7 @@ import {
 } from "./ai-settings";
 import { requestAiCompletion, fetchAiModels, type AiModelOption } from "./ai-transport";
 import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./assistant-tools-runtime";
+import { loadLowStockPercent } from "./low-stock";
 
 export type AssistantChatEntry =
   | { id: string; kind: "user"; text: string }

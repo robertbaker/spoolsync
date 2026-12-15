@@ -3,7 +3,7 @@
   import type { GroupResolution } from "@spoolsync/core/core/compare";
   import type { SpoolGroup } from "@spoolsync/core/core/match";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
-  import type { SyncSession } from "~/scripts/sync/session";
+  import type { SyncSession } from "../lib/sync/session";
   import { addMissingTo, takeLowestRemaining, takeSourceValues } from "../lib/review-extras";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";

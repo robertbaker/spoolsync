@@ -7,8 +7,8 @@ import {
   type AcceptedReference,
 } from "@spoolsync/core/core/reference";
 
-import { loadAcceptedCleanups } from "~/lib/browser/storage/cleanup";
-import { loadAcceptedReferences } from "~/lib/browser/storage/reference";
+import { loadAcceptedCleanups } from "./browser/storage/cleanup";
+import { loadAcceptedReferences } from "./browser/storage/reference";
 
 /** Where the cleanups and reference changes accepted on the Health screen are read from. */
 export interface AcceptedEditSources {

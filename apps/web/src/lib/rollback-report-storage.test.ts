@@ -2,8 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 
 import { parseRollback } from "@spoolsync/core/workflow";
 
-import { SYNC_ROLLBACK_RESULTS_KEY } from "~/lib/browser/storage/sync-history";
-
+import { SYNC_ROLLBACK_RESULTS_KEY } from "./browser/storage/sync-history";
 import { readRollbackReport, saveRollbackAttempt } from "./rollback-report-storage";
 
 const at = "2026-12-11T12:00:00.000Z";

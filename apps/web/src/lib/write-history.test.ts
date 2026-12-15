@@ -14,9 +14,8 @@ import {
   clearSyncHistory,
   readSyncHistory,
   recordSyncHistory,
-} from "~/lib/browser/storage/sync-history";
-import { ApplyController } from "~/scripts/sync/apply-controller";
-
+} from "./browser/storage/sync-history";
+import { ApplyController } from "./sync/apply-controller";
 import { readHistoryRollback, withWorkspaceRollback } from "./write-history";
 
 beforeEach(clearSyncHistory);

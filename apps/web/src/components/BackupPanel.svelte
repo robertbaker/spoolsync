@@ -2,8 +2,8 @@
   import { tr } from "../lib/i18n";
   import { tick } from "svelte";
 
-  import { backupFilename, createBackup, inspectBackup, restoreBackup, type BackupInspection } from "~/lib/saved-data";
-  import { download } from "~/scripts/sync/presentation";
+  import { backupFilename, createBackup, inspectBackup, restoreBackup, type BackupInspection } from "../lib/saved-data";
+  import { download } from "../lib/sync/presentation";
   import { acceptedGroups, describeInspection, describeRestore, skippedHeading } from "../lib/settings-backup";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { Collapsible } from "./starwind-primitives/collapsible";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
-  import { download } from "~/scripts/sync/presentation";
+  import { download } from "../lib/sync/presentation";
   import { serializeRollbackReport } from "@spoolsync/core/workflow";
   import type { RollbackReport } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "./starwind-primitives/button";

@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 
-import type { BackupInspection } from "~/lib/saved-data";
-
+import type { BackupInspection } from "./saved-data";
 import {
   acceptedGroups,
   acceptedSummary,

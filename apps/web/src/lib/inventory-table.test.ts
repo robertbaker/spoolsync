@@ -2,8 +2,6 @@ import { expect, test } from "bun:test";
 
 import { makeSpool } from "@spoolsync/core/core/testing";
 
-import { EMPTY_VIEW } from "~/lib/saved-views";
-
 import {
   inventoryView,
   linkedSummary,
@@ -12,6 +10,7 @@ import {
   swatchBackground,
   type InventoryFilters,
 } from "./inventory-table";
+import { EMPTY_VIEW } from "./saved-views";
 
 const spools = [
   makeSpool("spoolman", "1", {

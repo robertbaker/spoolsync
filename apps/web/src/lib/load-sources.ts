@@ -7,8 +7,9 @@ import {
 import { spoolName } from "@spoolsync/core/core/spool-name";
 
 import { local, read, write } from "~/lib/browser/storage/access";
-import type { Preferences } from "~/lib/preferences";
 import type { ServiceView } from "~/lib/services";
+
+import type { Preferences } from "./preferences";
 
 /** Same key as the Astro Load page, so the order means the same thing in both. */
 export const RECENT_SOURCES_KEY = "spoolsync:recent-sources";

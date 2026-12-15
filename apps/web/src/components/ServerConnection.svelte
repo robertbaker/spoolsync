@@ -2,8 +2,8 @@
   import { tr } from "../lib/i18n";
   import { onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
-  import { announceConnectionChange } from "~/scripts/connections/events";
-  import { announceChange } from "~/scripts/load/state";
+  import { announceConnectionChange } from "../lib/connections/events";
+  import { announceChange } from "../lib/load/state";
   import { normalizeServerUrl, type ServerConnectionService } from "../lib/server-connections";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { ToggleRoot } from "./starwind-primitives/toggle";

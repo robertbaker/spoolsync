@@ -2,7 +2,7 @@
   import { tr, trNumber } from "../lib/i18n";
   import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
   import { summarizeInventory } from "@spoolsync/core/workflow";
-  import { loadLowStockPolicy } from "~/lib/low-stock";
+  import { loadLowStockPolicy } from "../lib/low-stock";
 
   import type { ChartFormat } from "../lib/insights-charts";
 

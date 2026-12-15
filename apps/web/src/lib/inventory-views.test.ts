@@ -1,13 +1,12 @@
 import { expect, test } from "bun:test";
 
-import { EMPTY_VIEW, encodeViewParam } from "~/lib/saved-views";
-
 import {
   inventoryHash,
   inventoryShareUrl,
   sharedViewFromHash,
   supportedInsight,
 } from "./inventory-views";
+import { EMPTY_VIEW, encodeViewParam } from "./saved-views";
 
 const settings = {
   ...EMPTY_VIEW,

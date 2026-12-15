@@ -8,7 +8,7 @@
   } from "@spoolsync/core/core/reference";
   import { onDestroy, tick, untrack } from "svelte";
 
-  import { browserReferenceIO } from "~/lib/browser/reference-io";
+  import { browserReferenceIO } from "../lib/browser/reference-io";
   import {
     clearReferenceCache,
     loadAcceptedReferences,
@@ -23,7 +23,7 @@
     saveReferenceRuledOut,
     saveReferenceSettings,
     touchReferenceCache,
-  } from "~/lib/browser/storage/reference";
+  } from "../lib/browser/storage/reference";
   import type { MessageKey } from "~/lib/i18n";
   import { tr as t } from "../lib/i18n";
   import {
@@ -32,8 +32,8 @@
     type ReferenceFilter,
     type ReferenceSnapshots,
     type ReferenceStore,
-  } from "~/scripts/load/reference-controller";
-  import { download } from "~/scripts/sync/presentation";
+  } from "../lib/load/reference-controller";
+  import { download } from "../lib/sync/presentation";
 
   import { indexSpools, spoolLabel, syncResults } from "../lib/cleanup-presentation";
   import { REFERENCE_PAGE } from "../lib/reference-presentation";

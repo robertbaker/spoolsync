@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../lib/i18n";
   import type { CommonSpool } from "@spoolsync/core/core/model";
-  import { loadLowStockPolicy, saveLowStockOverrides } from "~/lib/low-stock";
+  import { loadLowStockPolicy, saveLowStockOverrides } from "../lib/low-stock";
   import {
     RULE_PERCENTAGES,
     scopeLabel,

@@ -1,20 +1,20 @@
+import { local, read, write } from "~/lib/browser/storage/access";
+import { formatMoney, formatWeight, gramsToUnit, readDisplaySettings } from "~/lib/units";
+
 import {
   loadMatchDecisions,
   readSnapshot,
   readWatchlist,
   saveSnapshot,
   toggleWatched,
-} from "~/lib/browser/storage";
-import { local, read, write } from "~/lib/browser/storage/access";
-import { loadCleanupSettings } from "~/lib/browser/storage/cleanup";
-import { readStockHistory, recordStockPoint } from "~/lib/browser/storage/stock-history";
-import { isSampleInventory } from "~/lib/sample-data";
-import { readVisits, writeVisits } from "~/lib/since-visit";
-import { formatMoney, formatWeight, gramsToUnit, readDisplaySettings } from "~/lib/units";
-
+} from "./browser/storage";
+import { loadCleanupSettings } from "./browser/storage/cleanup";
+import { readStockHistory, recordStockPoint } from "./browser/storage/stock-history";
 import type { ChartFormat } from "./insights-charts";
 import type { InsightsHistoryStorage } from "./insights-history";
 import type { InsightsPanelStorage } from "./insights-panels";
+import { isSampleInventory } from "./sample-data";
+import { readVisits, writeVisits } from "./since-visit";
 
 /** The browser's storage for the insights screen; the pure modules take these as arguments. */
 export const browserHistoryStorage: InsightsHistoryStorage = {

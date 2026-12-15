@@ -1,7 +1,6 @@
-import { sampleInventories, saveSampleInventories } from "~/lib/sample-data";
-import { announceChange } from "~/scripts/load/state";
-
 import { tr } from "./i18n";
+import { announceChange } from "./load/state";
+import { sampleInventories, saveSampleInventories } from "./sample-data";
 
 /**
  * Loads sample inventories into browser storage and announces the change; returns an error message
