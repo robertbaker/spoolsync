@@ -43,12 +43,13 @@ export function withoutCrossOriginRedirects(
     let method = init.method ?? "GET";
     let body = init.body;
     for (let hops = 0; ; hops++) {
-      const response = await fetchImpl(target, {
-        ...init,
-        method,
-        ...(body === undefined || body === null ? {} : { body }),
-        redirect: "manual",
-      });
+      const requestInit: RequestInit = { ...init, method, redirect: "manual" };
+      if (body === undefined || body === null) {
+        delete requestInit.body;
+      } else {
+        requestInit.body = body;
+      }
+      const response = await fetchImpl(target, requestInit);
       if (response.type === "opaqueredirect") return fetchImpl(first, init);
       const location =
         response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;

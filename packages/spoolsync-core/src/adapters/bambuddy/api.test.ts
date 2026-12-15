@@ -43,7 +43,7 @@ test("Bambuddy API loading supports an injected transport and retains connection
     { baseUrl: " https://bambuddy.test/ ", apiKey: "test-key" },
     async (url, init) => {
       if (isSpoolmanProbe(url)) return new Response(null, { status: 400 });
-      calls.push({ url, init });
+      calls.push({ url, init: { headers: init?.headers } });
       return Response.json({ items: records });
     },
   );
