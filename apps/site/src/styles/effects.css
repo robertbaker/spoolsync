@@ -18,6 +18,23 @@
 }
 
 /* Hero ambient filament glow */
+/* Cover image behind the homepage hero, fading out toward the page background */
+.hero-cover {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: min(46rem, 100svh);
+  background: url("/hero-cover.svg") center / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+:where(.dark) .hero-cover {
+  opacity: 0.25;
+}
+
 .hero-glow-backdrop {
   position: absolute;
   inset-block-start: -8rem;
