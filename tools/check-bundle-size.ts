@@ -5,7 +5,8 @@ import { gzipSync } from "node:zlib";
 
 import { checkBudgets } from "./bundle-budget/check";
 
-const directory = process.argv[2] ?? "apps/site/dist/_astro";
+const directory =
+  process.argv[2] ?? "apps/site/.cloudflare/output/v1/workers/default/assets/_astro";
 const files = (await readdir(directory)).filter((file) => /\.(js|css)$/.test(file));
 if (!files.some((file) => file.endsWith(".js"))) {
   // An empty or wrong directory would otherwise pass every budget at zero bytes.
