@@ -166,13 +166,32 @@
     location.hash = "/apply?from=health";
   }
 
+  let headingObserver: MutationObserver | null = null;
+  let navigationRevision = 0;
+
+  function focusRouteHeading(): boolean {
+    const heading = content?.querySelector<HTMLElement>("h1");
+    if (!heading) return false;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+    return true;
+  }
+
   async function navigate(): Promise<void> {
+    const revision = ++navigationRevision;
+    headingObserver?.disconnect();
+    headingObserver = null;
     readRoute();
     await tick();
-    const heading = content?.querySelector("h1");
-    heading?.setAttribute("tabindex", "-1");
-    heading?.focus({ preventScroll: true });
+    if (revision !== navigationRevision) return;
     window.scrollTo(0, 0);
+    if (focusRouteHeading() || !content) return;
+    headingObserver = new MutationObserver(() => {
+      if (revision !== navigationRevision || !focusRouteHeading()) return;
+      headingObserver?.disconnect();
+      headingObserver = null;
+    });
+    headingObserver.observe(content, { childList: true, subtree: true });
   }
 
   onMount(() => {
@@ -203,6 +222,9 @@
     document.addEventListener(INVENTORIES_CHANGED_EVENT, refreshSession);
     document.addEventListener(CONNECTION_CHANGED, refreshSession);
     return () => {
+      navigationRevision += 1;
+      headingObserver?.disconnect();
+      headingObserver = null;
       removeEventListener("hashchange", navigate);
       document.removeEventListener(INVENTORIES_CHANGED_EVENT, refreshSession);
       document.removeEventListener(CONNECTION_CHANGED, refreshSession);
@@ -253,7 +275,18 @@
 {/snippet}
 
 <div class="app-shell">
-  <a class="skip-link visually-hidden" href="#main-content">{tr("app.shell.skip")}</a>
+  <a
+    class="skip-link visually-hidden"
+    href="#main-content"
+    onclick={(event) => {
+      event.preventDefault();
+      if (!focusRouteHeading()) {
+        const main = document.getElementById("main-content");
+        main?.setAttribute("tabindex", "-1");
+        main?.focus();
+      }
+    }}
+  >{tr("app.shell.skip")}</a>
   <aside class="rail" aria-label={tr("app.shell.application")}>
     <a class="brand" href="#/inventory" aria-label={tr("app.shell.brand")}>
       <img src="./logo-mark.svg" alt="" width="30" height="30" />

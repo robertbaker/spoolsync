@@ -1,4 +1,5 @@
 import type { SourceId } from "@spoolsync/core/core/model";
+import { wireSlashFocus } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
 import {
   SERVICE_COUNT,
   SERVICE_VIEWS,
@@ -52,6 +53,7 @@ export function wireServiceMatrix(root: ParentNode = document): void {
   };
 
   search.addEventListener("input", apply);
+  wireSlashFocus(search);
   for (const button of buttons) {
     button.addEventListener("click", () => {
       const next = button.dataset["matrixFilter"];

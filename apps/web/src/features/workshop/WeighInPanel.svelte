@@ -47,10 +47,16 @@
         }),
   );
   const remaining = $derived(calculation?.ok ? calculation.remaining : null);
+  const matchesSuggestion = $derived(
+    typeof empty === "number" &&
+      !!suggestion &&
+      (tare.trim() === weightInputValue(suggestion.grams, unit) ||
+        Math.abs(suggestion.grams - empty) < 0.05),
+  );
   const tareOrigin = $derived(
     typeof empty !== "number"
       ? tr("app.weigh.enterEmpty")
-      : suggestion && Math.abs(suggestion.grams - empty) < 0.05
+      : matchesSuggestion && suggestion
         ? suggestion.origin === "brand"
           ? tr("app.weigh.from.brand", { brand: knownTare(brand)?.brand ?? brand ?? "" })
           : tr(`app.weigh.from.${suggestion.origin}`)
@@ -64,7 +70,7 @@
   const canRemember = $derived(
     typeof empty === "number" &&
       empty > 0 &&
-      !(suggestion?.origin === "custom" && Math.abs(suggestion.grams - empty) < 0.05),
+      !(suggestion?.origin === "custom" && matchesSuggestion),
   );
   const hasSaved = $derived(Object.hasOwn(tares, brandKey(brand) || NO_BRAND_KEY));
 

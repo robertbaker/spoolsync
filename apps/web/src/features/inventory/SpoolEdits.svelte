@@ -36,8 +36,11 @@
 
   function stage(event: SubmitEvent, field: EditableField): void {
     event.preventDefault();
-    const value = field === "remainingWeight" ? grams : location.trim();
-    if (value === undefined || value === "") {
+    const invalid =
+      field === "remainingWeight"
+        ? typeof grams !== "number" || !Number.isFinite(grams)
+        : !location.trim();
+    if (invalid) {
       status = tr(field === "remainingWeight" ? "app.edit.enterWeight" : "app.edit.enterLocation");
       return;
     }

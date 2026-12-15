@@ -250,11 +250,12 @@
     const key = drawerKey;
     drawerKey = null;
     // The table may have been redrawn while the drawer was open, so look the opener up again.
-    const target = opener?.isConnected
-      ? opener
-      : key
-        ? tableRegion?.querySelector<HTMLElement>(`[data-open-spool="${CSS.escape(key)}"]`)
-        : null;
+    const target =
+      opener?.isConnected && opener.tabIndex >= 0
+        ? opener
+        : key
+          ? tableRegion?.querySelector<HTMLElement>(`[data-open-spool="${CSS.escape(key)}"]`)
+          : null;
     target?.focus();
     opener = null;
   }

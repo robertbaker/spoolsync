@@ -133,10 +133,12 @@ const link = "underline hover:text-foreground";
                   </Fragment>
                 ) : (
                   <Fragment>
+                    {" "}
                     Links go to {program.hosts([]).join(", ")}.</Fragment>
                 )}
                 {program.coupon ? (
                   <Fragment>
+                    {" "}
                     Buyers can use the coupon code {program.coupon.code}
                     {program.coupon.offer ? ` for ${program.coupon.offer}` : ""}.</Fragment>
                 ) : null}
