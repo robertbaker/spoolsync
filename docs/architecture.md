@@ -8,8 +8,7 @@ app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static a
 overridable with `PUBLIC_APP_URL`), and its on-demand routes (`apps/site/src/pages/`, served by the Astro Cloudflare adapter's Worker) redirect the old `/app/`, `/load`, `/sync`,
 `/inventory`, and `/connections` addresses there (`apps/site/src/features/redirects/legacy-pages.ts`). Turborepo (`turbo.json`) builds both and `bun run deploy` ships both with `cf deploy`; each app's
 `cloudflare.config.ts` is the source of truth for its Worker (the site's Worker is built by `@astrojs/cloudflare`). The two origins have
-separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
-loopback with `spoolsync web`.
+separate browser storage, and nothing is carried over from the website to the app. The CLI npm package does not bundle the app; use the hosted origin.
 
 The Svelte app opens on a filterable inventory workspace. Inventory shows how many spool records
 need attention and links directly to staged health fixes. Sync opens the comparison when at least
@@ -87,8 +86,7 @@ switched off.
 Writes to any service loaded from its server use the shared apply controller, require explicit
 confirmation, and save a downloadable rollback file first by default. Settings reviews a rollback
 file against the loaded inventory and restores it through the same controller. Connections are saved in browser storage and requests
-go directly from the browser; Spoolman must allow the app's exact origin through CORS. The CLI serves
-on `http://127.0.0.1:4317` by default for a stable origin. Insights,
+go directly from the browser; Spoolman must allow the app's exact origin through CORS. Insights,
 Workshop and Settings load on demand. Screens never copy inventory rules into Svelte components.
 Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
 
