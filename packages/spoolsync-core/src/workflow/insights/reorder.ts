@@ -26,8 +26,12 @@ export function reorderItems(
       items.push({
         spool: target,
         fraction:
-          target.remainingWeight !== null && target.initialWeight
-            ? target.remainingWeight / target.initialWeight
+          target.remainingWeight !== null &&
+          Number.isFinite(target.remainingWeight) &&
+          target.initialWeight !== null &&
+          Number.isFinite(target.initialWeight) &&
+          target.initialWeight > 0
+            ? Math.max(0, target.remainingWeight) / target.initialWeight
             : null,
       });
     }

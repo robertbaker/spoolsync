@@ -83,7 +83,11 @@ export function remainingBy(
     material ??= UNKNOWN[field];
     const key = material.toLowerCase();
     const entry = totals.get(key) ?? { material, grams: 0, spools: 0 };
-    entry.grams += Math.max(0, spool.remainingWeight ?? 0);
+    const rem =
+      spool.remainingWeight !== null && Number.isFinite(spool.remainingWeight)
+        ? Math.max(0, spool.remainingWeight)
+        : 0;
+    entry.grams += rem;
     entry.spools += 1;
     totals.set(key, entry);
   }

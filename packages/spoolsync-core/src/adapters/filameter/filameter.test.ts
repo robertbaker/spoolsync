@@ -224,3 +224,16 @@ test("FilaMeter clamps a negative used weight so remaining never exceeds the tot
   );
   expect(loaded.spools[0]).toMatchObject({ initialWeight: 1000, remainingWeight: 1000 });
 });
+
+test("FilaMeter rejects negative price and ignores negative CSV used_weight", () => {
+  const fromJson = loadFilameterFile(
+    JSON.stringify({
+      regular: [{ _id: "z", filament: "NegPrice", material: "PLA", total_weight: 1000, price: -5 }],
+      local: [],
+    }),
+  );
+  expect(fromJson.spools[0]).toMatchObject({ initialWeight: 1000, price: null });
+
+  const fromCsv = loadFilameterFile("filament,material,remaining,used_weight\nRed,PLA,200,-50\n");
+  expect(fromCsv.spools[0]).toMatchObject({ initialWeight: 200, remainingWeight: 200 });
+});

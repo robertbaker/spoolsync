@@ -29,6 +29,7 @@ const usable = (spool: CommonSpool) =>
   Number.isFinite(spool.price) &&
   spool.price >= 0 &&
   spool.initialWeight !== null &&
+  Number.isFinite(spool.initialWeight) &&
   spool.initialWeight > 0;
 
 const UNKNOWN = { material: "Unknown material", vendor: "Unknown brand" } as const;

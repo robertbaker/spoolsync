@@ -157,4 +157,10 @@ describe("empty spool weight", () => {
     expect(weight("")).toBeNull();
     expect(weight("160")).toBe(160);
   });
+
+  test("negative remaining_weight maps to null", () => {
+    expect(
+      loadSpoolstockCsv("short_id,remaining_weight\nabc,-10\n").spools[0]!.remainingWeight,
+    ).toBeNull();
+  });
 });

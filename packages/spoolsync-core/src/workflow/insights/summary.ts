@@ -32,8 +32,8 @@ export function summarizeInventory(
     if (spool.material) materials.add(spool.material.toLowerCase());
     if (spool.archived) archived++;
     if (isRunningLow(spool, rule)) runningLow++;
-    if (spool.remainingWeight === null) unknownWeights++;
-    else remainingGrams += spool.remainingWeight;
+    if (spool.remainingWeight === null || !Number.isFinite(spool.remainingWeight)) unknownWeights++;
+    else remainingGrams += Math.max(0, spool.remainingWeight);
   }
   return {
     source: result.source,

@@ -300,4 +300,11 @@ describe("loadSpoolioJson BOM and duplicates", () => {
       "Filament a appears more than once; each spool needs a unique ID.",
     ]);
   });
+
+  test("negative weightRemaining maps to null", () => {
+    const loaded = loadSpoolioJson(
+      JSON.stringify({ version: 1, filaments: [{ id: "a", weightRemaining: -10 }] }),
+    );
+    expect(loaded.spools[0]!.remainingWeight).toBeNull();
+  });
 });

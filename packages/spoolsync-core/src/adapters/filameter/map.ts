@@ -1,5 +1,5 @@
 import type { CommonSpool } from "../../core/model";
-import { toNumber, toText, uniqueHexes } from "../../core/normalize";
+import { toNonNegativeNumber, toNumber, toText, uniqueHexes } from "../../core/normalize";
 import { cssColorHex } from "./colors";
 import type { FilameterDoc } from "./types";
 
@@ -17,8 +17,7 @@ export function isFilament(doc: unknown): doc is FilameterDoc {
 
 export function mapDoc(doc: FilameterDoc, index: number): CommonSpool {
   const id = toText(doc._id) ?? `row-${index + 1}`;
-  const rawTotal = toNumber(doc.total_weight);
-  const total = rawTotal !== null && rawTotal >= 0 ? rawTotal : null;
+  const total = toNonNegativeNumber(doc.total_weight);
   const rawUsed = toNumber(doc.used_weight);
   const used = rawUsed === null ? null : Math.max(0, rawUsed);
   return {
@@ -40,7 +39,7 @@ export function mapDoc(doc: FilameterDoc, index: number): CommonSpool {
     remainingWeight: total == null ? null : Math.max(0, total - (used ?? 0)),
     emptySpoolWeight: null,
     location: toText(doc.location),
-    price: toNumber(doc.price),
+    price: toNonNegativeNumber(doc.price),
     purchasedOn: null,
     lotNr: null,
     finish: null,

@@ -2,7 +2,6 @@ import type { CommonSpool } from "../../core/model";
 import {
   shortIdFromLotNr,
   toDate,
-  toNumber,
   toPositiveNumber,
   toNonNegativeNumber,
   toText,
@@ -45,7 +44,7 @@ export function spoolioToCommon(filament: SpoolioFilament): CommonSpool {
     bedTempMax: toPositiveNumber(filament.bedTempMax),
     upc: null,
     initialWeight: toPositiveNumber(filament.weightTotal),
-    remainingWeight: toNumber(filament.weightRemaining),
+    remainingWeight: toNonNegativeNumber(filament.weightRemaining),
     emptySpoolWeight: toNonNegativeNumber(filament.spoolWeight),
     location: null,
     // Spoolio stores 0 for "not set"; real exports carry 0 for unpriced rows.

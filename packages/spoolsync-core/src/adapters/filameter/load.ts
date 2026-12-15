@@ -1,4 +1,4 @@
-import { toNumber, toText } from "../../core/normalize";
+import { toNonNegativeNumber, toNumber, toText } from "../../core/normalize";
 import { field, parseTable } from "../../file-formats/tabular";
 import { isFilament, mapDoc } from "./map";
 import type { FilameterBackup, FilameterDoc, FilameterLoadResult } from "./types";
@@ -39,8 +39,8 @@ export function loadFilameterFile(text: string): FilameterLoadResult {
   const spools = [];
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index]!;
-    const used = toNumber(field(row, "used_weight")) ?? 0;
-    const remaining = toNumber(field(row, "remaining"));
+    const used = toNonNegativeNumber(field(row, "used_weight")) ?? 0;
+    const remaining = toNonNegativeNumber(field(row, "remaining"));
     const doc: FilameterDoc = {
       _id: `csv-${index + 1}`,
       filament: toText(field(row, "filament")) ?? "",

@@ -264,4 +264,30 @@ describe("3DFilamentProfiles created rows and links", () => {
     ]);
     expect(loadThreeDfpFile("short_code,brand\nA,x\nA,y\n").warnings).toHaveLength(1);
   });
+
+  test("createRecord preserves material/finish note tags and rejects negative remaining_grams", () => {
+    const loaded = loadThreeDfpFile(JSON.stringify([{ short_code: "A", remaining_grams: -10 }]));
+    expect(loaded.spools[0]!.remainingWeight).toBeNull();
+    const out = exportThreeDfp(loaded, [
+      {
+        kind: "create",
+        source: "threeDfp",
+        groupId: "g1",
+        values: makeSpool("spoolman", "1", {
+          material: "PLA-Ultra",
+          finish: "Silk, Matte",
+          name: "Blue",
+        }),
+        links: {},
+        groupIds: {},
+      },
+    ]);
+    const created = JSON.parse(out.json).at(-1);
+    expect(created.notes).toContain("Material:");
+    expect(created.notes).toContain("Finish:");
+    expect(loadThreeDfpFile(out.json).spools.at(-1)).toMatchObject({
+      material: "PLA-Ultra",
+      finish: "Matte, Silk",
+    });
+  });
 });

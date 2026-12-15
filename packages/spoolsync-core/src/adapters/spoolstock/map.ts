@@ -3,7 +3,6 @@ import {
   toBoolean,
   toDate,
   toNonNegativeNumber,
-  toNumber,
   toPositiveNumber,
   toText,
   uniqueHexes,
@@ -84,7 +83,7 @@ export function spoolstockToCommon(record: SpoolstockRecord): CommonSpool {
     bedTempMax: toPositiveNumber(record["filament.material.high_bed_temp"]),
     upc: toText(record["filament.upc"]),
     initialWeight,
-    remainingWeight: toNumber(record.remaining_weight),
+    remainingWeight: toNonNegativeNumber(record.remaining_weight),
     // A coreless spool's tare is a known zero; the export leaves it blank when unset.
     emptySpoolWeight: toNonNegativeNumber(record["empty_spool.weight"]),
     location: toText(record.inventory_location),

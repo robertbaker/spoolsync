@@ -245,6 +245,8 @@ export function createRecord(
       Boolean(tags.material || tags.finish),
     ),
   );
+  const baseNotes = [lot, change.values.comment ?? ""].filter(Boolean).join("\n");
+  const notes = setNoteTags(baseNotes || null, tags, ["material", "finish"]);
   const row: Record<string, unknown> = {
     short_code: shortCode,
     spool_url: `https://spooldb.com/s/${shortCode}`,
@@ -259,7 +261,7 @@ export function createRecord(
     location: change.values.location ?? "",
     // filament_id points at the shared 3DFilamentProfiles catalog, which SpoolSync cannot derive.
     updated_at: isoUtc(runtime),
-    notes: [lot, change.values.comment ?? ""].filter(Boolean).join("\n"),
+    notes,
   };
   if (format === "csv")
     Object.assign(row, {

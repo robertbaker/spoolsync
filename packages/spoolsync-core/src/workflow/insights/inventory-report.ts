@@ -72,10 +72,19 @@ function addTo(rows: Map<string, ReportRow>, label: string, spool: CommonSpool):
   const id = label.toLowerCase();
   const row = rows.get(id) ?? { label, spools: 0, remainingGrams: 0, fullGrams: 0, spend: null };
   row.spools += 1;
-  row.remainingGrams += spool.remainingWeight ?? 0;
-  row.fullGrams += spool.initialWeight ?? 0;
-  if (spool.price !== null && Number.isFinite(spool.price))
+  if (spool.remainingWeight !== null && Number.isFinite(spool.remainingWeight)) {
+    row.remainingGrams += Math.max(0, spool.remainingWeight);
+  }
+  if (
+    spool.initialWeight !== null &&
+    Number.isFinite(spool.initialWeight) &&
+    spool.initialWeight > 0
+  ) {
+    row.fullGrams += spool.initialWeight;
+  }
+  if (spool.price !== null && Number.isFinite(spool.price) && spool.price >= 0) {
     row.spend = (row.spend ?? 0) + spool.price;
+  }
   rows.set(id, row);
 }
 
@@ -123,27 +132,34 @@ export function buildInventoryReport(
     spools += 1;
     addTo(materials, clean(spool.material) || NO_MATERIAL, spool);
     addTo(brands, clean(spool.vendor) || NO_BRAND, spool);
-    if (spool.remainingWeight === null) unknown += 1;
-    else remaining += spool.remainingWeight;
-    full += spool.initialWeight ?? 0;
-    if (spool.remainingWeight !== null && spool.initialWeight && spool.initialWeight > 0) {
-      measuredRemaining += Math.min(spool.remainingWeight, spool.initialWeight);
-      measuredFull += spool.initialWeight;
+    const rem =
+      spool.remainingWeight !== null && Number.isFinite(spool.remainingWeight)
+        ? Math.max(0, spool.remainingWeight)
+        : null;
+    const initial =
+      spool.initialWeight !== null &&
+      Number.isFinite(spool.initialWeight) &&
+      spool.initialWeight > 0
+        ? spool.initialWeight
+        : null;
+    if (rem === null) unknown += 1;
+    else remaining += rem;
+    if (initial !== null) full += initial;
+    if (rem !== null && initial !== null) {
+      measuredRemaining += Math.min(rem, initial);
+      measuredFull += initial;
     }
-    if (spool.price !== null && Number.isFinite(spool.price)) {
+    if (spool.price !== null && Number.isFinite(spool.price) && spool.price >= 0) {
       spend += spool.price;
       priced += 1;
-      if (spool.remainingWeight !== null && spool.initialWeight && spool.initialWeight > 0) {
-        valueRemaining += spool.price * Math.min(1, spool.remainingWeight / spool.initialWeight);
+      if (rem !== null && initial !== null) {
+        valueRemaining += spool.price * Math.min(1, rem / initial);
         valued += 1;
       }
     }
     // A linked spool is low if any of its records says so, as the reorder list decides.
     if (!spool.archived && members.some((member) => isRunningLow(member, rule))) {
-      const percent =
-        spool.remainingWeight !== null && spool.initialWeight && spool.initialWeight > 0
-          ? round1((spool.remainingWeight / spool.initialWeight) * 100)
-          : null;
+      const percent = rem !== null && initial !== null ? round1((rem / initial) * 100) : null;
       low.push({
         label: title(spool),
         brand: clean(spool.vendor) || NO_BRAND,

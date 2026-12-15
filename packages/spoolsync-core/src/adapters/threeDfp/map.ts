@@ -50,7 +50,7 @@ export function mapRecord(record: Record<string, unknown>, index: number): Commo
   if (Array.isArray(extra))
     colors.push(...uniqueHexes(extra).filter((hex) => !colors.includes(hex)));
   const spoolmanId = toNumber(field(record, "spool_spoolman_id") ?? properties.spoolman_id);
-  const remaining = toNumber(
+  const remaining = toNonNegativeNumber(
     field(record, "remaining_grams", "remaining_weight", "remaining", "weight_remaining"),
   );
   const { notes, material, finish, applied } = rowColumns(record);
