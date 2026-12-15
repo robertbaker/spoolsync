@@ -21,7 +21,7 @@
   import ShellRailActions from "./features/shell/ShellRailActions.svelte";
   import AssistantLauncher from "./features/assistant/AssistantLauncher.svelte";
   import { assistantChat } from "./features/assistant/assistant-chat.svelte";
-  import { autoOpenSetup, openPalette, openSetup, openShortcuts, startTour } from "./features/shell/shell-state.svelte";
+  import { autoOpenSetup, openPalette, openSetup, openShortcuts, sidebarCollapsed, startTour, toggleSidebar } from "./features/shell/shell-state.svelte";
   import { tr } from "./i18n";
 
   const destinations = [
@@ -65,6 +65,7 @@
     const counts = reviewCounts(session);
     return counts.suggestionCount + counts.conflictCount;
   });
+  const collapsed = $derived(sidebarCollapsed());
   const stagedFixCount = $derived(healthBatch.fixes.length);
   const correctionOptions = $derived(healthFixOptions(inventories));
 
@@ -233,7 +234,7 @@
 </script>
 
 {#snippet navigation(mobile: boolean)}
-  <nav class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label={tr("app.nav.label")}>
+  <nav id={mobile ? undefined : "rail-nav"} class={mobile ? "mobile-bottom-nav" : "rail-nav"} aria-label={tr("app.nav.label")}>
     {#if mobile}
       <ul>
         {#each navItems.filter((item) => mobilePrimary.has(item.id)) as item (item.id)}
@@ -274,7 +275,7 @@
   </nav>
 {/snippet}
 
-<div class="app-shell">
+<div class="app-shell" data-sidebar={collapsed ? "collapsed" : "expanded"}>
   <a
     class="skip-link visually-hidden"
     href="#main-content"
@@ -288,10 +289,19 @@
     }}
   >{tr("app.shell.skip")}</a>
   <aside class="rail" aria-label={tr("app.shell.application")}>
-    <a class="brand" href="#/inventory" aria-label={tr("app.shell.brand")}>
-      <img src="./logo-mark.svg" alt="" width="30" height="30" />
-      <span class="brand-text">Spool<span class="brand-accent">Sync</span></span>
-    </a>
+    <div class="rail-head">
+      <a class="brand" href="#/inventory" aria-label={tr("app.shell.brand")}>
+        <img src="./logo-mark.svg" alt="" width="30" height="30" />
+        <span class="brand-text">Spool<span class="brand-accent">Sync</span></span>
+      </a>
+      <button type="button" class="rail-toggle" aria-expanded={!collapsed}
+        aria-controls="rail-nav" aria-label={collapsed ? tr("app.shell.expand") : tr("app.shell.collapse")}
+        title={collapsed ? tr("app.shell.expand") : tr("app.shell.collapse")} onclick={toggleSidebar}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /><path class="rail-toggle-chevron" d="m15 9-3 3 3 3" />
+        </svg>
+      </button>
+    </div>
     {@render navigation(false)}
     <div class="rail-footer">
       <ShellRailActions />

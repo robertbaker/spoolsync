@@ -265,6 +265,8 @@ export const de: Catalogue = {
   "app.shell.application": "Anwendung",
   "app.shell.brand": "SpoolSync-Inventar",
   "app.shell.localOnly": "Nur lokal · bleibt in diesem Tab",
+  "app.shell.collapse": "Seitenleiste einklappen",
+  "app.shell.expand": "Seitenleiste ausklappen",
   "app.shell.workspace": "Arbeitsbereich",
   "app.shell.sources":
     "{sources, plural, one {# Quelle} other {# Quellen}} · {spools, plural, one {# Spule} other {# Spulen}}",

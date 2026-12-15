@@ -261,6 +261,8 @@ export const fr: Catalogue = {
   "app.shell.application": "Application",
   "app.shell.brand": "Inventaire SpoolSync",
   "app.shell.localOnly": "Local uniquement · reste dans cet onglet",
+  "app.shell.collapse": "Réduire la barre latérale",
+  "app.shell.expand": "Développer la barre latérale",
   "app.shell.workspace": "Espace de travail",
   "app.shell.sources":
     "{sources, plural, one {# source} other {# sources}} · {spools, plural, one {# bobine} other {# bobines}}",

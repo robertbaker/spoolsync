@@ -448,63 +448,105 @@ dt {
   text-overflow: ellipsis;
 }
 
-/* Tablet compact rail: icon-only by default, expands smoothly on hover/keyboard focus */
-@media (min-width: 768px) and (max-width: 1023.98px) {
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.rail-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.rail-toggle:hover {
+  background: var(--secondary);
+  color: var(--ink);
+}
+
+.rail-toggle-chevron {
+  transform-origin: 12px 12px;
+  transition: transform 180ms var(--ease-out);
+}
+
+.app-shell[data-sidebar="collapsed"] .rail-toggle-chevron {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 768px) {
   .workspace {
+    margin-inline-start: var(--rail-width);
+    transition: margin-inline-start 180ms var(--ease-out);
+  }
+
+  .app-shell[data-sidebar="collapsed"] .workspace {
     margin-inline-start: var(--rail-collapsed);
   }
-  .rail {
+
+  /* Icon-only rail: hovering or focusing into it peeks it open over the page without moving it. */
+  .app-shell[data-sidebar="collapsed"] .rail {
     width: var(--rail-collapsed);
     overflow: hidden;
   }
-  .rail:hover,
-  .rail:has(:focus-visible) {
+
+  .app-shell[data-sidebar="collapsed"] .rail:is(:hover, :has(:focus-visible)) {
     width: var(--rail-width);
     box-shadow: 12px 0 32px rgb(0 0 0 / 0.12);
   }
-  .rail:not(:hover):not(:has(:focus-visible)) .brand,
-  .rail:not(:hover):not(:has(:focus-visible)) .rail-nav a {
-    width: 48px;
-    justify-content: center;
-    padding-inline: 0;
-    gap: 0;
-    overflow: hidden;
+
+  .app-shell[data-sidebar="collapsed"] .rail:not(:hover, :has(:focus-visible)) {
+    .rail-head {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand,
+    .rail-nav a {
+      inline-size: 48px;
+      justify-content: center;
+      gap: 0;
+      padding-inline: 0;
+      overflow: hidden;
+    }
+    .rail-nav a[aria-current="page"] {
+      padding-inline-start: 0;
+    }
+    .brand-text,
+    .nav-label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .nav-badge {
+      position: absolute;
+      inset-block-start: 3px;
+      inset-inline-end: 4px;
+      margin-inline-start: 0;
+      padding: 1px 5px;
+      font-size: 10px;
+      line-height: 1.2;
+    }
+    .rail-footer {
+      opacity: 0;
+      pointer-events: none;
+    }
   }
-  .rail:not(:hover):not(:has(:focus-visible)) .rail-nav a[aria-current="page"] {
-    padding-inline-start: 0;
-  }
-  .rail:not(:hover):not(:has(:focus-visible)) .brand-text,
-  .rail:not(:hover):not(:has(:focus-visible)) .nav-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .rail:not(:hover):not(:has(:focus-visible)) .nav-badge {
-    position: absolute;
-    inset-block-start: 3px;
-    inset-inline-end: 4px;
-    margin-inline-start: 0;
-    padding: 1px 5px;
-    font-size: 10px;
-    line-height: 1.2;
-  }
-  .rail:not(:hover):not(:has(:focus-visible)) .rail-footer {
-    opacity: 0;
-    pointer-events: none;
-  }
+
   .rail .brand-text,
   .rail .nav-label,
   .rail .rail-footer {
     transition: opacity 120ms ease;
-  }
-}
-
-@media (min-width: 1024px) {
-  .workspace {
-    margin-inline-start: var(--rail-width);
   }
 }
 

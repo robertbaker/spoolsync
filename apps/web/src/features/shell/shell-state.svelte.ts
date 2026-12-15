@@ -18,6 +18,46 @@ export const shell = $state({
   offline: false,
 });
 
+const SIDEBAR_KEY = "spoolsync:sidebar";
+const TABLET = "(min-width: 768px) and (max-width: 1023.98px)";
+
+function storedSidebar(): "collapsed" | "expanded" | null {
+  try {
+    const value = localStorage.getItem(SIDEBAR_KEY);
+    return value === "collapsed" || value === "expanded" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The desktop rail is expanded or icon-only. A saved choice wins; with none, tablets start
+ * icon-only and wider screens expanded.
+ */
+export const sidebar = $state({
+  choice: storedSidebar(),
+  tablet: typeof matchMedia === "function" && matchMedia(TABLET).matches,
+});
+
+if (typeof matchMedia === "function") {
+  matchMedia(TABLET).addEventListener("change", (event) => {
+    sidebar.tablet = event.matches;
+  });
+}
+
+export function sidebarCollapsed(): boolean {
+  return (sidebar.choice ?? (sidebar.tablet ? "collapsed" : "expanded")) === "collapsed";
+}
+
+export function toggleSidebar(): void {
+  sidebar.choice = sidebarCollapsed() ? "expanded" : "collapsed";
+  try {
+    localStorage.setItem(SIDEBAR_KEY, sidebar.choice);
+  } catch {
+    // Storage can be blocked; the choice then lasts for this visit only.
+  }
+}
+
 /** Install and update run through the PWA controller, which the status component owns. */
 export const pwaActions = {
   install: () => {},

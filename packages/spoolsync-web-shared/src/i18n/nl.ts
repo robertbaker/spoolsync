@@ -259,6 +259,8 @@ export const nl: Catalogue = {
   "app.shell.application": "Applicatie",
   "app.shell.brand": "SpoolSync-voorraad",
   "app.shell.localOnly": "Alleen lokaal · blijft in dit tabblad",
+  "app.shell.collapse": "Zijbalk inklappen",
+  "app.shell.expand": "Zijbalk uitklappen",
   "app.shell.workspace": "Werkruimte",
   "app.shell.sources":
     "{sources, plural, one {# bron} other {# bronnen}} · {spools, plural, one {# spoel} other {# spoelen}}",

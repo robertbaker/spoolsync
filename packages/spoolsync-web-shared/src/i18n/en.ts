@@ -270,6 +270,8 @@ export const en = {
   "app.shell.application": "Application",
   "app.shell.brand": "SpoolSync inventory",
   "app.shell.localOnly": "Local-only · stays in this tab",
+  "app.shell.collapse": "Collapse sidebar",
+  "app.shell.expand": "Expand sidebar",
   "app.shell.workspace": "Workspace",
   "app.shell.sources":
     "{sources, plural, one {# source} other {# sources}} · {spools, plural, one {# spool} other {# spools}}",
