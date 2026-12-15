@@ -28,8 +28,8 @@ The client starts the server over stdio. Do not redirect stdout; MCP protocol me
 ## Capabilities
 
 - Resources: `spoolsync://docs/architecture`, `spoolsync://docs/contributing`,
-  `spoolsync://docs/overview`, `spoolsync://docs/cli`, `spoolsync://docs/mcp`,
-  `spoolsync://docs/documentation`, and `spoolsync://docs/webAppParity`.
+  `spoolsync://docs/overview`, `spoolsync://docs/cli`, `spoolsync://docs/mcp`, and
+  `spoolsync://docs/documentation`.
 - `search_docs`: search the allowlisted project guides.
 - `list_docs`, `read_doc`: discover and read a guide without requiring resource support.
 - `cli_sources`: return current file/API flags and formats from the shared service registry.

@@ -10,8 +10,7 @@ overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/
 `cloudflare.config.ts` is the source of truth for its Worker, and the site keeps `wrangler.jsonc` only for
 its local `bun run preview`. The two origins have
 separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
-loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app differs from the website's former
-inventory pages.
+loopback with `spoolsync web`.
 
 The Svelte app opens on a filterable inventory workspace. Inventory shows how many spool records
 need attention and links directly to staged health fixes. Sync opens the comparison when at least
