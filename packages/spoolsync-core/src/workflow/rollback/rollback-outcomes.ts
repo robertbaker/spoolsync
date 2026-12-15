@@ -1,6 +1,7 @@
 import { changeParts } from "../../core/comparison/exclusions";
 import { strictValuesEqual } from "../../core/comparison/record-edits";
 import type { PlannedUpdate } from "../../core/comparison/types";
+import { valuesEqual } from "../../core/comparison/values";
 import type { ApplyLogEntry, ComparableField, FieldChange, LoadResult } from "../../core/model";
 import {
   rollbackDocumentFields,
@@ -95,7 +96,9 @@ export function verifyRollbackOutcomes(
     }
     if (
       !current ||
-      (!strictValuesEqual(current[field], from) && !strictValuesEqual(current[field], to))
+      (!strictValuesEqual(current[field], from) &&
+        !valuesEqual(field, current[field], from, inventory.source) &&
+        !strictValuesEqual(current[field], to))
     ) {
       return {
         ...row,

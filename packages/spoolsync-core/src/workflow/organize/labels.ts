@@ -105,9 +105,9 @@ export function formatShelfLabelsHtml(
         numberedSlots.length > 0
           ? `<div class="slots">${numberedSlots
               .map((slot) => {
-                const firstColor = slot.cards[0]?.spool.colors[0];
+                const firstColor = safeHexColor(slot.cards[0]?.spool.colors[0]);
                 const dot = firstColor
-                  ? `<span class="dot" style="background:#${escapeHtml(firstColor)}"></span>`
+                  ? `<span class="dot" style="background:#${firstColor}"></span>`
                   : "";
                 const lock = slot.locked ? ` <span class="lock">Locked</span>` : "";
                 return `<span class="slot${slot.locked ? " slot--locked" : ""}">${dot}${slot.slot}${lock}</span>`;
@@ -208,10 +208,15 @@ export function formatShelfLabelsHtml(
   });
 }
 
+function safeHexColor(value: string | undefined): string | null {
+  return value && /^[0-9a-fA-F]{3,8}$/.test(value) ? value : null;
+}
+
 function formatSwatchBackground(colors: readonly string[]): string {
-  if (colors.length === 0) return "#e2e8f0";
-  if (colors.length === 1) return `#${escapeHtml(colors[0]!)}`;
-  return `linear-gradient(135deg, ${colors.map((color) => `#${escapeHtml(color)}`).join(", ")})`;
+  const valid = colors.map(safeHexColor).filter((color): color is string => color !== null);
+  if (valid.length === 0) return "#e2e8f0";
+  if (valid.length === 1) return `#${valid[0]!}`;
+  return `linear-gradient(135deg, ${valid.map((color) => `#${color}`).join(", ")})`;
 }
 
 /**

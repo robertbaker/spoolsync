@@ -87,14 +87,29 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function formatInline(escaped: string): string {
+function formatInlineText(escaped: string): string {
   return escaped
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label: string, url: string) => {
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    });
+    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+}
+
+function formatInline(escaped: string): string {
+  const links: string[] = [];
+  const withPlaceholders = escaped.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_, label: string, url: string) => {
+      const token = `<L${links.length}>`;
+      links.push(
+        `<a href="${url}" target="_blank" rel="noopener noreferrer">${formatInlineText(label)}</a>`,
+      );
+      return token;
+    },
+  );
+  return formatInlineText(withPlaceholders).replace(
+    /<L(\d+)>/g,
+    (_, index: string) => links[Number(index)] ?? "",
+  );
 }
 
 /** Renders a small, safe subset of Markdown to HTML (escaping all raw HTML first). */

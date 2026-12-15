@@ -145,6 +145,9 @@ describe("assistant prompt, markdown, and agent loop", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("<strong>PLA</strong>");
     expect(html).toContain("<code>100g</code>");
+    expect(renderAssistantMarkdown("[link](https://example.com/a*b*c)")).toContain(
+      'href="https://example.com/a*b*c"',
+    );
   });
 
   it("builds context-aware prompt and suggestions", () => {
