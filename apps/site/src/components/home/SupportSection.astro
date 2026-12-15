@@ -1,0 +1,96 @@
+---
+/** Ways to support SpoolSync: a Ko-fi tip, or shopping through the affiliate programs. */
+import { AFFILIATE_PROGRAMS, redirectPath } from "@spoolsync/web-shared/features/affiliates";
+import { Icon } from "astro-icon/components";
+
+import Button from "~/components/starwind/controls/Button/Button.astro";
+
+const KOFI_URL = "https://ko-fi.com/spool_sync";
+
+// Programs come from the one registry, so codes and shops here never drift from the reorder links.
+// A maker's own store links to its brand; a general shop (Amazon) links to a plain filament search.
+const shops = AFFILIATE_PROGRAMS.map((program) => ({
+  id: program.id,
+  name: program.name,
+  coupon: program.coupon ?? null,
+  disclosure: program.disclosure,
+  href: redirectPath(program.id, {
+    brand: program.brands === "any" ? "3D printing" : (program.brands[0] ?? ""),
+    material: "",
+    color: "",
+    languages: [],
+  }),
+}));
+---
+
+<section class="mt-20 scroll-mt-20" id="support">
+  <div class="glass-surface border-border/80 shadow-layered relative overflow-hidden rounded-3xl border p-6 sm:p-10">
+    <div
+      class="bg-primary/10 pointer-events-none absolute -top-24 -left-24 size-60 rounded-full blur-3xl"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="border-border/70 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-xl">
+        <p class="text-primary-text text-xs font-bold tracking-wider uppercase">Support</p>
+        <h2 class="text-foreground mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Help keep SpoolSync free
+        </h2>
+        <p class="text-muted-foreground mt-2 text-sm sm:text-base">
+          SpoolSync is free and open source. Chip in directly, or buy filament through the links
+          below at no extra cost to you.
+        </p>
+      </div>
+      <Button
+        href={KOFI_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        color="primary"
+        size="lg"
+        icon="material-symbols:local-cafe-outline"
+        iconPosition="left"
+        class="shrink-0"
+      >
+        Support on Ko-fi
+      </Button>
+    </div>
+
+    <h3 class="text-foreground mt-8 text-lg font-bold">Shop through our links</h3>
+    <ul role="list" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        shops.map((shop) => (
+          <li class="border-border/60 bg-muted/30 flex items-center justify-between gap-3 rounded-xl border p-4">
+            <div class="min-w-0">
+              <p class="text-foreground font-bold">{shop.name}</p>
+              {shop.coupon ? (
+                <p class="text-muted-foreground mt-1 text-xs">
+                  {shop.coupon.offer ?? "Discount"} with code{" "}
+                  <code class="bg-primary/10 text-primary-text rounded px-1.5 py-0.5 font-mono font-semibold">
+                    {shop.coupon.code}
+                  </code>
+                </p>
+              ) : (
+                <p class="text-muted-foreground mt-1 text-xs">Supports SpoolSync at no cost to you</p>
+              )}
+            </div>
+            <a
+              href={shop.href}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              Visit
+              <Icon name="material-symbols:arrow-outward" class="size-4" aria-hidden="true" />
+              <span class="sr-only">{shop.name} (affiliate link)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <ul class="text-muted-foreground mt-5 space-y-1 text-xs">
+      {shops.map((shop) => <li>{shop.disclosure}</li>)}
+    </ul>
+  </div>
+</section>
