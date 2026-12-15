@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { CommonSpool } from "../../core/model";
-import { arrangeOrganizeSpools, type ArrangeStrategy } from "./arrange";
+import { arrangeOrganizeSpools, suggestOrganizeSpot, type ArrangeStrategy } from "./arrange";
 import { emptyOrganizeState, organizeCards, type OrganizeState } from "./organize";
 
 function spool(sourceId: string, over: Partial<CommonSpool> = {}): CommonSpool {
@@ -38,6 +38,16 @@ function arrangeKeys(
 }
 
 describe("arrangeOrganizeSpools strategies", () => {
+  test("a one-spool suggestion reserves other unconfirmed assignments", () => {
+    const state = rackState({ "Tier 1": 2 });
+    const cards = organizeCards(
+      [spool("1"), spool("2", { location: "Rack - Tier 1, Slot 1" })],
+      state,
+    );
+    expect(suggestOrganizeSpot(state, cards, "spoolman:1")).toBe("Rack - Tier 1, Slot 2");
+    expect(state.plan).toEqual({});
+  });
+
   test("material-color (default) places most common material family first, then sorts by color", () => {
     const spools = [
       spool("petg-red", { material: "PETG", vendor: "Acme", colors: ["FF0000"] }),

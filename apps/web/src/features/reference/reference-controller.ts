@@ -344,6 +344,20 @@ export class ReferenceController {
     this.progress = null;
   }
 
+  /** Starts the revision before reading the file so late completions cannot replace a catalog. */
+  async loadFileFrom(name: string, read: () => Promise<string>): Promise<CatalogInfo | null> {
+    this.cancel();
+    const revision = this.revision;
+    let text: string;
+    try {
+      text = await read();
+    } catch (error) {
+      if (revision !== this.revision) return null;
+      throw error;
+    }
+    return revision === this.revision ? this.loadFile(name, text) : null;
+  }
+
   /** Reads a reference file. Throws with a plain message when the file is unusable. */
   loadFile(name: string, text: string): CatalogInfo {
     this.cancel();
@@ -587,6 +601,8 @@ export class ReferenceController {
   }
 
   setProvider(providerId: ReferenceProviderId): void {
+    if (providerId === this.settings.providerId) return;
+    this.cancel();
     this.settings = { ...this.settings, providerId };
     this.saveSettings();
   }

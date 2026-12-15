@@ -465,3 +465,16 @@ export function arrangeOrganizeSpools(
   }
   return { state: { ...state, plan }, unplaced, unplacedBreakdown };
 }
+
+/** Finds a destination for one spool while keeping everyone else's assigned space reserved. */
+export function suggestOrganizeSpot(
+  state: OrganizeState,
+  cards: readonly OrganizeCard[],
+  key: string,
+): string | null {
+  const fixed = cards.map((card): OrganizeCard => ({
+    ...card,
+    status: card.key === key ? "pending" : "placed",
+  }));
+  return arrangeOrganizeSpools(state, fixed).state.plan[key] || null;
+}

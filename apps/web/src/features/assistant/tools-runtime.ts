@@ -32,6 +32,7 @@ import {
   organizeSummary,
   reviewCounts,
   shelfStats,
+  suggestOrganizeSpot,
   summarizeInventory,
   type ArrangeStrategy,
   type HealthCorrection,
@@ -144,7 +145,6 @@ export async function runSpoolSyncAssistantTool(
           ctx.inventories,
           args.groupBy,
           ctx.session?.matchDecisions() ?? NO_DECISIONS,
-          lowStockRule,
         ),
       };
 
@@ -249,7 +249,7 @@ export async function runSpoolSyncAssistantTool(
     }
 
     case "suggest_organize_spot": {
-      const { state, spools, cards, shelves } = loadOrganizeContext(ctx.inventories);
+      const { state, cards, shelves } = loadOrganizeContext(ctx.inventories);
       const limit = clampLimit(args.limit, 10, 30);
       const key = typeof args.spoolKey === "string" ? args.spoolKey.trim() : "";
       const openSlots = openShelfSlots(shelves, limit);
@@ -272,12 +272,7 @@ export async function runSpoolSyncAssistantTool(
         };
       }
 
-      const { [key]: _removedDecision, ...decisions } = state.decisions;
-      const { [key]: _removedPlan, [card.spool.sourceId]: _removedBarePlan, ...plan } = state.plan;
-      const tempState: OrganizeState = { ...state, decisions, plan };
-      const tempCards = organizeCards(spools, tempState);
-      const arranged = arrangeOrganizeSpools(tempState, tempCards, { keepPlaced: true });
-      const suggestedLocation = arranged.state.plan[key] || null;
+      const suggestedLocation = suggestOrganizeSpot(state, cards, key);
 
       return {
         ok: true,

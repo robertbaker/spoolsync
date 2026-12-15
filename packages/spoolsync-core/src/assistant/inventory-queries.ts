@@ -1,5 +1,5 @@
 import { pairKey, type MatchDecisions } from "../core/match";
-import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "../core/model";
+import type { CommonSpool, LoadResult } from "../core/model";
 import { isRunningLow, type LowStockRule } from "../core/stock";
 import { findDuplicateSpools } from "../workflow/health/duplicates";
 import {
@@ -8,9 +8,8 @@ import {
   HEALTH_LABELS,
   type HealthIssue,
 } from "../workflow/health/health";
-import { remainingBy, remainingByMaterial } from "../workflow/insights/breakdown";
+import { remainingBy } from "../workflow/insights/breakdown";
 import { reorderItems } from "../workflow/insights/reorder";
-import { summarizeInventory } from "../workflow/insights/summary";
 import type { Shelf } from "../workflow/organize/shelves";
 import { spoolKey } from "../workflow/spool-key";
 
@@ -96,42 +95,24 @@ export function inventoryStatsAnswer(
   inventories: readonly LoadResult[],
   groupBy: unknown,
   decisions: MatchDecisions,
-  lowStock: LowStockRule,
 ) {
-  const summaries = inventories.map((inv) => summarizeInventory(inv, lowStock));
   const group =
     groupBy === "brand" || groupBy === "source" || groupBy === "location" || groupBy === "material"
       ? groupBy
       : "material";
 
-  let breakdown: Array<{ name: string; spools: number; remainingG: number }>;
-  let totalRemainingG: number;
-  if (group === "source") {
-    breakdown = summaries.map((s) => ({
-      name: SOURCE_LABELS[s.source] ?? s.source,
-      spools: s.spools,
-      remainingG: s.remainingGrams,
-    }));
-    totalRemainingG = summaries.reduce((sum, s) => sum + s.remainingGrams, 0);
-  } else {
-    const field = group === "brand" ? "vendor" : group;
-    const result =
-      field === "material"
-        ? remainingByMaterial(inventories, decisions, 20)
-        : remainingBy(field, inventories, decisions, 20);
-    breakdown = result.rows.map((row) => ({
+  const field = group === "brand" ? "vendor" : group;
+  const result = remainingBy(field, inventories, decisions, group === "source" ? Infinity : 20);
+
+  return {
+    totalSpools: result.rows.reduce((sum, row) => sum + row.spools, 0),
+    totalRemainingG: result.totalGrams,
+    groupBy: group,
+    breakdown: result.rows.map((row) => ({
       name: row.material,
       spools: row.spools,
       remainingG: row.grams,
-    }));
-    totalRemainingG = result.totalGrams;
-  }
-
-  return {
-    totalSpools: summaries.reduce((sum, s) => sum + s.spools, 0),
-    totalRemainingG,
-    groupBy: group,
-    breakdown,
+    })),
   };
 }
 

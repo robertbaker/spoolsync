@@ -215,6 +215,7 @@ export {
   ARRANGE_STRATEGIES,
   arrangeOrganizeSpools,
   DEFAULT_ARRANGE_CONFIG,
+  suggestOrganizeSpot,
   type ArrangeConfig,
   type ArrangeGrouping,
   type ArrangeOptions,

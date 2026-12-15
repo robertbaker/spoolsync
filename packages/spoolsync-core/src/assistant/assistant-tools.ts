@@ -65,7 +65,7 @@ export const ASSISTANT_TOOLS: readonly AssistantToolSpec[] = Object.freeze([
   {
     name: "inventory_stats",
     description:
-      "Exact inventory totals and breakdowns by material, brand, and source. Always use this for sums, counts, and weights instead of adding numbers yourself.",
+      "Inventory totals and breakdowns by material, brand, source, or location. Linked records count as one physical spool. Source grouping uses the record that supplies the spool's weight. Always use this for sums, counts, and weights instead of adding numbers yourself.",
     parameters: object({
       groupBy: {
         type: "string",

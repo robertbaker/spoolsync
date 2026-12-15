@@ -142,6 +142,25 @@ function setup(accepted: AcceptedReference[] = [], io: ReferenceIO = idleIO) {
 }
 
 describe("ReferenceController with a file", () => {
+  test("ignores late file reads after a newer import or unload", async () => {
+    const { controller } = setup();
+    const older = Promise.withResolvers<string>();
+    const first = controller.loadFileFrom("older.json", () => older.promise);
+    expect(await controller.loadFileFrom("newer.json", async () => referenceFile)).toMatchObject({
+      name: "newer.json",
+    });
+    older.resolve(referenceFile);
+    expect(await first).toBeNull();
+    expect(controller.info?.name).toBe("newer.json");
+
+    const pending = Promise.withResolvers<string>();
+    const read = controller.loadFileFrom("unloaded.json", () => pending.promise);
+    controller.unload();
+    pending.reject(new Error("stale file read"));
+    expect(await read).toBeNull();
+    expect(controller.info).toBeNull();
+  });
+
   test("has nothing until a catalog is loaded, then matches the inventory", () => {
     const { controller } = setup();
     expect(controller.counts().spools).toBe(0);

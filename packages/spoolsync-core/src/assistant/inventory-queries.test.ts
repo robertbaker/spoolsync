@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 
 import { DEFAULT_LOW_STOCK } from "../core/stock";
-import { clampLimit, listSpoolsAnswer } from "./inventory-queries";
+import { makeSpool } from "../core/testing";
+import {
+  clampLimit,
+  inventoryStatsAnswer,
+  listSpoolsAnswer,
+  NO_DECISIONS,
+} from "./inventory-queries";
 
 test("clampLimit falls back for unusable values and caps large ones", () => {
   expect(clampLimit(undefined, 30, 100)).toBe(30);
@@ -17,4 +23,28 @@ test("listSpoolsAnswer on no inventories returns an empty page", () => {
     returned: 0,
     spools: [],
   });
+});
+
+test("inventory stats count a linked physical spool once across all groupings", () => {
+  const crossIds = { spoolmanId: 1, tigertagUid: "TigerData_synthetic" };
+  const spools = [
+    makeSpool("spoolman", "1", { crossIds, remainingWeight: null }),
+    makeSpool("tigertag", "TigerData_synthetic", { crossIds, remainingWeight: 350 }),
+  ];
+  const inventories = spools.map((spool) => ({
+    source: spool.source,
+    spools: [spool],
+    warnings: [],
+    loadedAt: "2026-01-01T00:00:00Z",
+  }));
+  for (const group of ["material", "brand", "source", "location"]) {
+    expect(inventoryStatsAnswer(inventories, group, NO_DECISIONS)).toMatchObject({
+      totalSpools: 1,
+      totalRemainingG: 350,
+      breakdown: [{ spools: 1, remainingG: 350 }],
+    });
+  }
+  expect(inventoryStatsAnswer(inventories, "source", NO_DECISIONS).breakdown[0]?.name).toBe(
+    "TigerTag",
+  );
 });

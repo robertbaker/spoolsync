@@ -1,6 +1,12 @@
 import { colorFamily } from "../../core/color";
 import type { MatchDecisions } from "../../core/match";
-import { allSpools, SOURCE_IDS, type CommonSpool, type LoadResult } from "../../core/model";
+import {
+  allSpools,
+  SOURCE_IDS,
+  SOURCE_LABELS,
+  type CommonSpool,
+  type LoadResult,
+} from "../../core/model";
 import { findMatchesCached as findMatches } from "../../planner";
 
 /** Same ordering as `localeCompare` with defaults, without per-call setup. */
@@ -60,7 +66,7 @@ function groupMembersAndRepresentative(
  * are listed and the rest folded into `Other`, so the result stays readable.
  */
 export function remainingBy(
-  field: BreakdownField,
+  field: BreakdownField | "source",
   results: readonly LoadResult[],
   decisions: MatchDecisions,
   limit = 6,
@@ -72,15 +78,13 @@ export function remainingBy(
   for (const group of groups) {
     const { members, representative: spool } = groupMembersAndRepresentative(group.members);
     duplicatesRemoved += members.length - 1;
-    let material: string | undefined;
-    for (const candidate of members) {
-      const value = valueOf(candidate, field);
-      if (value) {
-        material = value;
-        break;
-      }
-    }
-    material ??= UNKNOWN[field];
+    const material =
+      field === "source"
+        ? SOURCE_LABELS[spool.source]
+        : (members
+            .values()
+            .map((candidate) => valueOf(candidate, field))
+            .find(Boolean) ?? UNKNOWN[field]);
     const key = material.toLowerCase();
     const entry = totals.get(key) ?? { material, grams: 0, spools: 0 };
     const rem =

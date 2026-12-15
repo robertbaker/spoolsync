@@ -64,8 +64,11 @@
   async function readFile(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) return;
+    // Clear immediately so choosing the same file starts a new read.
+    input.value = "";
     try {
-      const info = controller.loadFile(file.name, await file.text());
+      const info = await controller.loadFileFrom(file.name, () => file.text());
+      if (!info) return;
       onCatalog({
         tone: info.warnings.length || info.skipped ? "warning" : "info",
         text: info.skipped
@@ -74,9 +77,6 @@
       });
     } catch (error) {
       onCatalog({ tone: "error", text: error instanceof Error ? error.message : String(error) });
-    } finally {
-      // Choosing the same file again reads it again.
-      input.value = "";
     }
   }
 </script>
