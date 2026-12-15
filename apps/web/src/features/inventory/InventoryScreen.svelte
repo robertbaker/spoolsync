@@ -13,16 +13,12 @@
   import { sanitizeSettings, type ViewSettings } from "./saved-views";
   import { readColumns, saveColumns, type TableColumn } from "./table-columns";
   import { WINDOW_STEP, nextLimit, windowSections } from "./table-window";
-  import { DISPLAY_CHANGED, formatWeight, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
+  import { DISPLAY_CHANGED, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
   import { combinedCsvFile, downloadTextFile, viewCsvFile, viewJsonFile } from "./inventory-export";
   import { percentChoices } from "./low-stock-choices";
   import {
-    columnLabel,
-    COLUMN_SORT,
     inventoryView,
-    linkedSummary,
     nextSort,
-    swatchBackground,
     type TableSort,
   } from "./inventory-table";
   import { inventoryHash, sharedViewFromHash, supportedInsight } from "./view-routes";
@@ -30,6 +26,7 @@
   import InventoryColumns from "./InventoryColumns.svelte";
   import InventoryLowStockRules from "./InventoryLowStockRules.svelte";
   import InventoryViews from "./InventoryViews.svelte";
+  import InventoryTable from "./InventoryTable.svelte";
   import SpoolDrawer from "./SpoolDrawer.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
@@ -75,6 +72,7 @@
     watchRevision++;
   }
   let tableRegion = $state<HTMLElement>();
+  let searchInput = $state<HTMLInputElement>();
   let viewsPanel = $state<ReturnType<typeof InventoryViews>>();
   let pendingShared = $state<ViewSettings | null>(null);
 
@@ -154,12 +152,6 @@
     tableStatus = sort
       ? tr("app.inv.sortedBy", { column: label, direction: tr(sort.direction === "asc" ? "app.inv.ascending" : "app.inv.descending"), count: view.spools.length })
       : tr("app.inv.loadedOrder", { count: view.spools.length });
-  }
-
-  function ariaSort(key: SortKey | undefined): "ascending" | "descending" | "none" | undefined {
-    if (!key) return undefined;
-    if (sort?.key !== key) return "none";
-    return sort.direction === "asc" ? "ascending" : "descending";
   }
 
   async function showMore(all: boolean): Promise<void> {
@@ -259,8 +251,6 @@
     target?.focus();
     opener = null;
   }
-
-  const spoolLabel = (spool: CommonSpool): string => spool.name || tr("app.inv.unlabelled");
 </script>
 
 <header class="inventory-heading">
@@ -317,9 +307,9 @@
         <label class="search">
           <span class="sr-only">{tr("app.inv.search")}</span>
           <WorkspaceIcon name="search" size={19} />
-          <input type="search" placeholder={tr("app.inv.search")} bind:value={search} onkeydown={handleSearchKeydown} />
+          <input bind:this={searchInput} type="search" placeholder={tr("app.inv.search")} bind:value={search} onkeydown={handleSearchKeydown} />
           {#if search}
-            <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => search = ""}>×</button>
+            <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => { search = ""; searchInput?.focus(); }}>×</button>
           {/if}
         </label>
         <label>
@@ -399,112 +389,22 @@
       </p>
 
       {#if view.spools.length}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <div class="spool-table" tabindex="0" role="region" aria-label={`${tr("app.inv.spools")} (${view.spools.length})`} bind:this={tableRegion}>
-          <table>
-            <thead>
-              <tr>
-                {#each columns as column (column)}
-                  {@const key = COLUMN_SORT[column]}
-                  <th scope="col" class={`col-${column}`} aria-sort={ariaSort(key)}>
-                    {#if key}
-                      <ButtonRoot class="sort-button" onclick={() => toggleSort(key, columnLabel(column))}>
-                        {columnLabel(column)}
-                        <span aria-hidden="true">{sort?.key === key ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}</span>
-                      </ButtonRoot>
-                    {:else}
-                      {columnLabel(column)}
-                    {/if}
-                  </th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each windowed.sections as section, sectionIndex (sectionIndex)}
-                {#if section.label}
-                  <tr class="group-row"><th scope="colgroup" colspan={columns.length}>{section.label} <span>({section.total})</span></th></tr>
-                {/if}
-                {#each section.spools as spool}
-                  {@const key = spoolKey(spool)}
-                  {@const low = isLow(spool)}
-                  {@const watched = watchedKeys.has(key)}
-                  <tr class:archived={spool.archived} onclick={(event) => handleRowClick(key, event)}>
-                    {#each columns as column (column)}
-                      {#if column === "name"}
-                        <td class="col-name">
-                          <div class="spool-name">
-                            {#if !columns.includes("color")}
-                              <span class="swatch" style:background={swatchBackground(spool.colors)} aria-hidden="true"></span>
-                            {/if}
-                            <div>
-                              <a href={`#/review?spool=${encodeURIComponent(key)}`}>{spoolLabel(spool)}</a>
-                              {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
-                              {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{/if}
-                              <div class="row-actions">
-                                <ButtonRoot
-                                  class="details-button"
-                                  data-open-spool={key}
-                                  aria-haspopup="dialog"
-                                  aria-label={tr("app.inv.detailsFor", { spool: spoolLabel(spool), service: SOURCE_LABELS[spool.source], id: spool.sourceId })}
-                                  onclick={(event) => openSpool(key, event)}
-                                >{tr("app.inv.details")}</ButtonRoot>
-                                <ButtonRoot
-                                  class="details-button"
-                                  aria-pressed={watched}
-                                  aria-label={tr("app.ins.watchLabel", { spool: spoolLabel(spool) })}
-                                  onclick={() => toggleRowWatch(key)}
-                                >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                      {:else if column === "source"}
-                        <td>{SOURCE_LABELS[spool.source]}</td>
-                      {:else if column === "id"}
-                        <td class="mono" title={spool.sourceId}>{spool.sourceId}</td>
-                      {:else if column === "vendor"}
-                        <td>{spool.vendor || "—"}</td>
-                      {:else if column === "material"}
-                        <td>{spool.material || "—"}</td>
-                      {:else if column === "color"}
-                        <td>
-                          {#if spool.colors.length}
-                            <span class="swatches" title={spool.colors.map((color) => `#${color}`).join(", ")}>
-                              {#each spool.colors.slice(0, 4) as color, index (index)}
-                                <span class="dot" style:background={`#${color}`}></span>
-                              {/each}
-                              <span class="sr-only">{spool.colors.map((color) => `#${color}`).join(", ")}</span>
-                            </span>
-                          {:else}—{/if}
-                        </td>
-                      {:else if column === "remaining"}
-                        <td class="remaining-cell">
-                          {formatWeight(spool.remainingWeight, unit)}
-                          {#if spool.initialWeight !== null}<small>{tr("app.inv.of", { weight: formatWeight(spool.initialWeight, unit) })}</small>{/if}
-                          {#if low}<span class="low-pill">{tr("app.inv.low")}</span>{/if}
-                        </td>
-                      {:else if column === "location"}
-                        <td>{spool.location || "—"}</td>
-                      {:else}
-                        <td class="linked">{linkedSummary(spool)}</td>
-                      {/if}
-                    {/each}
-                  </tr>
-                {/each}
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        <footer class="spool-window">
-          <span>{tr("table.window.status", { shown: windowed.shown, total: windowed.total })}</span>
-          {#if windowed.shown < windowed.total}
-            <div class="button-row">
-              <ButtonRoot class="button secondary" onclick={() => showMore(false)}>{tr("table.window.more", { count: Math.min(WINDOW_STEP, windowed.total - windowed.shown) })}</ButtonRoot>
-              <ButtonRoot class="button secondary" onclick={() => showMore(true)}>{tr("table.window.all")}</ButtonRoot>
-            </div>
-          {/if}
-        </footer>
-        <p class="sr-only" role="status" aria-live="polite">{tableStatus}</p>
+        <InventoryTable
+          {columns}
+          {windowed}
+          count={view.spools.length}
+          {sort}
+          {unit}
+          {isLow}
+          {watchedKeys}
+          {tableStatus}
+          bind:tableRegion
+          onSort={toggleSort}
+          onOpen={openSpool}
+          onRowClick={handleRowClick}
+          onWatch={toggleRowWatch}
+          onShowMore={showMore}
+        />
       {:else}
         <div class="spool-empty" role="status">
           <p>{tr("app.inv.noMatch")}</p>
@@ -586,37 +486,6 @@
   .message { margin:0; color:var(--muted); font-size:13px; }
   .message:empty { display:none; }
   .summary { margin:0; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
-  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; max-inline-size:100%; scrollbar-gutter:stable; }
-  .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
-  .spool-table table { width:100%; border-collapse:collapse; text-align:start; }
-  th, td { padding:10px 7px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:break-word; hyphens:manual; font-size:14.5px; vertical-align:middle; }
-  th:last-child, td:last-child { padding-inline-end:14px; }
-  th { color:var(--muted); font-size:13px; font-weight:650; white-space:nowrap; }
-  th.col-name { min-inline-size:11rem; }
-  tbody tr:not(.group-row) { cursor:pointer; }
-  tbody tr:hover { background:var(--secondary); }
-  .row-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-  :global(.details-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); color:var(--accent-text); }
-  tr.archived td { color:var(--muted); }
-  .group-row th { padding-block:8px; background:var(--secondary); color:var(--ink); font-size:13px; font-weight:700; }
-  .group-row span { color:var(--muted); font-weight:500; }
-  :global(.sort-button) { display:inline-flex; align-items:center; gap:6px; padding:2px 4px; margin-inline-start:-4px; border:0; border-radius:6px; background:none; color:inherit; font:inherit; cursor:pointer; }
-  :global(.sort-button:hover) { color:var(--ink); }
-  :global(.sort-button span) { font-size:10px; opacity:.7; }
-  .spool-name { display:flex; align-items:center; gap:14px; }
-  .swatch { flex:none; width:34px; height:34px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; background:var(--canvas); }
-  .spool-name a { font-weight:700; text-decoration:none; }
-  .spool-name a:hover { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
-  .spool-name small, .remaining-cell small { display:block; color:var(--muted); font-size:12.5px; }
-  :global(.details-button) { display:inline-flex; margin-block-start:4px; padding:2px 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--canvas); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
-  :global(.details-button:hover) { border-color:var(--primary); background:var(--accent-soft); }
-  .mono { font-family:ui-monospace, monospace; font-size:12.5px; max-inline-size:10rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .swatches { display:inline-flex; gap:4px; }
-  .dot { inline-size:16px; block-size:16px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
-  .linked { font-size:12.5px; color:var(--muted); }
-  .remaining-cell { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .low-pill { display:inline-block; margin-block-start:4px; padding:1px 8px; border-radius:999px; background:color-mix(in oklab, var(--warning) 16%, var(--paper)); color:var(--warning); font-size:12px; font-weight:650; }
-  .spool-window { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:4px 8px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
   .spool-empty { display:grid; justify-items:start; gap:10px; padding:24px 18px; color:var(--muted); }
   .spool-empty h2 { color:var(--ink); }
   .spool-empty p { margin:0; }
@@ -626,6 +495,5 @@
     .spool-toolbar, .tools-row { gap:8px; }
     .spool-toolbar .search { min-width:100%; width:100%; }
     .spool-toolbar select { flex:1 1 130px; min-width:0; }
-    .swatch { width:28px; height:28px; }
   }
 </style>
