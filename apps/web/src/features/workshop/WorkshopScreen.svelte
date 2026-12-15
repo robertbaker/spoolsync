@@ -151,6 +151,7 @@
   }
 
   .workshop-card {
+    min-inline-size: 0;
     border: 1px solid var(--line);
     border-radius: 14px;
     corner-shape: squircle;

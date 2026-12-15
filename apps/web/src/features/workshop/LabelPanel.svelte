@@ -160,6 +160,7 @@
     corner-shape: squircle;
     background: var(--paper);
     padding: 20px;
+    min-inline-size: 0;
   }
 
   .intro,
@@ -218,7 +219,8 @@
     border: 1px solid var(--line-strong);
     border-radius: 9px;
     background: var(--paper);
-    padding: 0 10px;
+    padding-block: 0.45rem;
+    padding-inline-start: 12px;
     color: var(--ink);
   }
 

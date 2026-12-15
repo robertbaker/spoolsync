@@ -131,6 +131,9 @@
     .bar-label { text-align: start; font-weight: 600; color: var(--ink); }
     .bar-track { padding-inline-end: 4.75rem; }
   }
+  @media (max-width: 440px) {
+    .switcher :global(button) { padding: 0 8px; font-size: 11.5px; }
+  }
   @media (forced-colors: active) {
     .bar-mark { forced-color-adjust: none; background: Highlight; }
     .bar-tooltip { border-color: CanvasText; }

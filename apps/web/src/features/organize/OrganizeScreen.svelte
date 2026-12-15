@@ -558,7 +558,7 @@
     <p class="status" role="status">{message}</p>
 
     {#if view === "cards"}
-      {#if matches}
+      {#if query.trim()}
         {#if found.length}
           <ul class="list">{#each found.slice(0, 50) as item (item.key)}{@render row(item)}{/each}</ul>
         {:else}
@@ -753,8 +753,9 @@
     display: grid;
     justify-items: center;
     gap: 10px;
-    max-width: 30rem;
-    margin-top: 16px;
+    max-width: 34rem;
+    width: 100%;
+    margin: 16px auto 0;
     padding: 20px 24px 24px;
     border: 2px solid var(--line-strong);
     border-radius: 18px;

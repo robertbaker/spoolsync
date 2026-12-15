@@ -245,7 +245,8 @@
   .choices input { accent-color: var(--primary); }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
   .fields label { display: grid; gap: 6px; min-inline-size: 0; }
-  .fields input, .fields select { min-block-size: 42px; inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); padding: 0 12px; color: var(--ink); font-weight: 400; }
+  .fields input, .fields select { min-block-size: 42px; inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); padding-block: 0.45rem; padding-inline-start: 12px; color: var(--ink); font-weight: 400; }
+  .fields input { padding-inline-end: 12px; }
   .preview { margin: 0; }
   .preview img { display: block; inline-size: 100%; max-inline-size: 44rem; block-size: auto; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; }
   .hint { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }

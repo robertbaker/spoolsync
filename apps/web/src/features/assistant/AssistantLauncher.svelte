@@ -210,7 +210,7 @@
   }
   @media (max-width: 767px) {
     .assistant-fab {
-      inset-block-end: 5.5rem;
+      inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
     }
     .assistant-fab.mobile-open {
       display: none;

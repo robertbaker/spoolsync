@@ -591,7 +591,7 @@ dt {
 .screen {
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding: 30px clamp(18px, 3vw, 44px) 60px;
+  padding: 30px clamp(18px, 3vw, 44px) 5.5rem;
 }
 
 .screen h1:focus {
@@ -1090,21 +1090,22 @@ dt {
   }
 
   .apply-sticky {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-bottom-nav {
     position: fixed;
     z-index: 40;
-    inset-inline: max(0.75rem, env(safe-area-inset-left, 0px))
-      max(0.75rem, env(safe-area-inset-right, 0px));
-    inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    inset-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    inset-block-end: 0;
     display: block;
     border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
-    border-radius: 1rem;
+    border-block-end: 0;
+    border-radius: 1rem 1rem 0 0;
     corner-shape: squircle;
-    background: color-mix(in oklab, var(--canvas) 88%, transparent);
-    box-shadow: 0 10px 30px color-mix(in oklab, var(--ink) 14%, transparent);
+    background: color-mix(in oklab, var(--canvas) 92%, transparent);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -8px 24px color-mix(in oklab, var(--ink) 12%, transparent);
     backdrop-filter: blur(16px);
   }
 

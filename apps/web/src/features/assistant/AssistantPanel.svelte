@@ -386,7 +386,7 @@
   }
   @media (max-width: 767px) {
     .assistant-panel {
-      inset: 0.5rem 0.5rem 5.5rem 0.5rem !important;
+      inset: 0.5rem 0.5rem calc(4.75rem + env(safe-area-inset-bottom, 0px)) 0.5rem !important;
       inline-size: auto !important;
       block-size: auto !important;
     }

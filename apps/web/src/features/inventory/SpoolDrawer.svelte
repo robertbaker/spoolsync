@@ -438,14 +438,14 @@
   .field-table { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
   .field-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   table { inline-size:100%; border-collapse:collapse; font-size:14px; }
-  th, td { padding:8px 12px; border-block-start:1px solid var(--line); text-align:start; vertical-align:top; overflow-wrap:anywhere; }
-  thead th { border-block-start:0; background:var(--secondary); color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  th, td { padding:8px 12px; border-block-start:1px solid var(--line); text-align:start; vertical-align:top; overflow-wrap:break-word; }
+  thead th { border-block-start:0; background:var(--secondary); color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
   tbody th { font-weight:600; white-space:nowrap; }
   tr.differs { background:color-mix(in oklab, var(--warning) 10%, var(--paper)); }
   .differs-note { margin-inline-start:8px; color:var(--warning); font-size:12px; font-weight:600; }
   .colors { display:flex; flex-wrap:wrap; gap:6px; }
   .color { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; }
-  .dot { inline-size:14px; block-size:14px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
+  .dot { flex:none; inline-size:14px; block-size:14px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap:8px; margin:0; padding:0; list-style:none; }
   .cards.single { grid-template-columns:1fr; }
   .cards > li { padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
