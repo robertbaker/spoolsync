@@ -29,7 +29,7 @@ export const DOCUMENTS = {
     path: "docs/README.md",
   },
   webAppParity: {
-    title: "Web app parity audit",
+    title: "Web app notes",
     path: "docs/web-app-parity.md",
   },
 } as const;
