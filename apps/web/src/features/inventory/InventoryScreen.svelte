@@ -368,6 +368,7 @@
           <label><input type="radio" name="inventory-weight-unit" value="oz" checked={unit === "oz"} onchange={() => changeUnit("oz")} /><span>{tr("app.inv.ounces")}</span></label>
         </fieldset>
         <InventoryColumns {columns} onChange={changeColumns} />
+        <a class="tool-button" href="#/workshop">{tr("app.nav.workshop")}</a>
         <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("csv")}>{tr("table.export.csv")}</ButtonRoot>
         <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("json")}>{tr("table.export.json")}</ButtonRoot>
         <span id="export-view-hint" class="sr-only">{tr("table.export.hint")}</span>
@@ -375,7 +376,6 @@
         {#if lowCount > 0}
           <ButtonRoot class="tool-button" onclick={copyReorderList}>{tr("app.inv.copyReorder")}</ButtonRoot>
         {/if}
-        <a class="tool-button" href="#/workshop">{tr("app.nav.workshop")}</a>
       </div>
 
       {#if rulesOpen}

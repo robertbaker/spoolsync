@@ -1090,7 +1090,7 @@ dt {
   }
 
   .apply-sticky {
-    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(3.85rem + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-bottom-nav {
