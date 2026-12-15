@@ -169,3 +169,33 @@ test("Filadex create always sends colorName and warns about invented weight and 
   expect(JSON.stringify(log)).toContain("weights are unknown");
   expect(JSON.stringify(log)).toContain("diameter was unknown");
 });
+
+test("Filadex sends null for both weights when an update clears them", async () => {
+  const record = { id: "one", material: "PLA", totalWeight: "1", remainingPercentage: "50" };
+  const patches: Array<Record<string, unknown>> = [];
+  const client: FiladexWriteClient = {
+    async listFilaments() {
+      return [record];
+    },
+    async updateFilament(_id, payload) {
+      patches.push(payload);
+    },
+    async createFilament() {
+      throw new Error("Unexpected creation");
+    },
+  };
+  const change = {
+    kind: "update",
+    source: "filadex",
+    groupId: "g",
+    links: {},
+    spool: { source: "filadex", sourceId: "one", initialWeight: 1000, remainingWeight: 500 },
+    changes: [
+      { field: "initialWeight", from: 1000, to: null },
+      { field: "remainingWeight", from: 500, to: null },
+    ],
+  } as unknown as PlannedChange;
+  const log = await applyToFiladex(client, [change]);
+  expect(log[0]!.ok).toBe(true);
+  expect(patches[0]).toEqual({ totalWeight: null, remainingPercentage: null });
+});

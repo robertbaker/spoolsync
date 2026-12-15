@@ -11,6 +11,17 @@ export function toNumber(value: unknown): number | null {
 }
 
 /**
+ * Like `toNumber`, for a field known to be in kilograms. A lone comma followed by exactly three
+ * digits ("1,500") is a European decimal there (1.5 kg), not a thousands separator, since a spool
+ * never weighs 1500 kg. Every other layout reads as `toNumber` does.
+ */
+export function toKilogramNumber(value: unknown): number | null {
+  if (typeof value === "string" && /^\s*\d+,\d{3}\s*$/.test(value))
+    return toNumber(value.trim().replace(",", "."));
+  return toNumber(value);
+}
+
+/**
  * Numbers written with a decimal comma or thousands separators, which `Number` rejects. Only
  * unambiguous layouts are read: `12,99`, `1.234,56`, `1,234.56` and `1,500`. A single comma
  * followed by three digits ("1,500") is thousands, but "0,500" and anything else is left null.

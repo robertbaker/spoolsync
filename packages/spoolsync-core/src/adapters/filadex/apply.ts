@@ -24,6 +24,8 @@ const NULLABLE = new Set([
   "storageLocation",
   "barcode",
   "density",
+  "totalWeight",
+  "remainingPercentage",
 ]);
 
 const WRITABLE = [

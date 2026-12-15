@@ -157,7 +157,9 @@ export function createRecord(
   const noTotal = !((v.initialWeight ?? 0) > 0) && !((v.remainingWeight ?? 0) > 0);
   if (noTotal)
     warn(
-      `${label}: weights are unknown and Filadex cannot store that, so the filament was written as a full 1 kg spool. It will read back as a measured 1 kg, so do not sync its weight to other services.`,
+      v.remainingWeight === 0
+        ? `${label}: initial weight is unknown and Filadex cannot store a total, so the filament was written as an empty 1 kg spool (0% remaining). It will read back as a measured 1 kg spool, so do not sync its weight to other services.`
+        : `${label}: weights are unknown and Filadex cannot store that, so the filament was written as a full 1 kg spool. It will read back as a measured 1 kg, so do not sync its weight to other services.`,
     );
   setWeights(record, v.initialWeight, v.remainingWeight, label, warn);
   return record;

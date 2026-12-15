@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import type { PlannedChange } from "../../core/compare";
 import { mapRecord, parseTemp } from "./map";
-import { updateRecord } from "./records";
+import { createRecord, updateRecord } from "./records";
 import type { FiladexRecord } from "./types";
 
 type Update = Extract<PlannedChange, { kind: "update" }>;
@@ -79,4 +79,55 @@ test("clearing both weights removes the old total and remaining percentage", () 
   expect(record).not.toHaveProperty("totalWeight");
   expect(record).not.toHaveProperty("remainingPercentage");
   expect(mapRecord(record, 0)).toMatchObject({ initialWeight: null, remainingWeight: null });
+});
+
+test("a bed-first printTemp keeps the nozzle temperature", () => {
+  expect(parseTemp("Bed 60°C / 215°C")).toEqual({ min: 215, max: 215 });
+  expect(parseTemp("Bed 60 / 200-220")).toEqual({ min: 200, max: 220 });
+});
+
+test("zero diameter and density read as unknown and remainingPercentage is clamped", () => {
+  const spool = mapRecord(
+    { id: "1", diameter: "0", density: 0, totalWeight: "1", remainingPercentage: "150" },
+    0,
+  );
+  expect(spool.diameter).toBeNull();
+  expect(spool.density).toBeNull();
+  expect(spool.remainingWeight).toBe(1000);
+  expect(
+    mapRecord({ id: "2", totalWeight: "1", remainingPercentage: "-5" }, 0).remainingWeight,
+  ).toBe(0);
+});
+
+test("a European kilogram totalWeight of 1,500 reads as 1.5 kg", () => {
+  expect(mapRecord({ id: "1", totalWeight: "1,500" }, 0).initialWeight).toBe(1500);
+  expect(mapRecord({ id: "1", totalWeight: "1,5" }, 0).initialWeight).toBe(1500);
+  expect(mapRecord({ id: "1", totalWeight: "1.5" }, 0).initialWeight).toBe(1500);
+});
+
+test("an unknown total with 0 remaining warns that the spool was written empty", () => {
+  const warnings: string[] = [];
+  const record = createRecord(
+    {
+      vendor: "V",
+      material: "PLA",
+      name: "N",
+      colors: [],
+      diameter: 1.75,
+      nozzleTempMin: null,
+      nozzleTempMax: null,
+      initialWeight: null,
+      remainingWeight: 0,
+      purchasedOn: null,
+      price: null,
+      location: null,
+      upc: null,
+    } as never,
+    "g",
+    new Set(),
+    (message) => warnings.push(message),
+  );
+  expect(record["remainingPercentage"]).toBe("0");
+  expect(warnings.join("\n")).toContain("empty 1 kg spool");
+  expect(warnings.join("\n")).not.toContain("full 1 kg");
 });

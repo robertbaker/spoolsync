@@ -273,5 +273,5 @@ test("Filadex API apply sends cleared weights when both initial and remaining we
   } as unknown as PlannedChange;
   const result = await applyAndReloadFiladex(connection, [clearWeights]);
   expect(result.log.map((entry) => entry.ok)).toEqual([true]);
-  expect(patches).toEqual([{ totalWeight: "", remainingPercentage: "" }]);
+  expect(patches).toEqual([{ totalWeight: null, remainingPercentage: null }]);
 });
