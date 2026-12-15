@@ -144,3 +144,18 @@ test("trend text and geometry use a zero-based scale", () => {
     [1000, 10],
   ]);
 });
+
+test("remaining filament can be grouped by storage location", async () => {
+  const inventory = await spoolioInventory([
+    { id: "a", type: "PLA", brand: "Acme", weightTotal: 1000, weightRemaining: 600 },
+    { id: "b", type: "PLA", brand: "Acme", weightTotal: 1000, weightRemaining: 200 },
+  ]);
+  inventory.spools[0]!.location = "Shelf A";
+  inventory.spools[1]!.location = "Dry box";
+
+  const views = remainingViews([inventory], noDecisions, testFormat);
+
+  expect(views.map((view) => view.id)).toEqual(["location"]);
+  expect(views[0]!.title).toBe("Remaining filament by location");
+  expect(views[0]!.bars.map((bar) => bar.label)).toEqual(["Shelf A", "Dry box"]);
+});

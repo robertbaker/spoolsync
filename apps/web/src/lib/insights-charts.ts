@@ -47,7 +47,7 @@ export interface ChartView<Id extends string = string> {
   table: { caption: string; headings: string[]; rows: string[][] };
 }
 
-export type RemainingView = "service" | "material" | "brand";
+export type RemainingView = "service" | "material" | "brand" | "color" | "location";
 
 type Decisions = Parameters<typeof remainingBy>[2];
 
@@ -56,6 +56,8 @@ const GROUPING_LABEL = {
   service: "views.group.source",
   material: "views.group.material",
   brand: "views.group.vendor",
+  color: "app.chart.group.color",
+  location: "views.group.location",
 } as const;
 
 /** Bar width against the largest value, with a sliver kept visible for any value above zero. */
@@ -98,16 +100,17 @@ const comparable = (data: readonly { grams: number }[]) =>
   data.filter((datum) => datum.grams > 0).length >= 2;
 
 /**
- * Remaining filament by service, material, and brand, keeping only the groupings with at least two
- * things to compare. Material and brand count a spool linked across services once (honouring saved
- * match answers); the service view cannot, and its subtitle says so.
+ * Remaining filament by service, material, brand, color family, and location, keeping only the
+ * groupings with at least two things to compare. All but the service view count a spool linked
+ * across services once (honouring saved match answers); the service view cannot, and its subtitle
+ * says so.
  */
 export function remainingViews(
   inventories: readonly LoadResult[],
   decisions: Decisions,
   format: ChartFormat,
 ): ChartView<RemainingView>[] {
-  const grouped = (field: "material" | "vendor") => {
+  const grouped = (field: "material" | "vendor" | "color" | "location") => {
     const breakdown = remainingBy(field, inventories, decisions);
     return {
       duplicatesRemoved: breakdown.duplicatesRemoved,
@@ -122,8 +125,10 @@ export function remainingViews(
     service: { data: byService(inventories), duplicatesRemoved: 0 },
     material: grouped("material"),
     brand: grouped("vendor"),
+    color: grouped("color"),
+    location: grouped("location"),
   };
-  return (["service", "material", "brand"] as const).flatMap((id) => {
+  return (["service", "material", "brand", "color", "location"] as const).flatMap((id) => {
     const { data, duplicatesRemoved } = sources[id];
     if (!comparable(data)) return [];
     const total = data.reduce((sum, datum) => sum + datum.grams, 0);
@@ -183,7 +188,7 @@ export function remainingViews(
 }
 
 /** Each cost grouping and the chart grouping whose words it shares. */
-const COST_VIEWS: ReadonlyArray<{ id: CostGrouping; as: RemainingView }> = [
+const COST_VIEWS: ReadonlyArray<{ id: CostGrouping; as: "service" | "material" | "brand" }> = [
   { id: "service", as: "service" },
   { id: "material", as: "material" },
   { id: "vendor", as: "brand" },
