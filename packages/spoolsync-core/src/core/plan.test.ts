@@ -55,3 +55,12 @@ for (const source of ["spoolman", "tigertag"] as const) {
     expect(requests).toBe(0);
   });
 }
+
+test("buildPlan ignores empty-string crossIds when computing group links", () => {
+  const spoolman = makeSpool("spoolman", "1", { crossIds: {} });
+  const spoolstock = makeSpool("spoolstock", "aa11", { crossIds: { spoolstockShortId: "" } });
+  const group = matchSpools([spoolman, spoolstock]).groups[0]!;
+  const plan = buildPlan([group], new Map());
+  const update = plan.get("spoolman")?.[0];
+  expect(update).toBeUndefined();
+});

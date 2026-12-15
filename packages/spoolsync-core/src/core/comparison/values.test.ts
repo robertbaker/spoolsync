@@ -39,3 +39,15 @@ test("a difference of exactly the tolerance is equal despite binary rounding noi
   expect(valuesEqual("remainingWeight", 127.8, 128.31)).toBe(false);
   expect(clusterByTolerance("remainingWeight", [127.8, 128.3])).toEqual([0, 0]);
 });
+
+test("clusterByTolerance isolates NaN instead of collapsing distinct numbers", () => {
+  const clusters = clusterByTolerance("remainingWeight", [Number.NaN, 100, 200]);
+  expect(new Set(clusters).size).toBe(3);
+});
+
+test("valuesEqual treats whitespace-only strings and plain finish words as blank", () => {
+  expect(valuesEqual("vendor", "   ", "")).toBe(true);
+  expect(valuesEqual("vendor", "   ", null)).toBe(true);
+  expect(valuesEqual("finish", "Basic", null)).toBe(true);
+  expect(valuesEqual("finish", "Standard", "")).toBe(true);
+});

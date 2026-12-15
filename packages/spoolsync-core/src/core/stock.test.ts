@@ -111,3 +111,13 @@ test("saved low-stock overrides discard invalid entries", () => {
     spools: { "spoolio:A1": 45 },
   });
 });
+
+test("isRunningLow does not treat Infinity initialWeight as low stock", () => {
+  expect(
+    isRunningLow({
+      remainingWeight: 1000,
+      initialWeight: Number.POSITIVE_INFINITY,
+      archived: false,
+    }),
+  ).toBe(false);
+});
