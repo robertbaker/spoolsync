@@ -1,10 +1,7 @@
 import { navLinks } from "~/config/navigation";
 import { t } from "~/lib/i18n";
-import { backupFilename, createBackup } from "~/lib/saved-data";
 import { SIDEBAR_TOGGLE_EVENT } from "~/lib/sidebar";
 
-import { showToast } from "../dom";
-import { download } from "../sync/presentation";
 import type { PaletteItem } from "./items";
 
 const here = () => location.pathname.replace(/\/+$/, "") || "/";
@@ -64,24 +61,6 @@ function actionItems(): PaletteItem[] {
       aliases: ["hotkeys", "keys", "key bindings"],
       run: () => void clickVisible("[data-open-shortcuts]"),
     });
-  if (available("[data-open-saved-data]")) {
-    add({
-      id: "action:saved",
-      title: t("palette.saved"),
-      keywords: "preferences storage forget export import display units currency",
-      aliases: ["settings", "preferences", "forget data", "privacy"],
-      run: () => void clickVisible("[data-open-saved-data]"),
-    });
-    add({
-      id: "action:language",
-      title: t("palette.language"),
-      subtitle: t("palette.language.sub"),
-      keywords:
-        "language locale translation english german deutsch spanish espanol french francais dutch nederlands",
-      aliases: ["language", "locale", "translate", "sprache", "idioma", "langue", "taal"],
-      run: () => void clickVisible("[data-open-saved-data]"),
-    });
-  }
   if (available("[data-open-changelog]"))
     add({
       id: "action:changelog",
@@ -90,20 +69,6 @@ function actionItems(): PaletteItem[] {
       aliases: ["release notes", "whats new", "updates", "version"],
       run: () => void clickVisible("[data-open-changelog]"),
     });
-  add({
-    id: "action:backup",
-    title: "Download a backup of saved settings",
-    subtitle: "Never includes connections or tokens",
-    keywords: "export settings preferences views file history watchlist",
-    aliases: ["backup", "export settings", "save settings"],
-    run: () => {
-      try {
-        download(backupFilename(new Date()), createBackup(), "application/json");
-      } catch {
-        showToast("Could not create the backup", "error");
-      }
-    },
-  });
   return items;
 }
 

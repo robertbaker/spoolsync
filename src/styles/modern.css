@@ -44,16 +44,7 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 
-:is(
-  #saved-data-dialog,
-  #shortcuts-dialog,
-  #palette-dialog,
-  #inventory-report-dialog,
-  #weigh-in-dialog,
-  #spoolsync-tour-dialog,
-  #labels-dialog,
-  #mapper-dialog
-) {
+:is(#shortcuts-dialog, #palette-dialog) {
   border: 1px solid var(--border);
   border-radius: var(--dialog-radius);
   corner-shape: squircle;
@@ -75,16 +66,7 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(
-    #saved-data-dialog,
-    #shortcuts-dialog,
-    #palette-dialog,
-    #inventory-report-dialog,
-    #weigh-in-dialog,
-    #spoolsync-tour-dialog,
-    #labels-dialog,
-    #mapper-dialog
-  ) {
+  :is(#shortcuts-dialog, #palette-dialog) {
     opacity: 0;
     translate: 0 0.5rem;
     scale: 0.985;
@@ -96,32 +78,14 @@ dialog::backdrop {
       display 0.24s allow-discrete;
   }
 
-  :is(
-    #saved-data-dialog,
-    #shortcuts-dialog,
-    #palette-dialog,
-    #inventory-report-dialog,
-    #weigh-in-dialog,
-    #spoolsync-tour-dialog,
-    #labels-dialog,
-    #mapper-dialog
-  )[open] {
+  :is(#shortcuts-dialog, #palette-dialog)[open] {
     opacity: 1;
     translate: 0 0;
     scale: 1;
   }
 
   @starting-style {
-    :is(
-      #saved-data-dialog,
-      #shortcuts-dialog,
-      #palette-dialog,
-      #inventory-report-dialog,
-      #weigh-in-dialog,
-      #spoolsync-tour-dialog,
-      #labels-dialog,
-      #mapper-dialog
-    )[open] {
+    :is(#shortcuts-dialog, #palette-dialog)[open] {
       opacity: 0;
       translate: 0 0.5rem;
       scale: 0.985;
@@ -185,15 +149,7 @@ dialog::backdrop {
 
 /* Phones: the small dialogs rise from the bottom edge like the changelog sheet. */
 @media (max-width: 40rem) {
-  :is(
-    #saved-data-dialog,
-    #shortcuts-dialog,
-    #inventory-report-dialog,
-    #weigh-in-dialog,
-    #spoolsync-tour-dialog,
-    #labels-dialog,
-    #mapper-dialog
-  ) {
+  :is(#shortcuts-dialog) {
     margin-block-end: max(0.5rem, env(safe-area-inset-bottom, 0px));
     max-block-size: calc(100dvh - 1.5rem - env(safe-area-inset-bottom, 0px));
   }

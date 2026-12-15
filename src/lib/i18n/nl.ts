@@ -3,11 +3,6 @@ import type { Catalogue } from "./en";
 /** Dutch. Machine-assisted draft: a native speaker should review the wording (see docs). */
 export const nl: Catalogue = {
   "lang.label": "Taal",
-  "lang.hint":
-    "Geldt voor de installatiegids, het opdrachtenpalet, spooldetails, gegevenskwaliteit, tabelhulpmiddelen, de controle van referentiegegevens en de voortgangsstappen. Overige tekst blijft Engels totdat die is vertaald.",
-  "display.title": "Weergave",
-  "display.hint":
-    "Wijzigt hoe gewichten en prijzen op de pagina Laden worden getoond. Uw bestanden en exports worden nooit gewijzigd.",
   "display.weightUnit": "Gewichtseenheid",
   "display.unit.g": "Gram (g)",
   "display.unit.oz": "Ounce (oz)",
@@ -62,8 +57,6 @@ export const nl: Catalogue = {
   "palette.cleanup": "Gegevens opschonen",
   "palette.combined": "Alle spoelen als één CSV downloaden",
   "palette.report": "Het inventarisrapport openen",
-  "palette.language": "Taal wijzigen",
-  "palette.language.sub": "Opent de opgeslagen instellingen",
   "palette.unload": "Alle diensten verwijderen uit het geheugen",
 
   "drawer.fields": "Velden per dienst",

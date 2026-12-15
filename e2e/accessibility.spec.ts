@@ -37,13 +37,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
-    test("saved-settings dialog has no detectable violations", async ({ page }) => {
-      await page.goto("/");
-      await page.getByRole("button", { name: "Saved settings" }).click();
-      await expect(page.getByRole("dialog", { name: "Saved in this browser" })).toBeVisible();
-      expect(await violations(page)).toEqual([]);
-    });
-
     test("cli page has no detectable violations", async ({ page }) => {
       await page.goto("/cli");
       expect(await violations(page)).toEqual([]);

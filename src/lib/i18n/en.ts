@@ -9,11 +9,6 @@
 export const en = {
   // Language and display settings
   "lang.label": "Language",
-  "lang.hint":
-    "Applies to the setup guide, command palette, spool details, data health, table tools, the review of reference data, and the progress steps. Other text stays in English until it is translated.",
-  "display.title": "Display",
-  "display.hint":
-    "Changes how weights and prices are shown on the Load page. Your files and exports are never changed.",
   "display.weightUnit": "Weight unit",
   "display.unit.g": "Grams (g)",
   "display.unit.oz": "Ounces (oz)",
@@ -71,8 +66,6 @@ export const en = {
   "palette.cleanup": "Clean up data",
   "palette.combined": "Download all spools as one CSV",
   "palette.report": "Open the inventory report",
-  "palette.language": "Change language",
-  "palette.language.sub": "Opens saved settings",
   "palette.unload": "Unload all services",
 
   // Spool detail drawer

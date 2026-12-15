@@ -3,11 +3,6 @@ import type { Catalogue } from "./en";
 /** German. Machine-assisted draft: a native speaker should review the wording (see docs). */
 export const de: Catalogue = {
   "lang.label": "Sprache",
-  "lang.hint":
-    "Gilt für die Einrichtungshilfe, die Befehlspalette, die Spulendetails, die Datenqualität, die Tabellenwerkzeuge, die Prüfung der Referenzdaten und die Fortschrittsschritte. Übriger Text bleibt Englisch, bis er übersetzt ist.",
-  "display.title": "Anzeige",
-  "display.hint":
-    "Ändert, wie Gewichte und Preise auf der Seite Laden angezeigt werden. Ihre Dateien und Exporte werden nie verändert.",
   "display.weightUnit": "Gewichtseinheit",
   "display.unit.g": "Gramm (g)",
   "display.unit.oz": "Unzen (oz)",
@@ -63,8 +58,6 @@ export const de: Catalogue = {
   "palette.cleanup": "Daten bereinigen",
   "palette.combined": "Alle Spulen als eine CSV herunterladen",
   "palette.report": "Inventarbericht öffnen",
-  "palette.language": "Sprache ändern",
-  "palette.language.sub": "Öffnet die gespeicherten Einstellungen",
   "palette.unload": "Alle Dienste entladen",
 
   "drawer.fields": "Felder je Dienst",

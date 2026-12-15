@@ -7,8 +7,7 @@ app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static a
 `app.spoolsync.com`. The site links to the app through `APP_URL` (`src/config/site.ts`,
 overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/load`, `/sync`,
 `/inventory`, and `/connections` addresses there (`src/lib/legacy-pages.ts`). The two origins have
-separate browser storage: the site's Saved settings dialog still exports what the removed inventory
-pages stored, and the app's Settings imports it. The CLI npm package stages only the Svelte app files and serves them from
+separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
 loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app replaced the website's
 inventory pages.
 
@@ -591,7 +590,7 @@ exports anything.
   A pinned spool whose weight dropped in the latest reload is highlighted in the table and listed
   in the watchlist panel with the text "Dropped N g", not by colour alone.
 - **Saved data**: `src/lib/saved-data.ts` lists both keys as "Previous inventory summaries" and
-  "Watchlist" so the saved-settings dialog can show and forget them. The watchlist is portable in a
+  "Watchlist" so the app's Settings can show and forget them. The watchlist is portable in a
   settings export and validated on import; snapshots hold inventory contents and are excluded.
 - **Browser wiring**: `LoadInsights` (`src/scripts/load/insights.ts`) receives its storage as an
   `InsightsStorage` interface, recomputes reports on each render, and owns the table filter
@@ -931,8 +930,7 @@ visitor, so the catalog is kept in three layers, newest data first:
    description (`ReferenceCacheMeta`: key, time, TTL, credit line, freshness token, count, and
    whether it came from the snapshot or the service) in `spoolsync:reference-cache`. The description
    is written only after the records are stored, and records are re-validated on read. Earlier
-   versions kept records in that key; they are dropped on first read. "Forget" in Saved settings also
-   empties the database.
+   versions kept records in that key; they are dropped on first read. "Forget" in Settings also empties the database.
 3. _Update checks._ Each provider has a `freshness` request (Open Filament Database: `api/v1/index.json`,
    token `generated_at`; FilamentColors: `?page_size=1`, token `count:firstId:firstPublishDate`, so a
    swatch edited in place is only picked up by "Fetch again"). `ReferenceController.fetchProvider`
@@ -1071,7 +1069,7 @@ into a compact `VisitSummary` per service (counts plus up to 40 listed spools). 
 in `src/lib/since-visit.ts` keeps it under `spoolsync:since-visit` so the panel
 survives a reload, and drops it as soon as the service holds a different inventory than the one it
 describes (`currentVisits`). It holds ids, names and weights only, like the snapshots, and is listed with
-them in the saved-data dialog and never exported.
+them in the app's Settings and never exported.
 
 **Backup and restore.** `lib/saved-data.ts` adds `createBackup`, `inspectBackup` and `restoreBackup`
 (`spoolsync-backup`, version 1; files from the older `spoolsync-settings` export also restore). The
@@ -1079,8 +1077,7 @@ file holds the same portable groups as the settings export, and every entry is v
 `isValidEntry` both when written and when read; connections, tokens, snapshots, since-visit data,
 sync history and tab-only inventories are never included or restored. The reader checks the outer
 shape and size limits (`BACKUP_LIMITS`), reports what would be restored and why entries are skipped,
-and only then writes, merging into or replacing the portable settings. `scripts/backup-section.ts`
-is the dialog section: download, choose a file, review, confirm.
+and only then writes, merging into or replacing the portable settings. The app's `BackupPanel.svelte` covers download, choose a file, review, confirm.
 
 **Smaller additions.** Saved views can be shared as `?view=` (compact JSON in base64url, parsed with
 `decodeViewParam` through `sanitizeSettings`, applied once when spools are first on screen, then
@@ -1187,10 +1184,8 @@ Numbers go through a cached `Intl.NumberFormat`; `formatNumber` and `formatDate`
 conventions for the rest, and `lib/units.ts` (`formatWeight`, `formatMoney`) now formats with the
 page language too. Braces are reserved (no literal braces in a message). Locales are `en`, `de`,
 `es`, `fr`, `nl`; `setLocale` stores the choice (`spoolsync:language`, English stores nothing), sets
-`<html lang>`, and fires `spoolsync:locale-changed` so open panels redraw. The language selector sits
-next to the weight unit in the Saved settings dialog, with each language named in itself.
-`wireSavedData` (run by the shared layout on every page) applies the stored language and syncs other
-tabs, so no layout file changed.
+`<html lang>`, and fires `spoolsync:locale-changed` so open panels redraw. The app's Settings has the language selector, with each language named in itself; the
+website has none and only applies an already stored choice.
 
 Migrated so far: the command palette (chrome and action titles), the spool drawer's section headings, the data health dashboard, the table tools, the column
 mapper, the display settings, and the review part of the reference panel (filters, accept and reject,

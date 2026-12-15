@@ -7,6 +7,14 @@ test.describe("Smoke", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
+  test("the site may only connect to itself and the changelog", async ({ page, request }) => {
+    const policy = "connect-src 'self' https://raw.githubusercontent.com;";
+    expect((await request.get("/")).headers()["content-security-policy"]).toContain(policy);
+    await page.goto("/");
+    const meta = page.locator('meta[http-equiv="content-security-policy"]');
+    expect(await meta.getAttribute("content")).toContain(policy);
+  });
+
   test("the old inventory pages redirect to the app", async ({ request }) => {
     for (const [path, screen] of [
       ["/load?sample=1", "load?sample=1"],

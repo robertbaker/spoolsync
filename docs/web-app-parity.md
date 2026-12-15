@@ -126,9 +126,8 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
   `www.spoolsync.com` do not carry over. Settings → Move to another browser exports and imports
   preferences and match answers; connections are entered again.
 - Spoolman must allow `https://app.spoolsync.com` through CORS.
-- The website's `/load`, `/sync`, `/inventory` and `/connections` addresses redirect to the app.
-  What the removed pages stored on `www.spoolsync.com` can still be exported from the website's
-  Saved settings dialog.
+- The website's `/load`, `/sync`, `/inventory` and `/connections` addresses redirect to the app. What the removed pages stored on `www.spoolsync.com` is not migrated: the
+  website's Saved settings dialog was removed too, as the pages had hardly been used.
 - Camera scanning needs `camera=(self)`, which `apps/web/public/_headers` sets.
 - The site's `/reference/*` rule sends `Access-Control-Allow-Origin: *` so the app can read the
   catalog snapshots; deploy the site to enable it.

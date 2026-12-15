@@ -137,8 +137,8 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: https:",
         "font-src 'self'",
-        // Spoolman runs on the user's home network, usually over plain http.
-        "connect-src 'self' http: https:",
+        // The changelog dialog reads the CLI changelog from GitHub; the app has its own policy.
+        "connect-src 'self' https://raw.githubusercontent.com",
         "frame-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

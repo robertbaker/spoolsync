@@ -21,15 +21,14 @@ function use<T>(load: () => Promise<T>, action: (module: T) => void): void {
 }
 
 /**
- * Wires the page-wide tools (command palette, shortcuts list, saved-data and changelog dialogs)
- * with tiny listeners that load each tool on first use. Every handler acts on the event
- * synchronously (default prevented, trigger known) and then waits for the module, so a key press or
- * click that arrives before the code has loaded is not lost: it is replayed when it arrives.
+ * Wires the page-wide tools (command palette, shortcuts list, changelog dialog) with tiny listeners
+ * that load each tool on first use. Every handler acts on the event synchronously (default
+ * prevented, trigger known) and then waits for the module, so a key press or click that arrives
+ * before the code has loaded is not lost: it is replayed when it arrives.
  */
 export function wireLazyTools(): void {
   const palette = once(() => import("./palette"));
   const shortcuts = once(() => import("./shortcuts-help"));
-  const savedData = once(() => import("./saved-data-dialog"));
   const changelog = once(() => import("./changelog-dialog"));
 
   document.addEventListener("keydown", (event) => {
@@ -51,8 +50,6 @@ export function wireLazyTools(): void {
     trigger.addEventListener("click", () => use(palette, (module) => module.openPalette()));
   for (const trigger of document.querySelectorAll("[data-open-shortcuts]"))
     trigger.addEventListener("click", () => use(shortcuts, (module) => module.openShortcutsHelp()));
-  for (const trigger of document.querySelectorAll("[data-open-saved-data]"))
-    trigger.addEventListener("click", () => use(savedData, (module) => module.openSavedData()));
   for (const trigger of document.querySelectorAll<HTMLElement>("[data-open-changelog]"))
     trigger.addEventListener("click", () =>
       use(changelog, (module) => void module.openChangelog(trigger.dataset["version"] ?? "")),

@@ -3,11 +3,6 @@ import type { Catalogue } from "./en";
 /** French. Machine-assisted draft: a native speaker should review the wording (see docs). */
 export const fr: Catalogue = {
   "lang.label": "Langue",
-  "lang.hint":
-    "S'applique au guide de configuration, à la palette de commandes, aux détails de la bobine, à la santé des données, aux outils du tableau, à la vérification des données de référence et aux étapes de progression. Le reste du texte reste en anglais tant qu'il n'est pas traduit.",
-  "display.title": "Affichage",
-  "display.hint":
-    "Modifie l'affichage des poids et des prix sur la page Charger. Vos fichiers et exports ne sont jamais modifiés.",
   "display.weightUnit": "Unité de poids",
   "display.unit.g": "Grammes (g)",
   "display.unit.oz": "Onces (oz)",
@@ -63,8 +58,6 @@ export const fr: Catalogue = {
   "palette.cleanup": "Nettoyer les données",
   "palette.combined": "Télécharger toutes les bobines en un seul CSV",
   "palette.report": "Ouvrir le rapport d'inventaire",
-  "palette.language": "Changer de langue",
-  "palette.language.sub": "Ouvre les réglages enregistrés",
   "palette.unload": "Décharger tous les services",
 
   "drawer.fields": "Champs par service",
