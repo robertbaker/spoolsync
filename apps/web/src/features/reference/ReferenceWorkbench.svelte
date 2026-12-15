@@ -5,6 +5,7 @@
     referenceCsv,
     type ReferenceIO,
     type ReferencePolicy as Policy,
+    type ReferenceFilter,
   } from "@spoolsync/core/core/reference";
   import { onDestroy, tick, untrack } from "svelte";
 
@@ -29,7 +30,6 @@
   import {
     FILTERS,
     ReferenceController,
-    type ReferenceFilter,
     type ReferenceSnapshots,
     type ReferenceStore,
   } from "./reference-controller";

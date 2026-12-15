@@ -23,6 +23,13 @@ export {
   type ReferenceSummary,
 } from "./reference/types";
 export {
+  REFERENCE_FILTERS,
+  hasColorFlag,
+  isNotable,
+  passesReferenceFilter,
+  type ReferenceFilter,
+} from "./reference/review-filter";
+export {
   DELTA_E_CLOSE,
   DELTA_E_MATCH,
   classifyDeltaE,

@@ -1,14 +1,20 @@
 import {
   ASSISTANT_APP_ROUTES,
+  clampLimit,
+  duplicatesAnswer,
+  healthReportAnswer,
+  inventoryStatsAnswer,
+  listSpoolsAnswer,
+  NO_DECISIONS,
+  openShelfSlots,
+  reorderListAnswer,
   normalizeAssistantSettingChanges,
   SPOOLSYNC_ASSISTANT_SETTINGS,
   type AssistantAppRoute,
   type AssistantToolCall,
   type AssistantToolResult,
 } from "@spoolsync/core/assistant";
-import { pairKey, type MatchDecisions } from "@spoolsync/core/core/match";
 import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
-import { isRunningLow } from "@spoolsync/core/core/stock";
 import {
   ARRANGE_STRATEGIES,
   arrangeOrganizeSpools,
@@ -16,27 +22,19 @@ import {
   combinedInventoryCsv,
   decideOrganizeCard,
   defaultOrganizeState,
-  findDuplicateSpools,
   filterOrganizeCards,
   findOrganizeCards,
-  HEALTH_ISSUES,
-  HEALTH_LABELS,
   isOrganizeMove,
   moveOrganizeSpool,
   ORGANIZE_STATUS_FILTERS,
   organizeCards,
   organizeShelves,
   organizeSummary,
-  remainingBy,
-  remainingByMaterial,
-  reorderItems,
   reviewCounts,
   shelfStats,
-  spoolKey,
   summarizeInventory,
   type ArrangeStrategy,
   type HealthCorrection,
-  type HealthIssue,
   type OrganizeCard,
   type OrganizeState,
   type Shelf,
@@ -76,25 +74,6 @@ export interface AssistantRuntimeContext {
   openOverlay(overlay: "palette" | "shortcuts" | "setup" | "tour", query?: string): void;
 }
 
-const EMPTY_DECISIONS: MatchDecisions = { confirmed: [], rejected: [] };
-
-function allSpoolsWithSource(inventories: readonly LoadResult[]) {
-  const rows: Array<{ source: string; sourceLabel: string; spool: CommonSpool }> = [];
-  for (const inv of inventories) {
-    const sourceLabel = SOURCE_LABELS[inv.source] ?? inv.source;
-    for (const spool of inv.spools) {
-      rows.push({ source: inv.source, sourceLabel, spool });
-    }
-  }
-  return rows;
-}
-
-function clampLimit(raw: unknown, fallback: number, max: number): number {
-  const num = Number(raw);
-  if (!Number.isFinite(num) || num <= 0) return fallback;
-  return Math.min(Math.trunc(num), max);
-}
-
 function saveOrganizeState(state: OrganizeState): boolean {
   try {
     const saved = organizeStore.save(state);
@@ -120,53 +99,6 @@ function loadOrganizeContext(inventories: readonly LoadResult[]): {
   const cards = organizeCards(spools, state);
   const shelves = organizeShelves(cards, state.layout, state.lockedSlots);
   return { state, hasSavedState, spools, cards, shelves };
-}
-
-function listOpenShelfSlots(shelves: readonly Shelf[], limit: number) {
-  const open: Array<{
-    location: string;
-    unit: string;
-    tier: string;
-    slot: number;
-    tierMaterials: string[];
-  }> = [];
-  for (const shelf of shelves) {
-    for (const tier of shelf.tiers) {
-      const tierMaterials = [
-        ...new Set(
-          tier.slots
-            .flatMap((slot) => slot.cards.map((card) => card.spool.material?.trim() ?? ""))
-            .filter(Boolean),
-        ),
-      ];
-      if (tier.capacity > 0) {
-        const used = tier.slots[0]?.cards.length ?? 0;
-        if (used < tier.capacity) {
-          open.push({
-            location: tier.slots[0]?.location || shelf.unit,
-            unit: shelf.unit,
-            tier: tier.tier,
-            slot: 0,
-            tierMaterials,
-          });
-        }
-        if (open.length >= limit) return open;
-        continue;
-      }
-      for (const slot of tier.slots) {
-        if (slot.slot <= 0 || slot.locked || slot.cards.length > 0) continue;
-        open.push({
-          location: slot.location,
-          unit: shelf.unit,
-          tier: tier.tier,
-          slot: slot.slot,
-          tierMaterials,
-        });
-        if (open.length >= limit) return open;
-      }
-    }
-  }
-  return open;
 }
 
 export async function runSpoolSyncAssistantTool(
@@ -203,197 +135,44 @@ export async function runSpoolSyncAssistantTool(
       };
     }
 
-    case "list_spools": {
-      const query = typeof args.query === "string" ? args.query.trim().toLowerCase() : "";
-      const sourceFilter = typeof args.source === "string" ? args.source.trim().toLowerCase() : "";
-      const materialFilter =
-        typeof args.material === "string" ? args.material.trim().toLowerCase() : "";
-      const brandFilter = typeof args.brand === "string" ? args.brand.trim().toLowerCase() : "";
-      const lowOnly = args.lowStockOnly === true;
-      const limit = clampLimit(args.limit, 30, 100);
+    case "list_spools":
+      return { ok: true, content: listSpoolsAnswer(ctx.inventories, args, lowStockRule) };
 
-      const all = allSpoolsWithSource(ctx.inventories);
-      const matched = all.filter(({ source, spool }) => {
-        if (sourceFilter && source.toLowerCase() !== sourceFilter) return false;
-        if (materialFilter && (spool.material ?? "").toLowerCase() !== materialFilter) return false;
-        if (brandFilter && (spool.vendor ?? "").toLowerCase() !== brandFilter) return false;
-        if (lowOnly && !isRunningLow(spool, lowStockRule)) return false;
-        if (query) {
-          const hay = [
-            spool.sourceId,
-            spool.vendor,
-            spool.material,
-            spool.name,
-            ...spool.colors,
-            spool.location,
-            spool.comment,
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
+    case "inventory_stats":
       return {
         ok: true,
-        content: {
-          totalMatched: matched.length,
-          returned: Math.min(matched.length, limit),
-          spools: matched.slice(0, limit).map(({ source, spool }) => ({
-            key: `${source}:${spool.sourceId}`,
-            source,
-            brand: spool.vendor,
-            material: spool.material,
-            name: spool.name,
-            colors: spool.colors,
-            remainingG: spool.remainingWeight,
-            initialG: spool.initialWeight,
-            location: spool.location,
-          })),
-        },
+        content: inventoryStatsAnswer(
+          ctx.inventories,
+          args.groupBy,
+          ctx.session?.matchDecisions() ?? NO_DECISIONS,
+          lowStockRule,
+        ),
       };
-    }
 
-    case "inventory_stats": {
-      const decisions = ctx.session?.matchDecisions() ?? EMPTY_DECISIONS;
-      const summaries = ctx.inventories.map((inv) => summarizeInventory(inv, lowStockRule));
-      const groupBy =
-        args.groupBy === "brand" ||
-        args.groupBy === "source" ||
-        args.groupBy === "location" ||
-        args.groupBy === "material"
-          ? args.groupBy
-          : "material";
+    case "health_report":
+      return { ok: true, content: healthReportAnswer(ctx.inventories, args) };
 
-      let breakdown: Array<{ name: string; spools: number; remainingG: number }>;
-      let totalRemainingG: number;
-      if (groupBy === "source") {
-        breakdown = summaries.map((s) => ({
-          name: SOURCE_LABELS[s.source] ?? s.source,
-          spools: s.spools,
-          remainingG: s.remainingGrams,
-        }));
-        totalRemainingG = summaries.reduce((sum, s) => sum + s.remainingGrams, 0);
-      } else {
-        const field = groupBy === "brand" ? "vendor" : groupBy;
-        const result =
-          field === "material"
-            ? remainingByMaterial(ctx.inventories, decisions, 20)
-            : remainingBy(field, ctx.inventories, decisions, 20);
-        breakdown = result.rows.map((row) => ({
-          name: row.material,
-          spools: row.spools,
-          remainingG: row.grams,
-        }));
-        totalRemainingG = result.totalGrams;
-      }
-
+    case "reorder_list":
       return {
         ok: true,
-        content: {
-          totalSpools: summaries.reduce((sum, s) => sum + s.spools, 0),
-          totalRemainingG,
-          groupBy,
-          breakdown,
-        },
-      };
-    }
-
-    case "health_report": {
-      const report = checkInventoryHealth(ctx.inventories);
-      const issueFilter = HEALTH_ISSUES.find((issue) => issue === args.issue);
-      const limit = clampLimit(args.limit, 25, 100);
-      const byKey = new Map<string, CommonSpool>();
-      for (const inv of ctx.inventories) {
-        for (const spool of inv.spools) {
-          byKey.set(`${inv.source}:${spool.sourceId}`, spool);
-        }
-      }
-      const findings: Array<{
-        spoolKey: string;
-        issues: string[];
-        brand: string | null;
-        material: string | null;
-        name: string | null;
-      }> = [];
-      for (const [key, issues] of report.byKey) {
-        if (issueFilter && !issues.includes(issueFilter)) continue;
-        const spool = byKey.get(key);
-        findings.push({
-          spoolKey: key,
-          issues: issues.map((issue) => HEALTH_LABELS[issue] ?? issue),
-          brand: spool?.vendor ?? null,
-          material: spool?.material ?? null,
-          name: spool?.name ?? null,
-        });
-        if (findings.length >= limit) break;
-      }
-      return {
-        ok: true,
-        content: {
-          spoolsChecked: report.spools,
-          affectedSpools: report.affected,
-          issueCounts: Object.entries(report.counts)
-            .filter(([, count]) => count > 0)
-            .map(([issue, count]) => ({
-              issue,
-              label: HEALTH_LABELS[issue as HealthIssue] ?? issue,
-              count,
-            })),
-          findings,
-        },
-      };
-    }
-
-    case "reorder_list": {
-      const limit = clampLimit(args.limit, 30, 100);
-      const decisions = ctx.session?.matchDecisions() ?? EMPTY_DECISIONS;
-      const items = reorderItems(ctx.inventories, decisions, lowStockRule);
-      return {
-        ok: true,
-        content: {
+        content: reorderListAnswer(
+          ctx.inventories,
+          args.limit,
+          ctx.session?.matchDecisions() ?? NO_DECISIONS,
+          lowStockRule,
           lowStockPercent,
-          totalItems: items.length,
-          items: items.slice(0, limit).map(({ spool, fraction }) => ({
-            spoolKey: `${spool.source}:${spool.sourceId}`,
-            brand: spool.vendor,
-            material: spool.material,
-            name: spool.name,
-            remainingG: spool.remainingWeight,
-            initialG: spool.initialWeight,
-            percentLeft: fraction === null ? null : Math.round(fraction * 100),
-          })),
-        },
+        ),
       };
-    }
 
-    case "find_duplicates": {
-      const limit = clampLimit(args.limit, 20, 50);
-      const rejected = new Set((ctx.session?.matchDecisions() ?? EMPTY_DECISIONS).rejected);
-      const groups = findDuplicateSpools(ctx.inventories, {
-        isDifferent: (a, b) => rejected.has(pairKey(spoolKey(a), spoolKey(b))),
-      });
+    case "find_duplicates":
       return {
         ok: true,
-        content: {
-          totalGroups: groups.length,
-          groups: groups.slice(0, limit).map((group) => ({
-            id: group.id,
-            source: group.source,
-            reasons: group.reasons,
-            spools: group.spools.map((spool) => ({
-              spoolKey: `${spool.source}:${spool.sourceId}`,
-              brand: spool.vendor,
-              material: spool.material,
-              name: spool.name,
-              remainingG: spool.remainingWeight,
-            })),
-          })),
-        },
+        content: duplicatesAnswer(
+          ctx.inventories,
+          args.limit,
+          ctx.session?.matchDecisions() ?? NO_DECISIONS,
+        ),
       };
-    }
 
     case "sync_review_status": {
       if (!ctx.session || ctx.session.loaded.size < 2) {
@@ -474,7 +253,7 @@ export async function runSpoolSyncAssistantTool(
       const { state, spools, cards, shelves } = loadOrganizeContext(ctx.inventories);
       const limit = clampLimit(args.limit, 10, 30);
       const key = typeof args.spoolKey === "string" ? args.spoolKey.trim() : "";
-      const openSlots = listOpenShelfSlots(shelves, limit);
+      const openSlots = openShelfSlots(shelves, limit);
 
       if (!key) {
         return {

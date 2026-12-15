@@ -9,7 +9,9 @@ import {
   buildFetchConfig,
   cacheKey,
   fetchReferenceCatalog,
-  hasColorProblem,
+  isNotable,
+  passesReferenceFilter,
+  type ReferenceFilter,
   isFresh,
   mappingOverrides,
   needsChoice,
@@ -66,7 +68,6 @@ export interface ReferenceSnapshots {
 }
 
 export type ProposalStatus = "pending" | "accepted" | "rejected";
-export type ReferenceFilter = "all" | "missing" | "differs" | "color" | "ambiguous" | "unmatched";
 
 export const FILTERS: ReadonlyArray<readonly [ReferenceFilter, string]> = [
   ["all", "Everything to review"],
@@ -158,9 +159,6 @@ const keyFor = (config: {
     mapping: mappingOverrides(config.mapping),
     pagination: config.pagination,
   });
-
-const hasColorFlag = (item: ReferenceItem) =>
-  hasColorProblem(item) || item.color?.verdict === "close";
 
 /**
  * Holds the state of the "Reference data" panel: the catalog in use, what it says about each loaded
@@ -614,35 +612,8 @@ export class ReferenceController {
 
   // ---- What to show -------------------------------------------------------------------------
 
-  /** Whether a spool has anything to show: a proposal, a color flag, or a choice to make. */
-  private notable(item: ReferenceItem): boolean {
-    return (
-      item.proposals.length > 0 ||
-      item.diffs.some((diff) => diff.status !== "same") ||
-      hasColorFlag(item) ||
-      needsChoice(item)
-    );
-  }
-
-  private passes(item: ReferenceItem, filter: ReferenceFilter): boolean {
-    switch (filter) {
-      case "missing":
-        return item.diffs.some((diff) => diff.status === "missing");
-      case "differs":
-        return item.diffs.some((diff) => diff.status === "differs");
-      case "color":
-        return hasColorFlag(item);
-      case "ambiguous":
-        return needsChoice(item);
-      case "unmatched":
-        return item.match.status === "none";
-      default:
-        return this.notable(item);
-    }
-  }
-
   visible(): ReferenceItem[] {
-    return this.analysis.items.filter((item) => this.passes(item, this.filter));
+    return this.analysis.items.filter((item) => passesReferenceFilter(item, this.filter));
   }
 
   counts(): ReferenceCounts {
@@ -654,7 +625,7 @@ export class ReferenceController {
       pending: proposals.filter((p) => p.applicable && this.status(p) === "pending").length,
       notApplicable: proposals.filter((p) => !p.applicable).length,
       needChoice: this.analysis.items.filter(needsChoice).length,
-      inSync: this.analysis.items.filter((item) => item.selected && !this.notable(item)).length,
+      inSync: this.analysis.items.filter((item) => item.selected && !isNotable(item)).length,
     };
   }
 
@@ -662,7 +633,9 @@ export class ReferenceController {
   filterCounts(): Record<ReferenceFilter, number> {
     const out = {} as Record<ReferenceFilter, number>;
     for (const [filter] of FILTERS)
-      out[filter] = this.analysis.items.filter((item) => this.passes(item, filter)).length;
+      out[filter] = this.analysis.items.filter((item) =>
+        passesReferenceFilter(item, filter),
+      ).length;
     return out;
   }
 
