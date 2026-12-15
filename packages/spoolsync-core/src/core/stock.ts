@@ -150,7 +150,11 @@ export function isRunningLow(
 ): boolean {
   const resolved = "defaultPercent" in rule ? lowStockRuleFor(spool, rule) : rule;
   if (spool.archived || spool.remainingWeight === null) return false;
-  if (spool.initialWeight !== null && spool.initialWeight > 0)
+  if (
+    spool.initialWeight !== null &&
+    Number.isFinite(spool.initialWeight) &&
+    spool.initialWeight > 0
+  )
     return spool.remainingWeight / spool.initialWeight <= resolved.fraction;
   return spool.remainingWeight <= resolved.fallbackGrams;
 }

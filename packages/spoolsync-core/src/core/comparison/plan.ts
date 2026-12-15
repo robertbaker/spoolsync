@@ -91,7 +91,7 @@ function groupLinks(group: SpoolGroup, ambiguous: ReadonlySet<string>): CrossIds
     for (const [key, value] of Object.entries(member.crossIds) as Array<
       [keyof CrossIds, string | number | undefined]
     >) {
-      if (value === undefined) continue;
+      if (value === undefined || (typeof value !== "number" && !value)) continue;
       const target = sourceByCrossId.get(key);
       if (target && ambiguous.has(crossIdKey(target, value))) continue;
       const values = claims.get(key) ?? new Set<string | number>();

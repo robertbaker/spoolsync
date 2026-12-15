@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { untrack, type Snippet } from "svelte";
+  import { onMount, untrack, type Snippet } from "svelte";
+  import { enableBackdropDismiss } from "@spoolsync/web-shared/browser/dialog-dismiss";
 
   let {
     open = $bindable(false),
@@ -29,6 +30,10 @@
   let dialog = $state<HTMLDialogElement>();
   let opener: Element | null = null;
 
+  onMount(() => {
+    if (dialog) enableBackdropDismiss(dialog);
+  });
+
   $effect(() => {
     if (!dialog) return;
     if (open && !dialog.open) {
@@ -45,14 +50,8 @@
     if (target instanceof HTMLElement && target.isConnected) target.focus();
     onclose?.();
   }
-
-  /** Browsers without `closedby` support: a click on the backdrop lands on the dialog itself. */
-  function backdropClick(event: MouseEvent): void {
-    if (event.target === dialog) dialog.close();
-  }
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog
   bind:this={dialog}
   {id}
@@ -63,7 +62,6 @@
   aria-label={label}
   style:--shell-dialog-width={width}
   onclose={closed}
-  onclick={backdropClick}
 >
   {#if open}
     <div class="shell-dialog-body">

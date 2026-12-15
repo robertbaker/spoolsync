@@ -20,7 +20,11 @@ const TOLERANCE: Partial<Record<ComparableField, number>> = {
 const normalizeText = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
 
 export function isBlank(value: FieldValue): boolean {
-  return value === null || value === "" || (Array.isArray(value) && value.length === 0);
+  return (
+    value === null ||
+    (typeof value === "string" && value.trim() === "") ||
+    (Array.isArray(value) && value.length === 0)
+  );
 }
 
 /** True when `field` compares numbers within a tolerance rather than exactly. */
@@ -34,7 +38,10 @@ export const hasTolerance = (field: ComparableField): boolean => TOLERANCE[field
  */
 export function clusterByTolerance(field: ComparableField, values: readonly number[]): number[] {
   const tolerance = TOLERANCE[field] ?? 0;
-  const order = values.map((_, index) => index).toSorted((x, y) => values[x]! - values[y]!);
+  const order = values
+    .map((_, index) => index)
+    .filter((index) => Number.isFinite(values[index]))
+    .toSorted((x, y) => values[x]! - values[y]!);
   const cluster = Array.from<number>({ length: values.length });
   let base = Number.NaN;
   let current = -1;
@@ -45,6 +52,12 @@ export function clusterByTolerance(field: ComparableField, values: readonly numb
       base = value;
     }
     cluster[index] = current;
+  }
+  for (let index = 0; index < values.length; index++) {
+    if (!Number.isFinite(values[index])) {
+      current++;
+      cluster[index] = current;
+    }
   }
   return cluster;
 }
@@ -61,6 +74,11 @@ export function valuesEqual(
   target?: SourceId,
 ): boolean {
   if (a === b) return true;
+  if (field === "finish") {
+    const blankOrPlain = (value: FieldValue) =>
+      isBlank(value) || (typeof value === "string" && finishKey(value) === "");
+    if (blankOrPlain(a) || blankOrPlain(b)) return blankOrPlain(a) && blankOrPlain(b);
+  }
   if (isBlank(a) || isBlank(b)) return isBlank(a) && isBlank(b);
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;

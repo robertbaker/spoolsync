@@ -85,7 +85,8 @@ function compareMembers(group: SpoolGroup, sources: SourceId[]): FieldComparison
     // Tolerant numbers are clustered in sorted order, so which options exist does not depend on
     // which service is listed first; options still appear in service order.
     const numeric =
-      hasTolerance(field) && present.every((entry) => typeof entry.value === "number");
+      hasTolerance(field) &&
+      present.every((entry) => typeof entry.value === "number" && Number.isFinite(entry.value));
     const clusters = numeric
       ? clusterByTolerance(
           field,

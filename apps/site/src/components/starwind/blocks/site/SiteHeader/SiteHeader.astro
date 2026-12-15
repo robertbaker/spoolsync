@@ -106,7 +106,7 @@ const hasThemeToggleSlot = Astro.slots.has("theme-toggle");
   id="main-header"
   class:list={[
     "bg-background top-0 z-40 flex min-h-16 items-center gap-4 px-4 shadow-sm",
-    { "sticky top-0": sticky === "fixed" },
+    { relative: sticky === "none", "sticky top-0": sticky === "fixed" },
     className,
   ]}
   {...rest}

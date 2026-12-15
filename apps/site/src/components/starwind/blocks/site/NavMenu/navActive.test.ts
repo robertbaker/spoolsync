@@ -17,3 +17,9 @@ test("an entry that spans two pages is active on both", () => {
   expect(isNavItemActive(inventory, "/cli")).toBe(false);
   expect(isNavItemActive({ href: "/cli" }, "/sync")).toBe(false);
 });
+
+test("a served .html or index path still matches its clean link", () => {
+  expect(isLinkActive("/cli", "/cli.html")).toBe(true);
+  expect(isLinkActive("/resources", "/resources/index.html")).toBe(true);
+  expect(isLinkActive("/", "/index.html")).toBe(true);
+});
