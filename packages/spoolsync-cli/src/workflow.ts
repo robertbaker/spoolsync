@@ -167,7 +167,7 @@ export async function runWorkflow(
   let applied: ApplyLogEntry[] | undefined;
   let written: string[];
   try {
-    ({ applied, written } = await executeWrites(staged, apply));
+    ({ applied, written } = await executeWrites(staged, apply, rollbackFiles));
     if (exportTask) {
       exportTask.stop(`Wrote ${written.length} export file${written.length === 1 ? "" : "s"}`);
     }

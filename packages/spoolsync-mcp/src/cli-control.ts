@@ -82,16 +82,30 @@ function appendLimited(current: string, chunk: Buffer): string {
   return (current + chunk.toString("utf8")).slice(0, MAX_OUTPUT);
 }
 
+const NO_USER_CONFIG_INCOMPATIBLE = new Set([
+  "--version",
+  "-V",
+  "--clear-config",
+  "--export-settings",
+  "--import-settings",
+]);
+
+export function buildSafeCliArgs(args: readonly string[]): string[] {
+  const standaloneMode =
+    (args.length === 1 && ["--help", "-h", "--show-config"].includes(args[0]!)) ||
+    args.some((arg) => NO_USER_CONFIG_INCOMPATIBLE.has(arg.split("=", 1)[0]!));
+  return standaloneMode || args.includes("--no-user-config")
+    ? [...args]
+    : [...args, "--no-user-config"];
+}
+
 export async function runCli(
   args: string[],
   allowWrites: boolean,
   timeoutSeconds: number,
 ): Promise<{ exitCode: number; stdout: string; stderr: string; truncated: boolean }> {
   validateCliArgs(args, allowWrites);
-  const standaloneMode =
-    args.length === 1 && ["--help", "-h", "--version", "-V", "--show-config"].includes(args[0]!);
-  const safeArgs =
-    standaloneMode || args.includes("--no-user-config") ? args : [...args, "--no-user-config"];
+  const safeArgs = buildSafeCliArgs(args);
 
   return await new Promise((resolve, reject) => {
     let stdout = "";

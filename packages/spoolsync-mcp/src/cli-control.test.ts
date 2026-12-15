@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { validateCliArgs } from "./cli-control";
+import { buildSafeCliArgs, validateCliArgs } from "./cli-control";
 
 test("validateCliArgs blocks mutating organize flags when allowWrites is false", () => {
   for (const args of [
@@ -23,4 +23,19 @@ test("validateCliArgs allows read-only organize previews when allowWrites is fal
   expect(() =>
     validateCliArgs(["organize", "--spoolman", "a.json", "--write-locations"], false),
   ).not.toThrow();
+});
+
+test("buildSafeCliArgs omits --no-user-config for modes that forbid it", () => {
+  expect(buildSafeCliArgs(["--version", "--json"])).toEqual(["--version", "--json"]);
+  expect(buildSafeCliArgs(["--clear-config"])).toEqual(["--clear-config"]);
+  expect(buildSafeCliArgs(["--export-settings", "out.json"])).toEqual([
+    "--export-settings",
+    "out.json",
+  ]);
+  expect(buildSafeCliArgs(["--import-settings=in.json"])).toEqual(["--import-settings=in.json"]);
+  expect(buildSafeCliArgs(["--spoolman", "a.json"])).toEqual([
+    "--spoolman",
+    "a.json",
+    "--no-user-config",
+  ]);
 });

@@ -204,7 +204,7 @@ try {
         ? 3
         : 0;
       jsonMode = requestsJson(args);
-      const expandedArgs = expandConfig(args, undefined, {
+      expandConfig(args, undefined, {
         userConfig: { path: configFile },
         onFormat: (layer, format) => {
           const priority = layer === "--config file" ? 2 : 1;
@@ -213,7 +213,6 @@ try {
           jsonMode = format === "json";
         },
       });
-      jsonMode = requestsJson(expandedArgs);
       const options = parseArgs(args, {
         userConfig: { path: configFile },
         // Notes go to stderr so machine-readable output on stdout stays clean.

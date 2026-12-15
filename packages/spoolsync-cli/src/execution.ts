@@ -34,10 +34,11 @@ export class ExecutionError extends Error {
 export async function executeWrites(
   staged: StagedOutput | undefined,
   apply?: () => Promise<ApplyLogEntry[]>,
+  savedRollbackFiles: readonly string[] = [],
 ): Promise<{ applied: ApplyLogEntry[] | undefined; written: string[] }> {
   let applied: ApplyLogEntry[] | undefined;
   let written: string[] = [];
-  let rollbackFiles: readonly string[] = [];
+  let rollbackFiles: readonly string[] = savedRollbackFiles;
   let failed = false;
   let failure: unknown;
   try {
