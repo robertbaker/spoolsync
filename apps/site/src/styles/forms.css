@@ -164,6 +164,13 @@ select.field-input {
   background: var(--primary);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
 }
+/* The swatch grid is a popover, so the shared details animation (modern.css) must not clip it. */
+.accent-picker::details-content {
+  contain: none;
+  block-size: auto;
+  overflow: visible;
+  transition: none;
+}
 .accent-picker__grid {
   position: absolute;
   inset-block-start: calc(100% + 0.5rem);

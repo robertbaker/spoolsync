@@ -1,0 +1,45 @@
+name: Deploy app
+
+# Builds the Svelte inventory app (apps/web) and deploys it to its Cloudflare Worker on
+# app.spoolsync.com (static assets, see apps/web/cloudflare.config.ts) after the
+# Release CLI workflow finishes successfully on main. That workflow runs only after a green CI run, and
+# it exits successfully when there is nothing to release, so the app is deployed from every
+# validated main commit, in parallel with the site.
+# Required repository secrets:
+#   - CLOUDFLARE_API_TOKEN: API token with the "Edit Cloudflare Workers" permission for the account
+#     and the spoolsync.com zone (the custom domain route in the Worker config).
+#   - CLOUDFLARE_ACCOUNT_ID: the account that owns the Worker (matches `account_id` in wrangler.jsonc).
+
+on:
+  workflow_run:
+    workflows: [Release CLI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-app
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      # Latest main, so the release commit (version bump, changelog) is included.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: ./.github/actions/setup
+
+      # Turborepo builds the app with Vite, then `cf deploy` ships it (apps/web/cloudflare.config.ts).
+      - name: Build and deploy the app to Cloudflare
+        run: bun run deploy:app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

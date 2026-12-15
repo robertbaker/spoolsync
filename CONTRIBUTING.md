@@ -26,8 +26,9 @@ Deployment targets the maintainer's Cloudflare domain (`apps/site/cloudflare.con
 `apps/web/cloudflare.config.ts` for the app) and needs
 `CLOUDFLARE_ACCOUNT_ID` or a `cf auth login` session; contributors do not need to deploy to verify a change.
 The repository is a Turborepo (`turbo.json`): `bun run build` builds the site and the app together and `bun run deploy` builds and deploys both Workers.
-The `Deploy site` workflow (`.github/workflows/deploy.yml`) runs `bun run deploy` after
-`Release CLI` succeeds on `main`; it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+The `Deploy site` (`.github/workflows/deploy.yml`) and `Deploy app` (`.github/workflows/deploy-app.yml`)
+workflows run `bun run deploy:site` and `bun run deploy:app` in parallel after `Release CLI` succeeds on `main`;
+they need the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 ## Checks
 
