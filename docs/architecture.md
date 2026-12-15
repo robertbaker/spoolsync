@@ -496,15 +496,19 @@ browser to the selected services, so local network access and CORS configuration
 Browser storage holds session data and preferences. Tokens may persist when the user chooses
 to remember a connection or stay signed in; TigerTag passwords are not stored.
 
-Storage's public `storage.ts` entry delegates to modules for safe storage access, inventory snapshots,
-match choices, and service credentials. Shared invalidation clears API snapshots and match state
-when credentials change, while retaining file snapshots. A connection change also raises the request
+Storage is split by feature rather than behind one entry point: `apps/web/src/features/insights/browser-storage.ts`
+holds safe storage access, `apps/web/src/features/sources/inventory-storage.ts` the inventory snapshots,
+`apps/web/src/features/review/match-decision-storage.ts` the match choices, and
+`apps/web/src/features/sources/api-connection-storage.ts` (with the per-service modules beside it) the
+service credentials. Shared invalidation (`apps/web/src/features/sources/invalidate-inventory.ts`) clears API
+snapshots and match state when credentials change, while retaining file snapshots. A connection change also raises the request
 API floor of every browser-capable service, so an in-flight API load for the old connection is
 rejected while an in-flight file load still completes. Failed snapshot persistence removes stale
 data; unavailable browser storage remains safe to access.
 
-`apps/web/src/features/settings/saved-data.ts` is the public entry for the saved-settings features. Under `saved-data/` beside it,
-`groups.ts` lists and forgets what is stored, `portable.ts` holds the rules for what may move between
+`apps/web/src/features/settings/saved-data.ts` is the public entry for the saved-settings features. Beside it,
+`groups.ts` lists and forgets what is stored (including the AI assistant settings and chat, the drying log and
+recent commands, which are never exported), `portable.ts` holds the rules for what may move between
 browsers, and `settings-transfer.ts` and `backup.ts` are the two file formats built on those rules.
 
 ## Website content and styles
