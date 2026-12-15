@@ -66,7 +66,7 @@
   .source-name { display: none; }
   .resolution-row [role="cell"] { grid-column: 2 / -1; }
   .empty-row [role="cell"] { grid-column: 1 / -1; }
-  select { inline-size: 100%; min-block-size: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 8px; }
+  select { inline-size: 100%; min-block-size: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.45rem; padding-inline-start: 10px; }
   @media (max-width: 760px) {
     .comparison-grid { display: grid; gap: 12px; font-size: 14px; }
     .column-headings { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }

@@ -127,7 +127,7 @@
   h3 { margin: 0; font-size: 14px; font-weight: 700; }
   .provider { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
   .provider label { color: var(--muted); font-size: 12px; font-weight: 650; }
-  select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 8px; }
+  select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.35rem; padding-inline-start: 10px; }
   .badge { border: 1px solid color-mix(in oklab, var(--warning) 45%, var(--line)); border-radius: 999px; padding: 1px 9px; font-size: 11.5px; }
   .file { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
   .file input { max-inline-size: 100%; font-size: 12.5px; font-weight: 400; }

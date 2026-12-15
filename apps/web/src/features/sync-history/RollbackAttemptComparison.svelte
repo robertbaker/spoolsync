@@ -108,7 +108,7 @@
   h4 { margin: 0; font-weight: 650; }
   .pickers { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
   label { display: grid; gap: 4px; min-inline-size: 0; font-size: 13px; font-weight: 650; }
-  select { min-block-size: 42px; inline-size: 100%; padding-inline: 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  select { min-block-size: 42px; inline-size: 100%; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
   .comparison-scroll { max-block-size: 24rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
   table { table-layout: fixed; inline-size: 100%; min-inline-size: 17rem; font-size: 13px; }
   thead { position: sticky; inset-block-start: 0; background: var(--paper); }

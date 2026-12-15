@@ -275,7 +275,7 @@
   thead th { border-block-start: 0; color: var(--muted); font-size: .74rem; font-weight: 600; }
   tbody th { font-weight: 600; overflow-wrap: anywhere; }
   .samples { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
-  select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .82rem; min-block-size: 38px; padding: .35rem .5rem; inline-size: 100%; }
+  select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .82rem; min-block-size: 38px; padding-block: .35rem; padding-inline-start: .6rem; inline-size: 100%; }
   .options { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; font-size: .84rem; }
   .options label { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; }
   .options select { inline-size: auto; }

@@ -235,7 +235,7 @@
     link.href = url;
     link.download = filename;
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   const printLabels = (): void =>
@@ -618,7 +618,7 @@
   :global(.arrange-custom-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 600; padding: 4px 0; text-align: start; }
   :global(.arrange-custom-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .arrange-custom-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
-  .arrange-select { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--text); font-size: 12px; }
+  .arrange-select { padding-block: 4px; padding-inline-start: 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--text); font-size: 12px; }
   .rack-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 12px; color: var(--muted); }
   .rack-stat { display: inline-flex; align-items: center; gap: 6px; }
   .rack-stat--warn { color: var(--danger); font-weight: 600; }

@@ -256,7 +256,7 @@
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
   .toolbar :global(.compact), .cleanup :global(.compact) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
   .filter { display: grid; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
-  .filter select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 8px; }
+  .filter select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.35rem; padding-inline-start: 10px; }
   .rule-group + .rule-group { margin-block-start: 14px; }
   .rule-group h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
   .rule-group ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

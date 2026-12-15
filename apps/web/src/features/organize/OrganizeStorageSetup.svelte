@@ -209,7 +209,8 @@
 <style>
   form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 18px; }
   label { display: grid; gap: 4px; font-size: 12px; }
-  input, select { min-height: 38px; width: 10rem; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  input, select { min-height: 38px; width: 10rem; padding-block: 0.4rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  input { padding-inline-end: 10px; }
   input[type="number"] { width: 6rem; }
   p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
   :global(.storage-types) { margin-top: 14px; font-size: 13px; }

@@ -248,7 +248,8 @@
   legend { padding:0; margin-block-end:6px; font-size:13px; font-weight:650; color:var(--ink); }
   .field { display:grid; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; min-inline-size:0; }
   .field.grow { flex:1 1 220px; }
-  .field input, .field select { min-block-size:40px; max-inline-size:100%; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding:0 10px; font-size:14px; font-weight:400; }
+  .field input, .field select { min-block-size:40px; max-inline-size:100%; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding-block:0.45rem; padding-inline-start:10px; font-size:14px; font-weight:400; }
+  .field input { padding-inline-end:10px; }
   .grams { inline-size:9rem; }
   .field.grow input { inline-size:100%; }
   .field input:focus-visible, .field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }

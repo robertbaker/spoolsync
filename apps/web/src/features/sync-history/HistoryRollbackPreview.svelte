@@ -390,6 +390,6 @@
   .result-panel { display: grid; gap: 8px; }
   .report-time { color: var(--muted); font-size: 13px; }
   .attempt-picker { display: grid; gap: 4px; max-inline-size: 26rem; font-size: 13px; font-weight: 650; }
-  .attempt-picker select { min-block-size: 42px; min-inline-size: 0; padding-inline: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  .attempt-picker select { min-block-size: 42px; min-inline-size: 0; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
   :global(.rollback-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }
 </style>
