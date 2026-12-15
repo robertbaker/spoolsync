@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * scrolls. This is cheaper than screenshot baselines (which differ by operating system) and catches
  * the same regression: one unbreakable line or table pushing a whole page wider than a phone.
  */
-const PAGES = ["/", "/load", "/sync", "/cli", "/resources", "/credits", "/privacy"];
+const PAGES = ["/", "/cli", "/resources", "/credits", "/privacy"];
 const VIEWPORTS = [
   { name: "phone", width: 360, height: 780 },
   { name: "large phone", width: 430, height: 900 },
@@ -66,17 +66,5 @@ for (const viewport of VIEWPORTS) {
         await fits(page);
       });
     }
-
-    test("/load with open service panels and loaded inventories fits", async ({ page }) => {
-      await page.goto("/load?sample=1");
-      await expect(page.locator("#load-bar-summary")).toContainText("services loaded");
-      // Keep the pointer off the sidebar: on a tablet a hovered rail expands over the tiles.
-      await page.mouse.move(viewport.width - 5, 5);
-      // One service shows at a time, so check each in turn.
-      for (const tile of await page.locator("[data-tile]").all()) {
-        await tile.click();
-        await fits(page);
-      }
-    });
   });
 }

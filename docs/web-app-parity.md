@@ -1,8 +1,8 @@
 # Web app parity audit
 
-The dedicated Svelte app (`apps/web`) replaces the Astro inventory workflow (`/load`, `/sync`,
-`/inventory`). This file lists what the Astro workflow offers and where the Svelte app stands, so
-the remaining work is tracked in one place. Update a row when its feature lands.
+The Svelte app (`apps/web`) replaced the website's Astro inventory workflow (`/load`, `/sync`,
+`/inventory`), which has been removed. This is the record of that audit; the "Astro source" columns
+name files that are now only in git history.
 
 Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the app).
 
@@ -126,9 +126,9 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
   `www.spoolsync.com` do not carry over. Settings → Move to another browser exports and imports
   preferences and match answers; connections are entered again.
 - Spoolman must allow `https://app.spoolsync.com` through CORS.
-- Every row above is Done, so the website's `/load`, `/sync` and `/inventory` pages can be removed
-  and redirected to the app. They read the website's own storage and do not see inventories loaded
-  in the app.
+- The website's `/load`, `/sync`, `/inventory` and `/connections` addresses redirect to the app.
+  What the removed pages stored on `www.spoolsync.com` can still be exported from the website's
+  Saved settings dialog.
 - Camera scanning needs `camera=(self)`, which `apps/web/public/_headers` sets.
 - The site's `/reference/*` rule sends `Access-Control-Allow-Origin: *` so the app can read the
   catalog snapshots; deploy the site to enable it.

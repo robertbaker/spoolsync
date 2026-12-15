@@ -1,43 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Sidebar navigation", () => {
-  test("one Inventory link stays current on Load and Sync, with its steps beneath it", async ({
-    page,
-  }) => {
-    await page.goto("/load");
-    const sidebar = page.getByRole("navigation", { name: "Main" });
-    const inventory = sidebar.getByRole("link", { name: "Inventory", exact: true });
-    await expect(inventory).toHaveAttribute("aria-current", "page");
-    await expect(sidebar.getByRole("link", { name: "Load", exact: true })).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-
-    await page.goto("/sync");
-    await expect(inventory).toHaveAttribute("aria-current", "page");
-    await expect(sidebar.getByRole("link", { name: "Review", exact: true })).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-
-    await page.goto("/cli");
-    await expect(inventory).not.toHaveAttribute("aria-current", "page");
-    await expect(sidebar.getByRole("link", { name: "CLI", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-  });
-
-  test("the sidebar shows how many inventories are loaded", async ({ page }) => {
-    await page.goto("/load?sample=1");
-    await expect(page.locator("#load-bar-summary")).toContainText("services loaded");
-    const sidebar = page.getByRole("navigation", { name: "Main" });
-    await expect(sidebar.locator("[data-sb-loaded]")).toBeVisible();
-    await expect(sidebar.locator('[data-sb-step="load"]')).toHaveAttribute("data-state", "current");
-    await page.goto("/cli");
-    await expect(sidebar.locator('[data-sb-step="load"]')).toHaveAttribute("data-state", "done");
-  });
-
   test("collapse state is kept across pages and toggles with Ctrl+B", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");
@@ -73,13 +36,6 @@ test.describe("Sidebar navigation", () => {
     await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
   });
 
-  test("the units toggle switches between grams and ounces", async ({ page }) => {
-    await page.goto("/");
-    const units = page.getByRole("button", { name: /^Units: grams/ });
-    await units.click();
-    await expect(page.getByRole("button", { name: /^Units: ounces/ })).toBeVisible();
-  });
-
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 800 } });
 
@@ -108,7 +64,7 @@ test.describe("Sidebar navigation", () => {
     });
 
     test("the page does not scroll sideways", async ({ page }) => {
-      await page.goto("/load");
+      await page.goto("/resources");
       const scrolls = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
@@ -139,20 +95,6 @@ test.describe("Sidebar navigation", () => {
     await expect(page.getByRole("link", { name: "Skip to navigation" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#app-sidebar")).toBeFocused();
-  });
-});
-
-test.describe("Inventory workflow", () => {
-  test("/inventory sends people to Load when nothing is loaded and Review when something is", async ({
-    page,
-  }) => {
-    await page.goto("/inventory");
-    await expect(page).toHaveURL(/\/load$/);
-
-    await page.goto("/load?sample=1");
-    await expect(page.locator("#load-bar-summary")).toContainText("services loaded");
-    await page.goto("/inventory");
-    await expect(page).toHaveURL(/\/sync$/);
   });
 });
 

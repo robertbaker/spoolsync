@@ -158,12 +158,6 @@ body.has-sidebar {
   list-style: none;
 }
 
-.sb-item--workflow {
-  margin-block-end: 0.25rem;
-  padding-block-end: 0.375rem;
-  border-block-end: 1px solid var(--border);
-}
-
 .sb-link {
   position: relative;
   display: flex;
@@ -207,7 +201,6 @@ body.has-sidebar {
 
 .sb-brand:focus-visible,
 .sb-link:focus-visible,
-.sb-steplink:focus-visible,
 .sb-iconbtn:focus-visible,
 .bn-link:focus-visible,
 .sb-themebtn:focus-visible {
@@ -233,6 +226,10 @@ body.has-sidebar {
   flex: 0 1 auto;
 }
 
+.sb-badge--new[hidden] {
+  display: none;
+}
+
 .sb-kbd,
 .sb-version {
   flex: none;
@@ -248,38 +245,17 @@ body.has-sidebar {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.sb-badge {
+.sb-badge--new {
   flex: none;
   min-inline-size: 1.25rem;
   padding: 0.0625rem 0.375rem;
   border-radius: 9999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
-}
-
-.sb-badge[hidden] {
-  display: none;
-}
-
-.sb-badge--new {
   background: var(--success);
   color: var(--success-foreground);
-}
-
-.sb-chip {
-  flex: none;
-  min-inline-size: 2rem;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-  color: var(--foreground);
 }
 
 .sb-sr {
@@ -323,97 +299,6 @@ body.has-sidebar {
 }
 
 /* Workflow steps under Inventory. */
-.sb-steps {
-  display: grid;
-  gap: 0.125rem;
-  margin: 0.125rem 0 0.25rem 1.5rem;
-  padding: 0 0 0 0.75rem;
-  border-inline-start: 1px solid var(--border);
-  list-style: none;
-}
-
-.sb-steplink {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-block-size: 44px;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.625rem;
-  color: var(--muted-foreground);
-  text-decoration: none;
-}
-
-.sb-steplink:hover {
-  background: var(--muted);
-  color: var(--foreground);
-}
-
-.sb-step__dot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border: 1px solid currentColor;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.sb-step__check {
-  display: none;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-}
-
-.sb-step__text {
-  display: grid;
-  min-inline-size: 0;
-  line-height: 1.2;
-}
-
-.sb-step__label {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.sb-step__meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.6875rem;
-  color: var(--muted-foreground);
-}
-
-.sb-step[data-state="current"] .sb-steplink {
-  background: color-mix(in oklab, var(--primary) 12%, transparent);
-  color: var(--foreground);
-}
-
-.sb-step[data-state="current"] .sb-step__dot {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-
-.sb-step[data-state="done"] .sb-steplink {
-  color: var(--foreground);
-}
-
-.sb-step[data-state="done"] .sb-step__dot {
-  border-color: var(--success);
-  background: var(--success);
-  color: var(--success-foreground);
-}
-
-.sb-step[data-state="done"] .sb-step__num {
-  display: none;
-}
-
-.sb-step[data-state="done"] .sb-step__check {
-  display: block;
-}
 
 /* Tools and display controls. */
 .sb-group {
@@ -529,21 +414,10 @@ body.has-sidebar {
     padding-inline: 0;
   }
 
-  :root[data-sidebar="collapsed"] .app-sidebar .sb-steps {
-    display: none;
-  }
-
-  :root[data-sidebar="collapsed"] .app-sidebar .sb-badge,
-  :root[data-sidebar="collapsed"] .app-sidebar .sb-chip {
+  :root[data-sidebar="collapsed"] .app-sidebar .sb-badge--new {
     position: absolute;
     inset-block-start: 0.125rem;
     inset-inline-end: 0.5rem;
-    min-inline-size: 1rem;
-    padding: 0 0.25rem;
-    font-size: 0.625rem;
-  }
-
-  :root[data-sidebar="collapsed"] .app-sidebar .sb-badge--new {
     font-size: 0;
     min-inline-size: 0.625rem;
     block-size: 0.625rem;
@@ -610,21 +484,10 @@ body.has-sidebar {
     display: none;
   }
 
-  .app-sidebar .sb-steps {
-    display: none;
-  }
-
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-badge,
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-chip {
+  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-badge--new {
     position: absolute;
     inset-block-start: 0.125rem;
     inset-inline-end: 0.5rem;
-    min-inline-size: 1rem;
-    padding: 0 0.25rem;
-    font-size: 0.625rem;
-  }
-
-  .app-sidebar:not(:hover):not(:has(:focus-visible)):not([data-peek]) .sb-badge--new {
     font-size: 0;
     min-inline-size: 0.625rem;
     block-size: 0.625rem;
@@ -824,12 +687,6 @@ body.has-sidebar {
   .sb-link[aria-current="page"],
   .bn-link[aria-current="page"] {
     outline: 2px solid Highlight;
-  }
-
-  .sb-step__dot {
-    forced-color-adjust: none;
-    background: Canvas;
-    color: CanvasText;
   }
 }
 

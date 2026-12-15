@@ -2,12 +2,12 @@ import { local, read, write } from "~/lib/browser/storage/access";
 import { t, type MessageKey } from "~/lib/i18n";
 
 import { enableBackdropDismiss, h } from "../dom";
-import { buildItems, buildSpoolItems } from "./commands";
+import { buildItems } from "./commands";
 import type { PaletteItem } from "./items";
 import { pushRecent, resultsFor } from "./rank";
 
 const RECENT_KEY = "spoolsync:palette-recent";
-/** Recently chosen commands and spools remembered, shown first when the palette opens. */
+/** Recently chosen commands remembered, shown first when the palette opens. */
 const MAX_RECENTS = 8;
 
 function readRecents(): string[] {
@@ -24,7 +24,6 @@ let input: HTMLInputElement;
 let list: HTMLUListElement;
 let status: HTMLElement;
 let commands: PaletteItem[] = [];
-let spools: PaletteItem[] = [];
 let shown: PaletteItem[] = [];
 let active = 0;
 let opener: Element | null = null;
@@ -48,10 +47,8 @@ function setActive(index: number, scroll = true): void {
 function renderList(): void {
   const recents = readRecents();
   const browsing = input.value.trim() === "";
-  // With nothing typed, recently chosen spools sit beside the commands (spools are otherwise only
-  // found by searching), and everything recently chosen is listed first under "Recent".
-  const recentSpools = browsing ? spools.filter((spool) => recents.includes(spool.id)) : [];
-  shown = resultsFor(input.value, [...commands, ...recentSpools], spools, recents);
+  // With nothing typed, everything recently chosen is listed first under "Recent".
+  shown = resultsFor(input.value, commands, [], recents);
   const recentIds = new Set(recents);
   const rows: Node[] = [];
   let group = "";
@@ -247,7 +244,6 @@ export function openPalette(query = ""): void {
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   relabel(element);
   commands = buildItems();
-  spools = buildSpoolItems();
   input.value = query;
   renderList();
   element.showModal();

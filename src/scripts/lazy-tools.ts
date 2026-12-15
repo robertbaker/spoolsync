@@ -1,4 +1,3 @@
-import { isLoadPath } from "./setup/launch";
 import { isTypingTarget } from "./shortcuts";
 
 /**
@@ -58,13 +57,6 @@ export function wireLazyTools(): void {
     trigger.addEventListener("click", () =>
       use(changelog, (module) => void module.openChangelog(trigger.dataset["version"] ?? "")),
     );
-
-  // The palette sends people to the Load page with `?panel=` or `?spool=` to act on once there.
-  if (isLoadPath(location.pathname)) {
-    const params = new URLSearchParams(location.search);
-    if (params.has("panel") || params.has("spool"))
-      use(palette, (module) => module.handleLandingParams());
-  }
 
   // The palette is the one tool people reach for by key, so fetch it once the page is idle.
   const warm = () => use(palette, () => undefined);

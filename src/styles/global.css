@@ -13,17 +13,12 @@
 
 @import "./theme.css";
 @import "./base.css";
-@import "./tables.css";
 @import "./effects.css";
 @import "./forms.css";
 @import "./accessibility.css";
 @import "./prose.css";
 @import "./print.css";
-@import "./sync-touch.css";
-@import "./touch.css";
 @import "./navigation.css";
 @import "./sidebar.css";
 @import "./modern.css";
 @import "./changelog.css";
-@import "./features.css";
-@import "./health.css";

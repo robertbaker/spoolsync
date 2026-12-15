@@ -13,7 +13,7 @@ SpoolSync supports <!-- services:count-inline:start -->fifteen<!-- services:coun
 2. **Review.** Spools are matched across services by the IDs other tools already stamp on them (such as Spoolman's `spoolstock:spool:<id>` lot number or Spoolio's `spoolmanId`). Similar spools without a shared ID are suggested for you to confirm. Wherever services disagree, you pick the value to keep.
 3. **Apply.** Write changes directly to <!-- services:api-write-inline:start -->Spoolman, TigerTag cloud, Bambuddy, or FilamentDB<!-- services:api-write-inline:end -->, or download updated import files for file-based services.
 
-New to SpoolSync? Open the full hosted workflow at `/load` and select **Take a tour** for a walkthrough of connecting, loading, matching, resolving conflicts, and applying updates.
+New to SpoolSync? Open the [hosted app](https://app.spoolsync.com) and select **Take a tour** for a walkthrough of connecting, loading, matching, resolving conflicts, and applying updates.
 
 File imports accept UTF-8 byte-order marks and report empty files clearly. An unreadable replacement
 file leaves your previously loaded inventory available. Drop one file at a time onto its service card.
@@ -89,13 +89,13 @@ Spoolman usually runs on your local network over plain `http://`. To let SpoolSy
    ```
 
    On Spoolman-NG, also include the Spoolman host in `SPOOLMAN_ALLOWED_HOSTS` if configured, and enter your
-   `SPOOLMAN_API_TOKEN` in the Spoolman panel on the Load page if you use one.
+   `SPOOLMAN_API_TOKEN` in the Spoolman form on the app's Add Sources screen if you use one.
 
 2. Use **Chrome, Edge, or another Chromium browser (version 142+)**. When prompted to let the site
    access devices on your local network, choose **Allow**. Firefox and Safari block `http://` calls
    from an `https://` page; to use them, serve Spoolman over `https://` instead.
 
-The Spoolman panel on the Load page (Connection settings → Save and test) tests your setup and pinpoints any missing step.
+The Spoolman form on Add Sources tests your setup and pinpoints any missing step.
 When a CORS block is detected, the alert expands with setup commands for Docker Compose / Portainer, `docker run`,
 standalone Linux (`systemd`), and manual/source installs using your exact origin. Note that Docker Compose requires `docker compose up -d` to recreate the container—a plain `restart`
 does not apply new environment variables. Keep any `--env-file` and `-f` options your deployment uses.
@@ -105,12 +105,12 @@ For standalone Linux installs, update your `.env` file and restart the service
 
 ## TigerTag
 
-- **Cloud:** Sign in with your TigerTag email and password in the TigerTag panel on the Load page (Account sign-in). SpoolSync uses
+- **Cloud:** Sign in with your TigerTag email and password in the TigerTag form on the app's Add Sources screen. SpoolSync uses
   TigerTag's documented REST endpoints for third-party clients and stores only the session token, never
   your password. Accounts created with Google sign-in need a password set in the TigerTag app first.
 - **Files:** Use Export in the inventory toolbar for a `.ttag` file, or Settings → Data → Download JSON. UID-keyed JSON,
   JSON arrays, and empty inventories are all supported—or click **Start empty TigerTag inventory**
-  on the Load page. When opening a SpoolSync `.ttag` file in Tiger Studio Manager, select **Restore** (even on a new account):
+  on Add Sources. When opening a SpoolSync `.ttag` file in Tiger Studio Manager, select **Restore** (even on a new account):
   **Restore** preserves IDs and remaining weights, whereas **Import** creates duplicate copies at full weight.
 
 ## Known limits
@@ -251,7 +251,8 @@ npm release credentials and a clean working tree; running the CLI or its build d
 - `packages/spoolsync-core`: the `@spoolsync/core` workspace library, with the common spool model,
   matching, sync planning, inventory import/export workflows, and API adapters for each service.
 - `src/lib/browser`: browser-only session and preference storage.
-- `src/scripts/*`: the client scripts behind the Load and Sync pages.
+- `apps/web`: the inventory app (Svelte), served at app.spoolsync.com.
+- `src/scripts/*`: website scripts, plus browser controllers the app shares.
 - `packages/spoolsync-cli`: public npm CLI package, built from the shared sync library.
 - `tools/tigertag/spoolman-to-ttag.ts`: standalone converter that turns a Spoolman inventory into a `.ttag`.
 - `docs/architecture.md`: current code organization and inventory lifecycle.

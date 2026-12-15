@@ -1,21 +1,11 @@
 import { enableBackdropDismiss, h } from "./dom";
 
 const SHORTCUTS: Array<[string, string]> = [
-  ["/", "Focus the search or filter on this page"],
+  ["/", "Focus the search on this page"],
   ["?", "Show this list of shortcuts"],
-  ["Ctrl/Cmd + K", "Open the command palette: jump to a page, run an action, or find a spool"],
+  ["Ctrl/Cmd + K", "Open the command palette: jump to a page or run an action"],
   ["Ctrl/Cmd + B", "Collapse or expand the sidebar (opens the menu on a phone)"],
-  ["Ctrl/Cmd + Z", "Undo the last change on the Sync page; add Shift to redo"],
-  [
-    "S · D · N · Z",
-    "While reviewing possible matches on Sync: same, different, skip for now, undo",
-  ],
-  ["[ · ]", "Step to the previous or next saved view of the spool table on the Load page"],
-  [
-    "A · R",
-    "On the Load page, accept or reject the reference suggestions of the spool card that has focus",
-  ],
-  ["Esc", "Close a dialog or the tour"],
+  ["Esc", "Close a dialog"],
 ];
 
 let dialog: HTMLDialogElement | undefined;

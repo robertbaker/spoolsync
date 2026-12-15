@@ -7,7 +7,7 @@ export function pageUrl(file: string): string {
 }
 
 /** Pages that open offline from the first visit; other pages are saved as they are visited. */
-const SHELL_PAGES = new Set(["index", "load", "sync", "connections", "cli", "credits", "offline"]);
+const SHELL_PAGES = new Set(["index", "cli", "credits", "offline", "privacy"]);
 
 /**
  * The files to save at install time, as site addresses: the main pages, hashed scripts and styles,

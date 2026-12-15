@@ -3,18 +3,12 @@ import {
   SIDEBAR_KEY,
   SIDEBAR_TOGGLE_EVENT,
   hasUnreadChangelog,
-  loadedBadge,
   otherSidebarMode,
   parseSidebarMode,
-  sidebarSteps,
-  workflowStepForPath,
   type SidebarMode,
 } from "~/lib/sidebar";
-import { DISPLAY_CHANGED, readDisplaySettings, updateDisplaySettings } from "~/lib/units";
 
-import { INVENTORIES_CHANGED_EVENT } from "./load/state";
 import { isTypingTarget } from "./shortcuts";
-import { countLoaded, workflowProgress } from "./workflow-steps";
 
 /** Same key the changelog dialog writes when it is opened (see `changelog-dialog.ts`). */
 const CHANGELOG_READ_KEY = "spoolsync:changelog-read";
@@ -60,9 +54,9 @@ function currentMode(): SidebarMode {
 }
 
 /**
- * Wires the sidebar and bottom bar: collapse state, the phone drawer, workflow progress, badges,
- * the units quick toggle and the Ctrl/Cmd+B shortcut. Does nothing on pages without a sidebar. Call
- * it before the other `wire*` functions so the drawer closes before a dialog opens.
+ * Wires the sidebar and bottom bar: collapse state, the phone drawer, the changelog badge and the
+ * Ctrl/Cmd+B shortcut. Does nothing on pages without a sidebar. Call it before the other `wire*`
+ * functions so the drawer closes before a dialog opens.
  */
 export function wireSidebar(): void {
   const root = document.getElementById("app-sidebar");
@@ -220,38 +214,6 @@ export function wireSidebar(): void {
     options,
   );
 
-  // ---- Inventory progress and badges -------------------------------------------------------
-  const renderSteps = () => {
-    const step = workflowStepForPath(location.pathname, location.hash);
-    const loaded = countLoaded();
-    const views = sidebarSteps(workflowProgress(step ?? "load", loaded), step !== null, loaded);
-    for (const view of views) {
-      const item = root.querySelector<HTMLElement>(`[data-sb-step="${view.id}"]`);
-      if (!item) continue;
-      item.dataset["state"] = view.state;
-      const link = item.querySelector("a");
-      if (link) {
-        if (view.state === "current") link.setAttribute("aria-current", "step");
-        else link.removeAttribute("aria-current");
-      }
-      const meta = item.querySelector("[data-sb-step-meta]");
-      if (meta) meta.textContent = view.meta;
-    }
-    const badge = loadedBadge(loaded);
-    for (const element of root.querySelectorAll<HTMLElement>("[data-sb-loaded]")) {
-      element.textContent = badge;
-      element.hidden = badge === "";
-    }
-    const description = root.querySelector("[data-sb-loaded-desc]");
-    if (description)
-      description.textContent =
-        loaded === 0 ? "" : `${loaded} ${loaded === 1 ? "inventory" : "inventories"} loaded`;
-  };
-  document.addEventListener(INVENTORIES_CHANGED_EVENT, renderSteps, options);
-  window.addEventListener("hashchange", renderSteps, options);
-  window.addEventListener("pageshow", renderSteps, options);
-  renderSteps();
-
   // ---- Changelog "New" badge ---------------------------------------------------------------
   const changelog = root.querySelector<HTMLElement>("[data-open-changelog]");
   const renderChangelog = () => {
@@ -267,25 +229,4 @@ export function wireSidebar(): void {
   window.addEventListener("storage", renderChangelog, options);
   window.addEventListener("pageshow", renderChangelog, options);
   renderChangelog();
-
-  // ---- Units quick toggle ------------------------------------------------------------------
-  const units = root.querySelector<HTMLButtonElement>("[data-sb-units]");
-  const renderUnits = () => {
-    if (!units) return;
-    const grams = readDisplaySettings().weightUnit === "g";
-    const value = units.querySelector("[data-sb-units-value]");
-    if (value) value.textContent = grams ? "g" : "oz";
-    units.setAttribute(
-      "aria-label",
-      `Units: ${grams ? "grams" : "ounces"}. Switch to ${grams ? "ounces" : "grams"}`,
-    );
-  };
-  units?.addEventListener(
-    "click",
-    () =>
-      updateDisplaySettings({ weightUnit: readDisplaySettings().weightUnit === "g" ? "oz" : "g" }),
-    options,
-  );
-  document.addEventListener(DISPLAY_CHANGED, renderUnits, options);
-  renderUnits();
 }

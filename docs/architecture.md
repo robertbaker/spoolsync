@@ -1,16 +1,16 @@
 # Architecture
 
-SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, a compatibility Astro
-inventory workflow, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
+SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
 TypeScript workspace package. Astro builds the marketing site into `dist/` and Vite builds the Svelte
 app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static assets: the site
 (`wrangler.jsonc`) at `www.spoolsync.com` and the app (`apps/web/wrangler.jsonc`) at
 `app.spoolsync.com`. The site links to the app through `APP_URL` (`src/config/site.ts`,
-overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/` path there. The two
-origins have separate browser storage; Settings export and import moves preferences and match
-answers between them. The CLI npm package stages only the Svelte app files and serves them from
-loopback with `spoolsync web`. `docs/web-app-parity.md` tracks which compatibility-workflow features
-the app still lacks.
+overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/load`, `/sync`,
+`/inventory`, and `/connections` addresses there (`src/lib/legacy-pages.ts`). The two origins have
+separate browser storage: the site's Saved settings dialog still exports what the removed inventory
+pages stored, and the app's Settings imports it. The CLI npm package stages only the Svelte app files and serves them from
+loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app replaced the website's
+inventory pages.
 
 The Svelte app opens on a filterable inventory workspace. Inventory shows how many spool records
 need attention and links directly to staged health fixes. Sync opens the comparison when at least
@@ -89,12 +89,9 @@ Writes to any service loaded from its server use the shared apply controller, re
 confirmation, and save a downloadable rollback file first by default. Settings reviews a rollback
 file against the loaded inventory and restores it through the same controller. Connections are saved in browser storage and requests
 go directly from the browser; Spoolman must allow the app's exact origin through CORS. The CLI serves
-on `http://127.0.0.1:4317` by default for a stable origin. The app has
-every feature of the Astro `/load` and `/sync` pages (see `docs/web-app-parity.md`): Insights charts and
-report, Health cleanup and reference data, Workshop labels, scanning, weigh-in and drying, and the
-shell's command palette, tour, setup guide and offline support. Screens import the same modules as the
-Astro pages; they never copy inventory rules into Svelte components. Insights, Workshop and Settings
-load on demand. Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
+on `http://127.0.0.1:4317` by default for a stable origin. Insights,
+Workshop and Settings load on demand. Screens never copy inventory rules into Svelte components.
+Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
 
 The core package owns health batch transitions, spool filtering, rollback selection and retries,
 outcome comparison, and report serialization. Its rollback execution coordinates a post-confirmation
@@ -103,7 +100,7 @@ operations to Spoolman, the existing apply controller, and browser storage, and 
 and attempt IDs. Svelte handles the dialog, input state, and focus.
 The shared Sync session owns match decisions, field choices, creation targets, and plan exclusions
 and accepts injected persistence. Core also supplies the Sync review and Apply preview models.
-The web app shares the browser download and write controllers with the compatibility workflow.
+The app uses the browser download and write controllers in `src/scripts/sync`.
 
 ## Code boundaries
 
@@ -143,49 +140,20 @@ Settings; API keys stay in `localStorage` and are excluded from settings exports
 assistant tools (staging health fixes, updating settings, loading samples, accepting sync
 suggestions, clearing inventories) always prompt for explicit user confirmation before executing.
 
-The browser entry scripts compose smaller UI modules. `load.ts` wires the load state, status
-view, inventory table, file sources, and remote sources. `LoadState` receives an `InventoryStorage`
-implementation and owns per-source request revisions, restored inventories, persistence, and
-unloading. File and remote sources share those revisions so an older request cannot replace a
-newer inventory or resurrect one the user unloaded. A file is given a revision only once it is
-accepted, so a dropped, oversize or unparseable file cannot cancel a server load in flight, and a
-server request is also checked against an API floor (`invalidateApi`) that a connection change
-raises. `wireRemoteSource` shares the async request
-lifecycle; API bindings retain service-specific credentials, lazy adapter imports, notices, and
-button-enabling rules. The inventory table module owns rendering and search. `load.ts` redraws
-through one ordered `pageViews` list, and storing a file and comparing it with the previous one
-coalesce into one redraw. `load/reference-lazy.ts` fetches the Reference data panel's code when the
-first spool is loaded rather than with the page.
-
-`sync.ts` wires a `SyncSession` and separate summary, suggestion, group, filter/bulk-control, and
-apply/export views. `SyncSession` receives a `SyncPersistence` implementation and owns matching,
-resolution reconciliation, source selection, and group filtering without accessing browser storage
-or the DOM. Views receive the session and callbacks, so field changes update the summary and plan
-without rebuilding the selected radio controls. Match and bulk actions retain the full recompute
-and render cycle.
-Comparison rows receive a resolution and value-change callback directly; the group view retains
-card composition, persistence, and status updates.
-
-The connection wiring (`connections/wire.ts`) composes independent Spoolman and TigerTag handlers with injected adapter and
-storage functions. Badge rendering, load links, password visibility controls, and CORS help have
-their own modules. The handlers preserve validation, busy states, persistence, and password cleanup.
-The tour entry composes step data, a `TourController` with injected `TourNavigation` and `TourView`,
-and browser dialog/highlight rendering. Navigation keeps the existing query parsing, cross-page
-redirects, same-page history updates, and launcher focus restoration.
-
-The sync modules also separate presentation helpers, remote service wiring, and write orchestration.
-The apply view composes per-source action controls and shared plan/log presentation. A
-`DownloadController` receives export, download, and date functions; it handles alternate files,
-combined warnings, status updates, and errors in one place. Format-specific filenames and explanatory
-copy live in download presentation metadata, while source action controls retain their existing
-enable/disable and connection checks.
-`ApplyController` depends on `ApplyService` and `ApplyTarget` interfaces; its constructor receives
-inventory persistence and confirmation callbacks. `createApplyServices` supplies the concrete
-browser adapters and resolves current credentials for each write attempt; it imports
-`@spoolsync/core/apply` only when a write runs, so the Sync page does not download every service's
-write code, and `ApplyReloadError` lives in `core/apply-error.ts` so the controller can recognise it
-without that code. Keep service-specific connection and token handling there, and keep the
-controller's target checks, progress, logs, and inventory refresh handling shared across services.
+Some browser controllers the app uses live outside `apps/web`. `LoadState`
+(`src/scripts/load/state.ts`) receives an `InventoryStorage` implementation and owns per-source
+request revisions, restored inventories, persistence, and unloading. A file is given a revision only
+once it is accepted, so a dropped, oversize or unparseable file cannot cancel a server load in
+flight, and a server request is also checked against an API floor (`invalidateApi`) that a
+connection change raises. `SyncSession` (`src/scripts/sync/session.ts`) receives a `SyncPersistence`
+implementation and owns matching, resolution reconciliation, source selection, and group filtering
+without accessing browser storage or the DOM. `DownloadController` receives export, download, and
+date functions; it handles alternate files, combined warnings, status updates, and errors in one
+place. `ApplyController` depends on `ApplyService` and `ApplyTarget` interfaces; its constructor
+receives inventory persistence and confirmation callbacks. `createApplyServices` supplies the
+concrete browser adapters and resolves current credentials for each write attempt; it imports
+`@spoolsync/core/apply` only when a write runs, and `ApplyReloadError` lives in `core/apply-error.ts`
+so the controller can recognise it without that code.
 
 ## Supported tools registry
 
@@ -213,9 +181,9 @@ review, cleanup, CLI `--resolve`, completion and help already handle the field g
 
 `src/lib/services.ts` adds the web-only half, again keyed by `SourceId`: icon, the "where do I find the
 export" instructions, and card summaries. It builds `SERVICE_VIEWS`, the derived records used by the home
-page's filterable "Supported tools" matrix, the Load page panels (including each file input's `accept`
-attribute, derived from the read formats), the Credits page, the setup guide (`source-guides.ts`), the
-site description, the tour copy, and the footer disclaimer. Raster logos are attached in
+page's filterable "Supported tools" matrix, the app's per-service file pickers (including each input's
+`accept` attribute, derived from the read formats), the Credits page, the setup guide
+(`source-guides.ts`), the site description, and the footer disclaimer. Raster logos are attached in
 `service-logos.ts`, which only works inside the Astro build. Counts such as "thirteen tools" are
 computed, never typed.
 
@@ -230,242 +198,33 @@ cross-id field to `CrossIds` and `NATIVE_CROSS_ID` (`core/model.ts`, which ident
 and the drawer labels all read), its logo credit if it ships one, then run `docs:services`. Verify the read/write and API claims against the
 adapter (`loadX`, `exportX`, client/apply modules) so the registry stays accurate.
 
-## Inventory workflow and navigation
+## Website navigation
 
-Load and Sync are one workflow, so the sidebar, bottom bar, and command palette have a single
-"Inventory" entry (`NAV_LINKS` in `src/config/site.ts`). It links to `/load` and carries
-`matchPaths` (`/load`, `/sync`, `/inventory`), which `isNavCurrent` (`lib/sidebar.ts`) uses so it is
-highlighted on both pages. The stepper (`components/FlowSteps.astro`,
-`scripts/workflow-steps.ts`) renders "1 Load, 2 Review, 3 Apply" on both pages. Its links are always
-real anchors; script only adds progress. It counts inventories in session storage, listens for
-`spoolsync:inventories-changed` (dispatched by `LoadState.store` and `unload`) and the URL hash
-(`#tour-apply` marks Apply on the Sync page), and shows done/current/todo with a short status line.
-The Load page's sticky bar ("Continue to review") remains the way forward once two services are loaded.
-`/inventory` is a small no-index route that sends people to Review when two or more inventories are
-loaded and to Load otherwise (a meta refresh covers scripting being off). Both `/load` and `/sync` keep
-working, and `/connections` still redirects to `/load`.
+The website has no inventory pages. Its "Inventory" entry (`NAV_LINKS` in `src/config/site.ts`)
+links to the app, and the old addresses redirect there. There is no top header:
+`components/Sidebar.astro` renders one `<nav aria-label="Main">` plus a phone bottom bar, mounted by
+`layouts/BaseLayout.astro` in the vendored `SiteBaseLayout`'s `before-header` slot.
+`styles/sidebar.css` presents it as a fixed rail (1024px and wider, expanded or collapsed), a rail
+that widens on hover or focus (768px to 1023px), and a Popover drawer under 768px.
+`scripts/sidebar.ts` owns collapsing (Ctrl/Cmd+B), the drawer, and the changelog "New" badge; pure
+rules are in `lib/sidebar.ts`. The collapse state is `spoolsync:sidebar` in localStorage, and an
+inline script in the head (its CSP hash registered in `BaseLayout`) applies it before first paint.
 
-`src/styles/navigation.css` holds the platform features for this area: cross-document view transitions
-(`@view-transition`, only under `prefers-reduced-motion: no-preference`, with the sidebar and bottom bar
-given stable `view-transition-name`s so they do not cross-fade), container queries for the stepper and
-matrix, dynamic viewport units, safe-area insets for the fixed bottom bar, 44px targets, visible focus
-rings, and `content-visibility: auto` on matrix rows.
+`/connections`, `/load`, `/sync`, and `/inventory` are answered by `worker/index.ts`
+(`run_worker_first` in `wrangler.jsonc`), which carries `sample` and `spool` query parameters into
+the app's hash route.
 
-### Sidebar navigation
+## Inventory detection and match answers
 
-There is no top header. `components/Sidebar.astro` renders one `<nav aria-label="Main">` plus a phone
-bottom bar (`<nav aria-label="Quick links">`), and `layouts/BaseLayout.astro` mounts it in the vendored
-`SiteBaseLayout`'s `before-header` slot (the vendored layout is always called with `hideHeader`, so no
-starwind file is edited). Entries come from `NAV_LINKS` plus Credits; the Load, Review, Apply sub-steps come
-from `WORKFLOW_STEPS`, so `src/config/site.ts` stays the single source. Pages that pass `hideHeader` to
-`BaseLayout` get neither the sidebar nor the page offset.
-
-`styles/sidebar.css` has three presentations of the same element. At 1024px and wider it is a fixed
-left rail, expanded (labels) or collapsed (icons; labels stay in the accessibility tree as visually
-hidden text). From 768px to 1023px it is always a rail that widens over the page on hover or
-`:focus-visible` (an overlay, so layout does not move). Under 768px it is a drawer using the Popover
-API (`popover="auto"`: Escape, light dismiss and focus return come from the platform; a `data-open`
-attribute is the fallback), opened by the bottom bar's "More" button, which also holds Home, Inventory,
-CLI and Resources. The page reserves space with `--sidebar-w` (`body.has-sidebar` pads by it), so the
-main area, footer, sticky action bars (`#load-bar`, `#sync-bar`), modal dialogs (top layer) and the tour
-highlight work unchanged; the tour launcher, the offline/update indicator and toasts use `md:` offsets
-that match the sidebar breakpoints. `print.css` hides the sidebar and clears the padding.
-
-`scripts/sidebar.ts` (`wireSidebar`, called first in the `BaseLayout` script) owns behavior: the
-collapse button and Ctrl/Cmd+B (`[` and `]` already cycle saved views), the saved state, the drawer, the
-Inventory loaded-count badge and step states (it reuses `workflowProgress` and `countLoaded` from
-`workflow-steps.ts` and the `spoolsync:inventories-changed` event, with its own `data-sb-step` hooks so
-it never collides with the page stepper's `data-step`), the changelog "New" badge (the version in
-`spoolsync:changelog-read` is older than the running one), and the grams/ounces quick toggle. The
-collapse state is `spoolsync:sidebar` (`collapsed` or `expanded`) in localStorage through
-`browser/storage/access.ts`; it is listed in the Preferences group of `lib/saved-data.ts`, so it appears in
-Saved settings, backups and "forget". A small inline script in the head (its CSP hash is registered in
-`BaseLayout`) sets `html[data-sidebar]` before first paint so a collapsed rail does not flash open. The
-tools (palette, setup guide, changelog, saved settings, shortcuts, install, theme) carry the same
-`data-open-*`, `data-install-app` and `data-theme-toggle` hooks the footer used to, so the existing
-wiring and palette actions find them; the footer no longer repeats them. The palette has a
-"Toggle sidebar" action (`action:sidebar`), which dispatches `spoolsync:toggle-sidebar`. Pure logic (state
-parsing, current-page matching, step and badge rules) is in `lib/sidebar.ts` with unit tests.
-
-## Load page
-
-The Load page leads with one multi-file drop zone. `detectInventorySources` (core `workflow/detect.ts`)
-picks the service for each file: unique header or field signatures decide first (Spool Hoarder CSV
-columns, Spool and SpoolKeep JSON, Spoolio's `version` + `filaments`), then each plausible parser is
-tried and only parsers that read at least one spool count. Several matches are shown as choices and
-nothing is guessed. `smart-drop.ts` loads the chosen source through the same `readInventoryFile`
-path as each service's own picker, so request revisions and persistence are shared. `readInventoryFile`
-returns the inventory it stored (or `null` when the file was rejected or superseded), and the drop
-zone reports that result rather than whatever the source held before. When several file reads overlap, the newest-started read wins: an older one that finishes later is discarded, and a failed or superseded read leaves a notice that matches what is actually loaded.
-
-Services are native `<details>` panels (`SourcePanel.astro`) that open when they report a message.
-`source-panels.ts` adds search and filter chips, and `action-bar.ts` keeps the sticky Continue bar (and the count of unanswered possible matches)
-in step with what is loaded; it enables once two services are loaded.
-
-On the Sync page, a bulk answer for the pending possible matches (`SyncSession.decideAll`) saves
-decisions once and needs a second click, because match decisions cannot be undone from the page.
-Suggestions are still never merged without an explicit answer. The app is two pages, Load and Sync,
-presented as one "Inventory" workflow (see below); the former Connections page was folded into the
-Load panels, and `/connections` redirects to `/load` (`public/_redirects` and Astro `redirects`).
-
-The Spoolman and TigerTag connection forms are shared Astro components
-(`src/components/connections/`) used inside the Load panels. Their wiring
-(`connections/wire.ts`) is loaded the first time a panel's settings open (a submit that arrives
-before wiring finishes is held and replayed once wired, so the browser never reloads the page), and dispatches
-`spoolsync:connection-changed` after any save or clear. The Bambuddy and FilamentDB panels dispatch it
-too, when a successful load changes the saved address or key and from their Forget buttons, and the
-Saved settings dialog dispatches it when connections, inventories or everything are forgotten. The
-Load page re-reads credentials at use time on that event, rejects in-flight server loads of every
-browser-capable service (file loads are unaffected) and, when storage dropped an API snapshot
-because the server or account changed, drops the in-page copy too; file snapshots are kept. A
-Spoolman connection test that is still running when the connection is forgotten (or tested again)
-is stale and cannot save the connection afterwards.
-
-The Differences list renders a window of 25 groups at a time (cards are built only for that window)
-and can be filtered by text. The Apply section offers one button that downloads every changed file.
-
-Match answers are saved in localStorage so the same question is not asked twice. The Sync page
-shows how many answers are saved and offers "Reset my match answers" (`SyncSession.resetDecisions`),
-so a mistaken answer can be taken back. The Load page has "Unload all" for clearing every service.
-
+`detectInventorySources` (core `workflow/detect.ts`) picks the service for each dropped file: unique
+header or field signatures decide first (Spool Hoarder CSV columns, Spool and SpoolKeep JSON,
+Spoolio's `version` + `filaments`), then each plausible parser is tried and only parsers that read at
+least one spool count. Several matches are shown as choices and nothing is guessed. Suggestions are
+never merged without an explicit answer; match answers are saved in localStorage and can be reset.
 `combinedInventoryCsv` (core `workflow/combined.ts`) writes every loaded spool to one CSV tagged by
 service; cells that spreadsheets would read as formulas are prefixed with an apostrophe because
-inventory files are untrusted, and the browser adds a UTF-8 byte-order mark for Excel. The Load page
-lists the four most recently loaded services first on the next visit (ordered once at startup so
-the list never shifts under the cursor). `src/lib/sample-data.ts` provides two invented inventories
-for first-time visitors; they are offered only when nothing is loaded, so they can never replace a
-real inventory, and they are not counted as recently used.
-
-Each file dropped on the Load page shows a collapsed preview of its first five spools and notes, so
-a wrong service match is easy to spot. A `?sample=1` link stores the sample inventories only when
-nothing is loaded (`applySampleParam`), then removes the parameter; the Sync page labels sample data
-and offers "Copy demo link" and "Clear sample data", which also forgets match answers about sample
-spools. The CLI package version and changelog are produced by `release-it` from conventional commit
-messages at release time (see `.github/workflows/release-cli.yml`), so they are not edited by hand.
-
-The Load page's loaded section starts with a card per service (`load/loaded-stats.ts`) built from
-core's `summarizeInventory`, the same numbers `spoolsync --summary` prints. The CLI reads default
-options from `--config <file>` (`config.ts`): keys are long option names, paths are relative to the
-file, command-line options replace the same option, and secrets are refused. Shell completion
-scripts (`completion.ts`) are generated from one option list that a test keeps equal to the parser's
-known options.
-
-Under those cards, `load/loaded-chart.ts` draws remaining filament per service as ranked horizontal
-bars: one measure and one hue, so no legend and no dual axis. It appears only when two or more
-services have weights, because one service is better as its stat card. Each bar has a value at its
-tip, a hover and focus tooltip, an accessible name, and a row in a "View as table" disclosure. The
-mark color is `--chart-mark` (theme.css): the brand orange in light mode and a slightly darker step in
-dark mode, both validated for lightness band, chroma, and 3:1 contrast against the card surface.
-
-The chart can group by service or by material. Each view is offered only when it has at least two
-things to compare, the choice and the table disclosure are remembered in localStorage, and the
-toggle hands keyboard focus to the new button after the chart redraws. The material view comes from
-core's `remainingByMaterial`, which uses the same matching as the Sync page (honouring saved
-answers) so a spool linked across services is counted once; the service view cannot do that, so its
-subtitle says a spool listed in several services counts in each. `--quiet` with `--watch` holds each
-run's output back and prints it only when it differs from the previous run.
-
-The chart also groups by brand and is drawn on the Sync page too, redrawn with every change so a
-spool you just linked is counted once. In Windows high-contrast (forced-colors) mode the bars are
-solid system-colored blocks (`theme.css`), since backgrounds would otherwise be replaced by the page
-color. `print.css` makes the Sync page printable: navigation, controls, and floating bars are hidden,
-disclosures are expanded, cards avoid page breaks, and transitions are disabled. "Copy plan summary"
-puts the per-service counts, open conflicts, and unanswered matches on the clipboard as plain text.
-`shortcuts-help.ts` opens a native `<dialog>` listing the keyboard shortcuts when "?" is pressed
-outside a text field, or from the sidebar's Tools list. Toasts sit above the sticky bars so they never cover
-their buttons.
-
-"Running low" has one definition, `isRunningLow` in core (`core/stock.ts`): a spool still in use at or
-under a fifth of its full weight, or at or under 100 g when the full weight is unknown; archived and
-unweighed spools never count. It feeds the stats cards, the table's Low badge and filter, the CLI
-`--summary` line, and the reorder list (`workflow/reorder.ts`), which lists each low spool once using
-the same matching as the chart. Everything the web app remembers lives under the `spoolsync:` prefix. Small preferences go through
-one validated store (`lib/preferences.ts`: table sort, running-low filter, service filter, Sync
-filter), alongside the panel, chart, threshold, and recent-service entries and each service's file
-history (`storage/file-history.ts`: name, size, spool count, and date of the last file, never its
-contents; a browser will not reopen a file for a page, so this is a reminder). The sidebar's "Saved
-settings" dialog (`lib/saved-data.ts`) lists what is stored in plain groups and can forget any group
-or everything, reloading afterwards so nothing stale stays on screen. The CLI mirrors this with a
-per-user settings file (`user-config.ts`: `~/.config/spoolsync/config.json`, `%APPDATA%` on Windows,
-or `$SPOOLSYNC_CONFIG_DIR`). It sits beneath `--config` and the command line; its saved inventories
-apply only when none are named; secrets and per-run options are never saved; writes are atomic and
-private. Tests point `SPOOLSYNC_CONFIG_DIR` at a throwaway folder and pass it to spawned CLIs
-explicitly, because Bun does not forward runtime `process.env` changes to children.
-
-Opt-in auto-fetch (a preference) clicks the fetch buttons of connected services when the Load page
-opens, skipping any that are not connected or already loaded. Settings can move between browsers:
-the Saved settings dialog exports preferences, file history, and match answers as a versioned JSON
-document and imports one back, accepting only allow-listed keys whose values pass the same
-validators the pages use; credentials are never exported and a planted credential key is skipped
-and reported. `spoolsync --show-config` traces each option to the layer that supplied it.
-
-A chosen value records what each service held when it was chosen (`GroupResolution.seen`, in
-`planner.ts`). On each recompute a service that now holds the chosen value counts as a finished
-write; any other new value means the choice was made against old data, so the field returns to its
-default and is not written over what the service holds now. `--config` and settings-file options a
-run cannot use are dropped first (`dropUnusableDefaults`), so only options typed for that run can
-fail the checks in `validate-options.ts`.
-
-The Sync page keeps an undo and redo history (`SyncSession.checkpoint`, `undo`, `redo`) of changes
-to the plan and of answers to possible matches: each value pick, "add to" checkbox, bulk action,
-reset, confirm, reject, bulk answer, and answer reset takes a deep snapshot of both the resolutions
-and the match answers first (50 deep), and restoring a step puts both back and saves the answers, the buttons show what they would reverse, and Ctrl or Cmd + Z
-and Shift + Z work outside text fields. The sidebar's Changelog entry shows the running version (read from the CLI
-package at build time) and opens a "What's new" dialog that fetches the changelog from GitHub,
-parses it (`lib/changelog.ts`) into DOM without ever inserting HTML or following non-https links,
-keeps a saved copy for offline use, and notes when the running version is behind. The first visit
-after the version changes shows a one-time toast. The dialog (`scripts/changelog-dialog.ts`,
-styled by `styles/changelog.css`) is a native modal `<dialog>` with light-dismiss: a fixed header
-with the "N new since vX" badge (`spoolsync:changelog-read` remembers the version it was last opened
-at), a search box and section-type chips (`lib/changelog.ts` classifies titles with `sectionKind`
-and filters with `filterReleases`), sticky version chips that scroll-spy the list, and collapsible
-releases (the newest two and any unseen release start open). Section kinds pair an icon with a
-label so colour is never the only signal, scopes are pills, and commit links are short muted hashes.
-It shows a skeleton while loading, an error panel with retry and a GitHub link, and the saved copy
-with a note when offline; on phones it is a bottom sheet with safe-area insets, and its motion
-switches off under `prefers-reduced-motion`. `safeUrl` accepts only https links without
-credentials. `bun run release` builds the changelog with
-`release-it` and conventional commits: every `feat` and `fix` commit since the last release tag,
-across the whole repository (not just the CLI), is listed with its scope and commit link.
-`--export-settings` and `--import-settings` read and write the same `spoolsync-settings` document
-as the browser (`settings-transfer.ts`).
-
-The threshold is a `LowStockRule` (share of full weight, plus fallback grams that scale with it) or a
-`LowStockPolicy` (global percentage with per-brand, material, and spool overrides) that every caller
-can pass. The web app saves the global choice and local rules (`lib/low-stock.ts`; each override wins
-from spool to material to brand), while the CLI takes `--low-threshold` or a numeric `low-threshold`
-config key. The chart also groups by
-storage location, which spools without one fold into "No location". The loaded-spools table sorts by column (ascending, descending,
-loaded order) with `aria-sort`, keeps blanks last in both directions, and returns keyboard focus to
-the column's button after redrawing. The chart's "By color" view groups by `colorFamily`
-(`core/color.ts`), which names a family from hue, saturation, and lightness.
-
-CLI JSON reports are typed in `json-report.ts` and described by
-`packages/spoolsync-cli/schema/report.schema.json`; `--format json` and `--json` are one setting.
-Interactive terminal presentation uses `picocolors` (in `presentation.ts`, gated on TTY and
-`NO_COLOR`) for colored tables, headings, and status badges, and `@clack/prompts` for stderr
-progress spinners (`progress.ts`) and `-i`/`--interactive` match, conflict, and apply prompts
-(`interactive.ts`); non-TTY and JSON runs stay plain and machine-readable.
-`core/workflow/changes.ts` holds the pure rule behind the `--watch` "what changed" output
-(`snapshotInventory`, `diffSnapshots`, `formatChanges`), so a browser can reuse it. `runWorkflow`
-returns each run's snapshot, and `runWatch` hands the last successful one to the next run.
-
-`spoolsync --watch` (`watch.ts`) watches the parent directories of the input files, so saves that
-replace the file are seen. A burst of changes is one run, a change during a run causes one more
-run, and the exit code is the last failing run's: a failed run keeps its code even if a later run succeeds. A run that is pending when the signal aborts is not started, and one still in flight (the first run included) is waited for at most a grace period (5 s, `abortGraceMs`), after which the watch exits with the last failing code, or 1 when none, instead of hanging (the CLI then exits at once so a stuck run cannot hold the process open). A run that throws is reported as "Watch run failed"
-and makes the exit code 1 instead of ending the process. It refuses `--apply` and `--*-url` so a
-service is never written on every save. CI installs zsh and fish and sets `REQUIRE_COMPLETION_SHELLS=1`, so the
-completion tests run the real shells there instead of skipping.
-
-Keyboard and persistence conveniences are small shared modules. `shortcuts.ts` focuses a page's
-primary search on "/" (service search on Load, spool filter on Sync, option search on the CLI page)
-without swallowing slashes typed into a field. `source-panels.ts` remembers which service panels the
-visitor opened or closed in localStorage; panels that open themselves to show a result are not saved.
-
-Static assets are kept small: the vendor logos shown at icon size are 128 px rasters or small SVGs
-rather than large traced vectors, and the bundled Inter variable font is subset to Latin, Latin
-Extended-A/B, punctuation, arrows, and common symbols (about 100 KB). If a new page needs a glyph
-outside that set, re-subset the font from the full Inter release.
+inventory files are untrusted. `src/lib/sample-data.ts` provides invented inventories that are
+offered only when nothing is loaded, so they can never replace a real inventory.
 
 ## Adapter modules
 
@@ -611,7 +370,7 @@ and logs it; each adapter supplies how to write a change and the wording of its 
 - OpenPrintTag database (reference data, not an inventory service) is a git repository of YAML with
   no bulk export. `core/reference/openprinttag.ts` joins its brands, materials and packages into one
   flat record per package; `tools/openprinttag-to-reference.ts` builds that JSON from a local clone,
-  and the Load page reads it as a reference file with the "OpenPrintTag database" preset
+  and it loads as a reference file with the "OpenPrintTag database" preset
   (`OPENPRINTTAG_MAPPING`). It states no price or empty-spool weight, so neither is mapped.
   It is also a built-in, snapshot-only provider (`snapshotOnly`): no browser-fetchable address exists,
   so `tools/reference-snapshot.ts` downloads the repository tarball at build time
@@ -781,16 +540,13 @@ The Sync sticky bar (`sync/jump-bar.ts`) shows `Pending matches (N)` next to the
 
 - **Match review.** `sync/review-queue.ts` is the pure order of the one-at-a-time review: pairs keep
   the order they had when it started, a skipped pair stays pending and is offered again after the
-  rest, and a pair that returns after an undo becomes current. `sync/review-mode.ts` draws it in
-  the "Possible matches" section, answers through the same `decide` callback and `SyncSession`
-  history as the plain list, and owns the S/D/N/Z/Esc keys. They are ignored while typing in a
+  rest, and a pair that returns after an undo becomes current. They are ignored while typing in a
   field (`isTypingTarget`) or while a dialog is open. Focus moves to the new pair's heading after
   each action, and `#review-live` announces the result. The sticky bar's "Review matches" link
   starts the review.
 - **Pair comparison.** `comparePair` in `core/comparison/pair.ts` compares the fields that identify
   a spool with `valuesEqual`, and marks fields a service cannot store as not comparable instead of
-  different. `sync/suggestion-card.ts` renders it as a table; a differing row says "Differs" and
-  has a bar, so the mark survives forced-colors and print.
+  different.
 - **Plan preview.** `changeParts` and `omitExcluded` in `core/comparison/exclusions.ts` name each
   excludable part of a planned change (a field of an update, its link IDs, or a creation) and
   remove excluded parts from a plan. `SyncSession` keeps the excluded keys in its undo history but
@@ -805,7 +561,7 @@ The Sync sticky bar (`sync/jump-bar.ts`) shows `Pending matches (N)` next to the
   CLI chooses one source per field for all spools and cannot skip single changes, so the page
   states when the command differs from the plan.
 
-## Load-page inventory insights
+## Inventory insights
 
 Three report-only checks run over the loaded inventories. None of them modifies, merges, or
 exports anything.
@@ -815,7 +571,7 @@ exports anything.
   impossible weights), `changes.ts` (per-spool fingerprints and the diff between two loads), and
   `spool-key.ts` (the `source:id` key shared by all three). They are pure functions with
   deterministic ordering; internal modules import each other directly.
-- **Duplicates** are only sought inside one service; cross-service pairs remain the Sync page's
+- **Duplicates** are only sought inside one service; cross-service pairs remain Sync's
   job. Brand, material, and colour family must agree, remaining weights must be near-identical
   (within 5 g or 2%), and the name, purchase date, or lot number must also match. Archived and
   active spools are never paired. Each group carries plain-language reasons that hold for every
@@ -839,9 +595,7 @@ exports anything.
   settings export and validated on import; snapshots hold inventory contents and are excluded.
 - **Browser wiring**: `LoadInsights` (`src/scripts/load/insights.ts`) receives its storage as an
   `InsightsStorage` interface, recomputes reports on each render, and owns the table filter
-  (duplicates, watched, or one health check). `insights-view.ts` renders the four panels as real
-  tables and lists under `h3` headings, the changes panel as a polite live region.
-  `inventory-table.ts` renders the filter chips (`aria-pressed` buttons) and the Watch toggles.
+  (duplicates, watched, or one health check). `inventory-table.ts` renders the filter chips (`aria-pressed` buttons) and the Watch toggles.
   Files report completion through the optional `LoadContext.fileLoaded` callback, called only after
   the inventory passed the request-revision check and was stored.
 
@@ -851,9 +605,7 @@ exports anything.
 versions 1 to 10, so up to 213 bytes), with no dependency and no network. `lib/labels/labels.ts`
 holds the pure rules: size presets, which spools are selected (all, those the table shows, or running
 low; one label per linked spool by default), the label model, and the QR payload. The payload is only
-`<service>:<id>` (for example `spoolman:12`), never names, weights, URLs, or credentials. The Load
-page's `load/label-sheet.ts` owns the dialog and builds `#label-sheet` only while printing; the
-`body.printing-labels` rules in `styles/print.css` then show that sheet alone. The sheet is
+`<service>:<id>` (for example `spoolman:12`), never names, weights, URLs, or credentials. The sheet is
 `display: none` otherwise, so Sync printing is unchanged. Labels are fixed black on white so codes scan
 from either theme. The last size and selection are remembered under `spoolsync:label-options`.
 
@@ -872,10 +624,6 @@ currency. `costPerKg` in `@spoolsync/core/workflow` divides total price by total
 service, material, or brand (linked spools counted once for the last two) and reports how many spools
 could not be priced. When nothing carries a price the chart says why instead of hiding. There is no
 currency conversion.
-
-Both charts follow `load/loaded-chart.ts`: one hue from `--chart-mark`, no legend, a tooltip and an
-accessible name per mark, a "View as table" alternative, and system colors under `forced-colors`.
-`load/chart-parts.ts` holds the shared bar row and view switcher.
 
 **Installable app.** `public/manifest.webmanifest` and the PNG icons in `public/icons/` (generated
 from `public/favicon.svg` by `bun tools/generate-pwa-icons.ts`; commit the output) make the site
@@ -902,32 +650,24 @@ assets default, `public, max-age=0, must-revalidate`. `/_astro/*` and the self-h
 
 ## Spool drawer, saved views, and reorder list
 
-**Spool detail drawer** (`load/spool-drawer.ts`, domain logic in `core/workflow/spool-detail.ts`). Clicking a table row,
-or its name button for keyboard users, dispatches `spoolsync:open-spool` on `document` with
-`{ key }` (a `spoolKey`); anything else, such as a command palette, can dispatch the same event.
-The drawer is a native modal `<dialog>` docked right, so focus is trapped, Esc closes it, and focus
-returns to the row's name button (found again by `data-open-spool`, since the table is redrawn).
-`findSpoolDetail` uses the Sync page's matching (`findMatchesCached`, honouring saved answers) to collect
-every loaded record of the spool, then `detailRows` lays out each field by service and flags rows where
-the services disagree. Weights go through `formatWeight` and prices through `formatMoney`, and the
-drawer redraws on `DISPLAY_CHANGED`. History is what is actually stored: the weight change since the
-previous file load (from `LoadInsights.changes`) and the last few per-service totals from stock
-history; no per-spool history is kept. "Mark as different" lists same-service duplicates, pending
-match suggestions, and answers the visitor confirmed; it writes the pair to the shared match
-decisions (`markDifferent` removes an earlier "same" answer), which only stops suggestions. Printing
-a label reuses `printLabelSheet` from `label-sheet.ts`.
+The spool drawer (`SpoolDrawer.svelte`, domain logic in `core/workflow/spool-detail.ts`) shows one
+spool across services. `findSpoolDetail` uses Sync's matching (`findMatchesCached`, honouring saved
+answers) to collect every loaded record of the spool, then `detailRows` lays out each field by
+service and flags rows where the services disagree. History is only what is actually stored: the
+weight change since the previous file load and the last few per-service totals from stock history.
+"Mark as different" writes the pair to the shared match decisions (`markDifferent` removes an earlier
+"same" answer), which only stops suggestions.
 
-**Saved views** (`load/views-panel.ts`, logic in `lib/saved-views.ts`). A view is a named
+A view is a named
 `ViewSettings`: search text, running-low, insight filter, sort, grouping, a material substring, and a
 minimum and maximum remaining weight in grams (always grams, whatever the display unit; spools with
-no weight fail any weight bound). The table exposes `getViewSettings`, `applyViewSettings`, and
-`onRender`, so the panel never touches table state directly. Views live under `spoolsync:saved-views`
+no weight fail any weight bound). Views live under `spoolsync:saved-views`
 (at most 30, names unique ignoring case, 60 characters), are sanitized on every read, and are part of
 the Preferences group in Saved settings and settings export. Grouping inserts a header row per group
 and keeps the chosen sort inside each group. If storage is blocked the panel keeps the views for the
 visit and says so.
 
-**Reorder list** (`load/reorder-panel.ts`, logic in `lib/reorder-list.ts`). Built from core's
+Built from core's
 `reorderItems`, so it uses the same low-stock rule and linked-spool matching as "Copy reorder list",
 then grouped by brand (case-insensitive, no-brand last). Shop links come from `lib/affiliates/`, the
 site's affiliate programs; they exist so the site earns, so there is no visitor setting for them (the
@@ -960,13 +700,13 @@ neutralizes cells that start with a formula character like `combinedInventoryCsv
 view builds a plain `#reorder-sheet` and sets `body.printing-reorder`, which `print.css` uses to print
 the sheet alone, as it does for labels.
 
-## Sync page: bulk edits, history, and touch review
+## Bulk edits, history, and touch review
 
 **Bulk edits.** Core `core/comparison/edits.ts` defines `BulkEdit` (`location`, `note`, `tag`,
 `remainingWeight`; a property left `undefined` is not edited, `null` clears the field, so only an
 explicit clear writes an empty value) and its sanitizer. `remainingWeight` is a finite number of
 grams from 0 to `MAX_EDIT_GRAMS`; it can set a weight but never clear one, and it is not in the
-Sync page's bulk-edit form: only the Load page's weigh-in calculator stages it (see "Load-page
+bulk-edit form: only the weigh-in calculator stages it (see "Inventory
 tools" below). Like the other keys it is written only to services whose adapter stores
 `remainingWeight` (`SOURCE_FIELDS`), is compared with the field's usual tolerance, and shows in
 `describeBulkEdit` as `remaining 320 g`. `buildPlan` and `planSync` take an optional map of edits by group
@@ -978,8 +718,7 @@ replacement. Without edits the plan is identical, so the CLI is unchanged. `reco
 carries edits across groups that grow or merge (merged groups keep only parts that agree).
 `SyncSession` owns the edits and the selection (selection is per visit; edits are in the undo history
 and saved per tab in `storage/bulk-edits.ts`, cleared with the resolutions when a connection
-changes). `bulk-edit-view.ts` is the panel above the Differences list; cards have a "Select for bulk
-edit" box. The plan preview marks fields that came from a bulk edit and can clear one per spool, and
+changes). The plan preview marks fields that came from a bulk edit and can clear one per spool, and
 because the same plan feeds Apply, downloads and the CLI-command check, they all see the edits.
 "Copy as CLI command" cannot reproduce a bulk edit and says so through its existing caveat.
 
@@ -988,8 +727,7 @@ because the same plan feeds Apply, downloads and the CLI-command check, they all
 and failed counts, and a short control-character-free error. Entries are sanitized on every read and
 never hold spool details. `ApplyController` (fifth constructor argument) and `DownloadController`
 (`record` dependency) call it when a run finishes; a cancelled or refused apply records nothing, and
-a failing recorder never hides the result. `history-view.ts` lists it newest first under Apply with
-"Copy summary" (`clipboard.ts`: async clipboard, then a legacy fallback) and "Clear history".
+a failing recorder never hides the result.
 
 **Rollback files.** Before an API write, `ApplyController` (sixth constructor argument, a
 `RollbackHook`) builds a `spoolsync-rollback` JSON document (`workflow/rollback.ts`, `buildRollback`)
@@ -1008,57 +746,23 @@ ordinary `PlannedUpdate` list that goes through the same confirmed `ApplyControl
 check, confirmation, history, and a rollback file of its own). SpoolSync never deletes spools, so
 created spools are listed to delete by hand, and cross-service ids that were stamped are not removed.
 
-**Touch.** `swipe.ts` holds a pure `SwipeTracker` and `attachSwipe`. In the one-at-a-time match
-review, a touch or pen swipe right answers "same spool" and left skips (it stays pending); the card
-keeps `touch-action: pan-y`, so a mostly vertical movement is left to scrolling, and mouse input and
-gestures that start on a control are ignored. Buttons and the S/D/N/Z keys remain, results are
-announced through the existing live region, and `prefers-reduced-motion` stops the card moving.
-`styles/sync-touch.css` makes Sync page controls, table choices, and previews at least 44px tall on
-coarse pointers or narrow screens.
+## Command palette, display units, and import reports
 
-## Command palette, display units, setup guide, and import reports
-
-`src/scripts/palette/` is mounted from `BaseLayout.astro` and opens with Ctrl/Cmd+K (or the sidebar's
-Command palette button). `rank.ts` holds the pure ranking: normalized (accent- and case-insensitive) fuzzy scoring in
-which every word must match, title matches counting double, ties keeping their original order,
-recent choices first for an empty query, and spools listed only when a query is typed. `items.ts`
-turns loaded inventories (read with `readLoadResult`, so it works on any page) into entries, and
-`commands.ts` lists pages, Load panels, and actions. Actions click the controls that already exist
-(theme toggle, `[data-open-shortcuts]`, `[data-open-saved-data]`, `[data-open-changelog]`,
-`[data-tour-launcher]`, `#download-combined`, `#unload-all`) and are omitted when the current page
-does not offer them or the control is hidden. Choosing a spool dispatches `spoolsync:open-spool`
-with `{ key }` on `document`; from another page the palette goes to `/load?spool=<key>` and
-dispatches the event once the page has loaded. `/load?panel=<id>` opens a service panel the same
-way. The dialog is a native `<dialog>` with a `combobox` input and `listbox` results
-(`aria-activedescendant`), and returns focus to the element that opened it.
+The website and the app each have a command palette (Ctrl/Cmd+K) built on the ranking in
+`src/scripts/palette/rank.ts`: normalized (accent- and case-insensitive) fuzzy scoring in which every
+word must match, title matches count double, and ties keep their original order. The website lists
+its pages and shell actions (`palette/commands.ts`); the app's commands are in
+`apps/web/src/lib/palette-commands.ts`.
 
 `src/lib/units.ts` stores the weight unit (g or oz) and a price display symbol under
-`spoolsync:display` and fires `spoolsync:display-changed`. The controls live in the Saved settings
-dialog (`scripts/display-settings.ts`). Stock cards, the remaining-weight chart, the trend chart, and
-the cost chart format through it, and `load.ts` re-renders on the event. Weights are always stored and
-computed in grams. The currency setting is only a display symbol: prices stay in each service's own
-currency and are never converted, and the setting says so.
-
-The first-run setup guide (`scripts/setup/`) is a dialog on the Load page that opens when nothing is
-loaded, it has not been dismissed (`spoolsync:setup-dismissed`), and the URL has no purpose of its
-own (`?sample`, `?tour`, `?spool`, `?panel`). Browser automation (`navigator.webdriver`) never gets it
-unprompted, so end-to-end tests are not blocked by a modal; `/load?setup=1`, the sidebar's Setup guide entry, and the
-palette open it on request. Step one picks apps, then one page per app shows that service's export
-instructions, and the last step opens the page's `#smart-file` multi-file picker so detection and
-request revisions are shared with every other load. The instructions come from
-`src/lib/source-guides.ts`, which `load.astro` also reads, so the wording lives in one place.
+`spoolsync:display` and fires `spoolsync:display-changed`. Weights are always stored and computed in
+grams. The currency setting is only a display symbol: prices stay in each service's own currency and
+are never converted.
 
 `buildImportReport` (core `workflow/import-report.ts`) classifies a `LoadResult`'s existing warnings
 into skipped rows (with row or record location and reason), values the importer filled in, and
 file-wide notes, and counts rows read. It only reads warnings, so adapters, warning text, and the
-`LoadResult` shape are unchanged. The Load page shows it as a collapsed "Import report" under each
-loaded file (`load/import-report-view.ts`) with a CSV download whose cells that start with `=`, `+`,
-`-`, `@`, tab, or carriage return are prefixed with an apostrophe.
-
-On small screens the sidebar component's bottom bar and drawer (see Sidebar navigation) provide the
-navigation. `styles/touch.css` raises the Load page's table
-buttons, links, filter chips, and toolbar buttons to at least 44 px on coarse pointers and narrow
-windows without touching `inventory-table.ts`.
+`LoadResult` shape are unchanged.
 
 ## Data cleanup
 
@@ -1101,19 +805,14 @@ compared exactly (`strictValuesEqual`), because the comparison's `valuesEqual` i
 and would otherwise drop `esun` to `eSUN`. A bulk edit tag is added on top of a cleaned note.
 `AcceptedCleanup` (`spoolKey`, `field`, `before`, `after`) is what is stored; `recordEditsFromAccepted`
 drops entries whose spool is gone, whose value changed since, or whose service cannot take the field.
-`workflow/cleanup.ts` reuses the Load page's duplicate detection on a copy with accepted changes
+`workflow/cleanup.ts` reuses the duplicate detection on a copy with accepted changes
 applied and reports groups that only appear afterwards (report only; nothing is merged).
 
-The Load page's "Clean up data" panel (`load/cleanup-view.ts` for the shell, with `cleanup-rules-view`, `cleanup-list-view` and `cleanup-notes-view` building its sections, `#cleanup-panel`, a
-`details[data-panel="cleanup"]` so the palette's `?panel=cleanup` landing opens it) is a view over
-`CleanupController`, which owns the rule toggles, the filters (rule, confidence), per-item
-accept/reject/reset, "Select all safe", and undo. It reads and writes storage through a
+It reads and writes storage through a
 `CleanupStore`: rule toggles in `spoolsync:cleanup-settings` (localStorage, a preference), accepted
 changes in `spoolsync:cleanup-accepted` (sessionStorage, like the Sync choices), both through
 `lib/browser/storage/cleanup.ts` and registered in `lib/saved-data.ts`. Choices for services that are
-not loaded right now are held, not discarded. Weights and prices are shown with `lib/units.ts`. The
-Sync page reads the accepted list once at startup, plans it with the rest, shows a notice with the
-count, and each change can still be left out like any other.
+not loaded right now are held, not discarded. Weights and prices are shown with `lib/units.ts`. The plan includes accepted changes through `acceptedRecordEdits`, and each can still be left out like any other.
 
 In the CLI, `--cleanup[=rules]` runs the engine over the loaded spools and passes the safe,
 applicable proposals to `planSync` as record edits (`cleanup.ts`, `planning.ts`), so single-inventory
@@ -1257,7 +956,7 @@ All of it is re-validated on every read (`sanitizeFilament`, `sanitizeBuyLinks`)
 not `https:` is dropped. The Open Filament Database snapshot is about 6.4 MB raw (950 kB compressed)
 with these.
 
-**Load-page tools around a catalog.** The catalog section shows when its data is from and what the
+**Tools around a catalog.** The catalog section shows when its data is from and what the
 last check found (`CatalogInfo.note`), and "Check for updates" (`fetchProvider(..., { check: true })`)
 asks the service whether anything changed even while the copy is fresh. "Look up a barcode"
 (`ReferenceCatalog.lookupBarcode`) finds records by digits only, ignoring leading zeros, so a 12 digit
@@ -1278,10 +977,9 @@ in the spool drawer, so such a pair stops being reported (and cannot bridge two 
 spool). `LoadInsights` reads those answers through `InsightsStorage.readDifferentPairs`.
 
 **Guards.** `tools/icon-check.test.ts` fails when a named icon is missing from the installed icon
-sets (a dependency update renaming one broke the Load page once); `bun run bundle:check`
+sets (a dependency update renaming one broke a page once); `bun run bundle:check`
 (`tools/check-bundle-size.ts`, budgets in `tools/bundle-budget/check.ts`, run in CI after the build)
-fails when gzipped scripts or styles outgrow their budgets; `e2e/layout.spec.ts` checks that the main
-pages and the Load page with every service panel open do not scroll sideways on a phone, large phone
+fails when gzipped scripts or styles outgrow their budgets; `e2e/layout.spec.ts` checks that the website's pages do not scroll sideways on a phone, large phone
 and tablet.
 
 **Fetching.** `fetch.ts` is generic and uses injected `ReferenceIO` (`fetch`, `sleep`, `now`). The
@@ -1297,14 +995,7 @@ option. `cache.ts` describes a kept catalog by its `fetchedAt`, TTL (default 24 
 credit line and a key over the endpoint, mapping and paging, so a changed setting misses the cache;
 stored records are re-validated on read. `settings.ts` sanitizes everything saved.
 
-**Load page.** The "Reference data" panel (`load/reference-view.ts`, `#reference-panel`, a
-`details[data-panel="reference"]` so the palette's `?panel=reference` landing opens it; the shell and
-redraw cycle live there, while `reference-source-view`/`reference-remote-source` (source and catalog),
-`reference-policy-view`, `reference-results-view` and `reference-card` build the sections through the
-shared `PanelContext` in `reference-context`, with common DOM helpers in `reference-widgets`) is a view over
-`ReferenceController`, which owns the catalog, the policy, the filters (everything to review, missing,
-differs, color check, needs a choice, no match), per-field accept/reject, "Fill all missing" and
-"Overwrite selected" (both act on the spools in view), candidate choices, and undo. Cards show the
+Cards show the
 spool beside the reference record with swatches, the CIEDE2000 distance, the name/hex warnings and
 each proposed field. Loading is guarded by a request revision: a newer file load, fetch or `cancel()`
 makes an older response stale and it is discarded without touching state. Storage goes through
@@ -1324,12 +1015,9 @@ plans nothing and works with a single inventory. The CLI reads only the file giv
 reference service. Both are path keys in `--config` files, appear in the completion specs, `--help`,
 the report schema (a `reference` object in both report kinds) and `src/components/cli/data.ts`.
 
-## Load-page tools, backup, and shared styles
+## Inventory tools, backup, and shared styles
 
-**Color finder and catalog corrections.** `reference/color-search.ts` has `ColorIndex`, built once per
-catalog (a `WeakMap` in `load/reference-colors.ts`): it keeps the single-color records with a valid hex,
-precomputes their Lab values, and returns the nearest by CIEDE2000, optionally limited to one
-material (spelling-insensitive) or brand, with ties broken by id so the order never changes. The
+The
 "Find similar colors" section of the reference panel uses it for a chosen spool's color or a typed
 hex; it is created once per catalog and spool count, so redrawing the panel keeps its open state.
 `reference/correction-report.ts` turns the analysis into Markdown for a catalog's maintainers: only
@@ -1345,20 +1033,17 @@ common materials (matched on the material name with punctuation removed, so `PET
 `PA12-CF` and `Nylon` land on the right row) and `dryingFor`, which lets a catalog record's
 `dryingTemp` and `dryingHours` take precedence, filling the other from the typical row. `spoolsToDry`
 lists spools of moisture-prone materials (archived and empty ones, and materials that rarely need
-drying, only on request) and `groupDrying` groups them for a dryer run. `load/drying-panel.ts` is the
-collapsed "Drying guide" panel; its catalog lookup is the reference controller's `selectedFor`, so a
-spool tied to a record uses that record's figures. The figures are marked "typical" or "from the
+drying, only on request) and `groupDrying` groups them for a dryer run. The figures are marked "typical" or "from the
 catalog" and are advice, not a manufacturer's word.
 
 **Scan lookup.** `lib/labels/scan.ts` (`readScan`) reads what a barcode scanner that types, or a
-paste, puts in the Load page's filter box. `spoolman:12` (our label payload, for any known service,
+paste, puts in the filter box. `spoolman:12` (our label payload, for any known service,
 case-insensitive, no whitespace) opens that spool's drawer; a product barcode matches `upc` after
 normalising UPC-A and EAN-13 to the same 13 digits, and several spools sharing one is reported
 instead of guessed; anything else stays ordinary filter text. Enter in the filter box (`load.ts`)
 acts on it.
 
-**Weigh-in calculator.** The spool drawer has a "Weigh in" section (`load/weigh-in-panel.ts`, pure rules
-in `packages/spoolsync-core/src/workflow/weigh-in.ts`). The visitor types the scale reading and the
+The visitor types the scale reading and the
 empty-spool weight (both in the display unit, converted with `core/weight-units.ts`); the result is the remaining grams, the percentage of the
 full weight, and the difference from the recorded weight, with a warning above the full weight. The
 empty weight starts from the visitor's saved value for the brand, then the empty weight the
@@ -1367,9 +1052,8 @@ rounded and labelled as typical). Browser persistence remains in `src/lib/weigh-
 live under `spoolsync:weigh-in` as `{ tares: { brandKey: grams } }`, validated by core's
 `sanitizeTares`. "Stage as edit for Sync" calls
 `stageBulkEdit` (`storage/bulk-edits.ts`), which merges `{ remainingWeight }` into the session-stored
-bulk edit of the spool's match group (`SpoolDetail.groupId`); the Sync page then plans it like any
-bulk edit. The button is disabled when no member is in a service that stores a remaining weight
-(`SpoolDetail.canStageWeight`). Nothing is written to a service from the Load page.
+bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it like any bulk edit. The button is disabled when no member is in a service that stores a remaining weight
+(`SpoolDetail.canStageWeight`). Staging writes nothing to a service.
 
 **Inventory report.** `packages/spoolsync-core/src/workflow/inventory-report.ts` builds the report
 from `uniqueSpools` (a spool linked across services counts once): totals, percent left, a split by
@@ -1386,9 +1070,7 @@ snapshot of the previous one. `packages/spoolsync-core/src/workflow/since-visit.
 into a compact `VisitSummary` per service (counts plus up to 40 listed spools). Browser persistence
 in `src/lib/since-visit.ts` keeps it under `spoolsync:since-visit` so the panel
 survives a reload, and drops it as soon as the service holds a different inventory than the one it
-describes (`currentVisits`). `load/since-visit-panel.ts` draws the panel above the insights: filament
-used or added back, the biggest movers (opening the spool drawer), additions and removals, and a
-copyable text summary. It holds ids, names and weights only, like the snapshots, and is listed with
+describes (`currentVisits`). It holds ids, names and weights only, like the snapshots, and is listed with
 them in the saved-data dialog and never exported.
 
 **Backup and restore.** `lib/saved-data.ts` adds `createBackup`, `inspectBackup` and `restoreBackup`
@@ -1413,14 +1095,13 @@ short errors only.
 scroll containment, and a shared entry and exit transition (`@starting-style` with `allow-discrete`
 for `display` and `overlay`) behind `prefers-reduced-motion: no-preference`. It also sets
 `color-scheme`, balanced and pretty text wrapping, tabular numbers, toast safe areas and tone edges,
-and the `.skeleton` and `.empty-state` blocks that Load-page panels use. `styles/features.css`
-holds the report, weigh-in and since-visit styles. The new storage keys (`spoolsync:weigh-in`,
+and the `.skeleton` and `.empty-state` blocks. The new storage keys (`spoolsync:weigh-in`,
 `spoolsync:changelog-read`, `spoolsync:since-visit`) are registered in
 `SAVED_GROUPS`.
 
 ## Data health dashboard
 
-`#health-dashboard` (Load page, above the charts) turns the existing checks into one score and a
+The health dashboard turns the existing checks into one score and a
 to-do list. `packages/spoolsync-core/src/workflow/health-score.ts` is pure:
 `computeHealthScore` takes counts (the eight
 `HEALTH_ISSUES`, spools without a price, spools in a possible duplicate group, spools with an
@@ -1430,7 +1111,7 @@ applicable cleanup suggestion) and returns a 0 to 100 score, a grade (excellent 
 missing weight 15, duplicates and cleanup 10 each, color, brand and material 8 each, price 7,
 location 4), so the score means the same for 20 and 2,000 spools and a fully broken inventory scores 0. It never reads 100 while any spool needs a look. Nothing loaded gives no score.
 
-`scripts/load/health-dashboard.ts` renders it. The meter is a `role="meter"` with `aria-valuenow`,
+The meter is a `role="meter"` with `aria-valuenow`,
 `aria-valuetext` ("78 out of 100, Good") and a visible grade, so the color is never the only signal;
 a separate `role="status"` region speaks only when the score changes (never on the first draw). The
 to-do list is ranked by points. A factor button filters the inventory table through the same
@@ -1452,11 +1133,7 @@ portable in settings exports and backups.
 ## Generic import column mapper
 
 A CSV or JSON file that smart-drop cannot assign to a service shows a "Map columns..." button next
-to the "was not recognised" line (`isMappableFile`: csv, tsv, txt, json). The dialog
-(`scripts/load/import-mapper.ts`) reads the file as a table, lets the person match each header to a
-field (brand, material, color name, color hex, remaining, used or full weight, empty spool weight,
-price, location, lot, notes, archived, diameter, density, article number), and offers a weight unit
-(g, kg, oz, lb).
+to the "was not recognised" line (`isMappableFile`: csv, tsv, txt, json).
 
 **Decision: converter, not a source.** The mapper does not add a `SourceId`, does not touch
 `core/services.ts` or `lib/services.ts`, and never loads the mapped file as an inventory. A
@@ -1476,9 +1153,7 @@ The conversion rules live in `packages/spoolsync-core/src/workflow/import-mapper
 `mappings.ts` (validation and size limits for portable saved mappings), `convert.ts`
 (`parseSourceTable`, `parseLooseNumber`, `parseHexColor`, `convertToSpoolmanCsv`) and `report.ts`.
 The package exports narrow `@spoolsync/core/import-mapper/*` entry points; the old
-`src/lib/import-mapper/{fields,convert,report}.ts` paths remain compatibility re-exports. The
-browser-only `store.ts` owns localStorage reads and writes, while `scripts/load/import-mapper.ts`
-owns dialog and file input behavior. `convert.ts` is imported only when conversion is needed, so
+`src/lib/import-mapper/{fields,convert,report}.ts` paths remain compatibility re-exports. `convert.ts` is imported only when conversion is needed, so
 papaparse is not loaded on every page. A column layout is recognised again by `headerSignature`
 (sorted, lower-cased, de-duplicated headers hashed with FNV-1a), whatever the column order. A mapping
 is valid when every mapped header exists, no header feeds two fields (the UI also moves a field when
@@ -1517,8 +1192,7 @@ next to the weight unit in the Saved settings dialog, with each language named i
 `wireSavedData` (run by the shared layout on every page) applies the stored language and syncs other
 tabs, so no layout file changed.
 
-Migrated so far: the progress steps, the setup guide, the command palette (chrome and action
-titles), the spool drawer's section headings, the data health dashboard, the table tools, the column
+Migrated so far: the command palette (chrome and action titles), the spool drawer's section headings, the data health dashboard, the table tools, the column
 mapper, the display settings, and the review part of the reference panel (filters, accept and reject,
 fill and overwrite actions, match status, summary, the color finder and the corrections button). The
 reference panel's provider setup (addresses, paging, field mapping), the drying guide and the
@@ -1544,10 +1218,7 @@ The loaded-spools table gained three things, all in the browser and none changin
   `spoolsync:table-columns` (cleared when every column shows), sanitised on read, always includes the
   name column because it opens the spool drawer, and is portable in backups. The chooser is a
   `details` menu with real checkboxes (Escape and an outside click close it).
-- **Export of the current view.** `lib/table-export.ts` and `scripts/load/table-tools.ts` download
-  exactly the spools in `visibleSpools()` (after search, chips, ranges, grouping and sort, in table
-  order) as CSV (core's combined-inventory writer, so formula cells are neutralised and weights are
-  grams) or as `spoolsync-view` JSON. A palette action runs the CSV export.
+  A palette action runs the CSV export.
 - **Row windowing.** Rows are built 200 at a time (`lib/table-window.ts`): sorting, filtering and
   grouping still use the whole list, and only the DOM is windowed, so a 5,000-spool inventory no
   longer builds thousands of rows with listeners at once. "Show 200 more" and "Show all" add rows,

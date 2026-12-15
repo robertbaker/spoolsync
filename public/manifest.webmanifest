@@ -2,8 +2,8 @@
   "id": "/",
   "name": "SpoolSync",
   "short_name": "SpoolSync",
-  "description": "Compare and sync 3D-printing filament inventories between services, in your browser.",
-  "start_url": "/load",
+  "description": "Guides, tools, and release notes for SpoolSync filament inventory sync.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
@@ -19,9 +19,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "shortcuts": [
-    { "name": "Load inventories", "url": "/load" },
-    { "name": "Review and apply", "url": "/sync" }
   ]
 }

@@ -10,9 +10,7 @@ Run `spoolsync web` to launch the bundled browser app locally. It supports file-
 Spoolman reads and confirmed writes, review, exports, data-quality checks, reorder lists, and browser
 storage settings without downloading the marketing site. Spoolman writes require explicit approval
 and save a rollback file first by default. Spoolman must allow the app's exact browser origin through
-CORS; the connection form tests this and shows the required origin. Other direct service connections
-and the broader analysis, cleanup, and recovery tools remain on the hosted `/load` and `/sync` pages
-while the Svelte migration continues.
+CORS; the connection form tests this and shows the required origin. It has the same screens as the hosted app at https://app.spoolsync.com.
 
 The app binds to `127.0.0.1:4317` so browser-service CORS settings can use a stable origin. Override
 the port with `spoolsync web --port 5000`, or use `--port 0` to let the operating system select one.

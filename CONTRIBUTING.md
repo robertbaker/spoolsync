@@ -57,7 +57,7 @@ automatically (`e2e/app-url.ts` names the app's address).
 `bun run build` first fetches the reference-data snapshots (`bun run snapshot:reference`, about a
 minute, written to the git-ignored `public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that
 when offline.
-It includes axe-core accessibility checks of the home, Load, and Sync pages in light and dark themes;
+It includes axe-core accessibility checks of the website and app in light and dark themes;
 fix any reported violation rather than excluding rules.
 Playwright writes its HTML report and traces to the git-ignored `.artifacts/` folder
 (`.artifacts/playwright-report/`, `.artifacts/test-results/`); open the report with

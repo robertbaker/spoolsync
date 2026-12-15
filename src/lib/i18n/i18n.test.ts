@@ -135,8 +135,8 @@ test("malformed messages throw and a missing parameter stays visible", () => {
 
 test("English is the default and Intl formatting follows the locale", () => {
   expect(getLocale()).toBe("en");
-  expect(t("stepper.load.count", { count: 1 })).toBe("1 inventory loaded");
-  expect(t("stepper.load.count", { count: 3 })).toBe("3 inventories loaded");
+  expect(t("app.log.changes", { count: 1 })).toBe("1 change");
+  expect(t("app.log.changes", { count: 3 })).toBe("3 changes");
   expect(formatNumber(1234.5, {}, "de")).toBe("1.234,5");
   expect(formatNumber(1234.5, {}, "en")).toBe("1,234.5");
   expect(formatDate("2026-03-04T12:00:00Z", { dateStyle: "long", timeZone: "UTC" }, "en")).toBe(

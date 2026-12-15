@@ -9,14 +9,14 @@ const bytes = (text: string) => new TextEncoder().encode(text);
 
 test("pages are addressed without an extension", () => {
   expect(pageUrl("index.html")).toBe("/");
-  expect(pageUrl("load.html")).toBe("/load");
+  expect(pageUrl("cli.html")).toBe("/cli");
 });
 
 test("the precache list holds the shell, build output, fonts and icons, and nothing else", () => {
   const urls = precacheUrls([
     "index.html",
-    "load.html",
-    "sync.html",
+    "cli.html",
+    "privacy.html",
     "404.html",
     "offline.html",
     "resources.html",
@@ -39,13 +39,13 @@ test("the precache list holds the shell, build output, fonts and icons, and noth
     "/",
     "/_astro/app.abc123.js",
     "/_astro/style.def456.css",
+    "/cli",
     "/favicon.svg",
     "/fonts/inter.woff2",
     "/icons/icon-192.png",
-    "/load",
     "/manifest.webmanifest",
     "/offline",
-    "/sync",
+    "/privacy",
   ]);
 });
 
@@ -60,9 +60,9 @@ test("the version changes with any file's name or content, not with order", () =
 });
 
 test("rendering fills the placeholders and rejects a broken template or version", () => {
-  const output = renderServiceWorker(template, "0123456789ab", ["/", "/load"]);
+  const output = renderServiceWorker(template, "0123456789ab", ["/", "/cli"]);
   expect(output).toContain('const VERSION = "0123456789ab"');
-  expect(output).toContain('"/load"');
+  expect(output).toContain('"/cli"');
   expect(output).not.toContain("__VERSION__");
   expect(() => renderServiceWorker("nothing here", "0123456789ab", [])).toThrow();
   expect(() => renderServiceWorker(template, "bad version", [])).toThrow();
@@ -170,12 +170,12 @@ function boot(
 }
 
 test("install precaches the list and activate removes only older SpoolSync caches", async () => {
-  const worker = boot({ version: "bbbbbbbbbbbb", precache: ["/", "/load"] });
+  const worker = boot({ version: "bbbbbbbbbbbb", precache: ["/", "/cli"] });
   await worker.run("install");
   expect([...worker.caches.keys()]).toEqual(["spoolsync-bbbbbbbbbbbb"]);
   expect([...worker.caches.get("spoolsync-bbbbbbbbbbbb")!.store.keys()].sort()).toEqual([
     "/",
-    "/load",
+    "/cli",
   ]);
 
   await worker.scope.clients.claim();
@@ -217,14 +217,14 @@ test("cross-origin, non-GET, range and worker requests are never intercepted", a
 });
 
 test("pages go to the network first and fall back to the saved copy, then the offline page", async () => {
-  const worker = boot({ precache: ["/", "/load", "/offline"] });
+  const worker = boot({ precache: ["/", "/cli", "/offline"] });
   await worker.run("install");
-  const online = await worker.get("https://spoolsync.test/load", { mode: "navigate" });
-  expect(await online!.text()).toBe("body of /load");
+  const online = await worker.get("https://spoolsync.test/cli", { mode: "navigate" });
+  expect(await online!.text()).toBe("body of /cli");
 
   worker.state.online = false;
-  const offline = await worker.get("https://spoolsync.test/load", { mode: "navigate" });
-  expect(await offline!.text()).toBe("body of /load");
+  const offline = await worker.get("https://spoolsync.test/cli", { mode: "navigate" });
+  expect(await offline!.text()).toBe("body of /cli");
   // A page that was never saved shows the offline page instead of a browser error.
   const unknown = await worker.get("https://spoolsync.test/resources/never-visited", {
     mode: "navigate",
