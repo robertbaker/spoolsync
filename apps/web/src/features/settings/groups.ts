@@ -1,3 +1,4 @@
+import { AI_SETTINGS_CHANGED_EVENT } from "../assistant/ai-settings";
 import { browserCatalogBodies } from "../reference/catalog-db";
 import { invalidateApiInventory } from "../sources/invalidate-inventory";
 
@@ -72,6 +73,35 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
       "spoolsync:table-columns",
       "spoolsync:column-maps",
     ],
+    storage: "local",
+  },
+  {
+    id: "assistant",
+    label: "AI assistant",
+    description:
+      "Your AI provider settings, the API key you chose to keep, and the assistant's preferences. Kept on this device only and never exported.",
+    keys: ["spoolsync:ai:key", "spoolsync:ai:config", "spoolsync:ai:prefs"],
+    storage: "local",
+  },
+  {
+    id: "assistant-chat",
+    label: "AI assistant chat (this tab only)",
+    description: "The conversation with the assistant. It clears when the tab closes.",
+    keys: ["spoolsync:ai:chat:v1"],
+    storage: "session",
+  },
+  {
+    id: "drying-log",
+    label: "Drying log",
+    description: "When you marked each spool as dried (service and id only).",
+    keys: ["spoolsync:drying-log"],
+    storage: "local",
+  },
+  {
+    id: "recent-commands",
+    label: "Recent commands",
+    description: "The commands you used most recently in the command palette.",
+    keys: ["spoolsync:app-palette-recent"],
     storage: "local",
   },
   {
@@ -240,6 +270,7 @@ export function forgetGroup(id: string): number {
       invalidateApiInventory(source);
   }
   if (id === "reference-cache") void forgetCatalogRecords();
+  if (id === "assistant" || id === "assistant-chat") announceAiSettingsChanged();
   return removed;
 }
 
@@ -267,7 +298,13 @@ export function forgetEverything(): number {
     removed += keys.length;
   }
   void forgetCatalogRecords();
+  announceAiSettingsChanged();
   return removed;
+}
+
+/** The open assistant keeps its key in memory, so it must re-read what is saved. */
+function announceAiSettingsChanged(): void {
+  if (typeof document !== "undefined") document.dispatchEvent(new Event(AI_SETTINGS_CHANGED_EVENT));
 }
 
 export function formatBytes(bytes: number): string {

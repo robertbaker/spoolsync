@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 
+import { AI_SETTINGS_CHANGED_EVENT } from "../assistant/ai-settings";
 import {
   BACKUP_FORMAT,
   BACKUP_LIMITS,
@@ -539,4 +540,34 @@ test("forgetting loaded inventories also removes their drafts and selection hist
     sessionStorage.setItem(key, "{}");
   expect(forgetGroup("inventories")).toBe(6);
   expect(sessionStorage.length).toBe(0);
+});
+
+test("AI settings, chat, drying log and recent commands are listed and can be forgotten", () => {
+  localStorage.setItem("spoolsync:ai:key", "sk-test");
+  localStorage.setItem("spoolsync:ai:config", "{}");
+  localStorage.setItem("spoolsync:drying-log", "[]");
+  localStorage.setItem("spoolsync:app-palette-recent", "[]");
+  sessionStorage.setItem("spoolsync:ai:chat:v1", "{}");
+  const ids = listSavedData().map((item) => item.group.id);
+  expect(ids).toEqual(
+    expect.arrayContaining(["assistant", "assistant-chat", "drying-log", "recent-commands"]),
+  );
+  let announced = 0;
+  const listener = () => announced++;
+  document.addEventListener(AI_SETTINGS_CHANGED_EVENT, listener);
+  expect(forgetGroup("assistant")).toBe(2);
+  expect(announced).toBe(1);
+  document.removeEventListener(AI_SETTINGS_CHANGED_EVENT, listener);
+  expect(localStorage.getItem("spoolsync:ai:key")).toBeNull();
+  expect(forgetGroup("assistant-chat")).toBe(1);
+  expect(sessionStorage.getItem("spoolsync:ai:chat:v1")).toBeNull();
+  expect(forgetGroup("drying-log")).toBe(1);
+  expect(forgetGroup("recent-commands")).toBe(1);
+});
+
+test("a backup never carries the AI key", () => {
+  localStorage.setItem("spoolsync:ai:key", "sk-test");
+  localStorage.setItem("spoolsync:ai:config", "{}");
+  expect(createBackup()).not.toContain("sk-test");
+  expect(createBackup()).not.toContain("spoolsync:ai:");
 });
