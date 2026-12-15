@@ -348,6 +348,22 @@ export async function runOrganize(
     userConfig: { path: settings },
     onNote: (message) => output.error(message),
   });
+  // Exports and the progress file must never replace an inventory, reference or settings file.
+  const outputs = [
+    options.exportPlan,
+    options.exportMoves,
+    options.exportLabels,
+    options.progress,
+  ].filter((file): file is string => file !== undefined);
+  await dependencies.cli.validateOutputPaths(
+    [
+      settings,
+      ...inputs.inputs.values(),
+      ...(inputs.reference ? [inputs.reference] : []),
+      ...(inputs.referenceReport ? [inputs.referenceReport] : []),
+    ],
+    outputs,
+  );
   const { loaded, services } = await loadInputs(inputs, dependencies.cli);
   const spools = [...loaded.values()].flatMap((result) => result.spools);
 

@@ -8,6 +8,7 @@ import { parseOrganizeState } from "@spoolsync/core/workflow";
 
 import { parseOrganizeArgs, runOrganize, type OrganizeDependencies } from "./organize";
 import { defaultDependencies, type CliOutput } from "./runtime";
+import { writeTextAtomic as defaultTextWriter } from "./user-config";
 
 const spool = (id: number, location: string, name: string) => ({
   id,
@@ -593,6 +594,31 @@ test("exports printable HTML shelf labels with --export-labels", async () => {
     expect(html).toContain("Bookshelf");
     expect(html).toContain("PLA");
     expect(logs.some((entry) => entry.includes(outLabels))).toBe(true);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("refuses exports that would overwrite an input inventory", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const original = JSON.stringify([spool(1, "A", "Red")]);
+    await writeFile(inventory, original);
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    for (const flag of ["--export-plan", "--export-moves", "--export-labels", "--progress"]) {
+      const args = ["--spoolman", inventory, "--no-user-config", "--map", flag, inventory];
+      if (flag !== "--progress") args.push("--progress", path.join(directory, "p.json"));
+      await expect(
+        runOrganize(args, output, {
+          cli: defaultDependencies,
+          writeText: defaultTextWriter,
+          readKey: async () => "q",
+          interactive: false,
+        }),
+      ).rejects.toThrow("Output would overwrite an input inventory");
+    }
+    expect(await Bun.file(inventory).text()).toBe(original);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
