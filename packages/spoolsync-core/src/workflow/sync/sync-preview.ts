@@ -125,7 +125,10 @@ export function previewPlanSelection(
   const matching = changes.filter((change) => {
     if (!query) return true;
     if (change.kind === "update")
-      return matchesSpoolSearch(change.spool, query) || `#${change.spool.sourceId}` === query;
+      return (
+        matchesSpoolSearch(change.spool, query) ||
+        `#${spoolFilterKey(change.spool.sourceId)}` === query
+      );
     return spoolFilterKey(
       [change.values.vendor, change.values.material, change.values.name].filter(Boolean).join(" "),
     ).includes(query);

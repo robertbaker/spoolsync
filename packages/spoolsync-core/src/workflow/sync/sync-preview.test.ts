@@ -44,3 +44,15 @@ test("filtered Apply selection changes only matching parts and undoes the bulk a
   const changedPlan = new Map([["spoolman" as const, [changes[1]!]]]);
   expect(restrictApplySelection(changedPlan, undone)).toEqual(before);
 });
+
+test("an id search with # matches ids that have upper-case letters", () => {
+  const change: PlannedUpdate = {
+    kind: "update",
+    source: "spoolman",
+    groupId: "g",
+    spool: makeSpool("spoolman", "AbC1", { name: "Blue" }),
+    changes: [{ field: "location", from: "A", to: "B" }],
+    links: {},
+  };
+  expect(previewPlanSelection([change], "#abc1", new Set(), false).visible).toEqual([change]);
+});

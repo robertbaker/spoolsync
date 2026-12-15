@@ -387,6 +387,8 @@ export interface AssistantSettingSpec {
   options?: readonly string[];
   min?: number;
   max?: number;
+  /** Whole numbers only; the app stores nothing for a fraction. */
+  integer?: boolean;
   unit?: string;
 }
 
@@ -440,6 +442,7 @@ export const SPOOLSYNC_ASSISTANT_SETTINGS: readonly AssistantSettingSpec[] = Obj
     type: "number",
     min: 5,
     max: 75,
+    integer: true,
     unit: "%",
   },
   {
@@ -481,6 +484,9 @@ export function coerceAssistantSettingValue(
       const n = typeof raw === "string" && raw.trim() ? Number(raw) : raw;
       if (typeof n !== "number" || !Number.isFinite(n)) {
         return { ok: false, error: `${spec.id} takes a number.` };
+      }
+      if (spec.integer && !Number.isInteger(n)) {
+        return { ok: false, error: `${spec.id} takes a whole number.` };
       }
       if ((spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max)) {
         return {

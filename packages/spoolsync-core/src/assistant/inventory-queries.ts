@@ -24,7 +24,7 @@ export const NO_DECISIONS: MatchDecisions = { confirmed: [], rejected: [] };
 export function clampLimit(raw: unknown, fallback: number, max: number): number {
   const num = Number(raw);
   if (!Number.isFinite(num) || num <= 0) return fallback;
-  return Math.min(Math.trunc(num), max);
+  return Math.min(Math.max(1, Math.trunc(num)), max);
 }
 
 const lowered = (value: unknown): string =>

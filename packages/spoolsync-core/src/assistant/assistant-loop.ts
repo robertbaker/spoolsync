@@ -56,6 +56,13 @@ export function trimAssistantHistory(
   if (messages.length <= max) return [...messages];
   let start = messages.length - max;
   while (start < messages.length && messages[start]?.role !== "user") start += 1;
+  // A turn with many tool calls can push its own question out of the window; keep from that
+  // question on (even if longer than the limit) rather than sending no messages at all.
+  if (start >= messages.length)
+    start = Math.max(
+      0,
+      messages.findLastIndex(({ role }) => role === "user"),
+    );
   return messages.slice(start);
 }
 
@@ -77,15 +84,18 @@ function toolMessage(call: AssistantToolCall, result: AssistantToolResult): Assi
 
 function normalizeTableArgs(raw: Record<string, unknown>): AssistantToolResult {
   const title = typeof raw.title === "string" ? raw.title.trim().slice(0, 120) : "";
-  const columns = Array.isArray(raw.columns)
-    ? raw.columns.map((col) => String(col ?? "").trim()).filter(Boolean)
-    : [];
+  // Cells are read by the position their column had when the model wrote the rows, so a blank
+  // header is dropped together with its cells instead of shifting later columns left.
+  const named = (Array.isArray(raw.columns) ? raw.columns : [])
+    .map((col, index) => ({ name: String(col ?? "").trim(), index }))
+    .filter(({ name }) => name);
+  const columns = named.map(({ name }) => name);
   const rawRows = Array.isArray(raw.rows) ? raw.rows : [];
   if (!title) return { ok: false, error: "Provide a table title." };
   if (!columns.length) return { ok: false, error: "Provide at least one column." };
   const rows = rawRows.slice(0, 1000).map((row) =>
     Array.isArray(row)
-      ? columns.map((_, index) => {
+      ? named.map(({ index }) => {
           const cell = row[index];
           return cell === undefined ? null : (cell as string | number | boolean | null);
         })

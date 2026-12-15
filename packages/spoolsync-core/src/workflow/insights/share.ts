@@ -151,7 +151,9 @@ export function inventoryShare(
       swatches.set(color, (swatches.get(color) ?? 0) + 1);
     }
     if (price !== undefined) spend = (spend ?? 0) + price;
-    if (isRunningLow(spool, options.rule ?? DEFAULT_LOW_STOCK)) runningLow++;
+    // A linked spool is low if any of its records says so, as the reorder list decides.
+    if (members.some((member) => isRunningLow(member, options.rule ?? DEFAULT_LOW_STOCK)))
+      runningLow++;
     if (spool.remainingWeight === null || !Number.isFinite(spool.remainingWeight)) unknownWeights++;
     else {
       // An over-used spool (negative remaining) is empty; it must not lower the total.

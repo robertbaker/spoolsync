@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { pairKey } from "../../core/match";
 import type { CommonSpool, LoadResult } from "../../core/model";
 import { decodeShare, encodeShare, filamentShare, inventoryShare, MAX_SHARE_LENGTH } from "./share";
 
@@ -95,5 +96,28 @@ describe("share data", () => {
     expect(decodeShare("not base64 %%")).toBeNull();
     expect(decodeShare(btoa('{"kind":"filament","colors":["<svg>"]}'))).toBeNull();
     expect(decodeShare("A".repeat(MAX_SHARE_LENGTH + 1))).toBeNull();
+  });
+});
+
+describe("share running low", () => {
+  test("a linked spool is low when any of its records is, as the reorder list decides", () => {
+    // The first record has no full weight and plenty left; the second knows it is nearly empty.
+    const first = spool({ sourceId: "a", initialWeight: null, remainingWeight: 600 });
+    const second = spool({
+      source: "bambuddy",
+      sourceId: "b",
+      initialWeight: 1000,
+      remainingWeight: 100,
+    });
+    const share = inventoryShare(
+      [load([first]), { ...load([second]), source: "bambuddy" }],
+      {
+        confirmed: [pairKey("spoolman:a", "bambuddy:b")],
+        rejected: [],
+      },
+      options,
+    );
+    expect(share.spools).toBe(1);
+    expect(share.runningLow).toBe(1);
   });
 });

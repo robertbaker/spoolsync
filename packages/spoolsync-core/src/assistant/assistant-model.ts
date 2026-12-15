@@ -277,7 +277,11 @@ export function normalizeAssistantVisual(
     for (const entry of rawBars.slice(0, 20)) {
       const item = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
       const label = typeof item.label === "string" ? item.label.trim().slice(0, 60) : "";
-      const num = Number(item.value);
+      // `Number(null)` and `Number("")` are 0, which would draw a missing value as an empty bar.
+      const num =
+        typeof item.value === "number" || (typeof item.value === "string" && item.value.trim())
+          ? Number(item.value)
+          : Number.NaN;
       const valueLabel =
         typeof item.valueLabel === "string" && item.valueLabel.trim()
           ? item.valueLabel.trim().slice(0, 40)
@@ -328,7 +332,10 @@ export function summarizeAssistantVisualForModel(visual: AssistantVisual): Recor
 }
 
 function escapeCsvCell(cell: AssistantCell): string {
-  const text = cell === null || cell === undefined ? "" : String(cell);
+  const raw = cell === null || cell === undefined ? "" : String(cell);
+  // Table text can come from untrusted inventory files; keep spreadsheets from reading it as a
+  // formula, as the other CSV exports do. Numbers keep their sign.
+  const text = typeof cell === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
