@@ -1,6 +1,7 @@
 import { SOURCE_LABELS } from "@spoolsync/core/core/model";
 import { exportInventory } from "@spoolsync/core/workflow";
 import type { SyncSession } from "@spoolsync/core/workflow";
+import { localDay } from "@spoolsync/web-shared/i18n";
 
 import { download } from "../../browser/file-download";
 import { tr } from "../../i18n";
@@ -18,7 +19,7 @@ export function createWorkspaceDownload(): DownloadController {
     exportInventory,
     download,
     record: recordSyncHistory,
-    today: () => new Date().toISOString().slice(0, 10),
+    today: () => localDay(),
     presentation: (source) => ({
       prefix: `${source}-spoolsync`,
       describe: (result) => ({

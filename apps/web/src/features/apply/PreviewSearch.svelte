@@ -6,6 +6,14 @@
     onSearch: (value: string) => void;
   } = $props();
 
+  let input = $state<HTMLInputElement>();
+
+  /** The clear button disappears once the box is empty, so focus moves back to the box. */
+  function clear(): void {
+    onSearch("");
+    input?.focus();
+  }
+
   function handleKeydown(event: KeyboardEvent): void {
     if (event.key === "Escape" && value) {
       event.preventDefault();
@@ -17,6 +25,7 @@
 <label class="preview-search">
   <span class="sr-only">{label}</span>
   <input
+    bind:this={input}
     type="search"
     placeholder={tr("app.inv.search")}
     {value}
@@ -24,7 +33,7 @@
     onkeydown={handleKeydown}
   />
   {#if value}
-    <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => onSearch("")}>×</button>
+    <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={clear}>×</button>
   {/if}
 </label>
 

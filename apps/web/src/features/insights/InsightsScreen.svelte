@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localDay } from "@spoolsync/web-shared/i18n";
   import { tr } from "../../i18n";
   import { tryLoadSampleInventories } from "../sources/sample-loader";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
@@ -79,7 +80,7 @@
   const score = $derived(
     healthScore(
       insights,
-      cleanupSpoolCount(inventories, loadCleanupSettings().enabled, new Date().toISOString().slice(0, 10)),
+      cleanupSpoolCount(inventories, loadCleanupSettings().enabled, localDay()),
     ),
   );
   const chips = $derived(filterChips(insights));

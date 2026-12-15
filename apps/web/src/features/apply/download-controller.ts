@@ -3,6 +3,7 @@ import type { LoadResult, WritableSourceId } from "@spoolsync/core/core/model";
 import type { exportInventory } from "@spoolsync/core/workflow";
 import { h } from "@spoolsync/web-shared/browser/dom-elements";
 import { notice } from "@spoolsync/web-shared/browser/notifications";
+import { t } from "@spoolsync/web-shared/i18n";
 
 import { cleanErrorText, type SyncHistoryRecord } from "../sync-history/history-storage";
 import { downloadPresentation, type DownloadPresentation } from "./download-presentation";
@@ -123,7 +124,7 @@ function reportExportError(status: HTMLElement, error: unknown): void {
   status.replaceChildren(
     notice(
       "error",
-      "Could not export inventory",
+      t("app.apply.exportFailed"),
       h("p", { class: "mt-1" }, error instanceof Error ? error.message : String(error)),
     ),
   );

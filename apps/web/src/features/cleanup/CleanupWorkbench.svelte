@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localDay } from "@spoolsync/web-shared/i18n";
   import { tr } from "../../i18n";
   import { ruleById, type CleanupProposal, type CleanupRuleId } from "@spoolsync/core/core/cleanup";
   import type { LoadResult, SourceId } from "@spoolsync/core/core/model";
@@ -33,7 +34,7 @@
   let {
     inventories,
     store = browserStore,
-    today = () => new Date().toISOString().slice(0, 10),
+    today = () => localDay(),
   }: {
     inventories: readonly LoadResult[];
     store?: CleanupStore;
