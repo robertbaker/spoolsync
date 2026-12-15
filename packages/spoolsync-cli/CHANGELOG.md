@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.1.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.0.0...spoolsync-cli-v1.1.0) (2026-12-15)
+
+### Features
+
+* **assistant:** suggest organized spot for spool ([3bbb23e](https://github.com/robertbaker/spoolsync/commit/3bbb23e504c216aa89641cbe76d72677ba6df88f))
+* **cli:** serve the MCP server as `spoolsync mcp` and drop the spoolsync-mcp package ([2c610a9](https://github.com/robertbaker/spoolsync/commit/2c610a95bc66c0c3428e3e76eaad23f3ac234fc2))
+* **i18n:** add export failed localization strings ([88e8910](https://github.com/robertbaker/spoolsync/commit/88e891042b05614f38d6557e53b1f57c580cbd8a))
+* **mcp:** add web app UI automation tools ([7ff2ed5](https://github.com/robertbaker/spoolsync/commit/7ff2ed56888787f433af47a95428c1b9ef7123d5))
+* **site:** add support and affiliate links to homepage ([5e7b7a1](https://github.com/robertbaker/spoolsync/commit/5e7b7a108de6a596bdea1b579d75adf1ea0d7354))
+* update deployment to app subdomain and refine import logic ([0355463](https://github.com/robertbaker/spoolsync/commit/03554637ae6d053806c87395eeb32b5d25e2ee66))
+* **web:** collapsible app sidebar and trim footer links ([4a6ae01](https://github.com/robertbaker/spoolsync/commit/4a6ae01e9f89fb36a172bf72214b0ba5f690aef1))
+* **web:** list AI settings, chat, drying log and recent commands in saved data ([5a46003](https://github.com/robertbaker/spoolsync/commit/5a4600365c8babc8709bd3f99053fb6e804847a3))
+
+### Bug Fixes
+
+* **assistant,insights,sync:** table columns, history trimming, CSV formulas, limits, share low-stock, id search ([a1ae7aa](https://github.com/robertbaker/spoolsync/commit/a1ae7aa8dfe1c5c9e846089fb45724b45501b2a6))
+* **ci:** check Cloudflare site bundle output ([7a8c778](https://github.com/robertbaker/spoolsync/commit/7a8c778a2ecfbb255e2ec106cc00b3bc00334de5))
+* **cli:** MCP output decoding, bash/zsh completion, rename-storage, export modes, flag-position scan ([d62cb58](https://github.com/robertbaker/spoolsync/commit/d62cb58d0aadcb908bfc2bf8a8963e2316daf4bb))
+* **cli:** organize refuses to overwrite its input files ([17a62d9](https://github.com/robertbaker/spoolsync/commit/17a62d959b9ceec1bd911966cee3d981a123812f))
+* **core:** clear body on 303 redirects ([e247d4f](https://github.com/robertbaker/spoolsync/commit/e247d4fcf52d1565bda8c3da61140ed87f9651ae))
+* **core:** tolerance boundary, dotted decimals in reference files, equal day/month dates ([f00882e](https://github.com/robertbaker/spoolsync/commit/f00882edd53a18893582cf70131b9024ce9fce95))
+* **core:** UPC/EAN barcode match, cleared organize targets, rack NaN, bed temp swap, rollback verify, report clamp, health issue id ([fc8b68b](https://github.com/robertbaker/spoolsync/commit/fc8b68bee478076676edd28c833d876aec6c4438))
+* **filadex:** positive diameter/density, bed-first temps, null cleared weights, kg parsing ([6732bb2](https://github.com/robertbaker/spoolsync/commit/6732bb21c0066d6bacb5be85cb64afee498a4d45))
+* **filament-db,bambuddy,spoolhoarder,3dfp:** tare round trip, inherited temps, clamp weights, case-only moves, notes column ([39c850a](https://github.com/robertbaker/spoolsync/commit/39c850a140bbef84b459ed1f50d18d5413da5995))
+* **site,e2e:** update adapter docs and comments, skip scroll-driven animations in a11y waits ([adda43c](https://github.com/robertbaker/spoolsync/commit/adda43c7e618d0ccdcf6c8a59da713438470fb68))
+* **site:** derive connected-tools chips from the registry, clear changelog search timer on close, merge colliding tag pages, align tare text ([61d070c](https://github.com/robertbaker/spoolsync/commit/61d070c7c2c0de9e7c2de7b4b95ec5478ebeee8d))
+* **site:** pre-rendered filament length matches the estimator ([90b325d](https://github.com/robertbaker/spoolsync/commit/90b325d960d014c4d8afca7394d7fa8579e0917f))
+* **spoolkeep,filameter,printstudio:** colour detection, cumulative updates, stock rounding ([31259f8](https://github.com/robertbaker/spoolsync/commit/31259f8bf67e1fedbf4aeea37bcab560031af807))
+* **spoolman:** keep renamed vendors, reuse existing vendor, blank cells stay empty ([47d1c44](https://github.com/robertbaker/spoolsync/commit/47d1c44c5349720b4b13f673383b0984c0b84a74))
+* **tigertag:** own-key backups, valid Firestore numbers, strict rack paging, NaN diameter ([8186633](https://github.com/robertbaker/spoolsync/commit/8186633833007c0f24ccfcedb7d52499df12fc8f))
+* **tools:** social card crash, type-check tools, bundle-size check on empty build ([e216be2](https://github.com/robertbaker/spoolsync/commit/e216be254dc4d94716efa1d8ecdd13b2115ecf7a))
+* **web:** forget groups clear related drafts, guard late connection saves, stale model lists, saved-view status ([c939aeb](https://github.com/robertbaker/spoolsync/commit/c939aeb6358eecbbd5f5fffd56ad2e31ecc851ff))
+* **web:** saved views merge across tabs, sample-data guard, validate stored JSON, health error, slash listener leak ([54b5da3](https://github.com/robertbaker/spoolsync/commit/54b5da34e7dca873933dd966018b40b90ef12578))
+
 ## [1.0.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v0.12.0...spoolsync-cli-v1.0.0) (2026-12-15)
 
 ### ⚠ BREAKING CHANGES
