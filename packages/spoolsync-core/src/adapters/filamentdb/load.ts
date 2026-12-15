@@ -1,4 +1,4 @@
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { readSpoolZip } from "./files";
 import { mapSpool } from "./map";
 import type { FilamentDbSpool, FilamentDbLoadResult } from "./types";

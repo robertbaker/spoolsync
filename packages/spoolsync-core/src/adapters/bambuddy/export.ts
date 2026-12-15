@@ -1,6 +1,6 @@
 import type { PlannedChange } from "../../core/compare";
-import { csvText } from "../shared/tabular";
-import { exportWeights } from "../shared/weights";
+import { exportWeights } from "../../field-values/weights";
+import { csvText } from "../../file-formats/tabular";
 import { costPerKg as pricePerKg } from "./payload";
 import type { BambuddyLoadResult } from "./types";
 

@@ -1,25 +1,25 @@
-export { loadInventoryFile, createEmptyInventory } from "./workflow/load";
-export { exportInventory } from "./workflow/export";
-export type { InventoryExport } from "./workflow/types";
-export { detectInventorySources, type DetectedInventory } from "./workflow/detect";
+export { loadInventoryFile, createEmptyInventory } from "./workflow/sources/load";
+export { exportInventory } from "./workflow/export/export-inventory";
+export type { InventoryExport } from "./workflow/export/inventory-export";
+export { detectInventorySources, type DetectedInventory } from "./workflow/sources/detect";
 export {
   ImportQueue,
   isPendingImport,
   MAX_IMPORT_BATCH,
   type ImportNotice,
   type ImportTask,
-} from "./workflow/import-queue";
-export { combinedInventoryCsv } from "./workflow/combined";
-export { summarizeInventory, type InventorySummary } from "./workflow/summary";
+} from "./workflow/sources/import-queue";
+export { combinedInventoryCsv } from "./workflow/export/combined";
+export { summarizeInventory, type InventorySummary } from "./workflow/insights/summary";
 export {
   remainingBy,
   remainingByMaterial,
   type BreakdownField,
   type MaterialBreakdown,
   type MaterialShare,
-} from "./workflow/breakdown";
-export { uniqueSpools, type UniqueSpool } from "./workflow/breakdown";
-export { formatReorderList, reorderItems, type ReorderItem } from "./workflow/reorder";
+} from "./workflow/insights/breakdown";
+export { uniqueSpools, type UniqueSpool } from "./workflow/insights/breakdown";
+export { formatReorderList, reorderItems, type ReorderItem } from "./workflow/insights/reorder";
 export {
   diffSnapshots,
   formatChanges,
@@ -29,8 +29,12 @@ export {
   type InventorySnapshot,
   type RemainingWeightChange,
   type SnapshotSpool,
-} from "./workflow/changes";
-export { duplicateKeys, findDuplicateSpools, type DuplicateGroup } from "./workflow/duplicates";
+} from "./workflow/insights/changes";
+export {
+  duplicateKeys,
+  findDuplicateSpools,
+  type DuplicateGroup,
+} from "./workflow/health/duplicates";
 export {
   ROLLBACK_FORMAT,
   buildRollback,
@@ -44,18 +48,18 @@ export {
   type RollbackPlan,
   type RollbackSkip,
   type RollbackUpdate,
-} from "./workflow/rollback";
+} from "./workflow/rollback/rollback";
 export {
   executeRollback,
   verifyRollbackAttempt,
   type RollbackReview,
   type RollbackWrite,
-} from "./workflow/rollback-execution";
+} from "./workflow/rollback/rollback-execution";
 export {
   filterRollbackChanges,
   rollbackSelectionConflicts,
   selectedRollbackChanges,
-} from "./workflow/rollback-selection";
+} from "./workflow/rollback/rollback-selection";
 export {
   changeSelectionHistory,
   changeSelectionHistory as changeRollbackSelection,
@@ -70,19 +74,19 @@ export {
   type SelectionHistory as RollbackSelectionState,
   type SelectionDirection,
   type SelectionStep,
-} from "./workflow/selection-history";
+} from "./workflow/sync/selection-history";
 export {
   compareRollbackOutcomes,
   latestRollbackFailures,
   prepareRollbackRetry,
   rollbackOutcomeStatuses,
   type RollbackOutcome,
-} from "./workflow/rollback-outcomes";
+} from "./workflow/rollback/rollback-outcomes";
 export {
   serializeRollbackReport,
   type RollbackAttempt,
   type RollbackReport,
-} from "./workflow/rollback-report";
+} from "./workflow/rollback/rollback-report";
 export {
   emptySpoolFilters,
   filterSpools,
@@ -90,8 +94,8 @@ export {
   matchesSpoolSearch,
   spoolFilterOptions,
   type SpoolFilters,
-} from "./workflow/spool-filters";
-export { applyCleanupToResults, duplicatesAfterCleanup } from "./workflow/cleanup";
+} from "./workflow/sync/spool-filters";
+export { applyCleanupToResults, duplicatesAfterCleanup } from "./workflow/health/cleanup";
 export {
   checkInventoryHealth,
   HEALTH_ISSUES,
@@ -99,7 +103,7 @@ export {
   spoolIssues,
   type HealthIssue,
   type HealthReport,
-} from "./workflow/health";
+} from "./workflow/health/health";
 export {
   HEALTH_CORRECTION_FIELDS,
   healthCorrectionCandidates,
@@ -108,7 +112,7 @@ export {
   planHealthCorrections,
   type CorrectableHealthIssue,
   type HealthCorrection,
-} from "./workflow/health-corrections";
+} from "./workflow/health/health-corrections";
 export {
   HealthBatch,
   healthFixOptions,
@@ -118,7 +122,7 @@ export {
   type HealthBatchState,
   type HistoryDirection,
   type StagedHealthFix,
-} from "./workflow/health-batch";
+} from "./workflow/health/health-batch";
 export {
   HEALTH_FACTOR_IDS,
   HEALTH_WEIGHTS,
@@ -132,7 +136,7 @@ export {
   type HealthGrade,
   type HealthInputs,
   type HealthScore,
-} from "./workflow/health-score";
+} from "./workflow/health/health-score";
 export {
   KNOWN_TARES,
   MAX_STORED_TARES,
@@ -151,7 +155,7 @@ export {
   type TareOrigin,
   type WeighInResult,
   type WeighInSuccess,
-} from "./workflow/weigh-in";
+} from "./workflow/workshop/weigh-in";
 export {
   diffFingerprints,
   fingerprintSpools,
@@ -159,7 +163,7 @@ export {
   type InventoryChanges as FingerprintChanges,
   type SpoolFingerprint,
   type WeightChange,
-} from "./workflow/inventory-changes";
+} from "./workflow/insights/inventory-changes";
 export { spoolKey } from "./workflow/spool-key";
 export {
   clearOrganizeDecision,
@@ -180,7 +184,7 @@ export {
   serializeOrganizePlan,
   serializeOrganizeState,
   spoolFillPercent,
-} from "./workflow/organize";
+} from "./workflow/organize/organize";
 export {
   addStorage,
   applyStorageTemplate,
@@ -203,7 +207,7 @@ export {
   shelfStats,
   swapOrganizeSpools,
   toggleLockedSlot,
-} from "./workflow/organize-shelves";
+} from "./workflow/organize/shelves";
 export {
   ARRANGE_GROUPINGS,
   ARRANGE_PRESETS,
@@ -216,7 +220,7 @@ export {
   type ArrangeOptions,
   type ArrangeSortKey,
   type ArrangeStrategy,
-} from "./workflow/organize-arrange";
+} from "./workflow/organize/arrange";
 export {
   countColorFamilies,
   countMaterialFamilies,
@@ -232,28 +236,28 @@ export {
   storageRacks,
   toggleLockedTier,
   type OrganizeStatusFilter,
-} from "./workflow/organize-view";
-export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize-labels";
-export type { Shelf, ShelfPosition, ShelfSlot, ShelfStats } from "./workflow/organize-shelves";
+} from "./workflow/organize/view";
+export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize/labels";
+export type { Shelf, ShelfPosition, ShelfSlot, ShelfStats } from "./workflow/organize/shelves";
 export type {
   OrganizeCard,
   OrganizeDecision,
   OrganizeState,
   OrganizeStatus,
   StorageType,
-} from "./workflow/organize";
+} from "./workflow/organize/organize";
 export {
   SyncSession,
   syncHistoryLimit,
   type SyncPersistence,
   type SyncHistory,
   type SyncHistoryEntry,
-} from "./workflow/sync-session";
+} from "./workflow/sync/sync-session";
 export {
   filterSyncHistoryChanges,
   type SyncHistoryChange,
   type SyncHistoryFilter,
-} from "./workflow/sync-history-preview";
+} from "./workflow/sync/sync-history-preview";
 export {
   buildWorkspacePlan,
   previewPlanSelection,
@@ -264,8 +268,13 @@ export {
   spoolEditSources,
   summarizeApplyPlan,
   syncGroupTitle,
-} from "./workflow/sync-preview";
-export { costPerKg, type CostBreakdown, type CostGrouping, type CostShare } from "./workflow/cost";
+} from "./workflow/sync/sync-preview";
+export {
+  costPerKg,
+  type CostBreakdown,
+  type CostGrouping,
+  type CostShare,
+} from "./workflow/insights/cost";
 export {
   NO_BRAND,
   NO_MATERIAL,
@@ -281,14 +290,14 @@ export {
   type ReportFormat,
   type ReportOptions,
   type ReportRow,
-} from "./workflow/inventory-report";
+} from "./workflow/insights/inventory-report";
 export {
   buildImportReport,
   importReportCsv,
   isCleanImport,
   type ImportReport,
   type ImportReportEntry,
-} from "./workflow/import-report";
+} from "./workflow/sources/import-report";
 export {
   MAX_LISTED,
   currentVisits,
@@ -298,7 +307,7 @@ export {
   visitText,
   visitTotals,
   type VisitSummary,
-} from "./workflow/since-visit";
+} from "./workflow/insights/since-visit";
 export {
   decodeShare,
   encodeShare,
@@ -309,13 +318,13 @@ export {
   type InventoryShare,
   type InventoryShareOptions,
   type ShareData,
-} from "./workflow/share";
+} from "./workflow/insights/share";
 export {
   combinedTrend,
   trendChange,
   type StockHistory,
   type StockPoint,
-} from "./workflow/stock-trend";
+} from "./workflow/insights/stock-trend";
 export {
   CROSS_ID_LABELS,
   TRAIL_LENGTH,
@@ -332,4 +341,12 @@ export {
   type DetailRow,
   type SpoolDetail,
   type SpoolHistory,
-} from "./workflow/spool-detail";
+} from "./workflow/insights/spool-detail";
+export * from "./workflow/sync/bulk-edit-input";
+export * from "./workflow/sync/cli-command";
+export * from "./workflow/sync/review-queue";
+export * from "./workflow/workshop/spool-label";
+export * from "./workflow/workshop/spool-scan";
+export * from "./workflow/export/view-export";
+export * from "./workflow/workshop/weigh-in-target";
+export * from "./workflow/health/health-selection";

@@ -1,5 +1,5 @@
 import { toHex, toNumber, toText } from "../../core/normalize";
-import { field, parseTable } from "../shared/tabular";
+import { field, parseTable } from "../../file-formats/tabular";
 import { inventoryFromRecords, numericId, recordsFrom } from "./map";
 import type { BambuddyLoadResult, BambuddySpool } from "./types";
 

@@ -1,4 +1,4 @@
-import { finishWord, finishWords } from "../shared/finish";
+import { finishWord, finishWords } from "../../field-values/finish";
 import containers from "./reference-data/containers.json" with { type: "json" };
 import brands from "./reference-data/id_brand.json" with { type: "json" };
 import materials from "./reference-data/id_material.json" with { type: "json" };

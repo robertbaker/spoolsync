@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { detectInventorySources } from "../../workflow/detect";
-import { exportInventory } from "../../workflow/export";
-import { loadInventoryFile } from "../../workflow/load";
+import { exportInventory } from "../../workflow/export/export-inventory";
+import { detectInventorySources } from "../../workflow/sources/detect";
+import { loadInventoryFile } from "../../workflow/sources/load";
 import { loadFilamentDbApp } from "./api";
 import { FilamentDbAppClient, normalizeFilamentDbAppUrl } from "./client";
 
@@ -376,7 +376,7 @@ test("a CSV-loaded inventory is written back as an import CSV of the changed spo
     mk("legacy:f9", [["remainingWeight", 500, 300]]),
   ]);
   expect(exported.mediaType).toBe("text/csv");
-  const rows = (await import("../shared/tabular")).parseRows(exported.text);
+  const rows = (await import("../../file-formats/tabular")).parseRows(exported.text);
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     spoolid: "s1",

@@ -6,7 +6,7 @@ import {
   toPositiveNumber,
   toText,
 } from "../../core/normalize";
-import { field, parseTable } from "../shared/tabular";
+import { field, parseTable } from "../../file-formats/tabular";
 import { spoolName } from "./map";
 import type { FilamentDbAppLoadResult } from "./types";
 

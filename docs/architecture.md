@@ -117,7 +117,7 @@ The app uses the browser download and write controllers in `apps/web/src/feature
 | `src/i18n/`, `src/browser/`                | Message catalogues, and DOM and storage helpers both use               |
 | `packages/spoolsync-core/src/core/`        | Common inventory model, normalization, comparison, and matching        |
 | `packages/spoolsync-core/src/adapters/`    | Service formats, field mapping, and supported API clients              |
-| `packages/spoolsync-core/src/workflow/`    | Inventory workflows, reporting, health, weigh-in, mapper, and exports  |
+| `packages/spoolsync-core/src/workflow/`    | Workflows by feature: sources, export, sync, rollback, health, etc.    |
 | `packages/spoolsync-core/src/workflow.ts`  | Public workflow entry point                                            |
 | `packages/spoolsync-core/src/planner.ts`   | Resolutions and planned updates or creations                           |
 | `packages/spoolsync-core/src/apply.ts`     | Remote writes and inventory refresh                                    |
@@ -151,7 +151,7 @@ Some browser controllers the app uses live outside `apps/web`. `LoadState`
 request revisions, restored inventories, persistence, and unloading. A file is given a revision only
 once it is accepted, so a dropped, oversize or unparseable file cannot cancel a server load in
 flight, and a server request is also checked against an API floor (`invalidateApi`) that a
-connection change raises. `SyncSession` (`packages/spoolsync-core/src/workflow/sync-session.ts`) receives a `SyncPersistence`
+connection change raises. `SyncSession` (`packages/spoolsync-core/src/workflow/sync/sync-session.ts`) receives a `SyncPersistence`
 implementation and owns matching, resolution reconciliation, source selection, and group filtering
 without accessing browser storage or the DOM. `DownloadController` receives export, download, and
 date functions; it handles alternate files, combined warnings, status updates, and errors in one
@@ -183,7 +183,7 @@ adapter's load path (replace the `null` default), write it in every write path (
 create/update, reading `PlannedUpdate.changes` and `PlannedCreate.values`), add the field name to that
 service's entry in `ENABLED_EXTRA_FIELDS`, and add round-trip tests. The planner, conflict view, pair
 review, cleanup, CLI `--resolve`, completion and help already handle the field generically.
-`finish` compares order- and alias-insensitively through `core/finish.ts` (adapters re-export it from `adapters/shared/finish.ts`), and `material` differences where one value is the base type of the other (`core/material.ts`) become a fill of the more specific value instead of a conflict.
+`finish` compares order- and alias-insensitively through `core/finish.ts` (adapters re-export it from `field-values/finish.ts`), and `material` differences where one value is the base type of the other (`core/material.ts`) become a fill of the more specific value instead of a conflict.
 
 `src/features/services/services.ts` adds the web-only half, again keyed by `SourceId`: icon, the "where do I find the
 export" instructions, and card summaries. It builds `SERVICE_VIEWS`, the derived records used by the home
@@ -222,12 +222,12 @@ the app's hash route.
 
 ## Inventory detection and match answers
 
-`detectInventorySources` (core `workflow/detect.ts`) picks the service for each dropped file: unique
+`detectInventorySources` (core `workflow/sources/detect.ts`) picks the service for each dropped file: unique
 header or field signatures decide first (Spool Hoarder CSV columns, Spool and SpoolKeep JSON,
 Spoolio's `version` + `filaments`), then each plausible parser is tried and only parsers that read at
 least one spool count. Several matches are shown as choices and nothing is guessed. Suggestions are
 never merged without an explicit answer; match answers are saved in localStorage and can be reset.
-`combinedInventoryCsv` (core `workflow/combined.ts`) writes every loaded spool to one CSV tagged by
+`combinedInventoryCsv` (core `workflow/export/combined.ts`) writes every loaded spool to one CSV tagged by
 service; cells that spreadsheets would read as formulas are prefixed with an apostrophe because
 inventory files are untrusted. `apps/web/src/features/sources/sample-data.ts` provides invented inventories that are
 offered only when nothing is loaded, so they can never replace a real inventory.
@@ -458,7 +458,7 @@ loading, reference lookup, record conversion, and atomic output each have a sepa
 from normal inventory synchronization, including its handling of extra Spoolman metadata and
 converter-specific warnings.
 
-The public `workflow.ts` imports delegate to `workflow/load.ts`, `workflow/export.ts`, and shared
+The public `workflow.ts` imports delegate to `workflow/sources/load.ts`, `workflow/export/export-inventory.ts`, and shared
 export contracts. Loading retains BOM, empty-file, SQLite, and duplicate-ID validation. Exporting
 retains capability, source, and planned-change validation before invoking a lazy adapter import.
 Ordinary JSON adapters share export-envelope mapping, while format-specific counts, warnings,
@@ -544,7 +544,7 @@ The Sync sticky bar (`sync/jump-bar.ts`) shows `Pending matches (N)` next to the
 
 ## Sync review tools
 
-- **Match review.** `sync/review-queue.ts` is the pure order of the one-at-a-time review: pairs keep
+- **Match review.** `packages/spoolsync-core/src/workflow/sync/review-queue.ts` is the pure order of the one-at-a-time review: pairs keep
   the order they had when it started, a skipped pair stays pending and is offered again after the
   rest, and a pair that returns after an undo becomes current. They are ignored while typing in a
   field (`isTypingTarget`) or while a dialog is open. Focus moves to the new pair's heading after
@@ -562,7 +562,7 @@ The Sync sticky bar (`sync/jump-bar.ts`) shows `Pending matches (N)` next to the
 - **Copy as CLI command.** `deriveCliChoices` (`@spoolsync/core/cli-choices`) finds the
   `--resolve`, `--create-in`, `--confirm` and `--reject` options nearest to the plan and counts
   changes the command would add or miss, using `resolutionsFromChoices`, which the CLI also uses to
-  build its plan. `sync/cli-command.ts` formats the invocation with placeholders for files, URLs and
+  build its plan. `packages/spoolsync-core/src/workflow/sync/cli-command.ts` formats the invocation with placeholders for files, URLs and
   the output folder; tokens are never included, only the environment variable the CLI reads. The
   CLI chooses one source per field for all spools and cannot skip single changes, so the page
   states when the command differs from the plan.
@@ -573,8 +573,8 @@ Three report-only checks run over the loaded inventories. None of them modifies,
 exports anything.
 
 - **Rules** live in `packages/spoolsync-core/src/workflow/` and are exported from `workflow.ts`:
-  `duplicates.ts` (likely duplicates within one service), `health.ts` (missing fields and
-  impossible weights), `changes.ts` (per-spool fingerprints and the diff between two loads), and
+  `health/duplicates.ts` (likely duplicates within one service), `health/health.ts` (missing fields and
+  impossible weights), `insights/changes.ts` (per-spool fingerprints and the diff between two loads), and
   `spool-key.ts` (the `source:id` key shared by all three). They are pure functions with
   deterministic ordering; internal modules import each other directly.
 - **Duplicates** are only sought inside one service; cross-service pairs remain Sync's
@@ -619,7 +619,7 @@ from either theme. The last size and selection are remembered under `spoolsync:l
 Each file or API load records `(timestamp, totalGrams, spoolCount)` per service in
 `spoolsync:stock-history` (`apps/web/src/features/insights/stock-history-storage.ts`). Entries are validated on every
 read, capped at 120 points per service, and an unchanged total is not repeated within six hours.
-Sample data is not recorded. `packages/spoolsync-core/src/workflow/stock-trend.ts` sums each
+Sample data is not recorded. `packages/spoolsync-core/src/workflow/insights/stock-trend.ts` sums each
 service's latest point at every moment, so a spool listed in several services counts in each, as in
 the by-service chart. `apps/web/src/features/insights/stock-history-storage.ts` owns persistence. The history is a
 "Stock history" group in `apps/web/src/features/settings/saved-data.ts`, so it can be forgotten, exported, and imported with the
@@ -656,7 +656,7 @@ assets default, `public, max-age=0, must-revalidate`. `/_astro/*` and the self-h
 
 ## Spool drawer, saved views, and reorder list
 
-The spool drawer (`SpoolDrawer.svelte`, domain logic in `core/workflow/spool-detail.ts`) shows one
+The spool drawer (`SpoolDrawer.svelte`, domain logic in `core/workflow/insights/spool-detail.ts`) shows one
 spool across services. `findSpoolDetail` uses Sync's matching (`findMatchesCached`, honouring saved
 answers) to collect every loaded record of the spool, then `detailRows` lays out each field by
 service and flags rows where the services disagree. History is only what is actually stored: the
@@ -736,7 +736,7 @@ never hold spool details. `ApplyController` (fifth constructor argument) and `Do
 a failing recorder never hides the result.
 
 **Rollback files.** Before an API write, `ApplyController` (sixth constructor argument, a
-`RollbackHook`) builds a `spoolsync-rollback` JSON document (`workflow/rollback.ts`, `buildRollback`)
+`RollbackHook`) builds a `spoolsync-rollback` JSON document (`workflow/rollback/rollback.ts`, `buildRollback`)
 and saves it through the browser's download. It lists, per spool, each changed field's earlier value
 (`before`) and the value written (`after`), plus a one-line description of every spool that was
 created; never the whole inventory. It is saved after the write is confirmed and before anything is
@@ -765,7 +765,7 @@ its pages and shell actions (`palette/commands.ts`); the app's commands are in
 grams. The currency setting is only a display symbol: prices stay in each service's own currency and
 are never converted.
 
-`buildImportReport` (core `workflow/import-report.ts`) classifies a `LoadResult`'s existing warnings
+`buildImportReport` (core `workflow/sources/import-report.ts`) classifies a `LoadResult`'s existing warnings
 into skipped rows (with row or record location and reason), values the importer filled in, and
 file-wide notes, and counts rows read. It only reads warnings, so adapters, warning text, and the
 `LoadResult` shape are unchanged.
@@ -811,7 +811,7 @@ compared exactly (`strictValuesEqual`), because the comparison's `valuesEqual` i
 and would otherwise drop `esun` to `eSUN`. A bulk edit tag is added on top of a cleaned note.
 `AcceptedCleanup` (`spoolKey`, `field`, `before`, `after`) is what is stored; `recordEditsFromAccepted`
 drops entries whose spool is gone, whose value changed since, or whose service cannot take the field.
-`workflow/cleanup.ts` reuses the duplicate detection on a copy with accepted changes
+`workflow/health/cleanup.ts` reuses the duplicate detection on a copy with accepted changes
 applied and reports groups that only appear afterwards (report only; nothing is merged).
 
 It reads and writes storage through a
@@ -1041,7 +1041,7 @@ lists spools of moisture-prone materials (archived and empty ones, and materials
 drying, only on request) and `groupDrying` groups them for a dryer run. The figures are marked "typical" or "from the
 catalog" and are advice, not a manufacturer's word.
 
-**Scan lookup.** `apps/web/src/features/workshop/scan.ts` (`readScan`) reads what a barcode scanner that types, or a
+**Scan lookup.** `packages/spoolsync-core/src/workflow/workshop/spool-scan.ts` (`readScan`) reads what a barcode scanner that types, or a
 paste, puts in the filter box. `spoolman:12` (our label payload, for any known service,
 case-insensitive, no whitespace) opens that spool's drawer; a product barcode matches `upc` after
 normalising UPC-A and EAN-13 to the same 13 digits, and several spools sharing one is reported
@@ -1060,7 +1060,7 @@ live under `spoolsync:weigh-in` as `{ tares: { brandKey: grams } }`, validated b
 bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it like any bulk edit. The button is disabled when no member is in a service that stores a remaining weight
 (`SpoolDetail.canStageWeight`). Staging writes nothing to a service.
 
-**Inventory report.** `packages/spoolsync-core/src/workflow/inventory-report.ts` builds the report
+**Inventory report.** `packages/spoolsync-core/src/workflow/insights/inventory-report.ts` builds the report
 from `uniqueSpools` (a spool linked across services counts once): totals, percent left, a split by
 material and by brand, spools running low under the current threshold, and spend and remaining value
 from recorded prices (no currency conversion). Markdown and CSV serialization live there too.
@@ -1071,7 +1071,7 @@ body-level `#inventory-report-sheet` shown only under `body.printing-report`, li
 HTML (the same DOM serialized into a standalone document), Markdown and CSV downloads.
 
 **Since your last visit.** `LoadInsights.fileLoaded` already diffs a freshly loaded file against the
-snapshot of the previous one. `packages/spoolsync-core/src/workflow/since-visit.ts` turns that diff
+snapshot of the previous one. `packages/spoolsync-core/src/workflow/insights/since-visit.ts` turns that diff
 into a compact `VisitSummary` per service (counts plus up to 40 listed spools). Browser persistence
 in `apps/web/src/features/insights/since-visit.ts` keeps it under `spoolsync:since-visit` so the panel
 survives a reload, and drops it as soon as the service holds a different inventory than the one it
@@ -1106,7 +1106,7 @@ and the `.skeleton` and `.empty-state` blocks. The new storage keys (`spoolsync:
 ## Data health dashboard
 
 The health dashboard turns the existing checks into one score and a
-to-do list. `packages/spoolsync-core/src/workflow/health-score.ts` is pure:
+to-do list. `packages/spoolsync-core/src/workflow/health/health-score.ts` is pure:
 `computeHealthScore` takes counts (the eight
 `HEALTH_ISSUES`, spools without a price, spools in a possible duplicate group, spools with an
 applicable cleanup suggestion) and returns a 0 to 100 score, a grade (excellent from 90, good from
@@ -1152,7 +1152,7 @@ ids (the same filament and vendor share one id), text cells that a spreadsheet w
 formula carry Spoolman's leading apostrophe, and `used_weight` is folded into `remaining_weight`
 because the importer rejects an empty `used_weight` cell.
 
-The conversion rules live in `packages/spoolsync-core/src/workflow/import-mapper/`: `fields.ts`
+The conversion rules live in `packages/spoolsync-core/src/workflow/sources/import-mapper/`: `fields.ts`
 (field vocabulary, header aliases, `suggestMapping`, `headerSignature`, `validateMapping`),
 `mappings.ts` (validation and size limits for portable saved mappings), `convert.ts`
 (`parseSourceTable`, `parseLooseNumber`, `parseHexColor`, `convertToSpoolmanCsv`) and `report.ts`.
@@ -1230,7 +1230,7 @@ The loaded-spools table gained three things, all in the browser and none changin
 
 ## Organize (storage check)
 
-`packages/spoolsync-core/src/workflow/organize.ts` holds the flashcard rules shared by the web
+`packages/spoolsync-core/src/workflow/organize/organize.ts` holds the flashcard rules shared by the web
 app's Organize screen and `spoolsync organize`: card order (by target location), answers
 (in place or not available), search, and the progress file both read and write. A target comes from
 an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. An answer is
@@ -1250,7 +1250,7 @@ apply controller (rollback file always saved), and the CLI with `--write-locatio
 
 ## Share cards
 
-`packages/spoolsync-core/src/workflow/share.ts` defines everything that can be shared: a filament
+`packages/spoolsync-core/src/workflow/insights/share.ts` defines everything that can be shared: a filament
 card, or inventory totals with optional detail (materials, brands, colors, fill levels and the stock
 trend). It lists its fields explicitly, so ids, locations, notes, lot numbers and raw records never
 leave; price and total spend are opt-in and formatted in the sharer's currency. Archived spools are

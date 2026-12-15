@@ -4,7 +4,8 @@
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
   import { loadMatchDecisions } from "../review/match-decision-storage";
-  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage, qrPayload } from "./labels";
+  import { qrPayload } from "@spoolsync/core/workflow";
+  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage } from "./labels";
   import { smallestVersion } from "./qr";
   import { loadLowStockPolicy } from "../inventory/low-stock-storage";
   import {

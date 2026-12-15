@@ -27,25 +27,25 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 
 ## Inventory view
 
-| Feature                                               | Astro source                                                                       | Status |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------- | ------ |
-| Searchable, filterable spool table                    | `load/inventory-table.ts`                                                          | Done   |
-| Column choice, sort, windowed rendering               | `load/table-tools.ts`, `apps/web/src/features/inventory/table-columns.ts`          | Done   |
-| Table export (CSV)                                    | `apps/web/src/features/inventory/table-export.ts`                                  | Done   |
-| Combined CSV of every loaded spool                    | core `workflow/combined.ts`                                                        | Done   |
-| Saved views                                           | `load/views-panel.ts`, `apps/web/src/features/inventory/saved-views.ts`            | Done   |
-| Spool detail drawer                                   | `load/spool-drawer*.ts`                                                            | Done   |
-| Per-service stat cards                                | `load/loaded-stats.ts`                                                             | Done   |
-| Remaining-filament chart (service, material, brand)   | `load/loaded-chart.ts`                                                             | Done   |
-| Stock trend and cost charts                           | `load/trend-chart.ts`, `load/cost-chart.ts`                                        | Done   |
-| Insights (duplicates, changes since visit, watchlist) | `load/insights*.ts`, `load/since-visit-panel.ts`                                   | Done   |
-| Low-stock threshold and per-material rules            | `load/low-stock-rules.ts`                                                          | Done   |
-| Grams/ounces toggle                                   | `src/features/units/units.ts`, sidebar                                             | Done   |
-| Camera QR scan to find a spool                        | `load/camera-scanner.ts`, `apps/web/src/features/workshop/scan.ts`                 | Done   |
-| Printable labels with QR codes                        | `load/label-sheet.ts`, `apps/web/src/features/workshop/`                           | Done   |
-| Drying guide panel                                    | `load/drying-panel.ts`                                                             | Done   |
-| Weigh-in                                              | `load/weigh-in-panel.ts`, `src/features/weigh-in/saved-tares.ts`                   | Done   |
-| Inventory report (view, download, print)              | `load/report-panel.ts`, `packages/spoolsync-core/src/workflow/inventory-report.ts` | Done   |
+| Feature                                               | Astro source                                                                                | Status |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------ |
+| Searchable, filterable spool table                    | `load/inventory-table.ts`                                                                   | Done   |
+| Column choice, sort, windowed rendering               | `load/table-tools.ts`, `apps/web/src/features/inventory/table-columns.ts`                   | Done   |
+| Table export (CSV)                                    | core `workflow/export/view-export.ts`                                                       | Done   |
+| Combined CSV of every loaded spool                    | core `workflow/export/combined.ts`                                                          | Done   |
+| Saved views                                           | `load/views-panel.ts`, `apps/web/src/features/inventory/saved-views.ts`                     | Done   |
+| Spool detail drawer                                   | `load/spool-drawer*.ts`                                                                     | Done   |
+| Per-service stat cards                                | `load/loaded-stats.ts`                                                                      | Done   |
+| Remaining-filament chart (service, material, brand)   | `load/loaded-chart.ts`                                                                      | Done   |
+| Stock trend and cost charts                           | `load/trend-chart.ts`, `load/cost-chart.ts`                                                 | Done   |
+| Insights (duplicates, changes since visit, watchlist) | `load/insights*.ts`, `load/since-visit-panel.ts`                                            | Done   |
+| Low-stock threshold and per-material rules            | `load/low-stock-rules.ts`                                                                   | Done   |
+| Grams/ounces toggle                                   | `src/features/units/units.ts`, sidebar                                                      | Done   |
+| Camera QR scan to find a spool                        | `load/camera-scanner.ts`, core `workflow/workshop/spool-scan.ts`                            | Done   |
+| Printable labels with QR codes                        | `load/label-sheet.ts`, `apps/web/src/features/workshop/`                                    | Done   |
+| Drying guide panel                                    | `load/drying-panel.ts`                                                                      | Done   |
+| Weigh-in                                              | `load/weigh-in-panel.ts`, `src/features/weigh-in/saved-tares.ts`                            | Done   |
+| Inventory report (view, download, print)              | `load/report-panel.ts`, `packages/spoolsync-core/src/workflow/insights/inventory-report.ts` | Done   |
 
 ## Health and cleanup
 
@@ -60,20 +60,20 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 
 ## Sync and apply
 
-| Feature                                                   | Astro source                                      | Status |
-| --------------------------------------------------------- | ------------------------------------------------- | ------ |
-| Possible matches with confirm and reject                  | `sync/suggestions-view.ts`                        | Done   |
-| Bulk answer for pending matches; reset match answers      | `SyncSession.decideAll`, `resetDecisions`         | Done   |
-| Differences with per-field resolution, undo and redo      | `sync/groups-view.ts`                             | Done   |
-| Bulk edit form                                            | `sync/bulk-edit-*.ts`                             | Done   |
-| Review queue, jump bar, swipe review mode                 | `sync/review-queue.ts`, `jump-bar.ts`, `swipe.ts` | Done   |
-| Plan preview, per-field inclusion                         | `sync/plan-preview.ts`                            | Done   |
-| File export per service and "download every changed file" | `sync/download-controller.ts`                     | Done   |
-| Spoolman write with rollback file                         | `sync/apply-controller.ts`                        | Done   |
-| Writes to Bambuddy, FilamentDB, TigerTag                  | `sync/apply-services.ts`                          | Done   |
-| Rollback from a downloaded rollback file                  | `sync/rollback-view.ts` (`/sync#rollback`)        | Done   |
-| Copy plan summary; copy equivalent CLI command            | `sync/clipboard.ts`, `sync/cli-command.ts`        | Done   |
-| Print-friendly Sync page                                  | `styles/print.css`                                | Done   |
+| Feature                                                   | Astro source                                               | Status |
+| --------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| Possible matches with confirm and reject                  | `sync/suggestions-view.ts`                                 | Done   |
+| Bulk answer for pending matches; reset match answers      | `SyncSession.decideAll`, `resetDecisions`                  | Done   |
+| Differences with per-field resolution, undo and redo      | `sync/groups-view.ts`                                      | Done   |
+| Bulk edit form                                            | `sync/bulk-edit-*.ts`                                      | Done   |
+| Review queue, jump bar, swipe review mode                 | core `workflow/sync/review-queue.ts`, `review/jump-bar.ts` | Done   |
+| Plan preview, per-field inclusion                         | `sync/plan-preview.ts`                                     | Done   |
+| File export per service and "download every changed file" | `sync/download-controller.ts`                              | Done   |
+| Spoolman write with rollback file                         | `sync/apply-controller.ts`                                 | Done   |
+| Writes to Bambuddy, FilamentDB, TigerTag                  | `sync/apply-services.ts`                                   | Done   |
+| Rollback from a downloaded rollback file                  | `sync/rollback-view.ts` (`/sync#rollback`)                 | Done   |
+| Copy plan summary; copy equivalent CLI command            | `clipboard.ts`, core `workflow/sync/cli-command.ts`        | Done   |
+| Print-friendly Sync page                                  | `styles/print.css`                                         | Done   |
 
 ## Settings and app shell
 

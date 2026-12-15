@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { idOf, isLegacyRoll, legacySpoolId } from "./map";
 import {
   changePatches,

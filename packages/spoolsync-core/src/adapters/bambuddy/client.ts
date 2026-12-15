@@ -1,4 +1,4 @@
-import { localNetworkInit } from "../shared/local-network";
+import { localNetworkInit } from "../../remote-access/local-network";
 import { numericId, recordsFrom } from "./map";
 import type { BambuddyConnection, BambuddySpool, BambuddySpoolPayload } from "./types";
 

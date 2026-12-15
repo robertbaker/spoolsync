@@ -1,5 +1,5 @@
 import { toText } from "../../core/normalize";
-import { commonFinish, finishWord, finishWords } from "../shared/finish";
+import { commonFinish, finishWord, finishWords } from "../../field-values/finish";
 
 /**
  * 3DFilamentProfiles splits what Spoolstock and the common model call the material across two

@@ -1,5 +1,5 @@
 import type { CommonSpool } from "../../core/model";
-import { parseTable } from "../shared/tabular";
+import { parseTable } from "../../file-formats/tabular";
 import { CSV_NUMERIC_FIELDS, jsonNumber, mapRecord } from "./map";
 import type { ThreeDfpLoadResult } from "./types";
 

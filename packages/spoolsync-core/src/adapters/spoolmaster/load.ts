@@ -1,6 +1,6 @@
 import type { LoadResult } from "../../core/model";
-import { readXlsx, type XlsxCell, type XlsxSheet } from "../shared/xlsx";
-import { ZipError } from "../shared/zip";
+import { readXlsx, type XlsxCell, type XlsxSheet } from "../../file-formats/xlsx";
+import { ZipError } from "../../file-formats/zip";
 import {
   columnKey,
   normalizeHeader,

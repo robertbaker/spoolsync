@@ -1,6 +1,6 @@
 import type { PlannedChange } from "../../core/compare";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
-import { csvText } from "../shared/tabular";
+import { csvText } from "../../file-formats/tabular";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { isFilament, mapDoc } from "./map";
 import { createDoc, updateDoc } from "./records";
 import type { FilameterBackup, FilameterDoc, FilameterLoadResult } from "./types";

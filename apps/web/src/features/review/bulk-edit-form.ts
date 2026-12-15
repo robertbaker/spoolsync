@@ -1,46 +1,18 @@
-import {
-  BULK_EDIT_LIMITS,
-  normalizeTag,
-  sanitizeBulkEdit,
-  type BulkEdit,
-} from "@spoolsync/core/core/compare";
+import type { BulkEdit } from "@spoolsync/core/core/compare";
+import { bulkEditFromInput, type BulkEditInput } from "@spoolsync/core/workflow";
 
 import { t } from "~/i18n";
 
-/** What the bulk-edit form holds: text boxes plus a "clear" box for the two replaceable fields. */
-export interface BulkEditFormValues {
-  location: string;
-  clearLocation: boolean;
-  note: string;
-  clearNote: boolean;
-  tag: string;
-}
+export type BulkEditFormValues = BulkEditInput;
 
 export type BulkEditFormResult = { patch: BulkEdit } | { error: string };
 
-/**
- * Turns form values into an edit. A blank box means "leave it alone"; only the explicit clear box
- * writes an empty value. A box and its clear box together are ambiguous, so they are refused.
- */
+/** The edit the form describes, or the reason it cannot be made, in the visitor's language. */
 export function bulkEditFromForm(values: BulkEditFormValues): BulkEditFormResult {
-  const location = values.location.trim();
-  const note = values.note.trim();
-  const rawTag = values.tag.trim();
-  if (location && values.clearLocation) return { error: t("sync.bulk.bothLocation") };
-  if (note && values.clearNote) return { error: t("sync.bulk.bothNote") };
-  if (location.length > BULK_EDIT_LIMITS.location)
-    return { error: t("sync.bulk.limitLocation", { limit: BULK_EDIT_LIMITS.location }) };
-  if (note.length > BULK_EDIT_LIMITS.note)
-    return { error: t("sync.bulk.limitNote", { limit: BULK_EDIT_LIMITS.note }) };
-  if (rawTag && !normalizeTag(rawTag)) return { error: t("sync.bulk.badTag") };
-  if (rawTag.length > BULK_EDIT_LIMITS.tag)
-    return { error: t("sync.bulk.limitTag", { limit: BULK_EDIT_LIMITS.tag }) };
-  const patch = sanitizeBulkEdit({
-    location: values.clearLocation ? null : location,
-    note: values.clearNote ? null : note,
-    tag: rawTag,
-  });
-  return patch ? { patch } : { error: t("sync.bulk.empty") };
+  const result = bulkEditFromInput(values);
+  if ("patch" in result) return result;
+  const { code, ...params } = result.error;
+  return { error: t(`sync.bulk.${code}`, params) };
 }
 
 /** Plain-English result line used for the status region and the toast. */

@@ -2,15 +2,9 @@ import { expect, test } from "bun:test";
 
 import { lowStockRule } from "@spoolsync/core/core/stock";
 import { makeSpool } from "@spoolsync/core/core/testing";
+import { parseQrPayload, qrPayload } from "@spoolsync/core/workflow";
 
-import {
-  buildLabel,
-  labelPreset,
-  labelsPerPage,
-  parseQrPayload,
-  qrPayload,
-  selectLabelSpools,
-} from "./labels";
+import { buildLabel, labelPreset, labelsPerPage, selectLabelSpools } from "./labels";
 
 const rule = lowStockRule(20);
 const full = makeSpool("spoolman", "1", { remainingWeight: 900 });

@@ -1,4 +1,4 @@
-import { localNetworkInit } from "../shared/local-network";
+import { localNetworkInit } from "../../remote-access/local-network";
 import { lotsFrom } from "./map";
 import type { PrintStudioConnection, PrintStudioLot, PrintStudioLotPayload } from "./types";
 

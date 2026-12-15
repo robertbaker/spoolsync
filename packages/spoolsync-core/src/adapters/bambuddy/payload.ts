@@ -1,6 +1,6 @@
 import type { FieldChange, SpoolValues } from "../../core/compare";
 import type { CommonSpool, ComparableField } from "../../core/model";
-import { exportWeights } from "../shared/weights";
+import { exportWeights } from "../../field-values/weights";
 import { roundPrice } from "./map";
 import type { BambuddySpoolPayload } from "./types";
 

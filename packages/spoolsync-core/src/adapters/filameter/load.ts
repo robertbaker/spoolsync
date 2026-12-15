@@ -1,5 +1,5 @@
 import { toNumber, toText } from "../../core/normalize";
-import { field, parseTable } from "../shared/tabular";
+import { field, parseTable } from "../../file-formats/tabular";
 import { isFilament, mapDoc } from "./map";
 import type { FilameterBackup, FilameterDoc, FilameterLoadResult } from "./types";
 

@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { MATERIAL_TYPES, materialNote } from "./material-notes";
 import { newFilament, setField, setSpoolstockLink } from "./records";
 import { SpoolioFilamentSchema, type SpoolioLoadResult } from "./schema";

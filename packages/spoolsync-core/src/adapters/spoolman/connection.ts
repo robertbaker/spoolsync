@@ -1,6 +1,6 @@
-import { LOOPBACK_HOSTS } from "../shared/local-network";
+import { LOOPBACK_HOSTS } from "../../remote-access/local-network";
 
-export { needsLocalNetworkFlag } from "../shared/local-network";
+export { needsLocalNetworkFlag } from "../../remote-access/local-network";
 
 export interface SpoolmanConnection {
   /** Base URL as the user typed it, e.g. `http://192.168.1.20:7912`. */

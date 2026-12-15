@@ -14,7 +14,8 @@
     weighIn,
   } from "~/features/weigh-in/saved-tares";
   import type { SyncSession } from "@spoolsync/core/workflow";
-  import { stageWeighIn, weightInputValue, type WeighInTarget } from "./weigh-in-target";
+  import { stageWeighIn, type WeighInTarget } from "@spoolsync/core/workflow";
+  import { weightInputValue } from "./weight-input";
 
   let { session, target }: { session: SyncSession; target: WeighInTarget } = $props();
 

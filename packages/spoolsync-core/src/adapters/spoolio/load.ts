@@ -1,5 +1,5 @@
 import type { CommonSpool } from "../../core/model";
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { spoolioToCommon } from "./map";
 import { SpoolioExportSchema, SpoolioFilamentSchema, type SpoolioLoadResult } from "./schema";
 

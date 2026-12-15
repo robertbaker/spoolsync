@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { buildRollback, planRollback } from "../../workflow/rollback";
+import { buildRollback, planRollback } from "../../workflow/rollback/rollback";
 import { applyToSpoolman } from "./apply";
 import { SpoolmanClient } from "./client";
 import { createFakeSpoolman } from "./fake-server";

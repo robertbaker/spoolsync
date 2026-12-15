@@ -1,5 +1,5 @@
-import { fetchWithHeaderTimeout, type FetchLike } from "../shared/fetch";
-import { localNetworkInit } from "../shared/local-network";
+import { fetchWithHeaderTimeout, type FetchLike } from "../../remote-access/fetch";
+import { localNetworkInit } from "../../remote-access/local-network";
 
 export interface FilamentDbConnection {
   /** Base URL as the user typed it, e.g. `http://192.168.1.20:3000`. */

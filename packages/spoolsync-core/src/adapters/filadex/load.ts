@@ -1,5 +1,5 @@
-import { field, parseTable } from "../shared/tabular";
-import { stripBom } from "../shared/text";
+import { field, parseTable } from "../../file-formats/tabular";
+import { stripBom } from "../../file-formats/text";
 import { mapRecord } from "./map";
 import { CSV_COLUMNS, type FiladexRecord, type FiladexLoadResult } from "./types";
 

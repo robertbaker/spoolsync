@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { loadSpoolmasterXlsx } from ".";
+import { buildXlsx } from "../../file-formats/xlsx-fixture";
 import { loadInventoryFile } from "../../workflow";
-import { buildXlsx } from "../shared/xlsx-fixture";
 
 const HEADERS = [
   "Brand",

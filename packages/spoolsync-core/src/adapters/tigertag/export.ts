@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { aspectWarnings, createdRecord, updatedRecords, utf8Slice } from "./records";
 import { diameterFromId, diameterId } from "./reference";
 import type { TigertagLoadResult, TigertagRaw, TtagRecord } from "./schema";

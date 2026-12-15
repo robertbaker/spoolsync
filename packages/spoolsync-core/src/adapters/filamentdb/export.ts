@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { buildSpoolZip, spoolFileName } from "./files";
 import { createRecord, updateRecord, type Warn } from "./records";
 import type { FilamentDbLoadResult } from "./types";

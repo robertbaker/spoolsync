@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { csvText } from "../shared/tabular";
+import { csvText } from "../../file-formats/tabular";
 import { sanitizeCsvCell, unsanitizeCsvCell } from "./csv";
 import { changePatches, withinTextLimit } from "./records";
 import { newSpoolDrops } from "./target";

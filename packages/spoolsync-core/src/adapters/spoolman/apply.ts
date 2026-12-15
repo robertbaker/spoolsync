@@ -1,7 +1,7 @@
 import type { PlannedChange, PlannedCreate, PlannedUpdate } from "../../core/compare";
 import type { ApplyLogEntry } from "../../core/model";
 import { validateTargetChanges } from "../../core/plan";
-import { applyEachChange, changedFieldNames } from "../shared/apply-loop";
+import { applyEachChange, changedFieldNames } from "../../remote-access/apply-loop";
 import { SpoolmanError } from "./connection";
 import { FilamentCatalog } from "./filament-catalog";
 import { applyFilamentChanges } from "./filament-update";

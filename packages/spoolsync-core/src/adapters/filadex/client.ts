@@ -1,4 +1,4 @@
-import { fetchWithHeaderTimeout, type FetchLike } from "../shared/fetch";
+import { fetchWithHeaderTimeout, type FetchLike } from "../../remote-access/fetch";
 
 export interface FiladexConnection {
   /** Base URL as the user typed it, e.g. `http://192.168.1.20:5000`. */

@@ -6,7 +6,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { excelSerialToDate, type XlsxCell } from "../shared/xlsx";
+import { excelSerialToDate, type XlsxCell } from "../../file-formats/xlsx";
 
 /** One data row keyed by normalized header (`"initial weight"`, `"extruder min"`, ...). */
 export interface SpoolmasterRow {

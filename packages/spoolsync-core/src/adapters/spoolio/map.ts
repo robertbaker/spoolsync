@@ -8,7 +8,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { commonFinish } from "../shared/finish";
+import { commonFinish } from "../../field-values/finish";
 import { MATERIAL_TYPES, materialNote, notesText, spoolstockLinkNote } from "./material-notes";
 import type { SpoolioFilament } from "./schema";
 

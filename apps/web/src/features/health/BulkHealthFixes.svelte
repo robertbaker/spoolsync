@@ -3,15 +3,9 @@
   import { tick, untrack } from "svelte";
   import { BULK_EDIT_LIMITS, MAX_EDIT_GRAMS, formatValue } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
-  import {
-    HEALTH_CORRECTION_FIELDS,
-    healthCorrectionWeightLimit,
-    spoolKey,
-    type CorrectableHealthIssue,
-    type HealthCorrection,
-  } from "@spoolsync/core/workflow";
+  import { HEALTH_CORRECTION_FIELDS, healthCorrectionWeightLimit, spoolKey, type CorrectableHealthIssue, type HealthCorrection, changeHealthSelection, restoreHealthSelection, type HealthSelectionStep } from "@spoolsync/core/workflow";
   import { spoolTitle } from "../inventory/spool-title";
-  import { healthHistoryLimit, stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "@spoolsync/core/workflow";
+  import { stagedAssignments, type HealthBatchSnapshot, type HistoryDirection, type StagedHealthFix } from "@spoolsync/core/workflow";
   import { readHealthEditor, saveHealthEditor } from "./drafts";
   import { emptySpoolFilters, filterSpools, hasSpoolFilters, type SpoolFilters } from "@spoolsync/core/workflow";
   import HealthSpoolFilters from "./HealthSpoolFilters.svelte";
@@ -33,7 +27,6 @@
     disabled?: boolean;
   } = $props();
 
-  type SelectionStep = { keys: ReadonlySet<string>; action: string };
   const pageSize = 20;
   const corrections = $derived(batch.fixes);
   const initial = untrack(() => batch);
@@ -48,8 +41,8 @@
   let editingId = $state<number | null>(initialEdit?.id ?? null);
   let adding = $state(draft?.adding ?? false);
   let selected = $state.raw<ReadonlySet<string>>(new Set(draft?.selected));
-  let undoSelection = $state.raw<readonly SelectionStep[]>(draft?.undo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
-  let redoSelection = $state.raw<readonly SelectionStep[]>(draft?.redo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
+  let undoSelection = $state.raw<readonly HealthSelectionStep[]>(draft?.undo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
+  let redoSelection = $state.raw<readonly HealthSelectionStep[]>(draft?.redo.map(({ keys, action }) => ({ keys: new Set(keys), action })) ?? []);
   let selectedOnly = $state(draft?.selectedOnly ?? false);
   let grams = $state<number | undefined>(draft?.grams);
   let location = $state(draft?.location ?? "");
@@ -162,26 +155,19 @@
   }
 
   function changeSelection(next: ReadonlySet<string>, action: string): void {
-    if (next.size === selected.size && next.isSubsetOf(selected)) return;
-    undoSelection = [...undoSelection.slice(1 - healthHistoryLimit), { keys: selected, action }];
-    redoSelection = [];
-    selected = next;
+    const history = { selected, undo: undoSelection, redo: redoSelection };
+    const changed = changeHealthSelection(history, next, action);
+    if (changed === history) return;
+    ({ selected, undo: undoSelection, redo: redoSelection } = changed);
     status = "";
   }
 
   function restoreSelection(direction: "undo" | "redo"): boolean {
-    const step = (direction === "undo" ? undoSelection : redoSelection).at(-1);
-    if (!step) return false;
-    const current = { keys: selected, action: step.action };
-    if (direction === "undo") {
-      undoSelection = undoSelection.slice(0, -1);
-      redoSelection = [...redoSelection, current];
-    } else {
-      redoSelection = redoSelection.slice(0, -1);
-      undoSelection = [...undoSelection, current];
-    }
-    selected = step.keys;
-    status = tr(direction === "undo" ? "app.rev.undid" : "app.rev.redid", { action: step.action });
+    const history = { selected, undo: undoSelection, redo: redoSelection };
+    const restored = restoreHealthSelection(history, direction);
+    if (!restored) return false;
+    ({ selected, undo: undoSelection, redo: redoSelection } = restored.state);
+    status = tr(direction === "undo" ? "app.rev.undid" : "app.rev.redid", { action: restored.action });
     return true;
   }
 

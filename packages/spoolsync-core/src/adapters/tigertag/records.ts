@@ -1,6 +1,6 @@
 import type { PlannedCreate, PlannedUpdate, SpoolValues } from "../../core/compare";
 import type { ComparableField } from "../../core/model";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { enrichedNote, enrichmentTags, missingTags, TIGERTAG_NOTE_LIMIT } from "./enrichment";
 import { grams } from "./map";
 import { resolveRackCoord } from "./rack";

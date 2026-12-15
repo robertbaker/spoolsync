@@ -1,7 +1,7 @@
 import type { PlannedCreate, PlannedUpdate } from "../../core/compare";
 import { toNumber, toText } from "../../core/normalize";
-import type { AdapterRuntime } from "../shared/runtime";
-import { exportWeights } from "../shared/weights";
+import { exportWeights } from "../../field-values/weights";
+import type { AdapterRuntime } from "../../remote-access/runtime";
 import type { FilameterDoc } from "./types";
 
 /**

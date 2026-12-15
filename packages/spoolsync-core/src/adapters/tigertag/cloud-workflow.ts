@@ -1,8 +1,8 @@
 import type { PlannedChange } from "../../core/compare";
 import type { ApplyLogEntry } from "../../core/model";
 import { validateTargetChanges } from "../../core/plan";
-import { applyEachChange } from "../shared/apply-loop";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { applyEachChange } from "../../remote-access/apply-loop";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { structuralEqual } from "./firestore";
 import type { TigertagInventoryClient } from "./inventory-client";
 import { recordsToSpools } from "./map";

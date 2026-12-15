@@ -6,7 +6,7 @@
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
   import { formatWeight } from "~/features/units/units";
   import type { SyncSession } from "@spoolsync/core/workflow";
-  import { weighInTarget } from "./weigh-in-target";
+  import { weighInTarget } from "@spoolsync/core/workflow";
   import { spoolLabel } from "./scan-messages";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import DryingPanel from "./DryingPanel.svelte";

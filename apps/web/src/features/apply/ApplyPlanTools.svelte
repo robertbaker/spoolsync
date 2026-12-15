@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from "../../i18n";
   import { SOURCE_LABELS, type WritableSourceId } from "@spoolsync/core/core/model";
-  import type { CliCommand } from "./cli-command";
+  import type { CliCommand } from "@spoolsync/core/workflow";
   import { copyText } from "../../browser/clipboard";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
 

@@ -8,7 +8,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { field } from "../shared/tabular";
+import { field } from "../../file-formats/tabular";
 import { rowColumns, stripNoteTags } from "./note-tags";
 
 export const JSON_NUMERIC_FIELDS = [

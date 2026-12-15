@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { createFakePrintStudio } from "../../spoolsync-core/src/adapters/printstudio/fake-server";
-import { buildXlsx } from "../../spoolsync-core/src/adapters/shared/xlsx-fixture";
 import { createFakeSpoolman } from "../../spoolsync-core/src/adapters/spoolman/fake-server";
+import { buildXlsx } from "../../spoolsync-core/src/file-formats/xlsx-fixture";
 import { version } from "../package.json";
 
 /**

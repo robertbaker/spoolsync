@@ -6,7 +6,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { field } from "../shared/tabular";
+import { field } from "../../file-formats/tabular";
 
 type Row = Record<string, unknown>;
 

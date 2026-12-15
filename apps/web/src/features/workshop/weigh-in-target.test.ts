@@ -2,14 +2,10 @@ import { beforeEach, expect, test } from "bun:test";
 
 import type { LoadResult, SourceId } from "@spoolsync/core/core/model";
 import { makeSpool } from "@spoolsync/core/core/testing";
+import { stageWeighIn, weighInTarget } from "@spoolsync/core/workflow";
 
 import { createSyncSession } from "../review/create-sync-session";
-import {
-  convertTypedWeight,
-  stageWeighIn,
-  weighInTarget,
-  weightInputValue,
-} from "./weigh-in-target";
+import { convertTypedWeight, weightInputValue } from "./weight-input";
 
 beforeEach(() => {
   localStorage.clear();

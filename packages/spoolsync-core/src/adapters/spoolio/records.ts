@@ -1,7 +1,7 @@
 import type { SpoolValues } from "../../core/compare";
 import type { ComparableField } from "../../core/model";
 import { shortIdFromLotNr, spoolstockLotNr } from "../../core/normalize";
-import type { AdapterRuntime } from "../shared/runtime";
+import type { AdapterRuntime } from "../../remote-access/runtime";
 import { MATERIAL_TYPES, materialNote, setNotes } from "./material-notes";
 
 const hash = (hex: string) => `#${hex}`;

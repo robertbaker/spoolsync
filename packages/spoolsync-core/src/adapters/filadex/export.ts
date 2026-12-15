@@ -1,5 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
-import { csvText } from "../shared/tabular";
+import { csvText } from "../../file-formats/tabular";
 import { mapRecord } from "./map";
 import { createRecord, updateRecord, text, type Warn } from "./records";
 import { CSV_COLUMNS, type FiladexLoadResult } from "./types";

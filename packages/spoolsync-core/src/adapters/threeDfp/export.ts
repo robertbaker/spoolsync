@@ -1,7 +1,7 @@
 import type { PlannedChange } from "../../core/compare";
 import { toText } from "../../core/normalize";
-import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
-import { csvText } from "../shared/tabular";
+import { csvText } from "../../file-formats/tabular";
+import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
 import { mapRecord } from "./map";
 import { createRecord, updateRecord, setLinks } from "./records";
 import { serializeRows } from "./serialize";

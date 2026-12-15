@@ -1,7 +1,7 @@
 import type { PlannedChange, PlannedCreate, PlannedUpdate } from "../../core/compare";
 import { shortIdFromLotNr, spoolstockLotNr, toText } from "../../core/normalize";
-import type { AdapterRuntime } from "../shared/runtime";
-import { field } from "../shared/tabular";
+import { field } from "../../file-formats/tabular";
+import type { AdapterRuntime } from "../../remote-access/runtime";
 import { NOTE_KEYS, rowColumns, setNoteTags, tagLines } from "./note-tags";
 import {
   materialTags,

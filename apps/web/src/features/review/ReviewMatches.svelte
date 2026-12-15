@@ -5,12 +5,8 @@
   import { SOURCE_IDS, SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { syncGroupTitle as groupName } from "@spoolsync/core/workflow";
   import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
-  import {
-    pairAnnouncement,
-    resultAnnouncement,
-    ReviewQueue,
-    suggestionId,
-  } from "./review-queue";
+  import { ReviewQueue, suggestionId } from "@spoolsync/core/workflow";
+  import { pairAnnouncement, resultAnnouncement } from "./review-announcements";
   import { attachSwipe } from "./swipe";
   import { answersSummary, bulkAnswerLabel } from "./sample-link";
   import PreviewPager from "../apply/PreviewPager.svelte";

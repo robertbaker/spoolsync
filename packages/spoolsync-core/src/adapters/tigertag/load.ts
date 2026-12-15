@@ -1,4 +1,4 @@
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { recordsToSpools } from "./map";
 import { TtagFileSchema, type TigertagLoadResult, type TtagRecord } from "./schema";
 

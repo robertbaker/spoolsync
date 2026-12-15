@@ -1,4 +1,4 @@
-import { csvText } from "../../adapters/shared/tabular";
+import { csvText } from "../../file-formats/tabular";
 import type { FieldValue } from "../comparison/types";
 import { SOURCE_LABELS } from "../model";
 import type { ReferenceItem } from "./types";

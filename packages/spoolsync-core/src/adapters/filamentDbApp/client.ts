@@ -1,4 +1,4 @@
-import { fetchWithHeaderTimeout, type FetchLike } from "../shared/fetch";
+import { fetchWithHeaderTimeout, type FetchLike } from "../../remote-access/fetch";
 import { idOf } from "./map";
 
 export interface FilamentDbAppConnection {

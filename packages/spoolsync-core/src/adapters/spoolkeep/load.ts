@@ -1,5 +1,5 @@
 import type { CommonSpool, LoadResult } from "../../core/model";
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { spoolKeepToCommon, type SpoolKeepCondition } from "./map";
 import { SpoolKeepRecordSchema } from "./schema";
 

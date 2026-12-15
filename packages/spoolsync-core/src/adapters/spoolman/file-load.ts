@@ -1,7 +1,7 @@
 import Papa from "papaparse";
 
 import type { LoadResult } from "../../core/model";
-import { csvInput, strictHeaders, validateCsv } from "../shared/tabular";
+import { csvInput, strictHeaders, validateCsv } from "../../file-formats/tabular";
 import { spoolmanToCommon } from "./map";
 import { SpoolSchema } from "./schema";
 import { unflatten } from "./unflatten";

@@ -1,7 +1,7 @@
 import Papa from "papaparse";
 
+import { csvInput, strictHeaders, validateCsv } from "../../file-formats/tabular";
 import { z } from "../../zod";
-import { csvInput, strictHeaders, validateCsv } from "../shared/tabular";
 
 /**
  * Spoolstock's CSV export: one row per spool, with filament, brand and material columns flattened

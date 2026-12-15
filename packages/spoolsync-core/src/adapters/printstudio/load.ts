@@ -1,4 +1,4 @@
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { inventoryFromLots, lotsFrom } from "./map";
 import type { PrintStudioLoadResult } from "./types";
 

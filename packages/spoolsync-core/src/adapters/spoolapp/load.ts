@@ -1,5 +1,5 @@
 import type { CommonSpool, LoadResult } from "../../core/model";
-import { stripBom } from "../shared/text";
+import { stripBom } from "../../file-formats/text";
 import { spoolAppToCommon } from "./map";
 import { SpoolAppBackupSchema, SpoolAppSpoolSchema } from "./schema";
 

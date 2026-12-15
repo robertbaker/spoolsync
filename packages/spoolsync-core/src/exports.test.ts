@@ -12,8 +12,6 @@ test("Node resolves declared package subpaths without repository aliases", () =>
     ["/apply", "src/apply.ts"],
     ...SOURCE_IDS.map((source) => [`/adapters/${source}`, `src/adapters/${source}/index.ts`]),
     ...[
-      "shared/tabular",
-      "shared/weights",
       "spoolstock/csv",
       "spoolstock/map",
       "spoolman/client",
@@ -25,6 +23,7 @@ test("Node resolves declared package subpaths without repository aliases", () =>
       "filadex/index",
       "filamentdb/index",
     ].map((module) => [`/adapters/${module}`, `src/adapters/${module}.ts`]),
+    ["/remote-access/runtime", "src/remote-access/runtime.ts"],
     ["/core/model", "src/core/model.ts"],
   ];
   const manifest = new URL("../package.json", import.meta.url);

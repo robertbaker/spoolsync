@@ -6,7 +6,7 @@
   import { checkInventoryHealth, formatReorderList, reorderItems, spoolKey, type HealthIssue } from "@spoolsync/core/workflow";
   import { loadMatchDecisions } from "../review/match-decision-storage";
   import { readWatchlist, toggleWatched } from "../insights/snapshot-storage";
-  import { readScan } from "../workshop/scan";
+  import { readScan } from "@spoolsync/core/workflow";
   import { tryLoadSampleInventories } from "../sources/sample-loader";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "./low-stock-storage";
   import { readPreferences, updatePreferences, type SortKey } from "../settings/preferences";

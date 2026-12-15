@@ -1,4 +1,4 @@
-import { listZipEntries, readZipEntry, ZipError, writeZip } from "../shared/zip";
+import { listZipEntries, readZipEntry, ZipError, writeZip } from "../../file-formats/zip";
 import type { FilamentDbSpool } from "./types";
 
 /** Mirrors FilamentDB's `sanitizeForFilename` (lib/storage/fileUtils.ts). */

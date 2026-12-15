@@ -1,6 +1,6 @@
 import type { CommonSpool, LoadResult } from "../../core/model";
 import { toBoolean } from "../../core/normalize";
-import { parseTable } from "../shared/tabular";
+import { parseTable } from "../../file-formats/tabular";
 import { hueforgeRowToCommon, templateRowToCommon } from "./map";
 
 type Layout = "template" | "hueforge";

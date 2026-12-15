@@ -13,9 +13,9 @@ import {
   type SourceId,
   type WritableSourceId,
 } from "@spoolsync/core/core/model";
+import { buildCliCommand, type CliCommand } from "@spoolsync/core/workflow";
 
 import { tr } from "../../i18n";
-import { buildCliCommand, type CliCommand } from "../apply/cli-command";
 
 /** The address that opens the app's sample walkthrough directly. */
 export function appSampleLink(origin: string): string {

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { PlannedChange } from "../../core/compare";
-import { loadInventoryFile } from "../../workflow/load";
+import { loadInventoryFile } from "../../workflow/sources/load";
 import { applyToFilamentDbApp } from "./apply";
 import { exportFilamentDbApp } from "./export";
 import { exportFilamentDbAppCsv } from "./export-csv";
@@ -249,7 +249,7 @@ test("a variant's CSV row leaves the inherited vendor blank and shares one name 
       values: { ...loaded.spools[0]!, name: "Red", comment: null, lotNr: null },
     } as unknown as PlannedChange,
   ]);
-  const rows = (await import("../shared/tabular")).parseRows(result.csv);
+  const rows = (await import("../../file-formats/tabular")).parseRows(result.csv);
   expect(rows[0]).toMatchObject({ filament: "Prusament PLA - Red", vendor: "" });
   expect(rows[1]).toMatchObject({ filament: "Solo", vendor: "Acme" });
   expect(rows[2]).toMatchObject({ filament: "Prusament PLA - Red", vendor: "" });
@@ -465,7 +465,7 @@ test("the CSV load undoes the export's formula guard and shares one variant name
   const file = exportFilamentDbAppCsv(loaded as never, [
     update(loaded.spools[0]!, [["comment", "@note", "=new"]]),
   ]);
-  const row = (await import("../shared/tabular")).parseRows(file.csv)[0]!;
+  const row = (await import("../../file-formats/tabular")).parseRows(file.csv)[0]!;
   expect(row).toMatchObject({ lotnumber: "'-L7", label: "'=new", location: "'=Shelf" });
 
   // The same variant with no colorName reads as "Red" from JSON as from CSV.
@@ -494,7 +494,7 @@ test("a spool known only by its instance id is not updated through the API", asy
 test("a CSV create with no tare known writes the weight without one and warns", async () => {
   const loaded = await load();
   const file = exportFilamentDbAppCsv(loaded as never, [createOf({ price: 20, name: "Nothing" })]);
-  const row = (await import("../shared/tabular")).parseRows(file.csv)[0]!;
+  const row = (await import("../../file-formats/tabular")).parseRows(file.csv)[0]!;
   expect(row["totalweight"]).toBe("800");
   expect(file.warnings.join(" ")).toContain("no empty-spool weight");
   expect(file.warnings.join(" ")).toContain("price");

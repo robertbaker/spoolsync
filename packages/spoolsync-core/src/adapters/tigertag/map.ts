@@ -6,7 +6,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { commonFinish } from "../shared/finish";
+import { commonFinish } from "../../field-values/finish";
 import { rackLocation } from "./rack";
 import {
   aspectLabel,

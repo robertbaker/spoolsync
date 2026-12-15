@@ -8,7 +8,7 @@ import {
   toText,
   uniqueHexes,
 } from "../../core/normalize";
-import { commonFinish } from "../shared/finish";
+import { commonFinish } from "../../field-values/finish";
 import type { SpoolstockRecord } from "./csv";
 
 /** Spoolstock stores colours as a JSON array of `#RRGGBB` strings, occasionally comma-separated. */

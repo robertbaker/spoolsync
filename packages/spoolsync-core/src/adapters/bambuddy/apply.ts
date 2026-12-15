@@ -1,7 +1,7 @@
 import type { PlannedChange } from "../../core/compare";
 import type { ApplyLogEntry } from "../../core/model";
 import { validateTargetChanges } from "../../core/plan";
-import { applyEachChange, changedFieldNames } from "../shared/apply-loop";
+import { applyEachChange, changedFieldNames } from "../../remote-access/apply-loop";
 import { assertBuiltInInventory } from "./api";
 import type { BambuddyWriteClient } from "./client";
 import { numericId } from "./map";

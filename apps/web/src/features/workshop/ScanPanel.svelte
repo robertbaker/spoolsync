@@ -3,7 +3,7 @@
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { spoolKey } from "@spoolsync/core/workflow";
-  import { readScan } from "./scan";
+  import { readScan } from "@spoolsync/core/workflow";
   import {
     browserCameraEnvironment,
     scanMessage,

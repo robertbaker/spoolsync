@@ -1,5 +1,5 @@
 import { toText } from "../../core/normalize";
-import { field } from "../shared/tabular";
+import { field } from "../../file-formats/tabular";
 import { taggedMaterialAndFinish, type MaterialTags } from "./vocabulary";
 
 /** The notes lines that hold what `material` and `material_type` cannot, by tag name. */

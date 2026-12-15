@@ -31,7 +31,7 @@
   import { formatMoney, formatWeight, type WeightUnit } from "~/features/units/units";
   import { readLabelOptions } from "../workshop/label-options";
   import type { SyncSession } from "@spoolsync/core/workflow";
-  import { weighInTarget } from "../workshop/weigh-in-target";
+  import { weighInTarget } from "@spoolsync/core/workflow";
   import LabelCard from "../workshop/LabelCard.svelte";
   import WeighInPanel from "../workshop/WeighInPanel.svelte";
 

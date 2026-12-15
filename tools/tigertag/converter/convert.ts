@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { AdapterRuntime } from "@spoolsync/core/adapters/shared/runtime";
+import type { AdapterRuntime } from "@spoolsync/core/remote-access/runtime";
 
 import { CliError } from "./errors";
 import { buildRecord } from "./record";

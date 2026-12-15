@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 
 import type { PlannedChange } from "../../core/compare";
-import { detectInventorySources } from "../../workflow/detect";
-import { exportInventory } from "../../workflow/export";
-import { loadInventoryFile } from "../../workflow/load";
-import { buildZip } from "../shared/xlsx-fixture";
-import { listZipEntries, readZipEntry } from "../shared/zip";
+import { buildZip } from "../../file-formats/xlsx-fixture";
+import { listZipEntries, readZipEntry } from "../../file-formats/zip";
+import { exportInventory } from "../../workflow/export/export-inventory";
+import { detectInventorySources } from "../../workflow/sources/detect";
+import { loadInventoryFile } from "../../workflow/sources/load";
 import { applyToFilamentDb } from "./apply";
 import { spoolFileName } from "./files";
 
