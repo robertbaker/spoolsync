@@ -72,12 +72,13 @@
     },
     "packages/spoolsync-cli": {
       "name": "spoolsync",
-      "version": "0.12.0",
+      "version": "1.0.0",
       "bin": {
         "spoolsync": "./dist/cli.js",
       },
       "dependencies": {
         "@clack/prompts": "^1.9.0",
+        "@modelcontextprotocol/sdk": "^1.32.2",
         "papaparse": "^5.7.2",
         "picocolors": "^1.1.1",
         "zod": "^4.6.7",
@@ -92,16 +93,6 @@
       "version": "0.1.0",
       "dependencies": {
         "papaparse": "^5.7.2",
-        "zod": "^4.6.7",
-      },
-    },
-    "packages/spoolsync-mcp": {
-      "name": "spoolsync-mcp",
-      "version": "0.1.0",
-      "dependencies": {
-        "@modelcontextprotocol/sdk": "^1.32.2",
-        "@spoolsync/core": "workspace:*",
-        "playwright": "^1.66.0",
         "zod": "^4.6.7",
       },
     },
@@ -1508,8 +1499,6 @@
     "space-separated-tokens": ["space-separated-tokens@2.0.2", "", {}, "sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q=="],
 
     "spoolsync": ["spoolsync@workspace:packages/spoolsync-cli"],
-
-    "spoolsync-mcp": ["spoolsync-mcp@workspace:packages/spoolsync-mcp"],
 
     "statuses": ["statuses@2.0.2", "", {}, "sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw=="],
 

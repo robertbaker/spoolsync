@@ -81,7 +81,12 @@ const args = process.argv.slice(2);
 let jsonMode = requestsJson(args);
 
 try {
-  if (args[0] === "organize") {
+  if (args[0] === "mcp") {
+    // Nothing may reach standard output before the MCP guard is in place, so this comes first.
+    jsonMode = false;
+    const { runMcpCommand } = await import("./mcp/command");
+    await runMcpCommand(args.slice(1));
+  } else if (args[0] === "organize") {
     await runOrganize(args.slice(1), output);
   } else if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
     // Help must remain available even when saved settings cannot be read.

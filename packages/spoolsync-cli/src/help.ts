@@ -27,6 +27,7 @@ Compare inventory exports and plan safe updates across supported services.
 Usage:
   spoolsync [options]
   spoolsync organize <inventory input> [--plan <file>]   (flashcard storage check)
+  spoolsync mcp                                          (MCP server over stdio for AI clients)
 
 Quick start:
   Inspect one inventory:

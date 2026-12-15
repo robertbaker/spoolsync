@@ -121,21 +121,21 @@ The app uses the browser download and write controllers in `apps/web/src/feature
 | `packages/spoolsync-core/src/apply.ts`              | Remote writes and inventory refresh                                                                                     |
 | `packages/spoolsync-core/src/assistant/`            | Provider-neutral AI assistant loop, wire formats, and tool specs                                                        |
 | `packages/spoolsync-cli/src/`                       | Arguments, reports, output staging, and CLI execution                                                                   |
-| `packages/spoolsync-mcp/src/`                       | MCP stdio server, documentation resources, and local app controls                                                       |
+| `packages/spoolsync-cli/src/mcp/`                   | `spoolsync mcp`: MCP stdio server, documentation resources, and CLI tools                                               |
 | `e2e/`                                              | Browser workflow tests                                                                                                  |
 | `tools/`                                            | Reference checks, snapshot and app service-worker helpers, social assets                                                |
 
 Keep shared inventory logic independent of Astro, Svelte, browser storage, and filesystem writes.
 Adapters describe service capabilities; clients handle presentation, credentials, and output destinations.
 
-The optional `spoolsync-mcp` workspace package exposes the repository's contributor and usage guides
+`spoolsync mcp` (`packages/spoolsync-cli/src/mcp/`) serves the repository's contributor and usage guides
 as MCP resources, with list/read/search tools. It reports CLI inputs from the shared service registry
-and runs the existing CLI; writes require `allowWrites: true` on the MCP call and explicit CLI write
-options. Its browser controls launch a dedicated Chromium session against the loopback Vite app and
-can upload inventory exports, operate workflow controls, press keyboard shortcuts, load sample
-inventories, inspect page text, and collect downloads. This session is separate from the user's
-personal browser. Start it from the repository root with `bun run spoolsync:mcp` using an MCP
-client's stdio server configuration.
+and runs this same CLI build in a child process; writes require `allowWrites: true` on the MCP call
+and explicit CLI write options. It does not drive the web app. Standard output carries only JSON-RPC:
+`stdout-guard.ts` hands the real output to the MCP transport and sends every other write, including
+`console` output from shared CLI code, to standard error. The MCP SDK loads only for this command.
+Start it with `spoolsync mcp` (from the repository, `bun run spoolsync:mcp`) in an MCP client's stdio
+server configuration.
 
 The Svelte app also includes an optional, browser-local AI Assistant (`Alt+A` or the draggable
 floating button) backed by `@spoolsync/core/assistant`. Users configure their own provider

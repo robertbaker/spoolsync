@@ -213,11 +213,10 @@ form shows the required origin.
 
 ### MCP server
 
-The optional `spoolsync-mcp` server exposes project documentation, controls the CLI, and operates the
-local web app in a dedicated browser session. CLI writes require an explicit `allowWrites: true` tool
-argument; web app tools can load exports, navigate, review the page, and download results. Run it with
-`bun run spoolsync:mcp` and configure your MCP client as described in
-[the MCP package guide](packages/spoolsync-mcp/README.md).
+`spoolsync mcp` starts an MCP server over stdio that exposes project documentation and runs the CLI.
+CLI writes require an explicit `allowWrites: true` tool argument. Configure your MCP client as
+described in
+[the MCP guide](docs/mcp.md).
 
 With local sample exports in `ref/`, run `bun tools/check-ref.ts` to check repeated round trips,
 edited fields, alternate CSV files, linked IDs, and matching CSV/JSON exports. This reads the

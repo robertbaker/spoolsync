@@ -462,6 +462,13 @@ renamed, or changes meaning; new optional fields can be added, so ignore fields 
   result. Reload the remote inventory before retrying, since successful writes have already taken
   effect. File exports are not committed when this refresh fails.
 
+## MCP server
+
+`spoolsync mcp` starts a stdio [MCP](https://modelcontextprotocol.io) server for AI clients, with
+documentation search and tools that preview or run this CLI. It takes no other arguments, and
+standard output carries only protocol messages (logging goes to standard error). See the
+[MCP guide](../../docs/mcp.md).
+
 ## License
 
 [AGPL-3.0](LICENSE)

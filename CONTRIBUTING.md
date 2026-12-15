@@ -83,7 +83,7 @@ performs additional read-only round-trip checks; personal exports are not requir
 - `packages/spoolsync-web-shared/` contains the browser modules (i18n, storage, units, services text) both apps import.
 - `packages/spoolsync-core/` contains the shared inventory model, matching, planning, and service adapters.
 - `packages/spoolsync-cli/` contains the command-line interface.
-- `packages/spoolsync-mcp/` contains the optional MCP server and its local controls.
+- `packages/spoolsync-cli/src/mcp/` contains the MCP server behind `spoolsync mcp` (documentation and CLI tools).
 - `e2e/` contains Playwright browser flow tests.
 
 Keep shared inventory behavior in `packages/spoolsync-core/` when it applies to both the website and CLI. Keep browser-specific behavior in `apps/site/` or `apps/web/`, and browser code both use in `packages/spoolsync-web-shared/`.

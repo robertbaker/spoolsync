@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
+import path from "node:path";
 
-import { buildSafeCliArgs, validateCliArgs } from "./cli-control";
+import { buildSafeCliArgs, resolveCliCommand, validateCliArgs } from "./cli-control";
 
 test("validateCliArgs blocks mutating organize flags when allowWrites is false", () => {
   for (const args of [
@@ -38,4 +39,17 @@ test("buildSafeCliArgs omits --no-user-config for modes that forbid it", () => {
     "a.json",
     "--no-user-config",
   ]);
+});
+
+test("resolveCliCommand runs the same CLI script with the same runtime in the caller's directory", () => {
+  expect(resolveCliCommand("dist/cli.js", "node")).toEqual({
+    command: "node",
+    args: [path.resolve("dist/cli.js")],
+    cwd: process.cwd(),
+  });
+  expect(() => resolveCliCommand("")).toThrow(/Cannot locate/);
+});
+
+test("validateCliArgs refuses to start a nested MCP server", () => {
+  expect(() => validateCliArgs(["mcp"], true)).toThrow(/cannot start another MCP server/);
 });

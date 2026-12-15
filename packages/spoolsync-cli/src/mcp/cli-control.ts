@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
-
-import { repositoryRoot } from "./docs";
+import path from "node:path";
 
 const ALWAYS_BLOCKED_FLAGS = new Set([
   "--watch",
@@ -52,6 +51,7 @@ const URL_FLAGS = new Set([
 const MAX_OUTPUT = 64 * 1024;
 
 export function validateCliArgs(args: readonly string[], allowWrites: boolean): void {
+  if (args[0] === "mcp") throw new Error("The MCP server cannot start another MCP server.");
   const isOrganize = args[0] === "organize";
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!;
@@ -73,7 +73,6 @@ export function validateCliArgs(args: readonly string[], allowWrites: boolean): 
       }
       if (url.username || url.password) throw new Error(`${flag} cannot contain URL credentials.`);
     }
-    if (arg === "web") throw new Error("Use the web app control tools to start the web app.");
   }
 }
 
@@ -99,6 +98,25 @@ export function buildSafeCliArgs(args: readonly string[]): string[] {
     : [...args, "--no-user-config"];
 }
 
+export interface CliCommand {
+  command: string;
+  args: string[];
+  cwd: string;
+}
+
+/**
+ * The MCP server is `spoolsync mcp`, so a tool call runs this same CLI build in a child process
+ * (with the same runtime) and can never reach a different version. It runs in the directory the
+ * server was started from, so relative file arguments mean what the user expects.
+ */
+export function resolveCliCommand(
+  script: string | undefined = process.argv[1],
+  runtime: string = process.execPath,
+): CliCommand {
+  if (!script) throw new Error("Cannot locate the running SpoolSync CLI.");
+  return { command: runtime, args: [path.resolve(script)], cwd: process.cwd() };
+}
+
 export async function runCli(
   args: string[],
   allowWrites: boolean,
@@ -111,13 +129,14 @@ export async function runCli(
 }> {
   validateCliArgs(args, allowWrites);
   const safeArgs = buildSafeCliArgs(args);
+  const cli = resolveCliCommand();
 
   return await new Promise((resolve, reject) => {
     let stdout = "";
     let stderr = "";
     let timedOut = false;
-    const child = spawn("bun", ["run", "packages/spoolsync-cli/src/cli.ts", ...safeArgs], {
-      cwd: repositoryRoot,
+    const child = spawn(cli.command, [...cli.args, ...safeArgs], {
+      cwd: cli.cwd,
       env: process.env,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
