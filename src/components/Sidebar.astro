@@ -7,15 +7,16 @@
  * - Under 768px: a slide-over drawer (the Popover API) opened from the bottom bar's "More" button,
  *   plus the bottom bar itself for the four primary destinations.
  *
- * Entries come from `config/site.ts`, so the supported pages have one source. `scripts/sidebar.ts`
- * adds the collapse state, the changelog badge and shortcuts.
+ * Entries come from `config/site.ts`, so the supported pages have one source.
+ * `src/features/navigation/wire-sidebar.ts` adds the collapse state, the changelog badge and
+ * shortcuts.
  */
 import { Icon } from "astro-icon/components";
 
 import ThemeToggle from "~/components/starwind/controls/ThemeToggle/ThemeToggle.astro";
 import type { NavLink } from "~/components/starwind/types";
-import { PALETTES } from "~/lib/palettes";
-import { isNavCurrent } from "~/lib/sidebar";
+import { isNavCurrent } from "~/features/navigation/sidebar-state";
+import { PALETTES } from "~/features/theme/accent-palettes";
 
 interface Props {
   links: readonly NavLink[];

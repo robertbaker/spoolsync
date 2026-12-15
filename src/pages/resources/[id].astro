@@ -1,8 +1,9 @@
 ---
-import { newestFirst } from "~/lib/blog/order";
-import { APP_URL } from "~/config/site";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+
+import { APP_URL } from "~/config/site";
+import { newestFirst } from "~/features/blog/order";
 import PostLayout from "~/layouts/PostLayout.astro";
 
 type BlogEntry = CollectionEntry<"blog">;

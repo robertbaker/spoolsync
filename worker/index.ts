@@ -1,6 +1,6 @@
 import { LEGACY_APP_PATH, PRODUCTION_APP_URL } from "../src/config/app-url";
-import { AFFILIATE_PROGRAMS, REDIRECT_PREFIX, resolveRedirect } from "../src/lib/affiliates";
-import { legacyPageTarget } from "../src/lib/legacy-pages";
+import { AFFILIATE_PROGRAMS, REDIRECT_PREFIX, resolveRedirect } from "../src/features/affiliates";
+import { legacyPageTarget } from "../src/features/redirects/legacy-pages";
 
 /**
  * Shop links point at `/go/<program>?…` on this site instead of at the shops, so the affiliate

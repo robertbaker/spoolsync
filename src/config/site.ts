@@ -1,4 +1,4 @@
-import { serviceNamesShort } from "../lib/services";
+import { serviceNamesShort } from "../features/services/services";
 import { PRODUCTION_APP_URL } from "./app-url";
 
 export const SITE_TITLE = "SpoolSync";

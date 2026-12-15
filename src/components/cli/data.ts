@@ -1,6 +1,11 @@
 import { SERVICES, canWriteViaApi, formatPhrase } from "@spoolsync/core/core/services";
 
-import { READ_ONLY_VIEWS, SERVICE_VIEWS, allServiceNames, joinNames } from "~/lib/services";
+import {
+  READ_ONLY_VIEWS,
+  SERVICE_VIEWS,
+  allServiceNames,
+  joinNames,
+} from "~/features/services/services";
 
 export const NPM_URL = "https://www.npmjs.com/package/spoolsync";
 export const REPO_URL = "https://github.com/robertbaker/spoolsync/tree/main/packages/spoolsync-cli";

@@ -1,0 +1,62 @@
+<script lang="ts">
+  import { tr } from "../../i18n";
+  let { label, value, onSearch }: {
+    label: string;
+    value: string;
+    onSearch: (value: string) => void;
+  } = $props();
+
+  function handleKeydown(event: KeyboardEvent): void {
+    if (event.key === "Escape" && value) {
+      event.preventDefault();
+      onSearch("");
+    }
+  }
+</script>
+
+<label class="preview-search">
+  <span class="sr-only">{label}</span>
+  <input
+    type="search"
+    placeholder={tr("app.inv.search")}
+    {value}
+    oninput={(event) => onSearch(event.currentTarget.value)}
+    onkeydown={handleKeydown}
+  />
+  {#if value}
+    <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => onSearch("")}>×</button>
+  {/if}
+</label>
+
+<style>
+  .preview-search { position: relative; display: block; min-inline-size: 0; }
+  input {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: 12px 36px;
+  }
+  .clear-search {
+    position: absolute;
+    inset-block: 50%;
+    inset-inline-end: 6px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .clear-search:hover {
+    background: var(--secondary);
+    color: var(--ink);
+  }
+</style>

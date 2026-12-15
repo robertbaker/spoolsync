@@ -20,8 +20,8 @@ import {
   normalizeSeoPath,
   shouldNoindexPath,
 } from "~/config/seo";
-import { allServiceNames } from "~/lib/services";
-import { SIDEBAR_KEY } from "~/lib/sidebar";
+import { SIDEBAR_KEY } from "~/features/navigation/sidebar-state";
+import { allServiceNames } from "~/features/services/services";
 
 import cliPackage from "../../packages/spoolsync-cli/package.json";
 
@@ -159,12 +159,12 @@ const resolvedRobots = robots ?? (shouldNoindexPath(normalizedPath) ? NOINDEX_RO
 </SiteBaseLayout>
 
 <script>
-  import "~/scripts/pwa";
-  import { initLocale, watchLanguageChanges } from "~/lib/i18n";
-  import { announceUpdate } from "~/scripts/changelog-announce";
-  import { wireLazyTools } from "~/scripts/lazy-tools";
-  import { wirePalettePicker } from "~/scripts/palette-picker";
-  import { wireSidebar } from "~/scripts/sidebar";
+  import "~/features/offline/register-service-worker";
+  import { announceUpdate } from "~/features/changelog/announce-update";
+  import { wireSidebar } from "~/features/navigation/wire-sidebar";
+  import { wireLazyTools } from "~/features/page-tools/wire-page-tools";
+  import { wirePalettePicker } from "~/features/theme/accent-picker";
+  import { initLocale, watchLanguageChanges } from "~/i18n";
 
   // Records the running version first, so the sidebar's "New" badge sees what was last read.
   announceUpdate(

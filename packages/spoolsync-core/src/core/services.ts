@@ -2,7 +2,7 @@
  * The one registry of supported tools. Every list, count, capability table and "who can write"
  * statement in the website, the CLI documentation, the README files and the tests derives from
  * `SERVICES`, so adding a tool means adding one entry here (TypeScript refuses to compile while a
- * `SourceId` has no entry) plus its web presentation in `src/lib/services.ts`.
+ * `SourceId` has no entry) plus its web presentation in `src/features/services/services.ts`.
  *
  * Capability words are from the service's point of view: `file-export` and `api-export` mean
  * SpoolSync can read the service's files or API; `file-import` and `api-import` mean SpoolSync can

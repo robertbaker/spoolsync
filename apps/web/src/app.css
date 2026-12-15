@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "./**/*.{svelte,ts}";
-@source "../../../src/scripts/dom.ts";
+@source "../../../src/browser/notifications.ts";
 
 @font-face {
   font-family: Inter;
@@ -112,7 +112,7 @@
 }
 
 /*
- * Accent palettes (src/lib/palettes.ts): Settings sets data-palette on <html>; filament orange is the
+ * Accent palettes (src/features/theme/accent-palettes.ts): Settings sets data-palette on <html>; filament orange is the
  * default and has no attribute. Each palette only names a hue; the steps match the website's.
  */
 :root[data-palette="ocean"] {

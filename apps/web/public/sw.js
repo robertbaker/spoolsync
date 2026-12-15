@@ -1,6 +1,6 @@
 /*
  * SpoolSync app service worker template. The build (`apps/web/vite.config.ts`, helpers in
- * `src/lib/pwa-precache.ts`) fills in the version and the precache list and writes the result to
+ * `apps/web/src/features/offline/precache.ts`) fills in the version and the precache list and writes the result to
  * `dist/sw.js`. The app registers it only in production builds and never on loopback hosts, where
  * the CLI serves the same files.
  *

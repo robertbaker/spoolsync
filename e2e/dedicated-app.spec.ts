@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { SYNC_ROLLBACK_RESULTS_KEY } from "../apps/web/src/lib/browser/storage/sync-history";
+import { SYNC_ROLLBACK_RESULTS_KEY } from "../apps/web/src/features/sync-history/history-storage";
 import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
 import { APP_URL } from "./app-url";
 

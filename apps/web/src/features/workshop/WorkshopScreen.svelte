@@ -1,0 +1,254 @@
+<script lang="ts">
+  import { tr } from "../../i18n";
+  import { tryLoadSampleInventories } from "../sources/sample-loader";
+  import { tick } from "svelte";
+  import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
+  import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
+  import { formatWeight } from "~/features/units/units";
+  import type { SyncSession } from "@spoolsync/core/workflow";
+  import { weighInTarget } from "./weigh-in-target";
+  import { spoolLabel } from "./scan-messages";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import DryingPanel from "./DryingPanel.svelte";
+  import LabelPanel from "./LabelPanel.svelte";
+  import ScanPanel from "./ScanPanel.svelte";
+  import WeighInPanel from "./WeighInPanel.svelte";
+
+  let { inventories, session, initialSpool = null }: {
+    inventories: readonly LoadResult[];
+    session: SyncSession | null;
+    initialSpool?: string | null;
+  } = $props();
+
+  const RESULT_LIMIT = 8;
+  let chosenKey = $state<string | null>(null);
+  let search = $state("");
+  let sampleStatus = $state("");
+  let chosenHeading = $state<HTMLElement>();
+
+  let lastInitialSpool: string | null = null;
+  $effect(() => {
+    if (initialSpool) {
+      chosenKey = initialSpool;
+    } else if (lastInitialSpool !== null) {
+      chosenKey = null;
+    }
+    lastInitialSpool = initialSpool;
+  });
+
+  const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
+  const chosen = $derived(chosenKey ? (spools.find((spool) => spoolKey(spool) === chosenKey) ?? null) : null);
+  const target = $derived(session && chosenKey ? weighInTarget(session, chosenKey) : null);
+  const results = $derived.by(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : [];
+  });
+
+  async function choose(spool: CommonSpool): Promise<void> {
+    chosenKey = spoolKey(spool);
+    search = "";
+    await tick();
+    chosenHeading?.focus();
+    chosenHeading?.scrollIntoView({ block: "start" });
+  }
+</script>
+
+<header class="workshop-heading">
+  <h1 class="page-heading" id="workshop-title">{tr("app.nav.workshop")}</h1>
+  <p class="page-description">{tr("app.ws.intro")}</p>
+</header>
+
+{#if !spools.length}
+  <div class="empty-state">
+    <strong>{tr("app.ws.emptyTitle")}</strong>
+    <p>{tr("app.ws.emptyHint")}</p>
+    <div class="button-row">
+      <a class="button" href="#/load">{tr("app.ws.addSources")}</a>
+      <ButtonRoot class="button secondary" onclick={async () => { sampleStatus = await tryLoadSampleInventories(); }}>{tr("app.load.start.trySamples")}</ButtonRoot>
+    </div>
+    {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
+  </div>
+{:else}
+  <div class="workshop-grid">
+    <ScanPanel {spools} onFind={choose} />
+
+    <section class="workshop-card" aria-labelledby="chosen-title">
+      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>{tr("app.ws.chosen")}</h2>
+      <div class="picker">
+        <label for="workshop-spool-search">{tr("app.ws.search")}</label>
+        <input
+          id="workshop-spool-search"
+          type="search"
+          placeholder={tr("app.ws.searchPlaceholder")}
+          autocomplete="off"
+          bind:value={search}
+          onkeydown={(event) => {
+            if (event.key === "Escape" && search) {
+              event.preventDefault();
+              search = "";
+            }
+          }}
+        />
+      </div>
+      {#if search.trim()}
+        {#if results.length}
+          <ul class="results" aria-label={tr("app.ws.matching")}>
+            {#each results.slice(0, RESULT_LIMIT) as spool (spoolKey(spool))}
+              <li>
+                <ButtonRoot class="result" onclick={() => choose(spool)}>
+                  <span>{spoolLabel(spool)}</span>
+                  <small>{SOURCE_LABELS[spool.source]} · {spool.sourceId} · {formatWeight(spool.remainingWeight)}</small>
+                </ButtonRoot>
+              </li>
+            {/each}
+          </ul>
+          {#if results.length > RESULT_LIMIT}
+            <p class="hint">{tr("app.ws.moreMatch", { count: results.length - RESULT_LIMIT })}</p>
+          {/if}
+        {:else}
+          <p class="hint">{tr("app.ws.noMatch")}</p>
+        {/if}
+      {/if}
+
+      {#if chosen}
+        <div class="chosen" data-spool={chosenKey}>
+          <div>
+            <p class="chosen-name">{spoolLabel(chosen)}</p>
+            <p class="hint">
+              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} · {tr("app.ws.left", { weight: formatWeight(chosen.remainingWeight) })}
+            </p>
+          </div>
+          <div class="button-row">
+            <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.openSync")}</a>
+            <a class="button outline" href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.shareCard")}</a>
+            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>{tr("app.ws.clear")}</ButtonRoot>
+          </div>
+        </div>
+      {:else if !search.trim()}
+        <p class="hint">{tr("app.ws.chooseHint")}</p>
+      {/if}
+    </section>
+
+    {#if session && target}
+      {#key target.key}
+        <WeighInPanel {session} {target} />
+      {/key}
+    {/if}
+
+    <LabelPanel {inventories} {chosen} />
+    <DryingPanel {inventories} onChoose={choose} />
+  </div>
+{/if}
+
+<style>
+  .workshop-heading {
+    margin-block-end: 20px;
+  }
+
+  .workshop-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .workshop-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 20px;
+  }
+
+  .picker {
+    display: grid;
+    gap: 6px;
+    margin-block-start: 12px;
+  }
+
+  .picker label {
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+
+  .picker input {
+    min-block-size: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--paper);
+    padding: 0 12px;
+    color: var(--ink);
+  }
+
+  .results {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.result) {
+    display: grid;
+    inline-size: 100%;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    padding: 9px 12px;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 650;
+    text-align: start;
+  }
+
+  :global(.result:hover) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+
+  :global(.result small),
+  .hint {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    line-height: 1.5;
+  }
+
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 14px;
+    border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--line));
+    border-radius: 12px;
+    background: var(--accent-soft);
+    padding: 12px 14px;
+  }
+
+  .chosen-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .chosen .hint {
+    margin-block-start: 2px;
+  }
+
+  #chosen-title:focus {
+    outline: none;
+  }
+
+  @media (min-width: 1100px) {
+    .workshop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>

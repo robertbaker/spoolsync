@@ -1,8 +1,8 @@
-import "./lib/theme-init";
+import "./features/settings/theme-init";
 import { mount } from "svelte";
 
 import App from "./App.svelte";
-import { startLanguage } from "./lib/i18n";
+import { startLanguage } from "./i18n";
 
 import "./app.css";
 

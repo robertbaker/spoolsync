@@ -1,12 +1,13 @@
 ---
-import Container from "~/components/starwind/controls/Container/Container.astro";
-import PageHeader from "~/components/PageHeader.astro";
-import BaseLayout from "~/layouts/BaseLayout.astro";
-import { SITE_TITLE } from "~/config";
-import ServiceMark from "~/components/ServiceMark.astro";
-import { SERVICE_VIEWS, allServiceNames } from "~/lib/services";
-import { serviceLogoSrc } from "~/lib/service-logos";
 import { Icon } from "astro-icon/components";
+
+import PageHeader from "~/components/PageHeader.astro";
+import ServiceMark from "~/components/ServiceMark.astro";
+import Container from "~/components/starwind/controls/Container/Container.astro";
+import { SITE_TITLE } from "~/config";
+import { serviceLogoSrc } from "~/features/services/service-logos";
+import { SERVICE_VIEWS, allServiceNames } from "~/features/services/services";
+import BaseLayout from "~/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
@@ -24,86 +25,144 @@ import { Icon } from "astro-icon/components";
       />
 
       <section class="mt-8" aria-labelledby="assets-heading">
-        <h2 id="assets-heading" class="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+        <h2 id="assets-heading" class="text-foreground text-lg font-bold tracking-tight sm:text-xl">
           Interface & graphic assets
         </h2>
         <div class="mt-3 grid gap-3 sm:grid-cols-3">
-          <div class="modern-card flex flex-col justify-between rounded-xl border bg-card/90 p-4 shadow-2xs backdrop-blur-xs">
+          <div class="modern-card bg-card/90 flex flex-col justify-between rounded-xl border p-4 shadow-2xs backdrop-blur-xs">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="grid size-8 place-items-center rounded-lg border border-border/70 bg-background/80">
-                  <Icon name="material-symbols:category-outline" class="size-4.5 text-primary-text" aria-hidden="true" />
+                <span class="border-border/70 bg-background/80 grid size-8 place-items-center rounded-lg border">
+                  <Icon
+                    name="material-symbols:category-outline"
+                    class="text-primary-text size-4.5"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span class="rounded-md bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">Apache 2.0</span>
+                <span class="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-[0.68rem] font-medium">
+                  Apache 2.0
+                </span>
               </div>
-              <h3 class="mt-2.5 text-sm font-semibold text-foreground">Google Material Symbols</h3>
-              <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+              <h3 class="text-foreground mt-2.5 text-sm font-semibold">Google Material Symbols</h3>
+              <p class="text-muted-foreground mt-1 text-xs leading-relaxed">
                 UI, system navigation, and fallback interface icons across the application.
               </p>
             </div>
-            <div class="mt-3 pt-2 border-t border-border/50">
+            <div class="border-border/50 mt-3 border-t pt-2">
               <a
                 href="https://fonts.google.com/icons"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 sm:min-h-0 items-center gap-1 rounded-xs text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center gap-1 rounded-xs text-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
               >
                 Google Fonts Icons
-                <span class="text-[0.65rem]" aria-hidden="true">↗</span>
+                <span class="text-[0.65rem]" aria-hidden="true">
+                  ↗
+                </span>
                 <span class="sr-only"> (opens Google Fonts icons in a new tab)</span>
               </a>
             </div>
           </div>
 
-          <div class="modern-card flex flex-col justify-between rounded-xl border bg-card/90 p-4 shadow-2xs backdrop-blur-xs">
+          <div class="modern-card bg-card/90 flex flex-col justify-between rounded-xl border p-4 shadow-2xs backdrop-blur-xs">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="grid size-8 place-items-center rounded-lg border border-border/70 bg-background/80">
-                  <Icon name="simple-icons:github" class="size-4.5 text-primary-text" aria-hidden="true" />
+                <span class="border-border/70 bg-background/80 grid size-8 place-items-center rounded-lg border">
+                  <Icon
+                    name="simple-icons:github"
+                    class="text-primary-text size-4.5"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span class="rounded-md bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">CC0 1.0 & MIT</span>
+                <span class="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-[0.68rem] font-medium">
+                  CC0 1.0 & MIT
+                </span>
               </div>
-              <h3 class="mt-2.5 text-sm font-semibold text-foreground">Simple Icons & astro-icon</h3>
-              <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Vector brand icons from <a href="https://simpleicons.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">Simple Icons</a>, delivered via <a href="https://github.com/natemoo-re/astro-icon" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">astro-icon</a>.
+              <h3 class="text-foreground mt-2.5 text-sm font-semibold">
+                Simple Icons & astro-icon
+              </h3>
+              <p class="text-muted-foreground mt-1 text-xs leading-relaxed">
+                Vector brand icons from{" "}
+                <a
+                  href="https://simpleicons.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-foreground underline"
+                >
+                  Simple Icons
+                </a>
+                , delivered via{" "}
+                <a
+                  href="https://github.com/natemoo-re/astro-icon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-foreground underline"
+                >
+                  astro-icon
+                </a>
+                .
               </p>
             </div>
-            <div class="mt-3 pt-2 border-t border-border/50">
+            <div class="border-border/50 mt-3 border-t pt-2">
               <a
                 href="https://simpleicons.org/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 sm:min-h-0 items-center gap-1 rounded-xs text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center gap-1 rounded-xs text-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
               >
                 Simple Icons
-                <span class="text-[0.65rem]" aria-hidden="true">↗</span>
+                <span class="text-[0.65rem]" aria-hidden="true">
+                  ↗
+                </span>
                 <span class="sr-only"> (opens Simple Icons in a new tab)</span>
               </a>
             </div>
           </div>
 
-          <div class="modern-card flex flex-col justify-between rounded-xl border bg-card/90 p-4 shadow-2xs backdrop-blur-xs">
+          <div class="modern-card bg-card/90 flex flex-col justify-between rounded-xl border p-4 shadow-2xs backdrop-blur-xs">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="grid size-8 place-items-center rounded-lg border border-border/70 bg-background/80">
+                <span class="border-border/70 bg-background/80 grid size-8 place-items-center rounded-lg border">
                   <ServiceMark id="threeDfp" class="size-4.5" />
                 </span>
-                <span class="rounded-md bg-muted px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">CC BY 3.0</span>
+                <span class="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-[0.68rem] font-medium">
+                  CC BY 3.0
+                </span>
               </div>
-              <h3 class="mt-2.5 text-sm font-semibold text-foreground">Noun Project</h3>
-              <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                3D printer filament icon by Oleksandr Panasovskyi from <a href="https://thenounproject.com/browse/icons/term/3d-printer-filament/" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">Noun Project</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">CC BY 3.0</a>).
+              <h3 class="text-foreground mt-2.5 text-sm font-semibold">Noun Project</h3>
+              <p class="text-muted-foreground mt-1 text-xs leading-relaxed">
+                3D printer filament icon by Oleksandr Panasovskyi from{" "}
+                <a
+                  href="https://thenounproject.com/browse/icons/term/3d-printer-filament/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-foreground underline"
+                >
+                  Noun Project
+                </a>{" "}
+                (
+                <a
+                  href="https://creativecommons.org/licenses/by/3.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-foreground underline"
+                >
+                  CC BY 3.0
+                </a>
+                ).
               </p>
             </div>
-            <div class="mt-3 pt-2 border-t border-border/50">
+            <div class="border-border/50 mt-3 border-t pt-2">
               <a
                 href="https://thenounproject.com/browse/icons/term/3d-printer-filament/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 sm:min-h-0 items-center gap-1 rounded-xs text-xs text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center gap-1 rounded-xs text-xs hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
               >
                 Noun Project
-                <span class="text-[0.65rem]" aria-hidden="true">↗</span>
+                <span class="text-[0.65rem]" aria-hidden="true">
+                  ↗
+                </span>
                 <span class="sr-only"> (opens Noun Project in a new tab)</span>
               </a>
             </div>
@@ -113,91 +172,110 @@ import { Icon } from "astro-icon/components";
 
       <section class="mt-10" aria-labelledby="tools-heading">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="tools-heading" class="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+          <h2
+            id="tools-heading"
+            class="text-foreground text-lg font-bold tracking-tight sm:text-xl"
+          >
             Supported tools & marks
           </h2>
-          <span class="text-xs text-muted-foreground">
+          <span class="text-muted-foreground text-xs">
             Used strictly to identify tool compatibility
           </span>
         </div>
         <ul class="mt-3 grid gap-2.5 sm:grid-cols-2" role="list">
-          {
-            SERVICE_VIEWS.map((service) => {
-              const hasRasterLogo = Boolean(serviceLogoSrc(service.id));
-              const isVendorSvg = service.icon.startsWith("vendor/");
-              const hasAppIcon = hasRasterLogo || isVendorSvg || Boolean(service.creditBy);
-              const isApp = ["spoolmaster", "spoolhoarder", "spoolapp", "spoolkeep", "spoolstock"].includes(service.id);
+          {SERVICE_VIEWS.map((service) => {
+            const hasRasterLogo = Boolean(serviceLogoSrc(service.id));
+            const isVendorSvg = service.icon.startsWith("vendor/");
+            const hasAppIcon = hasRasterLogo || isVendorSvg || Boolean(service.creditBy);
+            const isApp = [
+              "spoolmaster",
+              "spoolhoarder",
+              "spoolapp",
+              "spoolkeep",
+              "spoolstock",
+            ].includes(service.id);
 
-              const attribution = service.id === "threeDfp"
+            const attribution =
+              service.id === "threeDfp"
                 ? "Spool icon by Oleksandr Panasovskyi (Noun Project, CC BY 3.0)"
                 : service.creditBy
-                  ? (isApp ? `App icon courtesy of ${service.creditBy}` : `Logo courtesy of ${service.creditBy}`)
+                  ? isApp
+                    ? `App icon courtesy of ${service.creditBy}`
+                    : `Logo courtesy of ${service.creditBy}`
                   : "Generic interface mark (Material Symbols)";
 
-              const badgeLabel = !hasAppIcon
-                ? "Generic mark"
-                : service.id === "threeDfp"
-                  ? "Noun Project"
-                  : isApp
-                    ? "App icon"
-                    : "Brand logo";
+            const badgeLabel = !hasAppIcon
+              ? "Generic mark"
+              : service.id === "threeDfp"
+                ? "Noun Project"
+                : isApp
+                  ? "App icon"
+                  : "Brand logo";
 
-              return (
-                <li class="modern-card flex items-center justify-between gap-3 rounded-xl border bg-card/90 p-3 shadow-2xs backdrop-blur-xs transition-colors hover:border-primary/40">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-border/70 bg-background/80 shadow-2xs">
-                      <ServiceMark id={service.id} class="size-4.5" />
-                    </span>
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <h3 class="text-sm font-semibold text-foreground">
-                          {service.vendorUrl ? (
-                            <a
-                              href={service.vendorUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="hover:text-primary-text hover:underline inline-flex items-center gap-1"
-                            >
-                              {service.fullName}
-                              <span class="text-[0.65rem] text-muted-foreground" aria-hidden="true">↗</span>
-                              <span class="sr-only"> (opens {service.fullName} website in a new tab)</span>
-                            </a>
-                          ) : (
-                            service.fullName
-                          )}
-                        </h3>
-                        <span class="text-[0.68rem] text-muted-foreground">
-                          · {service.platformLabels.join(" · ")}
-                        </span>
-                      </div>
-                      <p class="text-xs text-muted-foreground leading-snug">
-                        {attribution}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    class:list={[
-                      "shrink-0 self-start sm:self-center rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium",
-                      hasAppIcon
-                        ? "bg-primary/10 text-primary-text font-semibold"
-                        : "bg-muted text-muted-foreground",
-                    ]}
-                  >
-                    {badgeLabel}
+            return (
+              <li class="modern-card bg-card/90 hover:border-primary/40 flex items-center justify-between gap-3 rounded-xl border p-3 shadow-2xs backdrop-blur-xs transition-colors">
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <span class="border-border/70 bg-background/80 grid size-8 shrink-0 place-items-center rounded-lg border shadow-2xs">
+                    <ServiceMark id={service.id} class="size-4.5" />
                   </span>
-                </li>
-              );
-            })
-          }
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                      <h3 class="text-foreground text-sm font-semibold">
+                        {service.vendorUrl ? (
+                          <a
+                            href={service.vendorUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="hover:text-primary-text inline-flex items-center gap-1 hover:underline"
+                          >
+                            {service.fullName}
+                            <span class="text-muted-foreground text-[0.65rem]" aria-hidden="true">
+                              ↗
+                            </span>
+                            <span class="sr-only">
+                              {" "}
+                              (opens {service.fullName} website in a new tab)
+                            </span>
+                          </a>
+                        ) : (
+                          service.fullName
+                        )}
+                      </h3>
+                      <span class="text-muted-foreground text-[0.68rem]">
+                        · {service.platformLabels.join(" · ")}
+                      </span>
+                    </div>
+                    <p class="text-muted-foreground text-xs leading-snug">{attribution}</p>
+                  </div>
+                </div>
+                <span
+                  class:list={[
+                    "shrink-0 self-start rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium sm:self-center",
+                    hasAppIcon
+                      ? "bg-primary/10 text-primary-text font-semibold"
+                      : "bg-muted text-muted-foreground",
+                  ]}
+                >
+                  {badgeLabel}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
-      <section class="modern-card mt-8 rounded-xl border bg-card/90 p-4 shadow-2xs backdrop-blur-xs" aria-labelledby="disclaimer-heading">
-        <h2 id="disclaimer-heading" class="text-sm font-semibold text-foreground sm:text-base">
+      <section
+        class="modern-card bg-card/90 mt-8 rounded-xl border p-4 shadow-2xs backdrop-blur-xs"
+        aria-labelledby="disclaimer-heading"
+      >
+        <h2 id="disclaimer-heading" class="text-foreground text-sm font-semibold sm:text-base">
           Trademarks & compatibility notice
         </h2>
-        <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          SpoolSync is an independent open-source project and is not affiliated with, endorsed by, or sponsored by {allServiceNames(undefined, "or", ["Bambu Lab"])}. All brand names, registered trademarks, and logos are property of their respective owners and are used strictly to identify compatibility.
+        <p class="text-muted-foreground mt-1.5 text-xs leading-relaxed">
+          SpoolSync is an independent open-source project and is not affiliated with, endorsed by,
+          or sponsored by {allServiceNames(undefined, "or", ["Bambu Lab"])}. All brand names,
+          registered trademarks, and logos are property of their respective owners and are used
+          strictly to identify compatibility.
         </p>
       </section>
     </Container>

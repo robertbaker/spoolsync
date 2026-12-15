@@ -1,19 +1,17 @@
 ---
-import StepTimeline from "~/components/StepTimeline.astro";
+import { NPM_URL, REPO_URL, sections, safety, quickSteps } from "~/components/cli/data";
+import Examples from "~/components/cli/Examples.astro";
+import Install from "~/components/cli/Install.astro";
+import Notes from "~/components/cli/Notes.astro";
+import Options from "~/components/cli/Options.astro";
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import Button from "~/components/starwind/controls/Button/Button.astro";
 import Container from "~/components/starwind/controls/Container/Container.astro";
 import IconAvatar from "~/components/starwind/controls/IconAvatar/IconAvatar.astro";
 import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionHeader.astro";
-import Examples from "~/components/cli/Examples.astro";
-import Options from "~/components/cli/Options.astro";
-import Notes from "~/components/cli/Notes.astro";
-import Install from "~/components/cli/Install.astro";
-import BaseLayout from "~/layouts/BaseLayout.astro";
+import StepTimeline from "~/components/StepTimeline.astro";
 import { SITE_TITLE } from "~/config";
-
-import { NPM_URL, REPO_URL, sections, safety, quickSteps } from "~/components/cli/data";
-
+import BaseLayout from "~/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
@@ -27,11 +25,16 @@ import { NPM_URL, REPO_URL, sections, safety, quickSteps } from "~/components/cl
       <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
         <div>
           <Badge color="primary" style="soft" shape="pill" class="animate-shimmer">npm package</Badge>
-          <h1 class="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl text-balance">
-            SpoolSync on the <span class="bg-gradient-to-r from-primary via-amber-500 to-orange-400 bg-clip-text text-transparent">command line</span>
+          <h1 class="mt-4 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            SpoolSync on the{" "}
+            <span class="from-primary bg-gradient-to-r via-amber-500 to-orange-400 bg-clip-text text-transparent">
+              command line
+            </span>
           </h1>
-          <p class="mt-4 text-lg text-muted-foreground">
-            <code class="rounded bg-muted px-1.5 py-0.5 text-base">spoolsync</code> runs the same matching, planning, and export engine as the web app, for terminals, scripts, and scheduled jobs.
+          <p class="text-muted-foreground mt-4 text-lg">
+            <code class="bg-muted rounded px-1.5 py-0.5 text-base">spoolsync</code> runs the same
+            matching, planning, and export engine as the web app, for terminals, scripts, and
+            scheduled jobs.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
             <Button
@@ -41,7 +44,7 @@ import { NPM_URL, REPO_URL, sections, safety, quickSteps } from "~/components/cl
               color="primary"
               icon="simple-icons:npm"
               iconPosition="left"
-              class="shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5"
+              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
             >
               View on npm
             </Button>
@@ -57,54 +60,54 @@ import { NPM_URL, REPO_URL, sections, safety, quickSteps } from "~/components/cl
               Source
             </Button>
           </div>
-          <p class="mt-4 text-sm text-muted-foreground">Requires Node.js 22 or later.</p>
+          <p class="text-muted-foreground mt-4 text-sm">Requires Node.js 22 or later.</p>
         </div>
 
         <Install />
       </div>
 
       <ul role="list" class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          safety.map((item) => (
-            <li class="modern-card rounded-2xl border bg-card/90 p-5 shadow-xs backdrop-blur-xs transition-all hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 flex gap-3.5">
-              <IconAvatar icon={item.icon} color="primary" class="shrink-0" />
-              <div>
-                <h2 class="text-base font-semibold leading-snug">{item.title}</h2>
-                <p class="mt-1 text-sm text-muted-foreground leading-relaxed">{item.body}</p>
-              </div>
-            </li>
-          ))
-        }
+        {safety.map((item) => (
+          <li class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 flex gap-3.5 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:shadow-lg">
+            <IconAvatar icon={item.icon} color="primary" class="shrink-0" />
+            <div>
+              <h2 class="text-base leading-snug font-semibold">{item.title}</h2>
+              <p class="text-muted-foreground mt-1 text-sm leading-relaxed">{item.body}</p>
+            </div>
+          </li>
+        ))}
       </ul>
 
-    <nav aria-label="On this page" class="mt-12 flex flex-wrap gap-2">
-      {
-        sections.map((section) => (
+      <nav aria-label="On this page" class="mt-12 flex flex-wrap gap-2">
+        {sections.map((section) => (
           <a
             href={section.href}
-            class="inline-flex min-h-11 items-center rounded-full border bg-card px-4 py-1.5 text-sm font-medium transition-colors hover:border-primary/60 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="bg-card hover:border-primary/60 hover:text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {section.label}
           </a>
-        ))
-      }
-    </nav>
+        ))}
+      </nav>
 
-    <section class="mt-16 scroll-mt-24" id="quick-start">
-      <SectionHeader align="left" eyebrow="Quick start" title="Compare two inventories" subtitle="Export from each app, then point SpoolSync at the files." />
-      <StepTimeline steps={quickSteps} class="mt-8" />
-    </section>
+      <section class="mt-16 scroll-mt-24" id="quick-start">
+        <SectionHeader
+          align="left"
+          eyebrow="Quick start"
+          title="Compare two inventories"
+          subtitle="Export from each app, then point SpoolSync at the files."
+        />
+        <StepTimeline steps={quickSteps} class="mt-8" />
+      </section>
 
-    <Examples />
+      <Examples />
 
-    <Options />
+      <Options />
 
-    <Notes />
-  </Container>
+      <Notes />
+    </Container>
   </div>
 </BaseLayout>
 
 <script>
-  import "../scripts/cli-page";
+  import "../features/cli-docs/wire-cli-page";
 </script>
-

@@ -2,27 +2,27 @@
   import { onMount, tick } from "svelte";
   import type { CommonSpool } from "@spoolsync/core/core/model";
   import { HEALTH_ISSUES, type HealthCorrection } from "@spoolsync/core/workflow";
-  import { CONNECTION_CHANGED } from "./lib/connections/events";
-  import { INVENTORIES_CHANGED_EVENT } from "./lib/load/state";
-  import type { SyncSession } from "./lib/sync/session";
+  import { CONNECTION_CHANGED } from "./features/sources/connection-events";
+  import { INVENTORIES_CHANGED_EVENT } from "./features/sources/load-state";
+  import type { SyncSession } from "@spoolsync/core/workflow";
 
-  import ApplyScreen from "./components/ApplyScreen.svelte";
-  import InventoryScreen from "./components/InventoryScreen.svelte";
-  import LoadScreen from "./components/LoadScreen.svelte";
-  import ReviewScreen from "./components/ReviewScreen.svelte";
-  import SpoolHealthFixes from "./components/SpoolHealthFixes.svelte";
-  import ToolsScreen from "./components/ToolsScreen.svelte";
-  import WorkspaceIcon from "./components/WorkspaceIcon.svelte";
+  import ApplyScreen from "./features/apply/ApplyScreen.svelte";
+  import InventoryScreen from "./features/inventory/InventoryScreen.svelte";
+  import LoadScreen from "./features/sources/LoadScreen.svelte";
+  import ReviewScreen from "./features/review/ReviewScreen.svelte";
+  import SpoolHealthFixes from "./features/health/SpoolHealthFixes.svelte";
+  import ToolsScreen from "./features/health/ToolsScreen.svelte";
+  import WorkspaceIcon from "./features/shell/WorkspaceIcon.svelte";
   import { HealthBatch, healthFixOptions, reviewCounts, type HistoryDirection } from "@spoolsync/core/workflow";
-  import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./lib/health-drafts";
-  import { createSyncSession } from "./lib/sync-session";
-  import ShellMoreMenu from "./components/ShellMoreMenu.svelte";
-  import ShellOverlays from "./components/ShellOverlays.svelte";
-  import ShellRailActions from "./components/ShellRailActions.svelte";
-  import AssistantLauncher from "./components/AssistantLauncher.svelte";
-  import { assistantChat } from "./lib/assistant-chat.svelte";
-  import { autoOpenSetup, openPalette, openSetup, openShortcuts, startTour } from "./lib/shell-state.svelte";
-  import { tr } from "./lib/i18n";
+  import { healthDraftScope, readHealthDraft, saveHealthDraft } from "./features/health/drafts";
+  import { createSyncSession } from "./features/review/create-sync-session";
+  import ShellMoreMenu from "./features/shell/ShellMoreMenu.svelte";
+  import ShellOverlays from "./features/shell/ShellOverlays.svelte";
+  import ShellRailActions from "./features/shell/ShellRailActions.svelte";
+  import AssistantLauncher from "./features/assistant/AssistantLauncher.svelte";
+  import { assistantChat } from "./features/assistant/assistant-chat.svelte";
+  import { autoOpenSetup, openPalette, openSetup, openShortcuts, startTour } from "./features/shell/shell-state.svelte";
+  import { tr } from "./i18n";
 
   const destinations = [
     { id: "inventory", icon: "inventory" },
@@ -350,23 +350,23 @@
           />
         {/key}
       {:else if route === "insights"}
-        {#await import("./components/InsightsScreen.svelte") then { default: InsightsScreen }}
+        {#await import("./features/insights/InsightsScreen.svelte") then { default: InsightsScreen }}
           <InsightsScreen {inventories} />
         {/await}
       {:else if route === "workshop"}
-        {#await import("./components/WorkshopScreen.svelte") then { default: WorkshopScreen }}
+        {#await import("./features/workshop/WorkshopScreen.svelte") then { default: WorkshopScreen }}
           <WorkshopScreen {inventories} {session} initialSpool={targetSpool} />
         {/await}
       {:else if route === "organize"}
-        {#await import("./components/OrganizeScreen.svelte") then { default: OrganizeScreen }}
+        {#await import("./features/organize/OrganizeScreen.svelte") then { default: OrganizeScreen }}
           <OrganizeScreen {inventories} {session} onInventoryRefresh={refreshInventory} />
         {/await}
       {:else if route === "share"}
-        {#await import("./components/ShareScreen.svelte") then { default: ShareScreen }}
+        {#await import("./features/share/ShareScreen.svelte") then { default: ShareScreen }}
           <ShareScreen {inventories} {params} />
         {/await}
       {:else if route === "settings"}
-        {#await import("./components/SettingsScreen.svelte") then { default: SettingsScreen }}
+        {#await import("./features/settings/SettingsScreen.svelte") then { default: SettingsScreen }}
           <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
         {/await}
       {/if}

@@ -1,12 +1,13 @@
 ---
-import { newestFirst } from "~/lib/blog/order";
-import Badge from "~/components/starwind/controls/Badge/Badge.astro";
-import BlogPostCard from "~/components/starwind/blocks/blog/PostCard/BlogPostCard.astro";
-import Button from "~/components/starwind/controls/Button/Button.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
+
+import BlogPostCard from "~/components/starwind/blocks/blog/PostCard/BlogPostCard.astro";
+import Badge from "~/components/starwind/controls/Badge/Badge.astro";
+import Button from "~/components/starwind/controls/Button/Button.astro";
 import { getReadingTime } from "~/components/starwind/lib/format";
 import { slugify } from "~/components/starwind/lib/string";
-import BaseLayout from "@layouts/BaseLayout.astro";
+import { newestFirst } from "~/features/blog/order";
 
 type BlogEntry = CollectionEntry<"blog">;
 
@@ -42,99 +43,88 @@ const tagArchiveDescription = `${articleCountLabel} tagged ${tag} on SpoolSync.`
   <section class="bg-background py-16">
     <div class="mx-auto max-w-6xl px-4 lg:px-8">
       <nav aria-label="Breadcrumb" class="mb-6">
-        <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <ol class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
           <li>
             <a
               href="/resources"
-              class="font-medium transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary/70 focus-visible:outline-offset-2"
+              class="hover:text-primary-text focus-visible:outline-primary/70 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Resources
             </a>
           </li>
-          <li aria-hidden="true" class="text-muted-foreground">/</li>
-          <li aria-current="page" class="font-semibold text-foreground">Topic: {tag}</li>
+          <li aria-hidden="true" class="text-muted-foreground">
+            /
+          </li>
+          <li aria-current="page" class="text-foreground font-semibold">
+            Topic: {tag}
+          </li>
         </ol>
       </nav>
 
-      <div class="rounded-3xl border border-primary/15 bg-muted/50 p-6 shadow-sm md:p-8">
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-primary-text">Topic archive</p>
+      <div class="border-primary/15 bg-muted/50 rounded-3xl border p-6 shadow-sm md:p-8">
+        <p class="text-primary-text text-xs font-semibold tracking-[0.3em] uppercase">
+          Topic archive
+        </p>
         <div class="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div class="max-w-3xl">
-            <h1 class="text-4xl font-black text-foreground md:text-5xl">
-              {tag}
-            </h1>
-            <p class="mt-4 text-base text-muted-foreground md:text-lg">
+            <h1 class="text-foreground text-4xl font-black md:text-5xl">{tag}</h1>
+            <p class="text-muted-foreground mt-4 text-base md:text-lg">
               {articleCountLabel} in this topic.
             </p>
           </div>
           <div class="flex flex-wrap gap-3">
-            <Badge
-              color="primary"
-              style="soft"
-              size="lg"
-              ariaLabel={`Active topic filter: ${tag}`}
-            >
+            <Badge color="primary" style="soft" size="lg" ariaLabel={`Active topic filter: ${tag}`}>
               {tag}
             </Badge>
-            <span class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-muted-foreground shadow-xs">
+            <span class="border-border bg-background text-muted-foreground inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold shadow-xs">
               {articleCountLabel}
             </span>
           </div>
         </div>
       </div>
 
-      {
-        posts.length > 0 ? (
-          <section aria-labelledby="tagged-articles-heading" class="mt-10">
-            <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2
-                  id="tagged-articles-heading"
-                  class="text-2xl font-bold text-foreground md:text-3xl"
-                >
-                  Tagged articles
-                </h2>
-                <p class="mt-2 text-muted-foreground">
-                  Newest to oldest.
-                </p>
-              </div>
-              <p class="text-sm font-medium text-muted-foreground">{articleCountLabel}</p>
+      {posts.length > 0 ? (
+        <section aria-labelledby="tagged-articles-heading" class="mt-10">
+          <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2
+                id="tagged-articles-heading"
+                class="text-foreground text-2xl font-bold md:text-3xl"
+              >
+                Tagged articles
+              </h2>
+              <p class="text-muted-foreground mt-2">Newest to oldest.</p>
             </div>
-            <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
-              {
-                posts.map((post, index) => (
-                  <BlogPostCard
-                    title={post.data.title}
-                    description={post.data.description}
-                    id={post.id}
-                    coverImage={post.data.coverImage}
-                    coverAlt={post.data.coverAlt}
-                    pubDate={new Date(post.data.pubDate)}
-                    author={post.data.author}
-                    tags={post.data.tags ?? []}
-                    index={index}
-                    readingMinutes={getReadingTime(post.body ?? "")}
-                  />
-                ))
-              }
-            </div>
-          </section>
-        ) : (
-          <div class="mt-10 rounded-3xl border border-dashed border-foreground/20 bg-muted/40 p-8 text-center">
-            <h2 class="text-2xl font-semibold text-foreground">
-              No articles found for this topic
-            </h2>
-            <p class="mt-2 text-muted-foreground">
-              Try the full resource archive to browse other topics.
-            </p>
+            <p class="text-muted-foreground text-sm font-medium">{articleCountLabel}</p>
           </div>
-        )
-      }
+          <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+            {posts.map((post, index) => (
+              <BlogPostCard
+                title={post.data.title}
+                description={post.data.description}
+                id={post.id}
+                coverImage={post.data.coverImage}
+                coverAlt={post.data.coverAlt}
+                pubDate={new Date(post.data.pubDate)}
+                author={post.data.author}
+                tags={post.data.tags ?? []}
+                index={index}
+                readingMinutes={getReadingTime(post.body ?? "")}
+              />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <div class="border-foreground/20 bg-muted/40 mt-10 rounded-3xl border border-dashed p-8 text-center">
+          <h2 class="text-foreground text-2xl font-semibold">No articles found for this topic</h2>
+          <p class="text-muted-foreground mt-2">
+            Try the full resource archive to browse other topics.
+          </p>
+        </div>
+      )}
 
       <div class="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted-foreground">
-          Return to the full resource archive.
-        </p>
+        <p class="text-muted-foreground text-sm">Return to the full resource archive.</p>
         <Button
           href="/resources#articles"
           variant="outline"
