@@ -28,7 +28,7 @@ test.describe("Top navigation", () => {
 
     test("the menu button opens the page links", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("button", { name: /menu/i }).first().click();
+      await page.locator("#mobile-menu-btn").click();
       await expect(page.getByRole("link", { name: "CLI", exact: true }).first()).toBeVisible();
     });
 

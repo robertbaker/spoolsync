@@ -1,10 +1,11 @@
 ---
+import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
+
 import Button from "../../../controls/Button/Button.astro";
 import OptimizedImage from "../../../controls/OptimizedImage/OptimizedImage.astro";
-import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
-import type { DesktopMegaNavCta, DesktopMegaNavGroup } from "./index";
 import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
+import type { DesktopMegaNavCta, DesktopMegaNavGroup } from "./index";
 
 interface Props extends HTMLAttributes<"nav">, PaletteProps {
   groups: readonly DesktopMegaNavGroup[];
@@ -30,7 +31,12 @@ function getColsGridClass(colCount: number): string {
 }
 ---
 
-<nav class:list={["hidden lg:flex items-center gap-1", className]} aria-label="Desktop navigation" data-desktop-mega-nav {...withPalette(rest)}>
+<nav
+  class:list={["hidden items-center gap-1 lg:flex", className]}
+  aria-label="Desktop navigation"
+  data-desktop-mega-nav
+  {...withPalette(rest)}
+>
   {groups.map((group, groupIndex) => {
     const colCount = group.columns.length;
     const hasPromo = Boolean(group.promo);
@@ -44,7 +50,7 @@ function getColsGridClass(colCount: number): string {
         <summary
           id={triggerId}
           class:list={[
-            "inline-flex h-8 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground/80 outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/60",
+            "text-foreground/80 hover:bg-muted hover:text-foreground focus-visible:ring-primary/60 inline-flex h-8 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2",
             { "text-primary-text": group.color === "primary" },
           ]}
           aria-label={group.ariaLabel ?? group.label}
@@ -54,7 +60,7 @@ function getColsGridClass(colCount: number): string {
           <span>{group.label}</span>
           <Icon
             name="material-symbols:keyboard-arrow-down"
-            class="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+            class="text-muted-foreground size-3.5 transition-transform duration-200 group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
@@ -64,21 +70,32 @@ function getColsGridClass(colCount: number): string {
           role="region"
           aria-labelledby={triggerId}
           class:list={[
-            "mega-nav-panel z-50 mt-2 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border/80 bg-popover/95 p-4 text-popover-foreground shadow-xl shadow-foreground/5 backdrop-blur-xl lg:absolute lg:top-full lg:inset-x-0 lg:mx-auto",
+            "mega-nav-panel border-border/80 bg-popover/95 text-popover-foreground shadow-foreground/5 z-50 mt-2 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl border p-4 shadow-xl backdrop-blur-xl lg:absolute lg:inset-x-0 lg:top-full lg:mx-auto",
             widthClass,
           ]}
         >
-          <div class:list={["grid gap-4", hasPromo ? (colCount === 1 ? "grid-cols-[1fr_13rem]" : colCount === 2 ? "grid-cols-[1fr_14rem]" : "grid-cols-[1fr_15rem]") : "grid-cols-1"]}>
+          <div
+            class:list={[
+              "grid gap-4",
+              hasPromo
+                ? colCount === 1
+                  ? "grid-cols-[1fr_13rem]"
+                  : colCount === 2
+                    ? "grid-cols-[1fr_14rem]"
+                    : "grid-cols-[1fr_15rem]"
+                : "grid-cols-1",
+            ]}
+          >
             <div class:list={["grid gap-4", colGridClass]}>
               {group.columns.map((column) => (
                 <section class="space-y-1.5">
                   <div class="px-1.5 pb-0.5">
                     {column.eyebrow && (
-                      <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <p class="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
                         {column.eyebrow}
                       </p>
                     )}
-                    <h2 class="text-xs font-bold text-foreground">{column.heading}</h2>
+                    <h2 class="text-foreground text-xs font-bold">{column.heading}</h2>
                   </div>
                   <ul class="space-y-1">
                     {column.links.map((link) => (
@@ -86,7 +103,7 @@ function getColsGridClass(colCount: number): string {
                         <slot name="link">
                           <a
                             href={link.href}
-                            class="group/link flex items-start gap-2.5 rounded-xl p-2 transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                            class="group/link hover:bg-muted/80 focus-visible:ring-primary/60 flex items-start gap-2.5 rounded-xl p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
                             aria-label={link.ariaLabel ?? link.label}
                             {...(link.external
                               ? { target: "_blank", rel: "noopener noreferrer" }
@@ -94,19 +111,24 @@ function getColsGridClass(colCount: number): string {
                           >
                             <slot name="link-icon">
                               {link.image ? (
-                                <OptimizedImage src={link.image} sizes="28px" class="mt-0.5 size-7 shrink-0 rounded-lg object-cover" alt={link.imageAlt ?? link.label} />
+                                <OptimizedImage
+                                  src={link.image}
+                                  sizes="28px"
+                                  class="mt-0.5 size-7 shrink-0 rounded-lg object-cover"
+                                  alt={link.imageAlt ?? link.label}
+                                />
                               ) : link.icon ? (
-                                <span class="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text transition-colors group-hover/link:bg-primary group-hover/link:text-primary-foreground">
+                                <span class="bg-primary/10 text-primary-text group-hover/link:bg-primary group-hover/link:text-primary-foreground mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors">
                                   <Icon name={link.icon} class="size-4" aria-hidden="true" />
                                 </span>
                               ) : null}
                             </slot>
                             <span class="min-w-0 flex-1 space-y-0.5">
-                              <span class="block text-xs font-semibold text-foreground transition-colors group-hover/link:text-primary-text">
+                              <span class="text-foreground group-hover/link:text-primary-text block text-xs font-semibold transition-colors">
                                 {link.label}
                               </span>
                               {link.description && (
-                                <span class="block text-[11px] leading-snug text-muted-foreground line-clamp-2">
+                                <span class="text-muted-foreground line-clamp-2 block text-[11px] leading-snug">
                                   {link.description}
                                 </span>
                               )}
@@ -125,37 +147,49 @@ function getColsGridClass(colCount: number): string {
                 <a
                   href={group.promo.href}
                   class:list={[
-                    "group/promo flex h-full flex-col justify-between rounded-xl border border-border/50 p-3.5 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                    "group/promo border-border/50 hover:border-primary/40 focus-visible:ring-primary/60 flex h-full flex-col justify-between rounded-xl border p-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none",
                     group.promo.color === "primary" && "bg-primary/[0.04] hover:bg-primary/[0.08]",
                     group.promo.color === "accent" && "bg-accent/[0.04] hover:bg-accent/[0.08]",
-                    group.promo.color === "secondary" && "bg-secondary/[0.04] hover:bg-secondary/[0.08]",
+                    group.promo.color === "secondary" &&
+                      "bg-secondary/[0.04] hover:bg-secondary/[0.08]",
                     group.promo.color === "info" && "bg-info/[0.04] hover:bg-info/[0.08]",
                     !group.promo.color && "bg-muted/40 hover:bg-muted/70",
                   ]}
                 >
                   <div class="space-y-1.5">
                     {group.promo.image && (
-                      <OptimizedImage src={group.promo.image} sizes="320px" class="mb-2 h-24 w-full rounded-lg object-cover" alt={group.promo.imageAlt ?? group.promo.title} />
+                      <OptimizedImage
+                        src={group.promo.image}
+                        sizes="320px"
+                        class="mb-2 h-24 w-full rounded-lg object-cover"
+                        alt={group.promo.imageAlt ?? group.promo.title}
+                      />
                     )}
                     {group.promo.eyebrow && (
-                      <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <p class="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
                         {group.promo.eyebrow}
                       </p>
                     )}
-                    <h3 class="text-xs font-bold leading-snug text-foreground group-hover/promo:text-primary-text transition-colors">
+                    <h3 class="text-foreground group-hover/promo:text-primary-text text-xs leading-snug font-bold transition-colors">
                       {group.promo.title}
                     </h3>
-                    <p class="text-[11px] leading-relaxed text-muted-foreground line-clamp-3">
+                    <p class="text-muted-foreground line-clamp-3 text-[11px] leading-relaxed">
                       {group.promo.description}
                     </p>
                   </div>
 
-                  <span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary-text">
+                  <span class="text-primary-text mt-3 inline-flex items-center gap-1 text-xs font-semibold">
                     <span>{group.promo.actionLabel}</span>
                     {group.promo.icon ? (
-                      <Icon name={group.promo.icon} class="size-3.5 transition-transform duration-150 group-hover/promo:translate-x-0.5" />
+                      <Icon
+                        name={group.promo.icon}
+                        class="size-3.5 transition-transform duration-150 group-hover/promo:translate-x-0.5"
+                      />
                     ) : (
-                      <Icon name="material-symbols:arrow-forward" class="size-3.5 transition-transform duration-150 group-hover/promo:translate-x-0.5" />
+                      <Icon
+                        name="material-symbols:arrow-forward"
+                        class="size-3.5 transition-transform duration-150 group-hover/promo:translate-x-0.5"
+                      />
                     )}
                   </span>
                 </a>
@@ -175,9 +209,7 @@ function getColsGridClass(colCount: number): string {
         class="rounded-full px-4 text-xs font-semibold"
         href={cta.href}
         aria-label={cta.ariaLabel ?? cta.label}
-        {...(cta.external
-          ? { target: "_blank", rel: "noopener noreferrer" }
-          : {})}
+        {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         {cta.icon && <Icon name={cta.icon} class="size-3.5" aria-hidden="true" />}
         {cta.label}
@@ -210,4 +242,3 @@ function getColsGridClass(colCount: number): string {
     }
   }
 </style>
-

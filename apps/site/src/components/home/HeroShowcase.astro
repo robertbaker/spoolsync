@@ -1,9 +1,10 @@
 ---
 /**
- * Interactive-feeling live engine preview showcase for the hero section.
- * Visualizes how SpoolSync reconciles spools across multiple services in real time.
+ * Interactive-feeling live engine preview showcase for the hero section. Visualizes how SpoolSync
+ * reconciles spools across multiple services in real time.
  */
 import { Icon } from "astro-icon/components";
+
 import ServiceMark from "~/components/ServiceMark.astro";
 
 const demoSpools = [
@@ -49,9 +50,15 @@ const demoSpools = [
 ];
 ---
 
-<div class="glass-surface relative overflow-hidden rounded-2xl p-5 shadow-layered sm:p-6 transition-all duration-300 hover:shadow-xl" aria-hidden="true">
+<div
+  class="glass-surface shadow-layered relative overflow-hidden rounded-2xl p-5 transition-all duration-300 hover:shadow-xl sm:p-6"
+  aria-hidden="true"
+>
   <!-- Subtle ambient glow inside the card -->
-  <div class="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/10 blur-2xl" aria-hidden="true"></div>
+  <div
+    class="bg-primary/10 pointer-events-none absolute -top-16 -right-16 size-48 rounded-full blur-2xl"
+    aria-hidden="true"
+  ></div>
 
   <!-- Simulated window header -->
   <div class="flex items-center justify-between border-b pb-3.5 text-xs">
@@ -59,29 +66,31 @@ const demoSpools = [
       <span class="size-2.5 rounded-full bg-red-400/80"></span>
       <span class="size-2.5 rounded-full bg-amber-400/80"></span>
       <span class="size-2.5 rounded-full bg-emerald-400/80"></span>
-      <span class="ml-2 font-mono text-[0.7rem] font-medium text-muted-foreground">spoolsync-engine</span>
+      <span class="text-muted-foreground ml-2 font-mono text-[0.7rem] font-medium">
+        spoolsync-engine
+      </span>
     </div>
-    <div class="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-0.5 font-medium text-success text-[0.7rem]">
+    <div class="bg-success/15 text-success inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.7rem] font-medium">
       <span class="relative flex size-1.5">
-        <span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-success opacity-75"></span>
-        <span class="relative inline-flex size-1.5 rounded-full bg-success"></span>
+        <span class="bg-success absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping"></span>
+        <span class="bg-success relative inline-flex size-1.5 rounded-full"></span>
       </span>
       Example inventory review
     </div>
   </div>
 
   <!-- Connected pipeline overview -->
-  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background/70 px-3.5 py-2.5 text-xs font-medium border border-border/60">
+  <div class="bg-background/70 border-border/60 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium">
     <span class="text-muted-foreground">Sources:</span>
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-0.5 text-foreground">
+      <span class="bg-muted/80 text-foreground inline-flex items-center gap-1 rounded-md px-2 py-0.5">
         <ServiceMark id="spoolman" class="size-3.5" /> Spoolman
       </span>
-      <Icon name="material-symbols:sync-alt" class="size-3.5 text-primary-text" />
-      <span class="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-0.5 text-foreground">
+      <Icon name="material-symbols:sync-alt" class="text-primary-text size-3.5" />
+      <span class="bg-muted/80 text-foreground inline-flex items-center gap-1 rounded-md px-2 py-0.5">
         <ServiceMark id="bambuddy" class="size-3.5" /> Bambuddy
       </span>
-      <span class="hidden items-center gap-1 rounded-md bg-muted/80 px-2 py-0.5 text-foreground sm:inline-flex">
+      <span class="bg-muted/80 text-foreground hidden items-center gap-1 rounded-md px-2 py-0.5 sm:inline-flex">
         <ServiceMark id="tigertag" class="size-3.5" /> TigerTag
       </span>
     </div>
@@ -92,12 +101,12 @@ const demoSpools = [
     {demoSpools.map((spool, index) => (
       <div
         class:list={[
-          "group relative rounded-xl border border-border/60 bg-card/90 p-3 transition-colors hover:border-primary/40 hover:bg-card",
+          "group border-border/60 bg-card/90 hover:border-primary/40 hover:bg-card relative rounded-xl border p-3 transition-colors",
           index === demoSpools.length - 1 && "hidden sm:block",
         ]}
       >
         <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex min-w-0 items-center gap-2.5">
             <!-- Filament Color Swatch with 3D Ring Effect -->
             <span
               class="filament-swatch size-7 shrink-0 ring-1 ring-black/10 dark:ring-white/10"
@@ -105,24 +114,26 @@ const demoSpools = [
             />
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-semibold text-sm leading-tight text-foreground text-pretty">{spool.name}</span>
-                <span class="shrink-0 rounded bg-muted px-1.5 py-0.2 text-[0.65rem] font-bold uppercase text-muted-foreground">
+                <span class="text-foreground text-sm leading-tight font-semibold text-pretty">
+                  {spool.name}
+                </span>
+                <span class="bg-muted py-0.2 text-muted-foreground shrink-0 rounded px-1.5 text-[0.65rem] font-bold uppercase">
                   {spool.material}
                 </span>
               </div>
-              <p class="text-xs text-muted-foreground">{spool.brand} · 1.75mm</p>
+              <p class="text-muted-foreground text-xs">{spool.brand} · 1.75mm</p>
             </div>
           </div>
 
           <!-- Status badge -->
           <div class="shrink-0">
             {spool.statusColor === "emerald" ? (
-              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.68rem] font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+              <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[0.68rem] font-semibold text-emerald-800 dark:text-emerald-300">
                 <Icon name="material-symbols:check-circle-rounded" class="size-3" />
                 {spool.status}
               </span>
             ) : (
-              <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.68rem] font-semibold text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              <span class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[0.68rem] font-semibold text-amber-800 dark:text-amber-300">
                 <Icon name="material-symbols:auto-fix-high" class="size-3" />
                 {spool.status}
               </span>
@@ -132,42 +143,44 @@ const demoSpools = [
 
         <!-- Filament Remaining Bar -->
         <div class="mt-2.5">
-          <div class="flex items-center justify-between text-[0.7rem] text-muted-foreground font-mono">
+          <div class="text-muted-foreground flex items-center justify-between font-mono text-[0.7rem]">
             <span>Remaining</span>
-            <span class="font-medium text-foreground">{spool.weight} / {spool.totalWeight}</span>
+            <span class="text-foreground font-medium">
+              {spool.weight} / {spool.totalWeight}
+            </span>
           </div>
-          <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div class="bg-muted mt-1 h-1.5 w-full overflow-hidden rounded-full">
             <div
-              class="h-full rounded-full bg-gradient-to-r from-primary to-amber-500 transition-all duration-500"
+              class="from-primary h-full rounded-full bg-gradient-to-r to-amber-500 transition-all duration-500"
               style={`width: ${spool.percent}%;`}
             />
           </div>
         </div>
 
         <!-- Linked services foot -->
-        <div class="mt-2 flex items-center justify-between text-[0.7rem] text-muted-foreground border-t border-border/40 pt-1.5">
+        <div class="text-muted-foreground border-border/40 mt-2 flex items-center justify-between border-t pt-1.5 text-[0.7rem]">
           <div class="flex items-center gap-1.5">
             <ServiceMark id={spool.sourceA} class="size-3" />
             <span>Linked</span>
             <ServiceMark id={spool.sourceB} class="size-3" />
           </div>
-          <span class="text-[0.65rem] text-primary-text font-medium">Matched by ID</span>
+          <span class="text-primary-text text-[0.65rem] font-medium">Matched by ID</span>
         </div>
       </div>
     ))}
   </div>
 
   <!-- Engine footer banner -->
-  <div class="mt-4 flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/10 p-3.5">
+  <div class="border-primary/25 bg-primary/10 mt-4 flex items-center gap-3 rounded-xl border p-3.5">
     <img src="/logo-mark.svg" alt="" class="size-9 shrink-0" width="36" height="36" />
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-extrabold leading-tight text-foreground">
+      <p class="text-foreground text-sm leading-tight font-extrabold">
         Spool<span class="text-primary-text">Sync</span> Core
       </p>
-      <p class="text-[0.72rem] text-muted-foreground text-pretty">
+      <p class="text-muted-foreground text-[0.72rem] text-pretty">
         Match records and review field changes in your browser
       </p>
     </div>
-    <Icon name="material-symbols:lock-outline" class="size-4 shrink-0 text-primary-text" />
+    <Icon name="material-symbols:lock-outline" class="text-primary-text size-4 shrink-0" />
   </div>
 </div>

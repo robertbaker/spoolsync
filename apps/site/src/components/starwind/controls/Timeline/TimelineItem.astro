@@ -1,9 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
-import TimelineStyles from "../../lib/styles/TimelineStyles.astro";
 import type { HTMLAttributes } from "astro/types";
-import { withPalette, type PaletteProps } from "../../lib/palette.ts";
+
 import { partClasses, type ClassesProps } from "../../lib/classes.ts";
+import { withPalette, type PaletteProps } from "../../lib/palette.ts";
+import TimelineStyles from "../../lib/styles/TimelineStyles.astro";
 
 type Part =
   /** Both `<hr>` rules that draw the line between items. */
@@ -31,7 +32,11 @@ const cls = partClasses<Part>(classes as Props["classes"]);
   </div>
   <div class={cls("middle", "timeline-middle")}>
     <slot name="middle">
-      <Icon name="material-symbols:check-circle-rounded" class={cls("icon", "w-5 h-5")} aria-hidden="true" />
+      <Icon
+        name="material-symbols:check-circle-rounded"
+        class={cls("icon", "w-5 h-5")}
+        aria-hidden="true"
+      />
     </slot>
   </div>
   <div class={cls("end", "timeline-end")}>

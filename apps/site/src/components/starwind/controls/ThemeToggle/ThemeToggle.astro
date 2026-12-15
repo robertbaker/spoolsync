@@ -1,19 +1,21 @@
 ---
+import { Icon } from "astro-icon/components";
 /**
  * Theme Toggle Component (Starwind UI v3 styled component)
  *
  * Accessible button to switch between dark and light themes using system preference as fallback.
- * Follows Starwind UI v3 component contracts with data-sw-* anatomy, sync groups, and custom slots.
+ * Follows Starwind UI v3 component contracts with data-sw-* anatomy, sync groups, and custom
+ * slots.
+ *
+ * @example
+ *   ```astro
+ *   ---
+ *   import { ThemeToggle } from '~/components/ui';
+ *   ---
+ *   <ThemeToggle ariaLabel="Toggle theme" />
+ *   ```
  *
  * @component
- * @example
- * ```astro
- * ---
- * import { ThemeToggle } from '~/components/ui';
- * ---
- * <ThemeToggle ariaLabel="Toggle theme" />
- * ```
- *
  * @features
  * - Starwind UI v3 theme controller alignment
  * - Persists theme preference to localStorage
@@ -24,10 +26,10 @@
  * - Custom icon slots support (`light-icon`, `dark-icon`)
  */
 import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
+
 import { HEADER_ICON_BUTTON_RESET_CLASSES } from "../../blocks/site/SiteHeader/index.ts";
-import type { ThemeToggleSize, ThemeToggleVariant } from "./themeToggleVariants";
 import { partClasses, type ClassesProps } from "../../lib/classes.ts";
+import type { ThemeToggleSize, ThemeToggleVariant } from "./themeToggleVariants";
 
 type Part =
   /** Span wrapping both icons inside the button. */
@@ -103,7 +105,8 @@ const variantClasses: Record<ThemeToggleVariant, string> = {
   data-theme-toggle-styled={!unstyled ? "" : undefined}
   class:list={[
     "group",
-    !unstyled && "inline-flex cursor-pointer items-center justify-center rounded-full !p-0 !leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline disabled:pointer-events-none disabled:opacity-50",
+    !unstyled &&
+      "focus-visible:ring-outline inline-flex cursor-pointer items-center justify-center rounded-full !p-0 !leading-none transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
     !unstyled && sizeClasses[size],
     !unstyled && variantClasses[variant],
     className,
@@ -116,40 +119,40 @@ const variantClasses: Record<ThemeToggleVariant, string> = {
     data-theme-icon-wrapper
   >
     <!-- Moon icon - shown in light mode (click to switch to dark) -->
-    {
-      hasDarkIconSlot ? (
-        <slot name="dark-icon" />
-      ) : (
-        <Icon
-          data-testid="theme-toggle-dark-icon"
-          data-theme-dark-icon
-          data-theme-icon="true"
-          name="material-symbols:dark-mode"
-          class={cls("darkIcon", iconSizes[size], "text-foreground/80 hover:text-primary-text transition-colors")}
-          aria-hidden="true"
-        />
-      )
-    }
+    {hasDarkIconSlot ? (
+      <slot name="dark-icon" />
+    ) : (
+      <Icon
+        data-testid="theme-toggle-dark-icon"
+        data-theme-dark-icon
+        data-theme-icon="true"
+        name="material-symbols:dark-mode"
+        class={cls(
+          "darkIcon",
+          iconSizes[size],
+          "text-foreground/80 hover:text-primary-text transition-colors",
+        )}
+        aria-hidden="true"
+      />
+    )}
 
     <!-- Sun icon - shown in dark mode (click to switch to light) -->
-    {
-      hasLightIconSlot ? (
-        <slot name="light-icon" />
-      ) : (
-        <Icon
-          data-testid="theme-toggle-light-icon"
-          data-theme-light-icon
-          data-theme-icon="true"
-          name="material-symbols:light-mode"
-          class={cls(
-            "lightIcon",
-            iconSizes[size],
-            "hidden text-foreground/80 hover:text-primary-text transition-colors",
-          )}
-          aria-hidden="true"
-        />
-      )
-    }
+    {hasLightIconSlot ? (
+      <slot name="light-icon" />
+    ) : (
+      <Icon
+        data-testid="theme-toggle-light-icon"
+        data-theme-light-icon
+        data-theme-icon="true"
+        name="material-symbols:light-mode"
+        class={cls(
+          "lightIcon",
+          iconSizes[size],
+          "hidden text-foreground/80 hover:text-primary-text transition-colors",
+        )}
+        aria-hidden="true"
+      />
+    )}
   </span>
 </button>
 
@@ -168,10 +171,18 @@ const variantClasses: Record<ThemeToggleVariant, string> = {
 </script>
 
 <style>
-  [data-theme-toggle-styled] [data-theme-dark-icon] { display: inline-flex; }
-  [data-theme-toggle-styled] [data-theme-light-icon] { display: none; }
+  [data-theme-toggle-styled] [data-theme-dark-icon] {
+    display: inline-flex;
+  }
+  [data-theme-toggle-styled] [data-theme-light-icon] {
+    display: none;
+  }
   :global(:root.dark) [data-theme-toggle-styled] [data-theme-dark-icon],
-  :global(:root[data-theme="dark"]) [data-theme-toggle-styled] [data-theme-dark-icon] { display: none; }
+  :global(:root[data-theme="dark"]) [data-theme-toggle-styled] [data-theme-dark-icon] {
+    display: none;
+  }
   :global(:root.dark) [data-theme-toggle-styled] [data-theme-light-icon],
-  :global(:root[data-theme="dark"]) [data-theme-toggle-styled] [data-theme-light-icon] { display: inline-flex; }
+  :global(:root[data-theme="dark"]) [data-theme-toggle-styled] [data-theme-light-icon] {
+    display: inline-flex;
+  }
 </style>

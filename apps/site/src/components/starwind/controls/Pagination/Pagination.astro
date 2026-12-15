@@ -2,32 +2,31 @@
 /**
  * Pagination Component
  *
- * A comprehensive pagination component for navigating through paginated content.
- * Works seamlessly with Astro's built-in paginate() function and provides full accessibility.
+ * A comprehensive pagination component for navigating through paginated content. Works seamlessly
+ * with Astro's built-in paginate() function and provides full accessibility.
  *
- * @component
  * @example
- * ```astro
- * ---
- * // In a collection page (.astro)
- * export async function getStaticPaths() {
+ *   ```astro
+ *   ---
+ *   // In a collection page (.astro)
+ *   export async function getStaticPaths() {
  *   const posts = await getCollection('blog');
  *   return paginate(posts, { pageSize: 10 });
- * }
+ *   }
  *
- * const { page, ...rest } = Astro.props;
- * ---
+ *   const { page, ...rest } = Astro.props;
+ *   ---
  *
- * <!-- Basic pagination -->
- * <Pagination page={page} />
+ *   <!-- Basic pagination -->
+ *   <Pagination page={page} />
  *
- * <!-- With custom styling -->
- * <Pagination page={page} class="justify-center" />
- * ```
+ *   <!-- With custom styling -->
+ *   <Pagination page={page} class="justify-center" />
+ *   ```
  *
  * @param {Page} page - Astro Page object from paginate() function
  * @param {string} [class] - Additional CSS classes for the nav element
- *
+ * @component
  * @features
  * - Smart page number generation with ellipsis for large page counts
  * - Previous/Next navigation with proper disabled states
@@ -60,21 +59,17 @@
  * - TailwindCSS for layout and animations
  */
 
-import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
 import type { Page } from "astro";
+import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
+
+import { partClasses, withLabels, type ClassesProps, type LabelsProps } from "../../lib/classes";
 import {
   type PaginationColor,
   getPaginationClasses,
   getNavClasses,
   hoverBorderClasses,
 } from "./paginationVariants";
-import {
-  partClasses,
-  withLabels,
-  type ClassesProps,
-  type LabelsProps,
-} from "../../lib/classes";
 
 type Part =
   | "list"
@@ -125,6 +120,7 @@ interface Props extends HTMLAttributes<"nav">, ClassesProps<Part>, LabelsProps<L
   linkAttributes?: HTMLAttributes<"a">;
   /**
    * Color theme for active page and hover states
+   *
    * @default "primary"
    */
   color?: PaginationColor;
@@ -156,80 +152,110 @@ const hrefFor = (n: number) => {
   return hrefCache.get(n)!;
 };
 const pageNumbers = generatePageNumbers(page, siblingCount, boundaryCount);
-const previousHref = visible && showPreviousNext && currentPage > 1 ? hrefFor(currentPage - 1) : undefined;
-const nextHref = visible && showPreviousNext && currentPage < lastPage ? hrefFor(currentPage + 1) : undefined;
-const previousSlot = visible && showPreviousNext && Astro.slots.has("previous")
-  ? await Astro.slots.render("previous", [{ previousHref, disabled: !previousHref, currentPage, lastPage }]) : undefined;
-const nextSlot = visible && showPreviousNext && Astro.slots.has("next")
-  ? await Astro.slots.render("next", [{ nextHref, disabled: !nextHref, currentPage, lastPage }]) : undefined;
-const renderedPages = await Promise.all((visible ? pageNumbers : []).map(async (pageNum) => ({
-  pageNum,
-  html: Astro.slots.has(pageNum === "ellipsis" ? "ellipsis" : "page")
-    ? await Astro.slots.render(pageNum === "ellipsis" ? "ellipsis" : "page", [{
-      pageNum, isActive: pageNum === currentPage,
-      href: typeof pageNum === "number" ? hrefFor(pageNum) : undefined,
-      currentPage, lastPage,
-    }]) : undefined,
-})));
+const previousHref =
+  visible && showPreviousNext && currentPage > 1 ? hrefFor(currentPage - 1) : undefined;
+const nextHref =
+  visible && showPreviousNext && currentPage < lastPage ? hrefFor(currentPage + 1) : undefined;
+const previousSlot =
+  visible && showPreviousNext && Astro.slots.has("previous")
+    ? await Astro.slots.render("previous", [
+        { previousHref, disabled: !previousHref, currentPage, lastPage },
+      ])
+    : undefined;
+const nextSlot =
+  visible && showPreviousNext && Astro.slots.has("next")
+    ? await Astro.slots.render("next", [{ nextHref, disabled: !nextHref, currentPage, lastPage }])
+    : undefined;
+const renderedPages = await Promise.all(
+  (visible ? pageNumbers : []).map(async (pageNum) => ({
+    pageNum,
+    html: Astro.slots.has(pageNum === "ellipsis" ? "ellipsis" : "page")
+      ? await Astro.slots.render(pageNum === "ellipsis" ? "ellipsis" : "page", [
+          {
+            pageNum,
+            isActive: pageNum === currentPage,
+            href: typeof pageNum === "number" ? hrefFor(pageNum) : undefined,
+            currentPage,
+            lastPage,
+          },
+        ])
+      : undefined,
+  })),
+);
 ---
 
-{visible && <nav class={getNavClasses(className ?? undefined)} aria-label={labels.nav} {...rest}>
-  <ul class={cls("list", "inline-flex -space-x-px text-sm")}>
-    <!-- Previous Button -->
-    {showPreviousNext && <li class={cls("item")}>
-      {previousSlot !== undefined ? <Fragment set:html={previousSlot} /> : <>
-        {
-          previousHref ? (
-            <a
-              {...linkAttributes}
-              rel="prev"
-              href={previousHref}
-              aria-label={labels.goToPage(currentPage - 1)}
-              class={cls(
-                "previous",
-                `flex items-center justify-center px-4 h-10 ms-0 leading-tight text-foreground/80 bg-background border-2 border-e-0 ${hoverBorderClasses[color].replace("hover:border", "group-hover:border")} rounded-s-xl hover:bg-muted hover:text-foreground hover:shadow-md transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`,
-              )}
-            >
-              <Icon
-                class={cls("icon", "w-3 h-3 motion-safe:group-hover:-translate-x-0.5 transition-transform")}
-                name="material-symbols:chevron-left"
-                aria-hidden="true"
-              />
-              <span class="sr-only">{labels.previous}</span>
-            </a>
+{visible && (
+  <nav class={getNavClasses(className ?? undefined)} aria-label={labels.nav} {...rest}>
+    <ul class={cls("list", "inline-flex -space-x-px text-sm")}>
+      <!-- Previous Button -->
+      {showPreviousNext && (
+        <li class={cls("item")}>
+          {previousSlot !== undefined ? (
+            <Fragment set:html={previousSlot} />
           ) : (
-            <span
-              class={cls(
-                "previous",
-                "flex items-center justify-center px-4 h-10 ms-0 leading-tight text-muted-foreground/50 bg-muted/40 border-2 border-e-0 border-border/40 rounded-s-xl cursor-not-allowed opacity-60",
+            <>
+              {previousHref ? (
+                <a
+                  {...linkAttributes}
+                  rel="prev"
+                  href={previousHref}
+                  aria-label={labels.goToPage(currentPage - 1)}
+                  class={cls(
+                    "previous",
+                    `flex items-center justify-center px-4 h-10 ms-0 leading-tight text-foreground/80 bg-background border-2 border-e-0 ${hoverBorderClasses[color].replace("hover:border", "group-hover:border")} rounded-s-xl hover:bg-muted hover:text-foreground hover:shadow-md transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`,
+                  )}
+                >
+                  <Icon
+                    class={cls(
+                      "icon",
+                      "w-3 h-3 motion-safe:group-hover:-translate-x-0.5 transition-transform",
+                    )}
+                    name="material-symbols:chevron-left"
+                    aria-hidden="true"
+                  />
+                  <span class="sr-only">{labels.previous}</span>
+                </a>
+              ) : (
+                <span
+                  class={cls(
+                    "previous",
+                    "flex items-center justify-center px-4 h-10 ms-0 leading-tight text-muted-foreground/50 bg-muted/40 border-2 border-e-0 border-border/40 rounded-s-xl cursor-not-allowed opacity-60",
+                  )}
+                  aria-disabled="true"
+                  aria-label={labels.previousUnavailable}
+                >
+                  <Icon
+                    class={cls("icon", "w-3 h-3")}
+                    name="material-symbols:chevron-left"
+                    aria-hidden="true"
+                  />
+                  <span class="sr-only">{labels.previous}</span>
+                </span>
               )}
-              aria-disabled="true"
-              aria-label={labels.previousUnavailable}
-            >
-              <Icon class={cls("icon", "w-3 h-3")} name="material-symbols:chevron-left" aria-hidden="true" />
-              <span class="sr-only">{labels.previous}</span>
-            </span>
-          )
-        }
-      </>}
-    </li>}
+            </>
+          )}
+        </li>
+      )}
 
-    <!-- Page Numbers -->
-    {
-      renderedPages.map(({ pageNum, html }) => {
+      <!-- Page Numbers -->
+      {renderedPages.map(({ pageNum, html }) => {
         if (pageNum === "ellipsis") {
           return (
             <li class={cls("item")} aria-hidden="true">
-              {html !== undefined ? <Fragment set:html={html} /> : <>
-                <span
-                  class={cls(
-                    "ellipsis",
-                    "flex items-center justify-center px-4 h-10 leading-tight text-muted-foreground bg-background border-2 border-border/40 font-semibold",
-                  )}
-                >
-                  {labels.ellipsis}
-                </span>
-              </>}
+              {html !== undefined ? (
+                <Fragment set:html={html} />
+              ) : (
+                <>
+                  <span
+                    class={cls(
+                      "ellipsis",
+                      "flex items-center justify-center px-4 h-10 leading-tight text-muted-foreground bg-background border-2 border-border/40 font-semibold",
+                    )}
+                  >
+                    {labels.ellipsis}
+                  </span>
+                </>
+              )}
             </li>
           );
         }
@@ -239,60 +265,75 @@ const renderedPages = await Promise.all((visible ? pageNumbers : []).map(async (
 
         return (
           <li class={cls("item")}>
-            {html !== undefined ? <Fragment set:html={html} /> : <>
-              <a
-              {...linkAttributes}
-                href={href}
-                aria-current={isActive ? "page" : undefined}
-                aria-label={isActive ? labels.currentPage(pageNum) : labels.goToPage(pageNum)}
-                class={cls("pageLink", getPaginationClasses(isActive, color))}
-              >
-                {pageNum}
-              </a>
-            </>}
+            {html !== undefined ? (
+              <Fragment set:html={html} />
+            ) : (
+              <>
+                <a
+                  {...linkAttributes}
+                  href={href}
+                  aria-current={isActive ? "page" : undefined}
+                  aria-label={isActive ? labels.currentPage(pageNum) : labels.goToPage(pageNum)}
+                  class={cls("pageLink", getPaginationClasses(isActive, color))}
+                >
+                  {pageNum}
+                </a>
+              </>
+            )}
           </li>
         );
-      })
-    }
+      })}
 
-    <!-- Next Button -->
-    {showPreviousNext && <li class={cls("item")}>
-      {nextSlot !== undefined ? <Fragment set:html={nextSlot} /> : <>
-        {
-          nextHref ? (
-            <a
-              {...linkAttributes}
-              rel="next"
-              href={nextHref}
-              aria-label={labels.goToPage(currentPage + 1)}
-              class={cls(
-                "next",
-                `flex items-center justify-center px-4 h-10 leading-tight text-foreground/80 bg-background border-2 ${hoverBorderClasses[color].replace("hover:border", "group-hover:border")} rounded-e-xl hover:bg-muted hover:text-foreground hover:shadow-md transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`,
-              )}
-            >
-              <Icon
-                class={cls("icon", "w-3 h-3 motion-safe:group-hover:translate-x-0.5 transition-transform")}
-                name="material-symbols:chevron-right"
-                aria-hidden="true"
-              />
-              <span class="sr-only">{labels.next}</span>
-            </a>
+      <!-- Next Button -->
+      {showPreviousNext && (
+        <li class={cls("item")}>
+          {nextSlot !== undefined ? (
+            <Fragment set:html={nextSlot} />
           ) : (
-            <span
-              class={cls(
-                "next",
-                "flex items-center justify-center px-4 h-10 leading-tight text-muted-foreground/50 bg-muted/40 border-2 border-border/40 rounded-e-xl cursor-not-allowed opacity-60",
+            <>
+              {nextHref ? (
+                <a
+                  {...linkAttributes}
+                  rel="next"
+                  href={nextHref}
+                  aria-label={labels.goToPage(currentPage + 1)}
+                  class={cls(
+                    "next",
+                    `flex items-center justify-center px-4 h-10 leading-tight text-foreground/80 bg-background border-2 ${hoverBorderClasses[color].replace("hover:border", "group-hover:border")} rounded-e-xl hover:bg-muted hover:text-foreground hover:shadow-md transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`,
+                  )}
+                >
+                  <Icon
+                    class={cls(
+                      "icon",
+                      "w-3 h-3 motion-safe:group-hover:translate-x-0.5 transition-transform",
+                    )}
+                    name="material-symbols:chevron-right"
+                    aria-hidden="true"
+                  />
+                  <span class="sr-only">{labels.next}</span>
+                </a>
+              ) : (
+                <span
+                  class={cls(
+                    "next",
+                    "flex items-center justify-center px-4 h-10 leading-tight text-muted-foreground/50 bg-muted/40 border-2 border-border/40 rounded-e-xl cursor-not-allowed opacity-60",
+                  )}
+                  aria-disabled="true"
+                  aria-label={labels.nextUnavailable}
+                >
+                  <Icon
+                    class={cls("icon", "w-3 h-3")}
+                    name="material-symbols:chevron-right"
+                    aria-hidden="true"
+                  />
+                  <span class="sr-only">{labels.next}</span>
+                </span>
               )}
-              aria-disabled="true"
-              aria-label={labels.nextUnavailable}
-            >
-              <Icon class={cls("icon", "w-3 h-3")} name="material-symbols:chevron-right" aria-hidden="true" />
-              <span class="sr-only">{labels.next}</span>
-            </span>
-          )
-        }
-      </>}
-    </li>}
-  </ul>
-  <slot />
-</nav>}
+            </>
+          )}
+        </li>
+      )}
+    </ul>
+    <slot />
+  </nav>
+)}

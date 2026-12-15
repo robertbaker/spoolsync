@@ -1,10 +1,13 @@
 ---
+import { Icon } from "astro-icon/components";
 /**
- * Semantic status badge with optional link, count, icon, and dismissal action.
- * Linked dismissible badges keep navigation and dismissal as sibling controls.
+ * Semantic status badge with optional link, count, icon, and dismissal action. Linked dismissible
+ * badges keep navigation and dismissal as sibling controls.
  */
 import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
+
+import { partClasses, withLabels, type ClassesProps, type LabelsProps } from "../../lib/classes.ts";
+import { withPalette, type PaletteProps } from "../../lib/palette.ts";
 import { sanitizeUrl } from "../../lib/safe-url.ts";
 import {
   getBadgeClasses,
@@ -14,23 +17,15 @@ import {
   type BadgeStyle,
   type BadgeShape,
 } from "./badgeVariants";
-import { withPalette, type PaletteProps } from "../../lib/palette.ts";
-import {
-  partClasses,
-  withLabels,
-  type ClassesProps,
-  type LabelsProps,
-} from "../../lib/classes.ts";
 
 type BadgeAnimation = false | "pulse" | "spin";
 
 type Part =
-  /** Inner wrapper around the dot, icon and text (the link when the badge is linked and dismissible). */
-  | "content"
-  | "dot"
-  | "icon"
-  | "dismissButton"
-  | "dismissIcon";
+  /**
+   * Inner wrapper around the dot, icon and text (the link when the badge is linked and
+   * dismissible).
+   */
+  "content" | "dot" | "icon" | "dismissButton" | "dismissIcon";
 
 interface Labels {
   /** Accessible name for the dismiss button. */
@@ -40,90 +35,90 @@ interface Labels {
 const DEFAULT_LABELS: Labels = { dismiss: "Remove badge" };
 
 interface Props
-  extends Omit<HTMLAttributes<"a">, "style">, PaletteProps, ClassesProps<Part>, LabelsProps<Labels> {
+  extends
+    Omit<HTMLAttributes<"a">, "style">,
+    PaletteProps,
+    ClassesProps<Part>,
+    LabelsProps<Labels> {
   /**
    * Visual style (solid, soft, outline, ghost).
-   * @default 'default'
+   *
+   * @default "default"
    */
   style?: BadgeStyle;
   /**
    * Shape of the badge (pill, square, circle).
-   * @default 'default'
+   *
+   * @default "default"
    */
   shape?: BadgeShape;
   /**
    * Semantic color theme.
-   * @default 'primary'
+   *
+   * @default "primary"
    */
   color?: BadgeColor;
   /**
    * Size preset.
-   * @default 'md'
+   *
+   * @default "md"
    */
   size?: BadgeSize;
-  /**
-   * Name of the icon to display (via astro-icon).
-   */
+  /** Name of the icon to display (via astro-icon). */
   icon?: string;
   /**
    * Position of the icon relative to the text.
-   * @default 'left'
+   *
+   * @default "left"
    */
   iconPosition?: "left" | "right";
   /**
    * Whether the badge shows a close button for dismissal.
+   *
    * @default false
    */
   dismissible?: boolean;
-  /**
-   * URL to make the badge a clickable basic link.
-   * Renders as an <a> tag if provided.
-   */
+  /** URL to make the badge a clickable basic link. Renders as an <a> tag if provided. */
   href?: string;
   /**
    * Shows a small colored dot indicator.
+   *
    * @default false
    */
   dot?: boolean;
   /**
    * Optional animation preset for live/status states.
+   *
    * @default false
    */
   animated?: BadgeAnimation;
-  /**
-   * Numeric badge value. When present, replaces slotted text content.
-   */
+  /** Numeric badge value. When present, replaces slotted text content. */
   count?: number;
   /**
    * Overflow ceiling for numeric badges.
+   *
    * @default 99
    */
   maxCount?: number;
-  /**
-   * ARIA label for screen readers. Required for icon-only badges.
-   */
+  /** ARIA label for screen readers. Required for icon-only badges. */
   ariaLabel?: string;
-  /**
-   * Test identifier for automated testing.
-   */
+  /** Test identifier for automated testing. */
   dataTestid?: string;
-  /**
-   * Additional CSS classes.
-   */
+  /** Additional CSS classes. */
   class?: string;
   /**
    * Shared visual recipe layered on top of the badge style/color classes.
-   * @default 'default'
+   *
+   * @default "default"
    */
   /**
-   * Adds a soft colored halo around the badge. Pairs best with the soft,
-   * outline, ghost, and gradient styles (the glow follows the badge color).
+   * Adds a soft colored halo around the badge. Pairs best with the soft, outline, ghost, and
+   * gradient styles (the glow follows the badge color).
+   *
    * @default false
    */
   glow?: boolean;
-  /**
-   * Unique ID. Required for dismissible badges.
-   */
+  /** Unique ID. Required for dismissible badges. */
   id?: string;
 }
 
@@ -167,14 +162,7 @@ const isLink = !!safeHref;
 // Ensure size is a valid key for sizeClasses to prevent TS errors
 const safeSize = (sizeClasses[size] ? size : "md") as BadgeSize;
 
-const baseClasses = getBadgeClasses(
-  effectiveColor,
-  safeSize,
-  isLink,
-  style,
-  shape,
-  className,
-);
+const baseClasses = getBadgeClasses(effectiveColor, safeSize, isLink, style, shape, className);
 
 const dotClasses = "size-2 rounded-full bg-current";
 const RootTag = isLink && !dismissible ? "a" : "span";
@@ -184,7 +172,9 @@ const animationClasses: Record<Exclude<BadgeAnimation, false>, string> = {
   spin: "animate-spin",
 };
 const contentValue =
-  typeof count === "number" ? `${Math.min(count, maxCount)}${count > maxCount ? "+" : ""}` : undefined;
+  typeof count === "number"
+    ? `${Math.min(count, maxCount)}${count > maxCount ? "+" : ""}`
+    : undefined;
 const badgeClasses = [
   baseClasses,
   animated ? animationClasses[animated] : "",
@@ -199,7 +189,7 @@ const badgeClasses = [
   id={id}
   href={RootTag === "a" ? safeHref : undefined}
   class={badgeClasses}
-  aria-label={ContentTag === "a" ? undefined : nativeAriaLabel ?? ariaLabel}
+  aria-label={ContentTag === "a" ? undefined : (nativeAriaLabel ?? ariaLabel)}
   aria-describedby={ContentTag === "a" ? undefined : ariaDescribedby}
   aria-labelledby={ContentTag === "a" ? undefined : ariaLabelledby}
   tabindex={ContentTag === "a" ? undefined : tabIndex}
@@ -215,7 +205,7 @@ const badgeClasses = [
 >
   <ContentTag
     href={ContentTag === "a" ? safeHref : undefined}
-    aria-label={ContentTag === "a" ? nativeAriaLabel ?? ariaLabel : undefined}
+    aria-label={ContentTag === "a" ? (nativeAriaLabel ?? ariaLabel) : undefined}
     aria-describedby={ContentTag === "a" ? ariaDescribedby : undefined}
     aria-labelledby={ContentTag === "a" ? ariaLabelledby : undefined}
     tabindex={ContentTag === "a" ? tabIndex : undefined}

@@ -2,8 +2,21 @@
 /**
  * Compact Post Card Component
  *
- * @description Small, compact blog post card for highlighted/trending sections.
- * Displays thumbnail image with title and minimal metadata in a horizontal layout.
+ * Small, compact blog post card for highlighted/trending sections. Displays thumbnail image with
+ * title and minimal metadata in a horizontal layout.
+ *
+ * @example
+ *   ```astro
+ *   <CompactPostCard
+ *   title="Quick Security Tip"
+ *   id="security-tip-1"
+ *   coverImage={thumbImage}
+ *   coverAlt="Security icon"
+ *   tags={["security", "tips"]}
+ *   badgeIcon="material-symbols:bolt"
+ *   badgeText="Trending insight"
+ *   />
+ *   ```
  *
  * @features
  * - Compact horizontal layout (image + content)
@@ -22,35 +35,18 @@
  * - Proper heading hierarchy (h4)
  * - Descriptive image alt text
  * - Focus visible indicators
- *
- * @example
- * ```astro
- * <CompactPostCard
- *   title="Quick Security Tip"
- *   id="security-tip-1"
- *   coverImage={thumbImage}
- *   coverAlt="Security icon"
- *   tags={["security", "tips"]}
- *   badgeIcon="material-symbols:bolt"
- *   badgeText="Trending insight"
- * />
- * ```
  */
 
+import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
+
 import Badge from "../../../controls/Badge/Badge.astro";
 import Button from "../../../controls/Button/Button.astro";
 import Card from "../../../controls/Card/Card.astro";
 import OptimizedImage from "../../../controls/OptimizedImage/OptimizedImage.astro";
+import { partClasses, withLabels, type ClassesProps, type LabelsProps } from "../../../lib/classes";
 import { formatDate } from "../../../lib/format";
 import { slugify } from "../../../lib/string";
-import type { ImageMetadata } from "astro";
-import {
-  partClasses,
-  withLabels,
-  type ClassesProps,
-  type LabelsProps,
-} from "../../../lib/classes";
 
 type Part =
   | "body"
@@ -127,7 +123,7 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
 
 <Card
   as="article"
-  class="h-full group relative overflow-hidden rounded-3xl shadow-xl transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-primary/40"
+  class="group hover:border-primary/40 relative h-full overflow-hidden rounded-3xl shadow-xl transition-all duration-300 motion-safe:hover:-translate-y-1"
   variant="bordered"
   interactive
 >
@@ -144,13 +140,11 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
           <span>{badgeText}</span>
         </slot>
       </div>
-      {
-        pubDate && (
-          <time datetime={pubDate.toISOString()} class={cls("date", "text-xs text-muted-foreground")}>
-            {formatDate(pubDate, "medium", "UTC")}
-          </time>
-        )
-      }
+      {pubDate && (
+        <time datetime={pubDate.toISOString()} class={cls("date", "text-xs text-muted-foreground")}>
+          {formatDate(pubDate, "medium", "UTC")}
+        </time>
+      )}
     </div>
 
     <div class={cls("media", "flex items-center gap-4")}>
@@ -177,8 +171,17 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
             />
           </a>
         ) : (
-          <div class={cls("image", "flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground")}>
-            <Icon name={icon ?? "material-symbols:image-outline"} class="size-8" aria-hidden="true" />
+          <div
+            class={cls(
+              "image",
+              "flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground",
+            )}
+          >
+            <Icon
+              name={icon ?? "material-symbols:image-outline"}
+              class="size-8"
+              aria-hidden="true"
+            />
           </div>
         )}
       </slot>
@@ -194,39 +197,40 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
             <slot name="title">{title}</slot>
           </a>
         </h4>
-        {
-          hasReadingTime && (
-            <p class={cls("readingTime", "mt-1 flex items-center gap-1 text-xs text-muted-foreground")}>
-              <Icon
-                name="material-symbols:hourglass"
-                class={cls("readingTimeIcon", "size-3.5")}
-                aria-hidden="true"
-              />
-              <span>{labels.readingTime(readingMinutes)}</span>
-            </p>
-          )
-        }
+        {hasReadingTime && (
+          <p
+            class={cls("readingTime", "mt-1 flex items-center gap-1 text-xs text-muted-foreground")}
+          >
+            <Icon
+              name="material-symbols:hourglass"
+              class={cls("readingTimeIcon", "size-3.5")}
+              aria-hidden="true"
+            />
+            <span>{labels.readingTime(readingMinutes)}</span>
+          </p>
+        )}
       </div>
     </div>
 
-    {
-      tags.length > 0 && (
-        <div class={cls("tagList", "flex flex-wrap gap-2")}>
-          {tags.slice(0, maxTags).map((tag: string) => (
-            <Badge
-              href={`/resources/tag/${slugify(tag)}`}
-              ariaLabel={labels.tagAria(tag)}
-              color="neutral"
-              style="outline"
-              size="sm"
-              class={cls("tag", "border-foreground/10 text-foreground/85 hover:bg-muted/40 transition-colors")}
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
-      )
-    }
+    {tags.length > 0 && (
+      <div class={cls("tagList", "flex flex-wrap gap-2")}>
+        {tags.slice(0, maxTags).map((tag: string) => (
+          <Badge
+            href={`/resources/tag/${slugify(tag)}`}
+            ariaLabel={labels.tagAria(tag)}
+            color="neutral"
+            style="outline"
+            size="sm"
+            class={cls(
+              "tag",
+              "border-foreground/10 text-foreground/85 hover:bg-muted/40 transition-colors",
+            )}
+          >
+            {tag}
+          </Badge>
+        ))}
+      </div>
+    )}
 
     <slot />
 

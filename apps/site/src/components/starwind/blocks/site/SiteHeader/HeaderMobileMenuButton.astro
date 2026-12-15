@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+
 import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
 interface Props extends HTMLAttributes<"button">, PaletteProps {
   target?: string | undefined;
@@ -36,7 +37,7 @@ const MENU_COLORS: Record<string, { hover: string; outline: string }> = {
   neutral: { hover: "hover:text-foreground", outline: "focus-visible:outline-foreground/70" },
 };
 
-const colors = MENU_COLORS[accentColor] || MENU_COLORS['primary']!;
+const colors = MENU_COLORS[accentColor] || MENU_COLORS["primary"]!;
 const ariaControls = (target.startsWith("#") ? target.slice(1) : target) || "navbar-menu";
 const normalizedMenuStyle = isMobileMenuButtonStyle(menuStyle) ? menuStyle : "morph";
 ---
@@ -45,7 +46,7 @@ const normalizedMenuStyle = isMobileMenuButtonStyle(menuStyle) ? menuStyle : "mo
   type="button"
   id={id}
   class:list={[
-    "mobile-menu-button p-2 text-foreground transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
+    "mobile-menu-button text-foreground p-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
     `mobile-menu-button--${normalizedMenuStyle}`,
     colors.hover,
     colors.outline,
@@ -59,38 +60,36 @@ const normalizedMenuStyle = isMobileMenuButtonStyle(menuStyle) ? menuStyle : "mo
   aria-label="Toggle navigation menu"
   {...withPalette(rest)}
 >
-  {
-    normalizedMenuStyle === "morph" ? (
-      <svg viewBox="0 0 64 48" aria-hidden="true">
-        <path d="M19,15 L45,15 C70,15 58,-2 49.0177126,7 L19,37" />
-        <path d="M19,24 L45,24 C61.2371586,24 57,49 41,33 L32,24" />
-        <path d="M45,33 L19,33 C-8,33 6,-2 22,14 L45,37" />
+  {normalizedMenuStyle === "morph" ? (
+    <svg viewBox="0 0 64 48" aria-hidden="true">
+      <path d="M19,15 L45,15 C70,15 58,-2 49.0177126,7 L19,37" />
+      <path d="M19,24 L45,24 C61.2371586,24 57,49 41,33 L32,24" />
+      <path d="M45,33 L19,33 C-8,33 6,-2 22,14 L45,37" />
+    </svg>
+  ) : normalizedMenuStyle === "path" ? (
+    <span class="mobile-menu-path-icon" aria-hidden="true">
+      <span class="mobile-menu-path-bars">
+        <span></span>
+        <span></span>
+      </span>
+      <svg class="mobile-menu-path-ring" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22,22 L2,22 C2,11 11,2 22,2 C33,2 42,11 42,22" />
       </svg>
-    ) : normalizedMenuStyle === "path" ? (
-      <span class="mobile-menu-path-icon" aria-hidden="true">
-        <span class="mobile-menu-path-bars">
-          <span></span>
-          <span></span>
-        </span>
-        <svg class="mobile-menu-path-ring" viewBox="0 0 44 44" aria-hidden="true">
-          <path d="M22,22 L2,22 C2,11 11,2 22,2 C33,2 42,11 42,22" />
-        </svg>
-        <svg
-          class="mobile-menu-path-ring mobile-menu-path-ring--rotated"
-          viewBox="0 0 44 44"
-          aria-hidden="true"
-        >
-          <path d="M22,22 L2,22 C2,11 11,2 22,2 C33,2 42,11 42,22" />
-        </svg>
-      </span>
-    ) : (
-      <span class="mobile-menu-spin-icon" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-    )
-  }
+      <svg
+        class="mobile-menu-path-ring mobile-menu-path-ring--rotated"
+        viewBox="0 0 44 44"
+        aria-hidden="true"
+      >
+        <path d="M22,22 L2,22 C2,11 11,2 22,2 C33,2 42,11 42,22" />
+      </svg>
+    </span>
+  ) : (
+    <span class="mobile-menu-spin-icon" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  )}
 </button>
 
 <style>

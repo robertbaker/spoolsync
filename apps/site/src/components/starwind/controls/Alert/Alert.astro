@@ -1,6 +1,9 @@
 ---
-import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
+
+import { partClasses, withLabels, type ClassesProps, type LabelsProps } from "../../lib/classes.ts";
+import { withPalette, type PaletteProps } from "../../lib/palette.ts";
 import {
   getAlertClasses,
   getAlertIcon,
@@ -11,13 +14,6 @@ import {
   type AlertSize,
   type AlertIconPosition,
 } from "./alertVariants";
-import { withPalette, type PaletteProps } from "../../lib/palette.ts";
-import {
-  partClasses,
-  withLabels,
-  type ClassesProps,
-  type LabelsProps,
-} from "../../lib/classes.ts";
 
 type Part =
   | "main"
@@ -34,61 +30,64 @@ export interface Labels {
   dismiss?: string;
 }
 
-interface Props extends HTMLAttributes<"div">, PaletteProps, ClassesProps<Part>, LabelsProps<Labels> {
+interface Props
+  extends HTMLAttributes<"div">, PaletteProps, ClassesProps<Part>, LabelsProps<Labels> {
   /**
-   * visual style variant of the alert (the color scheme).
-   * @default 'info'
+   * Visual style variant of the alert (the color scheme).
+   *
+   * @default "info"
    */
   variant?: AlertVariant;
   /**
    * The visual style of the alert (e.g., outline, soft).
-   * @default 'default'
+   *
+   * @default "default"
    */
   style?: AlertStyle;
-  /**
-   * Bold title displayed at the top of the alert.
-   */
+  /** Bold title displayed at the top of the alert. */
   title?: string;
   /**
-   * Custom icon name (from astro-icon).
-   * If not provided, a default icon based on the variant is used.
+   * Custom icon name (from astro-icon). If not provided, a default icon based on the variant is
+   * used.
    */
   icon?: string;
   /**
    * Alert size scale.
+   *
    * @default "md"
    */
   size?: AlertSize;
   /**
    * Position for the icon relative to the content.
+   *
    * @default "left"
    */
   iconPosition?: AlertIconPosition;
   /**
    * ARIA role for the alert surface.
+   *
    * @default "alert"
    */
   role?: "alert" | "status";
-  /**
-   * Optional aria-live politeness.
-   */
+  /** Optional aria-live politeness. */
   ariaLive?: "off" | "polite" | "assertive";
   /**
    * Adds a dismiss button to the alert.
+   *
    * @default false
    */
   dismissible?: boolean;
   /**
    * Dismiss button accessible label.
+   *
    * @default "Dismiss alert"
    */
   dismissLabel?: string;
-  /**
-   * Optional id applied to the dismiss button.
-   */
+  /** Optional id applied to the dismiss button. */
   dismissButtonId?: string;
   /**
    * Dismiss behavior.
+   *
    * @default "hide"
    */
   dismissAction?: "hide" | "remove";
@@ -115,10 +114,13 @@ let {
 } = Astro.props;
 
 const cls = partClasses<Part>(classes);
-const labels = withLabels({
-  title,
-  dismiss: dismissLabel,
-}, labelOverrides);
+const labels = withLabels(
+  {
+    title,
+    dismiss: dismissLabel,
+  },
+  labelOverrides,
+);
 
 title = labels.title ?? title;
 dismissLabel = labels.dismiss ?? dismissLabel;
@@ -142,59 +144,49 @@ const hasTitleSlot = Astro.slots.has("title");
   {...withPalette(rest)}
 >
   <div class={cls("main", layout.main)}>
-    {
-      iconPosition !== "none" && (
-        <slot name="icon">
-          <Icon
-            name={iconName}
-            class={cls("icon", resolvedSize.icon, layout.icon)}
-            aria-hidden="true"
-          />
-        </slot>
-      )
-    }
+    {iconPosition !== "none" && (
+      <slot name="icon">
+        <Icon
+          name={iconName}
+          class={cls("icon", resolvedSize.icon, layout.icon)}
+          aria-hidden="true"
+        />
+      </slot>
+    )}
     <div class={cls("body", layout.body)}>
-      {
-        (title || hasTitleSlot) && (
-          <h3 class={cls("title", "font-bold", resolvedSize.title)}>
-            <slot name="title">{title}</slot>
-          </h3>
-        )
-      }
+      {(title || hasTitleSlot) && (
+        <h3 class={cls("title", "font-bold", resolvedSize.title)}>
+          <slot name="title">{title}</slot>
+        </h3>
+      )}
       <div class={cls("content", resolvedSize.body)}>
         <slot />
       </div>
     </div>
   </div>
-  {
-    (hasActions || dismissible) && (
-      <div class={cls("actions", layout.actions)}>
-        <slot name="actions" />
-        {
-          dismissible && (
-            <slot name="dismiss">
-              <button
-                type="button"
-                id={dismissButtonId}
-                class={cls("dismissButton", resolvedSize.dismissButton)}
-                aria-label={dismissLabel}
-                data-alert-dismiss
-                data-alert-dismiss-action={dismissAction}
-              >
-                <Icon
-                  name="material-symbols:close"
-                  class={cls("dismissIcon", "size-4")}
-                  aria-hidden="true"
-                />
-              </button>
-            </slot>
-          )
-        }
-      </div>
-    )
-  }
+  {(hasActions || dismissible) && (
+    <div class={cls("actions", layout.actions)}>
+      <slot name="actions" />
+      {dismissible && (
+        <slot name="dismiss">
+          <button
+            type="button"
+            id={dismissButtonId}
+            class={cls("dismissButton", resolvedSize.dismissButton)}
+            aria-label={dismissLabel}
+            data-alert-dismiss
+            data-alert-dismiss-action={dismissAction}
+          >
+            <Icon
+              name="material-symbols:close"
+              class={cls("dismissIcon", "size-4")}
+              aria-hidden="true"
+            />
+          </button>
+        </slot>
+      )}
+    </div>
+  )}
 </div>
 
-{
-  dismissible && <script src="./initAlertDismiss.ts" />
-}
+{dismissible && <script src="./initAlertDismiss.ts" />}

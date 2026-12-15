@@ -1,8 +1,8 @@
 ---
+import { allServiceNames } from "@spoolsync/web-shared/features/services/services";
 import type { ImageMetadata } from "astro";
-import type { CollectionEntry } from "astro:content";
-
 import { Icon } from "astro-icon/components";
+import type { CollectionEntry } from "astro:content";
 
 import AccentPicker from "~/components/AccentPicker.astro";
 import SiteBaseLayout from "~/components/starwind/layouts/SiteBaseLayout.astro";
@@ -22,7 +22,6 @@ import {
   normalizeSeoPath,
   shouldNoindexPath,
 } from "~/config/seo";
-import { allServiceNames } from "@spoolsync/web-shared/features/services/services";
 
 import cliPackage from "../../../../packages/spoolsync-cli/package.json";
 
@@ -77,17 +76,9 @@ const resolvedRobots = robots ?? (shouldNoindexPath(normalizedPath) ? NOINDEX_RO
       title={`What is new (v${cliPackage.version})`}
     >
       <Icon name="material-symbols:release-alert-outline" aria-hidden="true" />
-      <span aria-hidden="true" class="max-sm:hidden">v{cliPackage.version}</span>
-    </button>
-    <button
-      type="button"
-      class="bg-primary text-primary-foreground inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
-      data-install-app
-      hidden
-      title="Install SpoolSync as an app"
-    >
-      <Icon name="material-symbols:download-rounded" aria-hidden="true" />
-      <span class="max-sm:hidden">Install</span>
+      <span aria-hidden="true" class="max-sm:hidden">
+        v{cliPackage.version}
+      </span>
     </button>
   </Fragment>
   <span
@@ -148,7 +139,6 @@ const resolvedRobots = robots ?? (shouldNoindexPath(normalizedPath) ? NOINDEX_RO
   </Fragment>
   <Fragment slot="head">
     <meta name="color-scheme" content="light dark" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <link
       rel="preload"
       href="/fonts/inter-latin-variable-wghtOnly-normal.woff2"
@@ -163,11 +153,11 @@ const resolvedRobots = robots ?? (shouldNoindexPath(normalizedPath) ? NOINDEX_RO
 </SiteBaseLayout>
 
 <script>
-  import "~/features/offline/register-service-worker";
-  import { announceUpdate } from "~/features/changelog/announce-update";
-    import { wireLazyTools } from "~/features/page-tools/wire-page-tools";
-  import { wirePalettePicker } from "~/features/theme/accent-picker";
   import { initLocale, watchLanguageChanges } from "@spoolsync/web-shared/i18n";
+
+  import { announceUpdate } from "~/features/changelog/announce-update";
+  import { wireLazyTools } from "~/features/page-tools/wire-page-tools";
+  import { wirePalettePicker } from "~/features/theme/accent-picker";
 
   // Records the running version first, so the changelog knows what was last read.
   announceUpdate(

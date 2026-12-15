@@ -1,37 +1,5 @@
 import { createHash } from "node:crypto";
 
-/** Page addresses are served without ".html" (see `trailingSlash: "never"` and Workers assets). */
-export function pageUrl(file: string): string {
-  const name = file.replace(/\.html$/, "");
-  return name === "index" ? "/" : `/${name}`;
-}
-
-/** Pages that open offline from the first visit; other pages are saved as they are visited. */
-const SHELL_PAGES = new Set(["index", "cli", "credits", "offline", "privacy"]);
-
-/**
- * The files to save at install time, as site addresses: the main pages, hashed scripts and styles,
- * fonts, icons and the manifest. Files are paths relative to the build directory. Social images,
- * blog posts, source maps, and host config files are left out.
- */
-export function precacheUrls(files: readonly string[]): string[] {
-  const urls = new Set<string>();
-  for (const file of files.map((name) => name.replaceAll("\\", "/"))) {
-    if (file.endsWith(".map")) continue;
-    if (/^[^/]+\.html$/.test(file)) {
-      if (SHELL_PAGES.has(file.replace(/\.html$/, ""))) urls.add(pageUrl(file));
-    } else if (/^_astro\/.+\.(js|css)$/.test(file) || /^fonts\/.+\.woff2$/.test(file)) {
-      urls.add(`/${file}`);
-    } else if (
-      file.startsWith("icons/") ||
-      ["favicon.svg", "logo-mark.svg", "logo.svg", "manifest.webmanifest"].includes(file)
-    ) {
-      urls.add(`/${file}`);
-    }
-  }
-  return [...urls].sort();
-}
-
 /** A short version that changes whenever any precached file's name or content changes. */
 export function cacheVersion(entries: ReadonlyArray<{ url: string; content: Uint8Array }>): string {
   const hash = createHash("sha256");

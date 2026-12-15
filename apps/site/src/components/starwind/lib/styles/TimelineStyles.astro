@@ -2,16 +2,14 @@
 /**
  * Timeline layout styles (global, deduplicated by Astro).
  *
- * The timeline class contract (`timeline`, `timeline-vertical`,
- * `timeline-horizontal`, `timeline-compact`, `timeline-snap-icon`,
- * `timeline-start|middle|end`, `timeline-box`) used to come from the legacy UI
- * plugin layer. That layer is gone, so the layout lives here instead — same
+ * The timeline class contract (`timeline`, `timeline-vertical`, `timeline-horizontal`,
+ * `timeline-compact`, `timeline-snap-icon`, `timeline-start|middle|end`, `timeline-box`) used to
+ * come from the legacy UI plugin layer. That layer is gone, so the layout lives here instead — same
  * class names, so consuming markup is unchanged.
  *
- * Row/column tracks are driven by custom properties so callers can retune the
- * leading/trailing gap without re-declaring the grid:
- *   --timeline-row-start / --timeline-row-end (vertical)
- *   --timeline-col-start / --timeline-col-end (horizontal)
+ * Row/column tracks are driven by custom properties so callers can retune the leading/trailing gap
+ * without re-declaring the grid: --timeline-row-start / --timeline-row-end (vertical)
+ * --timeline-col-start / --timeline-col-end (horizontal)
  */
 ---
 

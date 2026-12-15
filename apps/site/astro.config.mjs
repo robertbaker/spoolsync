@@ -9,8 +9,6 @@ import { defineConfig, svgoOptimizer } from "astro/config";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 
-import { serviceWorker } from "../../tools/pwa/integration.ts";
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_DEV = process.env["NODE_ENV"] === "development";
 const DISABLE_TOOLBAR = process.env["DISABLE_ASTRO_TOOLBAR"] === "true";
@@ -151,8 +149,6 @@ export default defineConfig({
     icon({
       iconDir: "src/assets/logos",
     }),
-    // Writes dist/sw.js after the build, listing the files it saves for offline use.
-    serviceWorker(),
   ],
   vite: {
     plugins: [

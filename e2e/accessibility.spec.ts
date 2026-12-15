@@ -52,11 +52,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
-    test("offline page has no detectable violations", async ({ page }) => {
-      await page.goto("/offline");
-      expect(await violations(page)).toEqual([]);
-    });
-
     test("not-found page has no detectable violations", async ({ page }) => {
       await page.goto("/404");
       expect(await violations(page)).toEqual([]);

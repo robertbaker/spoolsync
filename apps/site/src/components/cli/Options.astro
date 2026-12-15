@@ -1,67 +1,89 @@
 ---
 import { Icon } from "astro-icon/components";
+
 import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionHeader.astro";
+
 import { optionGroups } from "./data";
 ---
 
-    <section class="mt-20 scroll-mt-24" id="options">
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <SectionHeader align="left" eyebrow="Reference" title="Options" subtitle="Every flag the CLI accepts." />
-        <search class="w-full sm:w-auto" aria-label="CLI options search">
-          <input
-            id="options-search"
-            type="search"
-            placeholder="Search flags..."
-            aria-keyshortcuts="/"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            enterkeyhint="search"
-            class="field-input mt-0 py-1.5 text-xs w-full sm:w-60"
-            aria-label="Filter CLI options"
-          />
-          <p id="options-search-status" class="sr-only" role="status" aria-live="polite"></p>
-        </search>
-      </div>
-      <div id="no-options-match" class="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground" hidden>
-        <p>No options match your search.</p>
-        <button
-          type="button"
-          id="options-search-clear"
-          class="min-h-11 rounded-md border px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          Clear search
-        </button>
-      </div>
-      <div class="mt-8 space-y-8" id="option-groups-container">
-        {
-          optionGroups.map((group) => (
-            <div data-option-group>
-              <div class="flex flex-wrap items-baseline gap-x-3">
-                <h3 class="text-lg">{group.title}</h3>
-                <p class="text-sm text-muted-foreground">{group.note}</p>
-              </div>
-              <dl class="glass-surface mt-3 divide-y overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-layered">
-                {group.rows.map((row) => (
-                  <div data-option-row class="group grid gap-1 px-4 py-3 transition-colors hover:bg-muted/50 sm:grid-cols-[17rem_1fr] sm:gap-4">
-                    <dt class="flex min-w-0 items-center gap-1">
-                      <code class="min-w-0 break-words font-mono text-sm font-semibold text-primary-text">{row.flag}</code>
-                      <button
-                        type="button"
-                        data-copy-code={row.copy}
-                        aria-label={`Copy ${row.copy}`}
-                        class="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 data-[copied=true]:opacity-100 data-[copied=true]:text-success [@media(hover:none)]:opacity-100"
-                      >
-                        <Icon name="material-symbols:content-copy-outline-rounded" class="copy-idle size-4" aria-hidden="true" />
-                        <Icon name="material-symbols:check-rounded" class="copy-done hidden size-4" aria-hidden="true" />
-                      </button>
-                    </dt>
-                    <dd class="text-sm text-muted-foreground">{row.desc}</dd>
-                  </div>
-                ))}
-              </dl>
+<section class="mt-20 scroll-mt-24" id="options">
+  <div class="flex flex-wrap items-baseline justify-between gap-4">
+    <SectionHeader
+      align="left"
+      eyebrow="Reference"
+      title="Options"
+      subtitle="Every flag the CLI accepts."
+    />
+    <search class="w-full sm:w-auto" aria-label="CLI options search">
+      <input
+        id="options-search"
+        type="search"
+        placeholder="Search flags..."
+        aria-keyshortcuts="/"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="search"
+        class="field-input mt-0 w-full py-1.5 text-xs sm:w-60"
+        aria-label="Filter CLI options"
+      />
+      <p id="options-search-status" class="sr-only" role="status" aria-live="polite"></p>
+    </search>
+  </div>
+  <div
+    id="no-options-match"
+    class="text-muted-foreground mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center text-sm"
+    hidden
+  >
+    <p>No options match your search.</p>
+    <button
+      type="button"
+      id="options-search-clear"
+      class="text-foreground hover:bg-muted focus-visible:outline-primary min-h-11 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      Clear search
+    </button>
+  </div>
+  <div class="mt-8 space-y-8" id="option-groups-container">
+    {optionGroups.map((group) => (
+      <div data-option-group>
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <h3 class="text-lg">{group.title}</h3>
+          <p class="text-muted-foreground text-sm">{group.note}</p>
+        </div>
+        <dl class="glass-surface border-border/80 bg-card/90 shadow-layered mt-3 divide-y overflow-hidden rounded-2xl border">
+          {group.rows.map((row) => (
+            <div
+              data-option-row
+              class="group hover:bg-muted/50 grid gap-1 px-4 py-3 transition-colors sm:grid-cols-[17rem_1fr] sm:gap-4"
+            >
+              <dt class="flex min-w-0 items-center gap-1">
+                <code class="text-primary-text min-w-0 font-mono text-sm font-semibold break-words">
+                  {row.flag}
+                </code>
+                <button
+                  type="button"
+                  data-copy-code={row.copy}
+                  aria-label={`Copy ${row.copy}`}
+                  class="text-muted-foreground hover:bg-muted hover:text-foreground data-[copied=true]:text-success flex size-7 shrink-0 items-center justify-center rounded-md opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 data-[copied=true]:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                  <Icon
+                    name="material-symbols:content-copy-outline-rounded"
+                    class="copy-idle size-4"
+                    aria-hidden="true"
+                  />
+                  <Icon
+                    name="material-symbols:check-rounded"
+                    class="copy-done hidden size-4"
+                    aria-hidden="true"
+                  />
+                </button>
+              </dt>
+              <dd class="text-muted-foreground text-sm">{row.desc}</dd>
             </div>
-          ))
-        }
+          ))}
+        </dl>
       </div>
-    </section>
+    ))}
+  </div>
+</section>

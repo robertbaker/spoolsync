@@ -131,7 +131,7 @@ The app uses the browser download and write controllers in `apps/web/src/feature
 | `packages/spoolsync-cli/src/`                       | Arguments, reports, output staging, and CLI execution                                                                   |
 | `packages/spoolsync-mcp/src/`                       | MCP stdio server, documentation resources, and local app controls                                                       |
 | `e2e/`                                              | Browser workflow tests                                                                                                  |
-| `tools/`                                            | Reference checks, snapshot and PWA build helpers, social assets                                                         |
+| `tools/`                                            | Reference checks, snapshot and app service-worker helpers, social assets                                                |
 
 Keep shared inventory logic independent of Astro, Svelte, browser storage, and filesystem writes.
 Adapters describe service capabilities; clients handle presentation, credentials, and output destinations.
@@ -625,21 +625,16 @@ service, material, or brand (linked spools counted once for the last two) and re
 could not be priced. When nothing carries a price the chart says why instead of hiding. There is no
 currency conversion.
 
-**Installable app.** `apps/site/public/manifest.webmanifest` and the PNG icons in `apps/site/public/icons/` (generated
-from `apps/site/public/favicon.svg` by `bun tools/generate-pwa-icons.ts`; commit the output) make the site
-installable. `tools/pwa/integration.ts` is an Astro integration that, after the build, fills
-`tools/pwa/sw.js` with a content-hash version and the list of shell pages, scripts, styles, fonts, and
-icons, and writes it to `dist/sw.js`. `apps/site/public/_headers` already serves `/sw.js` and the manifest with
-`no-cache`, and Workers assets serve both with the site's CSP (`worker-src` falls back to
-`script-src 'self'`). The worker only handles same-origin GET requests, so Spoolman, TigerTag, the
-changelog, and any other cross-origin request bypass it; responses with `Set-Cookie`, `no-store`, or
-an `Authorization` request are never stored. Pages are network-first with the saved copy (or
-`/offline`) as fallback; hashed files are cache-first; each build uses its own cache name and
-`activate` deletes older ones. A new worker waits: `packages/spoolsync-web-shared/src/features/offline/install-controller.ts` shows "Reload to
-update", which posts `SKIP_WAITING`, and the page reloads once the new worker controls it. The
-worker registers only in production builds (`import.meta.env.PROD`), so `astro dev` never caches.
-The header's Install button appears on `beforeinstallprompt`, and an indicator shows when the browser
-is offline. Playwright runs with service workers enabled, matching production.
+**Installable app.** Only the app (`apps/web`) is a PWA; the website has no manifest, service worker or offline page. The app's
+`public/manifest.webmanifest` and icons make it installable. `apps/web/vite.config.ts` writes `dist/sw.js` from the
+`apps/web/public/sw.js` template after the build, filling a content-hash version and the precache list
+(`apps/web/src/features/offline/precache.ts`, built on `tools/pwa/service-worker.ts`). The worker only handles same-origin
+GET requests, so cross-origin requests bypass it; responses with `Set-Cookie`, `no-store`, or an `Authorization` request are never
+stored. Pages are network-first with the saved copy as fallback; hashed files are cache-first; each build uses its own cache
+name and `activate` deletes older ones. A new worker waits: `packages/spoolsync-web-shared/src/features/offline/install-controller.ts`
+shows "Reload to update" (`PwaStatus.svelte`), which posts `SKIP_WAITING`, and the page reloads once the new worker controls it.
+The Install action appears on `beforeinstallprompt`, and an indicator shows when the browser is offline. The worker registers only
+on production HTTPS hosts (`apps/web/src/features/offline/register.ts`), never on loopback.
 
 **Cache headers.** Cloudflare applies every `apps/site/public/_headers` rule that matches a path and joins a
 header set by more than one with a comma, so the catch-all `/*` rule sets only security headers: a

@@ -2,25 +2,26 @@
 /**
  * SiteFooterFull — Full-featured footer with logo slot, contact, nav sections, legal links.
  *
- * Used by support/dev sites. For simple sites (tech/industries), use SiteFooter instead.
- * Accepts a logo slot instead of importing SiteLogo directly.
+ * Used by support/dev sites. For simple sites (tech/industries), use SiteFooter instead. Accepts a
+ * logo slot instead of importing SiteLogo directly.
  *
  * Slots: logo, description, brand-extra, bottom-extra, copyright-content.
  *
  * @component
  */
 import type { HTMLAttributes } from "astro/types";
-import SocialLinks from "../Footer/SocialLinks.astro";
-import FooterNav from "../Footer/FooterNav.astro";
-import FooterContact from "../Footer/FooterContact.astro";
-import type { FooterSection, SocialLink } from "../Footer/footerTypes.ts";
+
 import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
+import FooterContact from "../Footer/FooterContact.astro";
+import FooterNav from "../Footer/FooterNav.astro";
+import type { FooterSection, SocialLink } from "../Footer/footerTypes.ts";
 import {
   footerLogoClasses,
   isUppercase,
   type FooterLogoSize,
   type FooterUppercase,
 } from "../Footer/index.ts";
+import SocialLinks from "../Footer/SocialLinks.astro";
 
 interface Props extends HTMLAttributes<"footer">, PaletteProps {
   siteTitle: string;
@@ -37,8 +38,8 @@ interface Props extends HTMLAttributes<"footer">, PaletteProps {
   copyrightText?: string | undefined;
   unstyled?: boolean | undefined;
   /**
-   * Brand column arrangement. `stacked` (default) puts the logo above the description;
-   * `inline` puts them side by side from `sm` up and stacks them on mobile.
+   * Brand column arrangement. `stacked` (default) puts the logo above the description; `inline`
+   * puts them side by side from `sm` up and stacks them on mobile.
    */
   logoLayout?: "stacked" | "inline" | undefined;
   /** Extra classes for the logo link wrapper. */
@@ -54,7 +55,10 @@ interface Props extends HTMLAttributes<"footer">, PaletteProps {
   surface?: "plain" | "bordered" | "muted" | undefined;
   /** Logo box size: `sm` | `md` (default) | `lg` | `xl`, or a custom height class string. */
   logoSize?: FooterLogoSize | undefined;
-  /** Uppercase + tracked text: `true` for everything, or pick `copyright`, `headings`, `links`, `legal`. */
+  /**
+   * Uppercase + tracked text: `true` for everything, or pick `copyright`, `headings`, `links`,
+   * `legal`.
+   */
   uppercase?: FooterUppercase | undefined;
   /** Copyright row arrangement: `split` (default) or `center`. */
   copyrightAlign?: "split" | "center" | undefined;
@@ -105,9 +109,7 @@ const {
 const currentYear = new Date().getFullYear();
 
 const legalLinks =
-  sections
-    .find((s) => s.id === "legal")
-    ?.links.filter((l) => l.href !== "/sitemap.xml") ?? [];
+  sections.find((s) => s.id === "legal")?.links.filter((l) => l.href !== "/sitemap.xml") ?? [];
 
 const visibleFooterSections =
   legalPlacement === "nav" ? [...sections] : sections.filter((section) => section.id !== "legal");
@@ -126,7 +128,7 @@ const upperLegal = isUppercase(uppercase, "legal");
     "text-foreground",
     className,
     surface === "bordered"
-      ? "border-t border-border bg-muted/50"
+      ? "border-border bg-muted/50 border-t"
       : surface === "muted"
         ? "bg-muted"
         : "bg-transparent",
@@ -134,7 +136,9 @@ const upperLegal = isUppercase(uppercase, "legal");
   aria-label="Site footer"
   {...withPalette(rest)}
 >
-  <div class:list={["footer-safe-area-x mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8", containerClass]}>
+  <div
+    class:list={["footer-safe-area-x mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8", containerClass]}
+  >
     <div class:list={["grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10", gridColsClass]}>
       <div
         class:list={[
@@ -146,20 +150,18 @@ const upperLegal = isUppercase(uppercase, "legal");
         <a
           href="/"
           aria-label={homeLinkAriaLabel}
-          class:list={["footer-brand-logo inline-flex items-center gap-3 group", logoClass]}
+          class:list={["footer-brand-logo group inline-flex items-center gap-3", logoClass]}
         >
           <div class:list={[logoBox, "flex items-center"]}>
             <slot name="logo" />
           </div>
         </a>
         <slot name="description">
-          {
-            !hideDescription && (
-              <p class="footer-brand-description text-base text-foreground/80 lg:max-w-xl text-pretty">
-                {siteDescription}
-              </p>
-            )
-          }
+          {!hideDescription && (
+            <p class="footer-brand-description text-foreground/80 text-base text-pretty lg:max-w-xl">
+              {siteDescription}
+            </p>
+          )}
         </slot>
         <slot name="brand-extra" />
 
@@ -177,9 +179,7 @@ const upperLegal = isUppercase(uppercase, "legal");
         {Object.keys(socialLinks).length > 0 && (
           <div class="flex flex-col gap-3">
             {socialLabel !== false && (
-              <span
-                class="text-xs font-semibold uppercase tracking-wide text-foreground/80"
-              >
+              <span class="text-foreground/80 text-xs font-semibold tracking-wide uppercase">
                 {socialLabel}
               </span>
             )}
@@ -197,19 +197,21 @@ const upperLegal = isUppercase(uppercase, "legal");
     </div>
   </div>
 
-  <div class:list={[surface === "bordered" ? "border-t border-border bg-muted" : "bg-border"]}>
-    <div class:list={["footer-safe-area-x mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8", containerClass]}>
+  <div class:list={[surface === "bordered" ? "border-border bg-muted border-t" : "bg-border"]}>
+    <div
+      class:list={["footer-safe-area-x mx-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8", containerClass]}
+    >
       <div
         class:list={[
-          "flex flex-col gap-3 text-sm text-foreground lg:flex-row lg:items-center",
-          copyrightAlign === "center" ? "lg:justify-center text-center" : "lg:justify-between",
+          "text-foreground flex flex-col gap-3 text-sm lg:flex-row lg:items-center",
+          copyrightAlign === "center" ? "text-center lg:justify-center" : "lg:justify-between",
         ]}
       >
         <div class:list={["flex flex-col", { "items-center": copyrightAlign === "center" }]}>
           <p
             class:list={[
               "flex flex-wrap items-center gap-x-1.5 gap-y-1 leading-6",
-              upperCopyright && "text-xs uppercase tracking-[0.18em]",
+              upperCopyright && "text-xs tracking-[0.18em] uppercase",
             ]}
           >
             <span>© {currentYear}</span>
@@ -218,30 +220,28 @@ const upperLegal = isUppercase(uppercase, "legal");
             </slot>
           </p>
 
-          {
-            bottomLegalLinks.length > 0 && (
-              <nav aria-label="Footer legal links" class="mt-2">
-                <ul
-                  class:list={[
-                    "flex flex-wrap items-center gap-3 text-sm",
-                    upperLegal && "text-xs uppercase tracking-[0.12em]",
-                  ]}
-                >
-                  {bottomLegalLinks.map((link) => (
-                    <li>
-                      <a
-                        href={link.href}
-                        class="footer-link underline"
-                        aria-label={link.ariaLabel ?? link.label}
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )
-          }
+          {bottomLegalLinks.length > 0 && (
+            <nav aria-label="Footer legal links" class="mt-2">
+              <ul
+                class:list={[
+                  "flex flex-wrap items-center gap-3 text-sm",
+                  upperLegal && "text-xs tracking-[0.12em] uppercase",
+                ]}
+              >
+                {bottomLegalLinks.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      class="footer-link underline"
+                      aria-label={link.ariaLabel ?? link.label}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
         <slot name="bottom-extra" />
       </div>

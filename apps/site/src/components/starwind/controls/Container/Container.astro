@@ -2,48 +2,52 @@
 /**
  * Container Component
  *
- * A responsive container wrapper with consistent max-width constraints and centering.
- * Provides horizontal padding that adapts to screen size for optimal content display.
+ * A responsive container wrapper with consistent max-width constraints and centering. Provides
+ * horizontal padding that adapts to screen size for optimal content display.
  *
- * @component
  * @example
- * ```astro
- * ---
- * import { Container } from '~/components/ui';
- * ---
+ *   ```astro
+ *   ---
+ *   import { Container } from '~/components/ui';
+ *   ---
  *
- * <!-- Default (large) container -->
- * <Container>
+ *   <!-- Default (large) container -->
+ *   <Container>
  *   <h1>Content goes here</h1>
- * </Container>
+ *   </Container>
  *
- * <!-- Medium container with custom class -->
- * <Container size="md" class="py-20">
+ *   <!-- Medium container with custom class -->
+ *   <Container size="md" class="py-20">
  *   <p>Narrower content</p>
- * </Container>
+ *   </Container>
  *
- * <!-- Extra large container without centering -->
- * <Container size="xl" centered={false}>
+ *   <!-- Extra large container without centering -->
+ *   <Container size="xl" centered={false}>
  *   <div>Full-width aligned content</div>
- * </Container>
- * ```
+ *   </Container>
+ *   ```
  *
- * @param {"sm"|"md"|"lg"|"xl"|"full"} [size="lg"] - Container max-width size
- * @param {boolean} [centered=true] - Whether to center the container horizontally
+ * @param {"sm" | "md" | "lg" | "xl" | "full"} [size="lg"] - Container max-width size. Default is
+ *   `"lg"`
+ * @param {boolean} [centered=true] - Whether to center the container horizontally. Default is
+ *   `true`
  * @param {string} [class] - Additional CSS classes for customization
  * @param {string} [id] - Unique ID for the container
+ * @component
  */
 import type { HTMLAttributes } from "astro/types";
+
 import { type ContainerSize, getContainerClasses } from "./containerVariants";
 
 interface Props extends HTMLAttributes<"div"> {
   /**
    * Container max-width size preset
-   * - sm: max-w-3xl (768px)
-   * - md: max-w-5xl (1024px)
-   * - lg: max-w-7xl (1280px) [default]
-   * - xl: max-w-2xl screen (1536px)
-   * - full: w-full (100%)
+   *
+   * - Sm: max-w-3xl (768px)
+   * - Md: max-w-5xl (1024px)
+   * - Lg: max-w-7xl (1280px) [default]
+   * - Xl: max-w-2xl screen (1536px)
+   * - Full: w-full (100%)
    *
    * @default "lg"
    */
@@ -55,8 +59,6 @@ interface Props extends HTMLAttributes<"div"> {
    * @default true
    */
   centered?: boolean;
-
-
 }
 
 const { size = "lg", centered = true, class: className, id, ...rest } = Astro.props;

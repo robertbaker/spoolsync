@@ -1,14 +1,4 @@
 ---
-/**
- * "Supported tools" matrix. Every row comes from the services registry. Wide containers show a
- * table-like grid with column headings; narrow ones show each tool as a labelled card. Search and
- * filter chips are wired by `features/services/service-matrix.ts`; without scripting the full list still
- * shows.
- */
-import { Icon } from "astro-icon/components";
-
-import ServiceMark from "~/components/ServiceMark.astro";
-import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import { APP_URL } from "@spoolsync/web-shared/config/site";
 import {
   MATRIX_FILTERS,
@@ -16,6 +6,16 @@ import {
   SERVICE_COUNT_WORD,
   SERVICE_VIEWS,
 } from "@spoolsync/web-shared/features/services/services";
+/**
+ * "Supported tools" matrix. Every row comes from the services registry. Wide containers show a
+ * table-like grid with column headings; narrow ones show each tool as a labelled card. Search and
+ * filter chips are wired by `features/services/service-matrix.ts`; without scripting the full list
+ * still shows.
+ */
+import { Icon } from "astro-icon/components";
+
+import ServiceMark from "~/components/ServiceMark.astro";
+import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 
 const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
   service.apiInBrowser ? "Browser and CLI" : service.apiCliOnly ? "CLI only" : "None";

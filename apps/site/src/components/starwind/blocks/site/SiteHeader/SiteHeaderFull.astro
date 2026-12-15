@@ -1,17 +1,19 @@
 ---
 /**
- * SiteHeaderFull — Full-featured responsive header with glassmorphism, sticky variants, and mobile menu support.
+ * SiteHeaderFull — Full-featured responsive header with glassmorphism, sticky variants, and mobile
+ * menu support.
  *
- * Accepts logo and theme-toggle slots so site wrappers can preserve brand-specific details
- * without forking the shell.
+ * Accepts logo and theme-toggle slots so site wrappers can preserve brand-specific details without
+ * forking the shell.
  *
  * @component
  */
 import type { HTMLAttributes } from "astro/types";
-import NavMenu from "../NavMenu/NavMenu.astro";
+
 import ThemeToggle from "../../../controls/ThemeToggle/ThemeToggle.astro";
-import type { NavLink } from "../../../types/index.ts";
 import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
+import type { NavLink } from "../../../types/index.ts";
+import NavMenu from "../NavMenu/NavMenu.astro";
 
 interface Props extends HTMLAttributes<"header">, PaletteProps {
   navLinks: NavLink[];
@@ -61,10 +63,10 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
   data-site-header-styled={!unstyled || undefined}
   id="main-header"
   class:list={[
-    "top-0 z-70 border-b border-foreground/12 shadow-sm shadow-foreground/8 motion-preset-fade motion-duration-300 transition-all duration-300 transform",
+    "border-foreground/12 shadow-foreground/8 motion-preset-fade motion-duration-300 top-0 z-70 transform border-b shadow-sm transition-all duration-300",
     {
       "sticky top-0": sticky === "fixed",
-      "fixed w-full inset-x-0 top-0": sticky === "scroll-up",
+      "fixed inset-x-0 top-0 w-full": sticky === "scroll-up",
       "bg-background/95 backdrop-blur-xl": glass,
       "bg-background": !glass,
     },
@@ -86,81 +88,71 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
       },
     ]}
   >
-  <div class="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8 lg:relative">
-    <!-- Top row: logo, hamburger, theme toggle -->
-    <div class="flex h-full items-center justify-between gap-4 max-lg:w-full max-lg:min-w-0 lg:flex-1">
-      {/* Logo */}
-      <a
-        href="/"
-        id="logo-link"
-        class="flex h-full min-w-0 flex-1 items-center overflow-hidden"
-        aria-label={homeLinkAriaLabel}
-      >
-        <div class="box-border w-full min-w-0 max-w-[calc(100vw-6.75rem)] pr-2 sm:max-w-[calc(100vw-8rem)] md:max-w-full" data-hero-logo-navbar>
-          <slot name="logo" />
-        </div>
-      </a>
-
-      {/* Mobile Toggle */}
-      <div class="relative z-70 flex shrink-0 items-center gap-2 lg:hidden">
-        <slot name="actions" />
-        {showThemeToggle && (
-          <div class:list={["mr-1", mobileMenuHandedness === "left" ? "order-2" : "order-1"]}>
-            {hasMobileThemeToggleSlot ? (
-              <slot name="theme-toggle-mobile" />
-            ) : (
-              <ThemeToggle />
-            )}
+    <div class="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:relative lg:px-8">
+      <!-- Top row: logo, hamburger, theme toggle -->
+      <div class="flex h-full items-center justify-between gap-4 max-lg:w-full max-lg:min-w-0 lg:flex-1">
+        {/* Logo */}
+        <a
+          href="/"
+          id="logo-link"
+          class="flex h-full min-w-0 flex-1 items-center overflow-hidden"
+          aria-label={homeLinkAriaLabel}
+        >
+          <div
+            class="box-border w-full max-w-[calc(100vw-6.75rem)] min-w-0 pr-2 sm:max-w-[calc(100vw-8rem)] md:max-w-full"
+            data-hero-logo-navbar
+          >
+            <slot name="logo" />
           </div>
-        )}
-        {mobileVariant !== "bottom-nav" && mobileVariant !== "fab" && <slot name="mobile-button" />}
-      </div>
-    </div>
+        </a>
 
-    <div class="lg:flex lg:flex-none lg:items-center">
-      {
-        hasDesktopNavSlot ? (
+        {/* Mobile Toggle */}
+        <div class="relative z-70 flex shrink-0 items-center gap-2 lg:hidden">
+          <slot name="actions" />
+          {showThemeToggle && (
+            <div class:list={["mr-1", mobileMenuHandedness === "left" ? "order-2" : "order-1"]}>
+              {hasMobileThemeToggleSlot ? <slot name="theme-toggle-mobile" /> : <ThemeToggle />}
+            </div>
+          )}
+          {mobileVariant !== "bottom-nav" && mobileVariant !== "fab" && (
+            <slot name="mobile-button" />
+          )}
+        </div>
+      </div>
+
+      <div class="lg:flex lg:flex-none lg:items-center">
+        {hasDesktopNavSlot ? (
           <slot name="desktop-nav" />
         ) : (
           <nav class="max-lg:hidden" aria-label="Primary navigation">
             <NavMenu items={navLinks} unstyled={unstyled} />
           </nav>
-        )
-      }
-    </div>
+        )}
+      </div>
 
-    <div
-      class:list={[
-        "ml-auto flex items-center gap-2 max-lg:hidden",
-        { "lg:flex-1 lg:justify-end": navAlign === "center" },
-      ]}
-    >
-      <slot name="actions" />
-      <!-- Theme Controller -->
-      {
-        showThemeToggle && (
-          hasDesktopThemeToggleSlot ? (
-            <slot name="theme-toggle-desktop" />
-          ) : (
-            <ThemeToggle />
-          )
-        )
-      }
-    </div>
+      <div
+        class:list={[
+          "ml-auto flex items-center gap-2 max-lg:hidden",
+          { "lg:flex-1 lg:justify-end": navAlign === "center" },
+        ]}
+      >
+        <slot name="actions" />
+        <!-- Theme Controller -->
+        {showThemeToggle &&
+          (hasDesktopThemeToggleSlot ? <slot name="theme-toggle-desktop" /> : <ThemeToggle />)}
+      </div>
 
-    <!-- Mobile navigation menu (Collapse mode only - others rendered in Layout) -->
-    {
-      mobileVariant === "collapse" && (
+      <!-- Mobile navigation menu (Collapse mode only - others rendered in Layout) -->
+      {mobileVariant === "collapse" && (
         <div
           id="navbar-menu"
           class="hidden grow overflow-hidden duration-300 lg:flex lg:grow-0 lg:basis-auto lg:items-center lg:justify-end"
         >
           <NavMenu items={navLinks} mode="mobile" unstyled={unstyled} />
-          <hr class="my-0 border-border lg:hidden" />
+          <hr class="border-border my-0 lg:hidden" />
         </div>
-      )
-    }
-  </div>
+      )}
+    </div>
   </div>
   {hasBanner && bannerPosition === "below" && <slot name="banner" />}
   <slot />
@@ -168,8 +160,7 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
   <script>
     import { HeaderCoreManager } from "./header-core-manager";
 
-    const getMobileVariant = () =>
-      document.getElementById("main-header")?.dataset["mobileVariant"];
+    const getMobileVariant = () => document.getElementById("main-header")?.dataset["mobileVariant"];
 
     const initHeaderManager = () => {
       const header = document.getElementById("main-header");
@@ -177,10 +168,7 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
       const w = window as unknown as Record<string, unknown>;
 
       const existing = w[windowKey];
-      if (
-        existing &&
-        typeof (existing as { cleanup?: () => void }).cleanup === "function"
-      ) {
+      if (existing && typeof (existing as { cleanup?: () => void }).cleanup === "function") {
         (existing as { cleanup: () => void }).cleanup();
       }
 
@@ -261,11 +249,11 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
       menuButton?.addEventListener("click", handleMenuActivationCapture, true);
 
       const cleanup = () => {
-          disposed = true;
-          teardownBootstrapListeners();
-          mobileManager?.cleanup();
-          headerManager.cleanup();
-          document.removeEventListener("astro:before-swap", cleanup);
+        disposed = true;
+        teardownBootstrapListeners();
+        mobileManager?.cleanup();
+        headerManager.cleanup();
+        document.removeEventListener("astro:before-swap", cleanup);
       };
       w[windowKey] = { cleanup };
       document.addEventListener("astro:before-swap", cleanup, { once: true });
@@ -295,7 +283,9 @@ const hasDesktopThemeToggleSlot = Astro.slots.has("theme-toggle-desktop");
     width: auto;
   }
   [data-site-header-styled] [data-hero-logo-navbar] {
-    transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: opacity, transform;
   }
   [data-site-header-styled] :global(.hero-logo-navbar--hidden) {

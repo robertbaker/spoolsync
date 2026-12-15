@@ -1,11 +1,13 @@
 ---
+import { Icon } from "astro-icon/components";
 /**
  * Section Header Component
  *
- * Reusable header for page sections with badge, title, and subtitle.
- * Provides consistent styling across all sections.
+ * Reusable header for page sections with badge, title, and subtitle. Provides consistent styling
+ * across all sections.
  *
  * Features:
+ *
  * - Optional icon badge
  * - Large title with custom typography
  * - Optional subtitle/description
@@ -13,18 +15,21 @@
  * - Responsive sizing
  * - Accessibility compliant
  *
- * @component
  * @example
- * <SectionHeader
- *   badge="Our Services"
- *   icon="material-symbols:star"
- *   title="What We Offer"
- *   subtitle="Comprehensive tech support solutions"
- * />
+ *   <SectionHeader
+ *     badge="Our Services"
+ *     icon="material-symbols:star"
+ *     title="What We Offer"
+ *     subtitle="Comprehensive tech support solutions"
+ *   />;
+ *
+ * @component
  */
 import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
+
+import { partClasses, type ClassesProps } from "../../lib/classes.ts";
 import type { ColorVariant } from "../../lib/colors.ts";
+import { withPalette, type PaletteProps } from "../../lib/palette.ts";
 import {
   getSectionHeaderAccentClasses,
   getSectionHeaderAlignmentClasses,
@@ -36,8 +41,6 @@ import {
   type SectionHeaderTitleAccent,
   type SectionHeaderVariant,
 } from "./sectionHeaderVariants";
-import { withPalette, type PaletteProps } from "../../lib/palette.ts";
-import { partClasses, type ClassesProps } from "../../lib/classes.ts";
 
 type Part =
   | "eyebrow"
@@ -50,64 +53,59 @@ type Part =
   | "subtitle";
 
 interface Props extends HTMLAttributes<"div">, PaletteProps, ClassesProps<Part> {
-  /**
-   * Section title
-   */
+  /** Section title */
   title: string;
 
-  /**
-   * Badge text (optional)
-   */
+  /** Badge text (optional) */
   badge?: string | undefined;
 
-  /**
-   * Small uppercase eyebrow shown above the badge/title.
-   */
+  /** Small uppercase eyebrow shown above the badge/title. */
   eyebrow?: string | undefined;
 
-  /**
-   * Icon name for badge (optional)
-   */
+  /** Icon name for badge (optional) */
   icon?: string | undefined;
 
-  /**
-   * Subtitle or description (optional)
-   */
+  /** Subtitle or description (optional) */
   subtitle?: string | undefined;
 
   /**
    * HTML Heading level (h1-h6)
+   *
    * @default 2
    */
   level?: number;
 
   /**
    * Content alignment
+   *
    * @default "center"
    */
   align?: "left" | "center" | "right";
 
-
   /**
    * R5-inspired presentation variant.
+   *
    * @default "default"
    */
   variant?: SectionHeaderVariant;
 
   /**
    * Badge treatment style.
+   *
    * @default "solid"
    */
   badgeStyle?: SectionHeaderBadgeStyle;
 
   /**
    * Accent color for the badge and decorative treatments.
+   *
    * @default "primary"
    */
   color?: ColorVariant;
 
   /**
    * Decorative treatment applied to the title text: none, underline, highlight, or marker.
+   *
    * @default "none"
    */
   titleAccent?: SectionHeaderTitleAccent;
@@ -148,39 +146,37 @@ const HeadingTag = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   data-section-header-color={color}
   {...withPalette(rest)}
 >
-  {
-    (eyebrow || hasEyebrowSlot) && (
-      <p class={cls("eyebrow", "mb-3 text-xs font-semibold uppercase tracking-[0.24em]", accentClasses.eyebrow)}>
-        <slot name="eyebrow">{eyebrow}</slot>
-      </p>
-    )
-  }
-  {
-    (badge || hasBadgeSlot) && (
-      <div class={cls("badge", badgeClasses, "mb-4")}>
-        {icon && <Icon name={icon} class={cls("badgeIcon", "size-4")} aria-hidden="true" />}
-        <span class={cls("badgeText") || undefined}>
-          <slot name="badge">{badge}</slot>
-        </span>
-      </div>
-    )
-  }
+  {(eyebrow || hasEyebrowSlot) && (
+    <p
+      class={cls(
+        "eyebrow",
+        "mb-3 text-xs font-semibold uppercase tracking-[0.24em]",
+        accentClasses.eyebrow,
+      )}
+    >
+      <slot name="eyebrow">{eyebrow}</slot>
+    </p>
+  )}
+  {(badge || hasBadgeSlot) && (
+    <div class={cls("badge", badgeClasses, "mb-4")}>
+      {icon && <Icon name={icon} class={cls("badgeIcon", "size-4")} aria-hidden="true" />}
+      <span class={cls("badgeText") || undefined}>
+        <slot name="badge">{badge}</slot>
+      </span>
+    </div>
+  )}
   <HeadingTag class={cls("title", variantClasses.title)}>
     <span class={titleAccentClasses[titleAccent]}>
       <slot name="title">{title}</slot>
     </span>
   </HeadingTag>
-  {
-    variantClasses.accent ? (
-      <div class={cls("accent", variantClasses.accent, alignClasses.accent)} aria-hidden="true" />
-    ) : null
-  }
-  {
-    (subtitle || hasSubtitleSlot) && (
-      <p class={cls("subtitle", variantClasses.subtitle, alignClasses.subtitle)}>
-        <slot name="subtitle">{subtitle}</slot>
-      </p>
-    )
-  }
+  {variantClasses.accent ? (
+    <div class={cls("accent", variantClasses.accent, alignClasses.accent)} aria-hidden="true" />
+  ) : null}
+  {(subtitle || hasSubtitleSlot) && (
+    <p class={cls("subtitle", variantClasses.subtitle, alignClasses.subtitle)}>
+      <slot name="subtitle">{subtitle}</slot>
+    </p>
+  )}
   <slot />
 </div>

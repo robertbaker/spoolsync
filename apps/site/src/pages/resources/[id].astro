@@ -1,8 +1,8 @@
 ---
+import { APP_URL } from "@spoolsync/web-shared/config/site";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
-import { APP_URL } from "@spoolsync/web-shared/config/site";
 import { newestFirst } from "~/features/blog/order";
 import PostLayout from "~/layouts/PostLayout.astro";
 

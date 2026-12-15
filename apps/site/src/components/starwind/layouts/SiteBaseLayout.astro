@@ -1,4 +1,17 @@
 ---
+import type { ImageMetadata } from "astro";
+import type { CollectionEntry } from "astro:content";
+
+import SiteFooterConfigured from "../blocks/site/SiteFooterConfigured/SiteFooterConfigured.astro";
+import DesktopMegaNav from "../blocks/site/SiteHeader/DesktopMegaNav.astro";
+import HeaderLogo from "../blocks/site/SiteHeader/HeaderLogo.astro";
+import HeaderMobileMenuButton from "../blocks/site/SiteHeader/HeaderMobileMenuButton.astro";
+import type { DesktopMegaNavCta, DesktopMegaNavGroup } from "../blocks/site/SiteHeader/index.ts";
+import SiteHeaderFull from "../blocks/site/SiteHeader/SiteHeaderFull.astro";
+import BottomNav from "../blocks/site/SiteHeader/variants/BottomNav.astro";
+import FabMenu from "../blocks/site/SiteHeader/variants/FabMenu.astro";
+import GridMenu from "../blocks/site/SiteHeader/variants/GridMenu.astro";
+import OverlayMenu from "../blocks/site/SiteHeader/variants/OverlayMenu.astro";
 /**
  * SiteBaseLayout — configurable full-page layout for sites.
  *
@@ -7,15 +20,16 @@
  * should not need a local copy.
  *
  * Slots: `head`, `before-header`, `desktop-nav`, `theme-toggle-mobile`, `theme-toggle-desktop`,
- * `header-banner`, `header-actions`, `after-header`, default, `after-main`, `before-footer`, `footer-logo`, `footer-description`,
- * `footer-brand-extra`, `footer-bottom-extra`, `copyright-content`, `after-footer`, `body-end`.
+ * `header-banner`, `header-actions`, `after-header`, default, `after-main`, `before-footer`,
+ * `footer-logo`, `footer-description`, `footer-brand-extra`, `footer-bottom-extra`,
+ * `copyright-content`, `after-footer`, `body-end`.
  *
  * @example
- * ```astro
- * ---
- * import SiteBaseLayout from "./SiteBaseLayout.astro";
- * ---
- * <SiteBaseLayout
+ *   ```astro
+ *   ---
+ *   import SiteBaseLayout from "./SiteBaseLayout.astro";
+ *   ---
+ *   <SiteBaseLayout
  *   title="About"
  *   siteTitle={SITE_TITLE}
  *   siteDescription={SITE_DESCRIPTION}
@@ -24,32 +38,17 @@
  *   navLinks={navLinks}
  *   config={SITE_CONFIG}
  *   bodyFontHref="/fonts/inter.woff2"
- * >
+ *   >
  *   <h1>Page content here</h1>
- * </SiteBaseLayout>
- * ```
+ *   </SiteBaseLayout>
+ *   ```
  */
 import SEO from "../controls/SEO/SEO.astro";
-import SiteHeaderFull from "../blocks/site/SiteHeader/SiteHeaderFull.astro";
-import HeaderLogo from "../blocks/site/SiteHeader/HeaderLogo.astro";
-import HeaderMobileMenuButton from "../blocks/site/SiteHeader/HeaderMobileMenuButton.astro";
-import DesktopMegaNav from "../blocks/site/SiteHeader/DesktopMegaNav.astro";
-import BottomNav from "../blocks/site/SiteHeader/variants/BottomNav.astro";
-import FabMenu from "../blocks/site/SiteHeader/variants/FabMenu.astro";
-import GridMenu from "../blocks/site/SiteHeader/variants/GridMenu.astro";
-import OverlayMenu from "../blocks/site/SiteHeader/variants/OverlayMenu.astro";
-import SiteFooterConfigured from "../blocks/site/SiteFooterConfigured/SiteFooterConfigured.astro";
 import ThemeToggle from "../controls/ThemeToggle/ThemeToggle.astro";
 import BlockRuntime from "../lib/BlockRuntime.astro";
-import SiteBaseStyles from "./SiteBaseStyles.astro";
 import { createThemeInitScript } from "../lib/theme/themeUtils.ts";
-import type {
-  DesktopMegaNavCta,
-  DesktopMegaNavGroup,
-} from "../blocks/site/SiteHeader/index.ts";
 import type { NavLink, SimpleSiteConfig } from "../types/index.ts";
-import type { CollectionEntry } from "astro:content";
-import type { ImageMetadata } from "astro";
+import SiteBaseStyles from "./SiteBaseStyles.astro";
 
 interface FontPreload {
   href: string;
@@ -91,8 +90,8 @@ interface Props {
   /** Mobile menu links override (e.g. a shorter bottom bar) */
   mobileNavLinks?: NavLink[] | undefined;
   /**
-   * Grouped desktop navigation rendered with `DesktopMegaNav`. A `desktop-nav` slot wins.
-   * Mobile menus keep using `navLinks`.
+   * Grouped desktop navigation rendered with `DesktopMegaNav`. A `desktop-nav` slot wins. Mobile
+   * menus keep using `navLinks`.
    */
   megaNav?:
     | { groups: readonly DesktopMegaNavGroup[]; cta?: DesktopMegaNavCta | undefined }
@@ -152,10 +151,7 @@ interface Props {
   extraFontPreloads?: readonly FontPreload[] | undefined;
   /** Origins to preconnect on every page */
   preconnectOrigins?: readonly string[] | undefined;
-  /**
-   * Origins to preconnect only on specific paths, keyed by normalized pathname.
-   * Default: none.
-   */
+  /** Origins to preconnect only on specific paths, keyed by normalized pathname. Default: none. */
   routePreconnects?: Record<string, readonly string[]> | undefined;
   /**
    * Render the inline theme-init script (default true). Turn off for single-theme sites that
@@ -184,8 +180,8 @@ interface Props {
   /** Extra classes for the header title text */
   headerTitleClass?: string | undefined;
   /**
-   * Render the built-in ThemeToggle in the header theme-toggle slots when the page does not
-   * provide its own `theme-toggle-*` slot content (default false).
+   * Render the built-in ThemeToggle in the header theme-toggle slots when the page does not provide
+   * its own `theme-toggle-*` slot content (default false).
    */
   defaultThemeToggle?: boolean | undefined;
 
@@ -366,43 +362,37 @@ const fontPreloads: FontPreload[] = [
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     {textScale && <meta name="text-scale" content="scale" />}
     {generator && <meta name="generator" content={Astro.generator} />}
-    {
-      seo && (
-    <SEO
-      title={title}
-      description={description ?? siteDescription}
-      siteUrl={siteUrl}
-      siteName={siteTitle}
-      {...(twitterHandle ? { twitterHandle } : {})}
-      sameAs={Object.values(socialLinks).filter(Boolean)}
-      {...(post ? { post } : {})}
-      {...(image ? { image } : {})}
-      {...(imageAlt ? { imageAlt } : {})}
-      hasRss={hasRss}
-      {...(robots ? { robots } : {})}
-      {...(config.contact.phone?.e164 ? { telephone: config.contact.phone.e164 } : {})}
-    />
-      )
-    }
-    {
-      preconnects.map((origin) => (
-        <>
-          <link rel="preconnect" href={origin} crossorigin />
-          <link rel="dns-prefetch" href={origin} />
-        </>
-      ))
-    }
-    {
-      fontPreloads.map((font) => (
-        <link
-          rel="preload"
-          href={font.href}
-          as="font"
-          type={font.type ?? "font/woff2"}
-          crossorigin="anonymous"
-        />
-      ))
-    }
+    {seo && (
+      <SEO
+        title={title}
+        description={description ?? siteDescription}
+        siteUrl={siteUrl}
+        siteName={siteTitle}
+        {...(twitterHandle ? { twitterHandle } : {})}
+        sameAs={Object.values(socialLinks).filter(Boolean)}
+        {...(post ? { post } : {})}
+        {...(image ? { image } : {})}
+        {...(imageAlt ? { imageAlt } : {})}
+        hasRss={hasRss}
+        {...(robots ? { robots } : {})}
+        {...(config.contact.phone?.e164 ? { telephone: config.contact.phone.e164 } : {})}
+      />
+    )}
+    {preconnects.map((origin) => (
+      <>
+        <link rel="preconnect" href={origin} crossorigin />
+        <link rel="dns-prefetch" href={origin} />
+      </>
+    ))}
+    {fontPreloads.map((font) => (
+      <link
+        rel="preload"
+        href={font.href}
+        as="font"
+        type={font.type ?? "font/woff2"}
+        crossorigin="anonymous"
+      />
+    ))}
     <link rel="icon" type="image/svg+xml" href={faviconHref} />
     {faviconIco && <link rel="icon" href="/favicon.ico" sizes="32x32" />}
     {themeScript && <script is:inline data-astro-rerun set:html={themeInitScript} />}
@@ -415,7 +405,7 @@ const fontPreloads: FontPreload[] = [
   </head>
   <body
     class:list={[
-      "site-body min-h-screen bg-background text-foreground antialiased",
+      "site-body bg-background text-foreground min-h-screen antialiased",
       { "has-fixed-header": headerSticky === "scroll-up" },
       { "pb-20 lg:pb-0": mobileVariant === "bottom-nav" },
       bodyClass,
@@ -423,130 +413,126 @@ const fontPreloads: FontPreload[] = [
   >
     <a
       href={`#${mainContentId}`}
-      class={skipLinkClass ??
-        "sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:bg-background focus-visible:text-primary-text focus-visible:px-3 focus-visible:py-2 rounded-md"}
+      class={
+        skipLinkClass ??
+        "focus-visible:bg-background focus-visible:text-primary-text sr-only rounded-md focus-visible:not-sr-only focus-visible:absolute focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:px-3 focus-visible:py-2"
+      }
     >
       {skipLinkText}
     </a>
 
-    {
-      scrollProgress && (
-        <div
-          id="site-scroll-progress"
-          class={scrollProgressClass}
-          aria-hidden="true"
-          data-scroll-progress
-        />
-      )
-    }
+    {scrollProgress && (
+      <div
+        id="site-scroll-progress"
+        class={scrollProgressClass}
+        aria-hidden="true"
+        data-scroll-progress
+      />
+    )}
 
     <div class="flex min-h-screen flex-col">
       <slot name="before-header" />
-      {
-        !hideHeader && (
-          <SiteHeaderFull
-            {navLinks}
-            homeLinkAriaLabel={config.ui.header.homeLinkAriaLabel}
-            sticky={headerSticky}
-            class={headerClass}
-            variant={headerVariant}
-            glass={headerGlass}
-            mobileVariant={mobileVariant}
-            mobileMenuHandedness={mobileMenuHandedness}
-            showThemeToggle={config.ui.header.showThemeToggle}
-            unstyled={headerUnstyled}
-            windowKey={headerWindowKey}
-            navAlign={headerNavAlign ?? config.ui.header.navAlign ?? "end"}
-            bannerPosition={headerBannerPosition ?? config.ui.header.bannerPosition ?? "above"}
-          >
-            {Astro.slots.has("header-banner") && <slot name="header-banner" slot="banner" />}
-            <slot name="header-actions" slot="actions" />
-            <div slot="logo" class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <slot name="header-logo">
-                <HeaderLogo
-                  src={config.ui.header.logo.src}
-                  icon={config.ui.header.logo.icon}
-                  text={config.ui.header.logo.text}
-                  class={config.ui.header.logo.class}
-                  transparent={config.ui.header.logo.transparent}
-                  width={config.ui.header.logo.width}
-                  height={config.ui.header.logo.height}
-                  fetchpriority="high"
-                />
-              </slot>
-              {showHeaderTitle && (
-                <span
-                  class:list={[
-                    "font-display text-lg sm:text-xl text-foreground truncate",
-                    headerTitleClass,
-                  ]}
-                >
-                  {siteTitle}
-                </span>
-              )}
-            </div>
-            <HeaderMobileMenuButton
-              slot="mobile-button"
-              class={mobileMenuHandedness === "left" ? "order-1" : "order-2"}
-              target={mobileMenuTarget}
-              handedness={mobileMenuHandedness}
-              menuStyle={mobileMenuButtonStyle}
-              accentColor={mobileMenuAccentColor}
-            />
-            {hasDesktopNavSlot ? (
-              <slot name="desktop-nav" slot="desktop-nav" />
-            ) : megaNav ? (
-              <DesktopMegaNav
-                slot="desktop-nav"
-                groups={megaNav.groups}
-                {...(megaNav.cta ? { cta: megaNav.cta } : {})}
+      {!hideHeader && (
+        <SiteHeaderFull
+          {navLinks}
+          homeLinkAriaLabel={config.ui.header.homeLinkAriaLabel}
+          sticky={headerSticky}
+          class={headerClass}
+          variant={headerVariant}
+          glass={headerGlass}
+          mobileVariant={mobileVariant}
+          mobileMenuHandedness={mobileMenuHandedness}
+          showThemeToggle={config.ui.header.showThemeToggle}
+          unstyled={headerUnstyled}
+          windowKey={headerWindowKey}
+          navAlign={headerNavAlign ?? config.ui.header.navAlign ?? "end"}
+          bannerPosition={headerBannerPosition ?? config.ui.header.bannerPosition ?? "above"}
+        >
+          {Astro.slots.has("header-banner") && <slot name="header-banner" slot="banner" />}
+          <slot name="header-actions" slot="actions" />
+          <div slot="logo" class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <slot name="header-logo">
+              <HeaderLogo
+                src={config.ui.header.logo.src}
+                icon={config.ui.header.logo.icon}
+                text={config.ui.header.logo.text}
+                class={config.ui.header.logo.class}
+                transparent={config.ui.header.logo.transparent}
+                width={config.ui.header.logo.width}
+                height={config.ui.header.logo.height}
+                fetchpriority="high"
               />
-            ) : null}
-            {hasMobileThemeToggleSlot ? (
-              <slot name="theme-toggle-mobile" slot="theme-toggle-mobile" />
-            ) : defaultThemeToggle ? (
-              <ThemeToggle slot="theme-toggle-mobile" />
-            ) : null}
-            {hasDesktopThemeToggleSlot ? (
-              <slot name="theme-toggle-desktop" slot="theme-toggle-desktop" />
-            ) : defaultThemeToggle ? (
-              <ThemeToggle slot="theme-toggle-desktop" />
-            ) : null}
-          </SiteHeaderFull>
-        )
-      }
+            </slot>
+            {showHeaderTitle && (
+              <span
+                class:list={[
+                  "font-display text-foreground truncate text-lg sm:text-xl",
+                  headerTitleClass,
+                ]}
+              >
+                {siteTitle}
+              </span>
+            )}
+          </div>
+          <HeaderMobileMenuButton
+            slot="mobile-button"
+            class={mobileMenuHandedness === "left" ? "order-1" : "order-2"}
+            target={mobileMenuTarget}
+            handedness={mobileMenuHandedness}
+            menuStyle={mobileMenuButtonStyle}
+            accentColor={mobileMenuAccentColor}
+          />
+          {hasDesktopNavSlot ? (
+            <slot name="desktop-nav" slot="desktop-nav" />
+          ) : megaNav ? (
+            <DesktopMegaNav
+              slot="desktop-nav"
+              groups={megaNav.groups}
+              {...(megaNav.cta ? { cta: megaNav.cta } : {})}
+            />
+          ) : null}
+          {hasMobileThemeToggleSlot ? (
+            <slot name="theme-toggle-mobile" slot="theme-toggle-mobile" />
+          ) : defaultThemeToggle ? (
+            <ThemeToggle slot="theme-toggle-mobile" />
+          ) : null}
+          {hasDesktopThemeToggleSlot ? (
+            <slot name="theme-toggle-desktop" slot="theme-toggle-desktop" />
+          ) : defaultThemeToggle ? (
+            <ThemeToggle slot="theme-toggle-desktop" />
+          ) : null}
+        </SiteHeaderFull>
+      )}
 
-      {
-        !hideHeader &&
-          (mobileVariant === "overlay" ? (
-            <OverlayMenu
-              items={resolvedMobileNavLinks}
-              id="mobile-menu-overlay"
-              glass={headerGlass}
-              accentColor={mobileMenuAccentColor}
-            />
-          ) : mobileVariant === "bottom-nav" ? (
-            <BottomNav
-              items={resolvedMobileNavLinks}
-              glass={headerGlass}
-              accentColor={mobileMenuAccentColor}
-            />
-          ) : mobileVariant === "fab" ? (
-            <FabMenu
-              items={resolvedMobileNavLinks}
-              glass={headerGlass}
-              accentColor={mobileMenuAccentColor}
-            />
-          ) : mobileVariant === "collapse" ? null : (
-            <GridMenu
-              items={resolvedMobileNavLinks}
-              id="mobile-menu-grid"
-              glass={headerGlass}
-              accentColor={mobileMenuAccentColor}
-              unstyled={headerUnstyled}
-            />
-          ))
-      }
+      {!hideHeader &&
+        (mobileVariant === "overlay" ? (
+          <OverlayMenu
+            items={resolvedMobileNavLinks}
+            id="mobile-menu-overlay"
+            glass={headerGlass}
+            accentColor={mobileMenuAccentColor}
+          />
+        ) : mobileVariant === "bottom-nav" ? (
+          <BottomNav
+            items={resolvedMobileNavLinks}
+            glass={headerGlass}
+            accentColor={mobileMenuAccentColor}
+          />
+        ) : mobileVariant === "fab" ? (
+          <FabMenu
+            items={resolvedMobileNavLinks}
+            glass={headerGlass}
+            accentColor={mobileMenuAccentColor}
+          />
+        ) : mobileVariant === "collapse" ? null : (
+          <GridMenu
+            items={resolvedMobileNavLinks}
+            id="mobile-menu-grid"
+            glass={headerGlass}
+            accentColor={mobileMenuAccentColor}
+            unstyled={headerUnstyled}
+          />
+        ))}
       <slot name="after-header" />
 
       <main
@@ -560,68 +546,62 @@ const fontPreloads: FontPreload[] = [
       </main>
       <slot name="after-main" />
 
-      {
-        !hideFooter && (
-          <>
-            <slot name="before-footer" />
-            <SiteFooterConfigured
-              {config}
-              {siteTitle}
-              {siteDescription}
-              {socialLinks}
-              logoLayout={footerLogoLayout}
-              brandClass={footerBrandClass}
-              logoClass={footerLogoLinkClass}
-              hideDescription={hideFooterDescription}
-              surface={footerSurface}
-              {...(footerLogoSize ? { logoSize: footerLogoSize } : {})}
-              {...(footerUppercase !== undefined ? { uppercase: footerUppercase } : {})}
-              {...(footerCopyrightAlign ? { copyrightAlign: footerCopyrightAlign } : {})}
-              {...(footerSocialLabel !== undefined ? { socialLabel: footerSocialLabel } : {})}
-              {...(footerNavColumns ? { navColumns: footerNavColumns } : {})}
-              {...(footerContainerClass ? { containerClass: footerContainerClass } : {})}
-              legalPlacement={footerLegalPlacement}
-              class={footerClass}
-              style={footerStyle}
-              copyrightBrand={footerCopyrightBrand}
-            >
-              {hasFooterLogoSlot && <slot name="footer-logo" slot="logo" />}
-              {hasFooterDescriptionSlot && <slot name="footer-description" slot="description" />}
-              {hasFooterBrandExtraSlot && <slot name="footer-brand-extra" slot="brand-extra" />}
-              {hasFooterBottomExtraSlot && <slot name="footer-bottom-extra" slot="bottom-extra" />}
-              {hasCopyrightContentSlot && <slot name="copyright-content" slot="copyright-content" />}
-            </SiteFooterConfigured>
-            <slot name="after-footer" />
-          </>
-        )
-      }
+      {!hideFooter && (
+        <>
+          <slot name="before-footer" />
+          <SiteFooterConfigured
+            {config}
+            {siteTitle}
+            {siteDescription}
+            {socialLinks}
+            logoLayout={footerLogoLayout}
+            brandClass={footerBrandClass}
+            logoClass={footerLogoLinkClass}
+            hideDescription={hideFooterDescription}
+            surface={footerSurface}
+            {...(footerLogoSize ? { logoSize: footerLogoSize } : {})}
+            {...(footerUppercase !== undefined ? { uppercase: footerUppercase } : {})}
+            {...(footerCopyrightAlign ? { copyrightAlign: footerCopyrightAlign } : {})}
+            {...(footerSocialLabel !== undefined ? { socialLabel: footerSocialLabel } : {})}
+            {...(footerNavColumns ? { navColumns: footerNavColumns } : {})}
+            {...(footerContainerClass ? { containerClass: footerContainerClass } : {})}
+            legalPlacement={footerLegalPlacement}
+            class={footerClass}
+            style={footerStyle}
+            copyrightBrand={footerCopyrightBrand}
+          >
+            {hasFooterLogoSlot && <slot name="footer-logo" slot="logo" />}
+            {hasFooterDescriptionSlot && <slot name="footer-description" slot="description" />}
+            {hasFooterBrandExtraSlot && <slot name="footer-brand-extra" slot="brand-extra" />}
+            {hasFooterBottomExtraSlot && <slot name="footer-bottom-extra" slot="bottom-extra" />}
+            {hasCopyrightContentSlot && <slot name="copyright-content" slot="copyright-content" />}
+          </SiteFooterConfigured>
+          <slot name="after-footer" />
+        </>
+      )}
     </div>
-    {
-      scrollReveal && (
-        <script>
-          import { bootstrapScrollReveal } from "../lib/scrollReveal.ts";
-          bootstrapScrollReveal();
-        </script>
-      )
-    }
-    {
-      scrollProgress && (
-        <script is:inline>
-          (() => {
-            if (window.CSS?.supports?.("animation-timeline", "scroll()")) return;
-            const update = () => {
-              const bar = document.querySelector("[data-scroll-progress]");
-              if (!bar) return;
-              const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-              if (scrollable <= 0) return;
-              bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / scrollable))})`;
-            };
-            window.addEventListener("scroll", update, { passive: true });
-            window.addEventListener("resize", update, { passive: true });
-          })();
-        </script>
-      )
-    }
+    {scrollReveal && (
+      <script>
+        import { bootstrapScrollReveal } from "../lib/scrollReveal.ts";
+        bootstrapScrollReveal();
+      </script>
+    )}
+    {scrollProgress && (
+      <script is:inline>
+        (() => {
+          if (window.CSS?.supports?.("animation-timeline", "scroll()")) return;
+          const update = () => {
+            const bar = document.querySelector("[data-scroll-progress]");
+            if (!bar) return;
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            if (scrollable <= 0) return;
+            bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / scrollable))})`;
+          };
+          window.addEventListener("scroll", update, { passive: true });
+          window.addEventListener("resize", update, { passive: true });
+        })();
+      </script>
+    )}
     {sharedRuntime && <BlockRuntime />}
     <slot name="body-end" />
   </body>

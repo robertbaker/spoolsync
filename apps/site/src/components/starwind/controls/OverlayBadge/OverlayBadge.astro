@@ -2,52 +2,55 @@
 /**
  * OverlayBadge Component
  *
- * A specialized badge component designed for overlay positioning on images, cards, and hero sections.
- * Features backdrop blur, absolute positioning, and glassmorphism effects for modern UI designs.
+ * A specialized badge component designed for overlay positioning on images, cards, and hero
+ * sections. Features backdrop blur, absolute positioning, and glassmorphism effects for modern UI
+ * designs.
  *
- * @component
  * @example
- * ```astro
- * ---
- * import { OverlayBadge, OptimizedImage } from '~/components/ui';
- * import postImage from '~/assets/images/post.avifff';
- * ---
+ *   ```astro
+ *   ---
+ *   import { OverlayBadge, OptimizedImage } from '~/components/ui';
+ *   import postImage from '~/assets/images/post.avifff';
+ *   ---
  *
- * <!-- Featured badge on blog post card -->
- * <div class="relative">
+ *   <!-- Featured badge on blog post card -->
+ *   <div class="relative">
  *   <OptimizedImage src={postImage} alt="Post" />
  *   <OverlayBadge position="top-left" icon="material-symbols:check-circle">
- *     Featured
+ *   Featured
  *   </OverlayBadge>
- * </div>
+ *   </div>
  *
- * <!-- Date badge on related posts -->
- * <div class="relative">
+ *   <!-- Date badge on related posts -->
+ *   <div class="relative">
  *   <OptimizedImage src={postImage} alt="Related Post" />
  *   <OverlayBadge position="bottom-left" variant="glass" icon="material-symbols:schedule">
- *     <time datetime="2025-01-15">Jan 15, 2025</time>
+ *   <time datetime="2025-01-15">Jan 15, 2025</time>
  *   </OverlayBadge>
- * </div>
+ *   </div>
  *
- * <!-- Call-to-action badge -->
- * <OverlayBadge
+ *   <!-- Call-to-action badge -->
+ *   <OverlayBadge
  *   variant="primary"
  *   tracking="wide"
  *   icon="material-symbols:bolt"
  *   position="center"
- * >
+ *   >
  *   Next up
- * </OverlayBadge>
- * ```
+ *   </OverlayBadge>
+ *   ```
  *
- * @param {OverlayPosition} [position="top-left"] - Absolute positioning preset (top-left, top-right, bottom-left, bottom-right, center)
- * @param {OverlayVariant} [variant="glass"] - Visual style variant (glass, primary, white)
- * @param {OverlayTracking} [tracking="normal"] - Letter spacing preset for text (normal, wide, wider, widest)
+ * @param {OverlayPosition} [position="top-left"] - Absolute positioning preset (top-left,
+ *   top-right, bottom-left, bottom-right, center). Default is `"top-left"`
+ * @param {OverlayVariant} [variant="glass"] - Visual style variant (glass, primary, white). Default
+ *   is `"glass"`
+ * @param {OverlayTracking} [tracking="normal"] - Letter spacing preset for text (normal, wide,
+ *   wider, widest). Default is `"normal"`
  * @param {string} [icon] - Material Symbols icon name rendered by astro-icon
- * @param {boolean} [uppercase=true] - Applies uppercase text transformation
+ * @param {boolean} [uppercase=true] - Applies uppercase text transformation. Default is `true`
  * @param {string} [class] - Additional CSS classes for customization
  * @param {string} [dataTestid] - Test identifier for automated testing
- *
+ * @component
  * @features
  * - Five position presets for common overlay placements
  * - Three visual variants: glass (backdrop blur), primary (brand color), white (light overlay)
@@ -79,57 +82,52 @@
  * - Astro framework for component rendering
  */
 
-import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
+
+import { partClasses, type ClassesProps } from "../../lib/classes";
 import type { ColorVariant } from "../../lib/colors";
 import { getExtendedColorClasses } from "../../lib/colors";
-import { partClasses, type ClassesProps } from "../../lib/classes";
 
 type Part = "icon";
 
-type OverlayPosition =
-  | "top-left"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-right"
-  | "center";
+type OverlayPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
 type OverlayVariant = ColorVariant | "glass" | "white";
 type OverlayTracking = "normal" | "wide" | "wider" | "widest";
 
 interface Props extends HTMLAttributes<"span">, ClassesProps<Part> {
   /**
    * Absolute positioning preset
+   *
    * @default "top-left"
    */
   position?: OverlayPosition;
 
   /**
    * Visual style variant or color
+   *
    * @default "glass"
    */
   variant?: OverlayVariant;
 
   /**
    * Letter spacing preset
+   *
    * @default "normal"
    */
   tracking?: OverlayTracking;
 
-  /**
-   * Icon name from astro-icon library
-   */
+  /** Icon name from astro-icon library */
   icon?: string;
 
   /**
    * Whether to apply uppercase text transformation
+   *
    * @default true
    */
   uppercase?: boolean;
 
-
-  /**
-   * Test identifier
-   */
+  /** Test identifier */
   dataTestid?: string;
 }
 
@@ -148,8 +146,8 @@ const {
 const cls = partClasses<Part>(classes);
 
 /**
- * Position class mappings for absolute positioning
- * Maps semantic positions to TailwindCSS utility classes
+ * Position class mappings for absolute positioning Maps semantic positions to TailwindCSS utility
+ * classes
  */
 const positionClasses: Record<OverlayPosition, string> = {
   "top-left": "left-4 top-4",
@@ -171,8 +169,8 @@ function getVariantClasses(v: OverlayVariant): string {
 }
 
 /**
- * Tracking class mappings for letter spacing
- * Controls the spacing between letters for different visual effects
+ * Tracking class mappings for letter spacing Controls the spacing between letters for different
+ * visual effects
  */
 const trackingClasses: Record<OverlayTracking, string> = {
   normal: "tracking-normal",
@@ -182,8 +180,8 @@ const trackingClasses: Record<OverlayTracking, string> = {
 };
 
 /**
- * Pre-compute badge classes for optimal performance
- * Combines all style variants, positioning, and custom classes
+ * Pre-compute badge classes for optimal performance Combines all style variants, positioning, and
+ * custom classes
  */
 const badgeClasses = [
   "absolute",

@@ -1,16 +1,17 @@
 ---
-import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
+import type { HTMLAttributes } from "astro/types";
+
+import { partClasses } from "../../lib/classes";
+import { withPalette, type PaletteProps } from "../../lib/palette";
 import OptimizedImage from "../OptimizedImage/OptimizedImage.astro";
+import type { AvatarPart, AvatarPresentationProps } from "./avatarTypes";
 import {
   getAvatarClasses,
   getInnerClasses,
   getRingClasses,
   getStatusDotClasses,
 } from "./avatarVariants";
-import { withPalette, type PaletteProps } from "../../lib/palette";
-import { partClasses } from "../../lib/classes";
-import type { AvatarPart, AvatarPresentationProps } from "./avatarTypes";
 
 interface Props extends HTMLAttributes<"div">, PaletteProps, AvatarPresentationProps {
   [key: string]: unknown;
@@ -43,9 +44,10 @@ const showStatusDot = Boolean(status);
 const fallbackContent = Astro.slots.has("fallback")
   ? await Astro.slots.render("fallback", [{ initials, alt, src, icon }])
   : undefined;
-const statusContent = status && Astro.slots.has("status")
-  ? await Astro.slots.render("status", [status, statusLabel])
-  : undefined;
+const statusContent =
+  status && Astro.slots.has("status")
+    ? await Astro.slots.render("status", [status, statusLabel])
+    : undefined;
 ---
 
 <div class={avatarClasses} data-avatar {...withPalette(rest)}>
@@ -63,9 +65,17 @@ const statusContent = status && Astro.slots.has("status")
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       class={cls("fallback", "text-xl leading-none flex items-center justify-center size-full")}
-    >{fallbackContent !== undefined ? <Fragment set:html={fallbackContent} /> : initials ? initials : icon ? <Icon name={icon} class="size-2/3" aria-hidden="true" /> : null}</span>
-    {src && (
-      typeof src === "string" ? (
+    >
+      {fallbackContent !== undefined ? (
+        <Fragment set:html={fallbackContent} />
+      ) : initials ? (
+        initials
+      ) : icon ? (
+        <Icon name={icon} class="size-2/3" aria-hidden="true" />
+      ) : null}
+    </span>
+    {src &&
+      (typeof src === "string" ? (
         <img
           loading="lazy"
           decoding="async"
@@ -75,7 +85,11 @@ const statusContent = status && Astro.slots.has("status")
           width={imageSize}
           height={imageSize}
           data-avatar-image
-          class={cls("image", "absolute inset-0 h-full w-full object-cover", imageProps.class as string | undefined)}
+          class={cls(
+            "image",
+            "absolute inset-0 h-full w-full object-cover",
+            imageProps.class as string | undefined,
+          )}
         />
       ) : (
         <OptimizedImage
@@ -87,21 +101,24 @@ const statusContent = status && Astro.slots.has("status")
           height={imageSize}
           sizes={`${imageSize}px`}
           data-avatar-image
-          class={cls("image", "absolute inset-0 h-full w-full object-cover", imageProps.class as string | undefined)}
+          class={cls(
+            "image",
+            "absolute inset-0 h-full w-full object-cover",
+            imageProps.class as string | undefined,
+          )}
         />
-      )
-    )}
+      ))}
   </div>
-  {
-    showStatusDot && status && (
-      <span
-        class={cls("statusDot", getStatusDotClasses(status))}
-        role={statusLabel ? "img" : undefined}
-        aria-label={statusLabel || undefined}
-        aria-hidden={statusLabel ? undefined : "true"}
-      >{statusContent !== undefined && <Fragment set:html={statusContent} />}</span>
-    )
-  }
+  {showStatusDot && status && (
+    <span
+      class={cls("statusDot", getStatusDotClasses(status))}
+      role={statusLabel ? "img" : undefined}
+      aria-label={statusLabel || undefined}
+      aria-hidden={statusLabel ? undefined : "true"}
+    >
+      {statusContent !== undefined && <Fragment set:html={statusContent} />}
+    </span>
+  )}
 </div>
 
 <script>

@@ -11,5 +11,7 @@ const { variant = "info", style = "soft", title } = Astro.props;
 ---
 
 <div class="not-prose my-6">
-  <Alert variant={variant} style={style} title={title}><slot /></Alert>
+  <Alert variant={variant} style={style} title={title}>
+    <slot />
+  </Alert>
 </div>

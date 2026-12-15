@@ -13,7 +13,18 @@ const { title, description, href, badge, color = "base" } = Astro.props;
 ---
 
 <div class="not-prose my-6">
-  <Card variant="bordered" title={title} description={description} href={href} badge={badge} color={color}>
-    {Astro.slots.has("default") && <div class="px-6 pb-6 text-sm text-muted-foreground"><slot /></div>}
+  <Card
+    variant="bordered"
+    title={title}
+    description={description}
+    href={href}
+    badge={badge}
+    color={color}
+  >
+    {Astro.slots.has("default") && (
+      <div class="text-muted-foreground px-6 pb-6 text-sm">
+        <slot />
+      </div>
+    )}
   </Card>
 </div>

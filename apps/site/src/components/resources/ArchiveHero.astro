@@ -1,93 +1,113 @@
 ---
 import { Icon } from "astro-icon/components";
+
 import Badge from "~/components/starwind/controls/Badge/Badge.astro";
 import { slugify } from "~/components/starwind/lib/string";
-interface Props { meta: { eyebrow: string; heading: string; subheading: string }; page: { total: number; lastPage: number }; allTags: string[]; heroTags: string[]; currentPageLabel: string; }
+interface Props {
+  meta: { eyebrow: string; heading: string; subheading: string };
+  page: { total: number; lastPage: number };
+  allTags: string[];
+  heroTags: string[];
+  currentPageLabel: string;
+}
 const { meta: BLOG_META, page, allTags, heroTags, currentPageLabel } = Astro.props;
 ---
 
-  <section class="relative overflow-hidden border-b border-border/60 bg-background">
-    <div class="hero-glow-backdrop" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/60 to-transparent" aria-hidden="true"></div>
+<section class="border-border/60 bg-background relative overflow-hidden border-b">
+  <div class="hero-glow-backdrop" aria-hidden="true"></div>
+  <div
+    class="via-primary/60 pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent"
+    aria-hidden="true"
+  ></div>
 
-    <div class="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 py-14 md:py-18 lg:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
-      <div class="min-w-0">
-        <Badge style="outline" class="border-primary/20 bg-background/70 text-primary-text shadow-sm animate-shimmer">
-          <Icon name="material-symbols:menu-book-outline" class="size-4" aria-hidden="true" />
-          {BLOG_META.eyebrow}
-        </Badge>
-        <h1 class="font-display mt-6 max-w-3xl text-4xl leading-tight font-black tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.4rem]">
-          SpoolSync <span class="bg-gradient-to-r from-primary via-amber-500 to-orange-400 bg-clip-text text-transparent">Resources</span>
-        </h1>
-        <p class="mt-5 max-w-2xl text-base leading-7 text-foreground/75 text-pretty sm:text-lg sm:leading-8">
-          {BLOG_META.subheading}
-        </p>
-        <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-border/60 pt-5">
-          <div>
-            <dt class="sr-only">Archive size</dt>
-            <dd class="flex items-center gap-2.5 text-sm font-semibold text-foreground/80">
-              <span class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary-text" aria-hidden="true">
-                <Icon name="material-symbols:article-outline" class="size-4" />
-              </span>
-              <span>
-                <span class="text-xl font-black text-foreground mr-1.5">{page.total}</span>
-                {page.total === 1 ? "article" : "articles"}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt class="sr-only">Topic coverage</dt>
-            <dd class="flex items-center gap-2.5 text-sm font-semibold text-foreground/80">
-              <span class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary-text" aria-hidden="true">
-                <Icon name="material-symbols:label-outline" class="size-4" />
-              </span>
-              <span>
-                <span class="text-xl font-black text-foreground mr-1.5">{allTags.length}</span>
-                {allTags.length === 1 ? "topic" : "topics"}
-              </span>
-            </dd>
-          </div>
-          {
-            page.lastPage > 1 && (
-              <div>
-                <dt class="sr-only">Current page</dt>
-                <dd class="text-sm font-semibold text-foreground/80" aria-label={currentPageLabel}>
-                  {currentPageLabel}
-                </dd>
-              </div>
-            )
-          }
-        </dl>
-      </div>
-
-      {
-        heroTags.length > 0 && (
-          <div class="glass-surface rounded-3xl border border-primary/20 bg-card/90 p-5 shadow-layered sm:p-6 transition-all hover:border-primary/40">
-            <div class="flex items-center justify-between">
-              <p class="text-xs font-bold tracking-[0.2em] text-primary-text uppercase">Browse by topic</p>
-              <Icon name="material-symbols:explore-outline" class="size-4 text-primary-text" />
-            </div>
-            <p id="blog-topic-help" class="mt-2 text-sm text-muted-foreground">
-              Jump straight to guides, releases, and integrations.
-            </p>
-            <nav
-              class="mt-4 flex flex-wrap gap-2"
-              aria-label="Filter articles by topic"
-              aria-describedby="blog-topic-help"
+  <div class="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 py-14 md:py-18 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:px-8">
+    <div class="min-w-0">
+      <Badge
+        style="outline"
+        class="border-primary/20 bg-background/70 text-primary-text animate-shimmer shadow-sm"
+      >
+        <Icon name="material-symbols:menu-book-outline" class="size-4" aria-hidden="true" />
+        {BLOG_META.eyebrow}
+      </Badge>
+      <h1 class="font-display text-foreground mt-6 max-w-3xl text-4xl leading-tight font-black tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
+        SpoolSync{" "}
+        <span class="from-primary bg-gradient-to-r via-amber-500 to-orange-400 bg-clip-text text-transparent">
+          Resources
+        </span>
+      </h1>
+      <p class="text-foreground/75 mt-5 max-w-2xl text-base leading-7 text-pretty sm:text-lg sm:leading-8">
+        {BLOG_META.subheading}
+      </p>
+      <dl class="border-border/60 mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t pt-5">
+        <div>
+          <dt class="sr-only">Archive size</dt>
+          <dd class="text-foreground/80 flex items-center gap-2.5 text-sm font-semibold">
+            <span
+              class="bg-primary/10 text-primary-text flex size-8 items-center justify-center rounded-lg"
+              aria-hidden="true"
             >
-              {heroTags.map((tag) => (
-                <Badge
-                  href={`/resources/tag/${slugify(tag)}`}
-                  ariaLabel={`Browse articles tagged ${tag}`}
-                  style="outline"
-                  class="border-border bg-background/80 text-foreground transition-all hover:border-primary hover:text-primary-text hover:bg-primary/5 hover:-translate-y-0.5"
-                >
-                  {tag}
-                </Badge>
-              ))}
-            </nav>
+              <Icon name="material-symbols:article-outline" class="size-4" />
+            </span>
+            <span>
+              <span class="text-foreground mr-1.5 text-xl font-black">{page.total}</span>
+              {page.total === 1 ? "article" : "articles"}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="sr-only">Topic coverage</dt>
+          <dd class="text-foreground/80 flex items-center gap-2.5 text-sm font-semibold">
+            <span
+              class="bg-primary/10 text-primary-text flex size-8 items-center justify-center rounded-lg"
+              aria-hidden="true"
+            >
+              <Icon name="material-symbols:label-outline" class="size-4" />
+            </span>
+            <span>
+              <span class="text-foreground mr-1.5 text-xl font-black">{allTags.length}</span>
+              {allTags.length === 1 ? "topic" : "topics"}
+            </span>
+          </dd>
+        </div>
+        {page.lastPage > 1 && (
+          <div>
+            <dt class="sr-only">Current page</dt>
+            <dd class="text-foreground/80 text-sm font-semibold" aria-label={currentPageLabel}>
+              {currentPageLabel}
+            </dd>
           </div>
-        )
-      }
+        )}
+      </dl>
     </div>
-  </section>
+
+    {heroTags.length > 0 && (
+      <div class="glass-surface border-primary/20 bg-card/90 shadow-layered hover:border-primary/40 rounded-3xl border p-5 transition-all sm:p-6">
+        <div class="flex items-center justify-between">
+          <p class="text-primary-text text-xs font-bold tracking-[0.2em] uppercase">
+            Browse by topic
+          </p>
+          <Icon name="material-symbols:explore-outline" class="text-primary-text size-4" />
+        </div>
+        <p id="blog-topic-help" class="text-muted-foreground mt-2 text-sm">
+          Jump straight to guides, releases, and integrations.
+        </p>
+        <nav
+          class="mt-4 flex flex-wrap gap-2"
+          aria-label="Filter articles by topic"
+          aria-describedby="blog-topic-help"
+        >
+          {heroTags.map((tag) => (
+            <Badge
+              href={`/resources/tag/${slugify(tag)}`}
+              ariaLabel={`Browse articles tagged ${tag}`}
+              style="outline"
+              class="border-border bg-background/80 text-foreground hover:border-primary hover:text-primary-text hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+            >
+              {tag}
+            </Badge>
+          ))}
+        </nav>
+      </div>
+    )}
+  </div>
+</section>

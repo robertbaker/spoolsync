@@ -1,36 +1,36 @@
 ---
-/**
- * SiteFooterConfigured — the config-driven footer used by `SiteBaseLayout`, usable on its own.
- *
- * Reads sections, logo, copyright, phone / scheduling link and contact form from a
- * `SimpleSiteConfig`, picks the image or inline logo, and forwards every `SiteFooterFull`
- * layout option and slot, so custom layouts get the same footer with props and slots.
- *
- * Slots: `logo` (replaces the config logo), `description`, `brand-extra`, `bottom-extra`,
- * `copyright-content`. A slot that is passed but renders nothing (for example a wrapper layout
- * forwarding its own optional slot) falls back to the config-driven default.
- *
- * @example
- * ```astro
- * <SiteFooterConfigured config={SITE_CONFIG} siteTitle="Acme" siteDescription="…" socialLinks={SOCIALS}
- *   surface="bordered" legalPlacement="nav" copyrightBrand>
- *   <p slot="brand-extra">Licensed &amp; insured</p>
- * </SiteFooterConfigured>
- * ```
- *
- * @component
- */
-import SiteFooterFull from "../SiteFooter/SiteFooterFull.astro";
 import SiteLogoImage from "../../../controls/SiteLogoImage/SiteLogoImage.astro";
 import SiteLogoInline from "../../../controls/SiteLogoInline/SiteLogoInline.astro";
+import type { SimpleSiteConfig } from "../../../types/index.ts";
+import type { FooterSection } from "../Footer/footerTypes.ts";
 import {
   footerLogoClasses,
   stripHeightClasses,
   type FooterLogoSize,
   type FooterUppercase,
 } from "../Footer/index.ts";
-import type { SimpleSiteConfig } from "../../../types/index.ts";
-import type { FooterSection } from "../Footer/footerTypes.ts";
+/**
+ * SiteFooterConfigured — the config-driven footer used by `SiteBaseLayout`, usable on its own.
+ *
+ * Reads sections, logo, copyright, phone / scheduling link and contact form from a
+ * `SimpleSiteConfig`, picks the image or inline logo, and forwards every `SiteFooterFull` layout
+ * option and slot, so custom layouts get the same footer with props and slots.
+ *
+ * Slots: `logo` (replaces the config logo), `description`, `brand-extra`, `bottom-extra`,
+ * `copyright-content`. A slot that is passed but renders nothing (for example a wrapper layout
+ * forwarding its own optional slot) falls back to the config-driven default.
+ *
+ * @example
+ *   ```astro
+ *   <SiteFooterConfigured config={SITE_CONFIG} siteTitle="Acme" siteDescription="…" socialLinks={SOCIALS}
+ *   surface="bordered" legalPlacement="nav" copyrightBrand>
+ *   <p slot="brand-extra">Licensed &amp; insured</p>
+ *   </SiteFooterConfigured>
+ *   ```
+ *
+ * @component
+ */
+import SiteFooterFull from "../SiteFooter/SiteFooterFull.astro";
 
 interface Props {
   config: SimpleSiteConfig;
@@ -51,7 +51,10 @@ interface Props {
   hideDescription?: boolean | undefined;
   /** `plain` (default), `bordered` or `muted` */
   surface?: "plain" | "bordered" | "muted" | undefined;
-  /** Logo size: `sm` | `md` | `lg` | `xl` or a custom height class; beats the configured logo class height */
+  /**
+   * Logo size: `sm` | `md` | `lg` | `xl` or a custom height class; beats the configured logo class
+   * height
+   */
   logoSize?: FooterLogoSize | undefined;
   /** Uppercase + tracked text: `true`, or `copyright` / `headings` / `links` / `legal` */
   uppercase?: FooterUppercase | undefined;
@@ -146,55 +149,53 @@ const copyrightHtml = await slotHtml("copyright-content");
   style={style}
 >
   <span slot="logo">
-    {
-      logoHtml ? (
-        <Fragment set:html={logoHtml} />
-      ) : logo?.src ? (
-        <SiteLogoImage
-          src={logo.src}
-          width={logo.width}
-          height={logo.height}
-          class={logoImgClass}
-          fallbackText={siteTitle}
-          srOnlyText={srOnlyText}
-          transparent={logo.transparent}
-          loading="lazy"
-        />
-      ) : (
-        <SiteLogoInline
-          logoName={logo?.icon}
-          class={logoImgClass}
-          fallbackText={siteTitle}
-          srOnlyText={srOnlyText}
-          transparent={logo?.transparent}
-        />
-      )
-    }
+    {logoHtml ? (
+      <Fragment set:html={logoHtml} />
+    ) : logo?.src ? (
+      <SiteLogoImage
+        src={logo.src}
+        width={logo.width}
+        height={logo.height}
+        class={logoImgClass}
+        fallbackText={siteTitle}
+        srOnlyText={srOnlyText}
+        transparent={logo.transparent}
+        loading="lazy"
+      />
+    ) : (
+      <SiteLogoInline
+        logoName={logo?.icon}
+        class={logoImgClass}
+        fallbackText={siteTitle}
+        srOnlyText={srOnlyText}
+        transparent={logo?.transparent}
+      />
+    )}
   </span>
   <Fragment slot="description">
-    {
-      descriptionHtml ? (
-        <Fragment set:html={descriptionHtml} />
-      ) : (
-        !hideDescription && (
-          <p class="footer-brand-description text-base text-foreground/80 lg:max-w-xl text-pretty">
-            {siteDescription}
-          </p>
-        )
+    {descriptionHtml ? (
+      <Fragment set:html={descriptionHtml} />
+    ) : (
+      !hideDescription && (
+        <p class="footer-brand-description text-foreground/80 text-base text-pretty lg:max-w-xl">
+          {siteDescription}
+        </p>
       )
-    }
+    )}
   </Fragment>
-  <Fragment slot="brand-extra"><slot name="brand-extra" /></Fragment>
-  <Fragment slot="bottom-extra"><slot name="bottom-extra" /></Fragment>
+  <Fragment slot="brand-extra">
+    <slot name="brand-extra" />
+  </Fragment>
+  <Fragment slot="bottom-extra">
+    <slot name="bottom-extra" />
+  </Fragment>
   <Fragment slot="copyright-content">
-    {
-      copyrightHtml ? (
-        <Fragment set:html={copyrightHtml} />
-      ) : copyrightBrand ? (
-        `${siteTitle}. ${resolvedCopyright}`
-      ) : (
-        resolvedCopyright
-      )
-    }
+    {copyrightHtml ? (
+      <Fragment set:html={copyrightHtml} />
+    ) : copyrightBrand ? (
+      `${siteTitle}. ${resolvedCopyright}`
+    ) : (
+      resolvedCopyright
+    )}
   </Fragment>
 </SiteFooterFull>

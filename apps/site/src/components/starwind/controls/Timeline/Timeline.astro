@@ -1,32 +1,32 @@
 ---
-import TimelineStyles from "../../lib/styles/TimelineStyles.astro";
 import type { HTMLAttributes } from "astro/types";
-import { getTimelineClasses } from "./timelineVariants";
+
 import { withPalette, type PaletteProps } from "../../lib/palette.ts";
+import TimelineStyles from "../../lib/styles/TimelineStyles.astro";
+import { getTimelineClasses } from "./timelineVariants";
 
 interface Props extends HTMLAttributes<"ul">, PaletteProps {
   /**
    * Vertical orientation.
+   *
    * @default true
    */
   vertical?: boolean;
   /**
    * Horizontal orientation (overrides vertical if true).
+   *
    * @default false
    */
   horizontal?: boolean;
   /**
    * Responsive layout: Vertical on mobile, horizontal on desktop.
+   *
    * @default false
    */
   responsive?: boolean;
-  /**
-   * Compact mode (less spacing).
-   */
+  /** Compact mode (less spacing). */
   compact?: boolean;
-  /**
-   * Snap icon to center.
-   */
+  /** Snap icon to center. */
   snapIcon?: boolean;
 
   [key: string]: unknown;
@@ -50,15 +50,8 @@ const {
 // We pass 'true' for vertical defaults if nothing else is set.
 const isVertical = !horizontal && vertical;
 
-const timelineClasses = getTimelineClasses(
-  isVertical,
-  compact,
-  className ?? undefined,
-  responsive,
-);
-const finalClasses = snapIcon
-  ? `${timelineClasses} timeline-snap-icon`
-  : timelineClasses;
+const timelineClasses = getTimelineClasses(isVertical, compact, className ?? undefined, responsive);
+const finalClasses = snapIcon ? `${timelineClasses} timeline-snap-icon` : timelineClasses;
 ---
 
 <TimelineStyles />

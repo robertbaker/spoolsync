@@ -1,8 +1,7 @@
 ---
+import { SERVICE_COUNT_WORD } from "@spoolsync/web-shared/features/services/services";
 /** Answers common questions about browser storage, imports, matching, and weigh-ins. */
 import { Icon } from "astro-icon/components";
-
-import { SERVICE_COUNT_WORD } from "@spoolsync/web-shared/features/services/services";
 
 const faqs = [
   {
@@ -18,7 +17,7 @@ const faqs = [
   {
     question: "Can I use SpoolSync offline in my workshop without internet?",
     answer:
-      "You can compare inventories already loaded in the browser when the site is available offline. Loading a page for the first time, fetching an online catalog, or connecting to a service still needs a network connection.",
+      "The SpoolSync app can be installed and reopened offline, so inventories you have already loaded stay usable. Loading the app for the first time, fetching an online catalog, or connecting to a service still needs a network connection.",
   },
   {
     question: `How does SpoolSync match spools across all ${SERVICE_COUNT_WORD} supported tools?`,

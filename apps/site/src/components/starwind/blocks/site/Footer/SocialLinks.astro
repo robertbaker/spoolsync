@@ -1,18 +1,24 @@
 ---
-import type { HTMLAttributes } from "astro/types";
 import { Icon } from "astro-icon/components";
-import type { SocialLink } from "./footerTypes";
-import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
+import type { HTMLAttributes } from "astro/types";
+
 import {
   partClasses,
   withLabels,
   type ClassesProps,
   type LabelsProps,
 } from "../../../lib/classes.ts";
+import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
+import type { SocialLink } from "./footerTypes";
 
 type Part = "container" | "link" | "icon";
 
-interface Props extends HTMLAttributes<"div">, PaletteProps, ClassesProps<Part>, LabelsProps<Record<string, string>> {
+interface Props
+  extends
+    HTMLAttributes<"div">,
+    PaletteProps,
+    ClassesProps<Part>,
+    LabelsProps<Record<string, string>> {
   links: SocialLink;
 }
 
@@ -115,9 +121,7 @@ const SOCIAL_PLATFORM_COLORS = {
 
 const resolvedLabels = withLabels(socialLabelMap, labelOverrides);
 
-const socialPlatforms = (
-  Object.keys(socialIconMap) as Array<keyof typeof socialIconMap>
-)
+const socialPlatforms = (Object.keys(socialIconMap) as Array<keyof typeof socialIconMap>)
   .map((key) => {
     const href = links[key];
     const style = SOCIAL_PLATFORM_COLORS[key];
@@ -141,26 +145,24 @@ const socialPlatforms = (
 ---
 
 <div class={cls("container", "flex flex-wrap items-center gap-3 text-base")} {...withPalette(rest)}>
-  {
-    socialPlatforms.map((platform) => (
-      <slot name="link">
-        <a
-          href={platform.href}
-          class={cls(
-            "link",
-            "social-icon-link inline-flex size-9 items-center justify-center rounded-full bg-foreground/8 text-foreground/70 transition-colors hover:bg-(--social-color) hover:text-[contrast-color(var(--social-color))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-          style={`--social-color: ${platform.color}`}
-          aria-label={platform.label}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <slot name="icon">
-            <Icon name={platform.icon} class={cls("icon", "size-4")} aria-hidden="true" />
-          </slot>
-        </a>
-      </slot>
-    ))
-  }
+  {socialPlatforms.map((platform) => (
+    <slot name="link">
+      <a
+        href={platform.href}
+        class={cls(
+          "link",
+          "social-icon-link inline-flex size-9 items-center justify-center rounded-full bg-foreground/8 text-foreground/70 transition-colors hover:bg-(--social-color) hover:text-[contrast-color(var(--social-color))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        )}
+        style={`--social-color: ${platform.color}`}
+        aria-label={platform.label}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <slot name="icon">
+          <Icon name={platform.icon} class={cls("icon", "size-4")} aria-hidden="true" />
+        </slot>
+      </a>
+    </slot>
+  ))}
   <slot />
 </div>

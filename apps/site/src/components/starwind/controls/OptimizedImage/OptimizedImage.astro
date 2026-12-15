@@ -2,30 +2,32 @@
 /**
  * Optimized Image Component
  *
- * Imported metadata and remote HTTP images use Astro's configured image service.
- * Public paths, relative URLs, and browser-managed sources render native images;
- * provide dimensions when known to reserve space without runtime asset lookups.
+ * Imported metadata and remote HTTP images use Astro's configured image service. Public paths,
+ * relative URLs, and browser-managed sources render native images; provide dimensions when known to
+ * reserve space without runtime asset lookups.
  *
  * Features:
- * - Responsive srcset generation from `sizes` (1x/2x, widths at least 1.4x apart);
- *   pass `sizes` matching the rendered size, or `widths` to override
+ *
+ * - Responsive srcset generation from `sizes` (1x/2x, widths at least 1.4x apart); pass `sizes`
+ *   matching the rendered size, or `widths` to override
  * - Lazy loading by default (priority for critical images)
  * - Cloudflare image optimization
  * - Accessibility with required alt text
  *
  * @example
- * ```astro
- * <!-- Standard lazy-loaded image -->
- * <OptimizedImage src={image} alt="Description" />
+ *   ```astro
+ *   <!-- Standard lazy-loaded image -->
+ *   <OptimizedImage src={image} alt="Description" />
  *
- * <!-- Critical/above-fold image (eager load) -->
- * <OptimizedImage src={image} alt="Hero" priority />
- * ```
+ *   <!-- Critical/above-fold image (eager load) -->
+ *   <OptimizedImage src={image} alt="Hero" priority />
+ *   ```
  */
 
-import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { ComponentProps } from "astro/types";
+import { Image } from "astro:assets";
+
 import { deriveImageWidths, getNativeImageAttributes, isNativeImageSource } from "./imageSources";
 
 type ImageProps = ComponentProps<typeof Image>;
@@ -66,7 +68,9 @@ const isRemote = typeof src === "string" && /^(https?:)?\/\//i.test(src);
 const needsInferSize = isRemote && (width === undefined || height === undefined);
 const effectiveFetchPriority = fetchpriority ?? (priority ? "high" : undefined);
 const isHighPriority = priority || effectiveFetchPriority === "high";
-const effectiveLoading = isHighPriority ? "eager" : ((rest.loading as "lazy" | "eager" | undefined) ?? "lazy");
+const effectiveLoading = isHighPriority
+  ? "eager"
+  : ((rest.loading as "lazy" | "eager" | undefined) ?? "lazy");
 const effectiveDecoding = isHighPriority ? "sync" : "async";
 
 const nativeImageProps = getNativeImageAttributes({
@@ -86,7 +90,9 @@ const imageProps = {
   alt,
   loading: effectiveLoading as "eager" | "lazy",
   decoding: effectiveDecoding as "sync" | "async",
-  ...(effectiveFetchPriority && { fetchpriority: effectiveFetchPriority as "high" | "low" | "auto" }),
+  ...(effectiveFetchPriority && {
+    fetchpriority: effectiveFetchPriority as "high" | "low" | "auto",
+  }),
   ...(width !== undefined && { width }),
   ...(height !== undefined && { height }),
   ...(needsInferSize && { inferSize: true as const }),
@@ -95,7 +101,7 @@ const imageProps = {
   widths: responsiveWidths,
   sizes,
   quality,
-  format: typeof src !== "string" && src?.format === "svg" ? "svg" as const : "avif" as const,
+  format: typeof src !== "string" && src?.format === "svg" ? ("svg" as const) : ("avif" as const),
 } as ImageProps;
 ---
 

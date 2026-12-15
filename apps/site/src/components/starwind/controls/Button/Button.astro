@@ -1,11 +1,13 @@
 ---
+import { Icon } from "astro-icon/components";
 /**
  * Button Component
  *
- * Comprehensive button component with R5 styling and accessibility.
- * Supports both button and link (a tag) rendering for maximum flexibility.
+ * Comprehensive button component with R5 styling and accessibility. Supports both button and link
+ * (a tag) rendering for maximum flexibility.
  *
  * Features:
+ *
  * - 5 R5 variants: primary, secondary, outline, ghost, danger
  * - 5 sizes: xs, sm, md, lg, xl
  * - Button and link (href) modes
@@ -15,22 +17,25 @@
  * - Accessible ARIA labels
  * - Dark mode compatible
  *
- * @component
  * @example
- * import { Button } from '~/components/ui';
+ *   import { Button } from '~/components/ui';
  *
- * <!-- Button mode -->
- * <Button variant="primary" size="md" type="submit">
+ *   <!-- Button mode -->
+ *   <Button variant="primary" size="md" type="submit">
  *   Submit Form
- * </Button>
+ *   </Button>
  *
- * <!-- Link mode -->
- * <Button variant="outline" href="/contact" size="lg">
+ *   <!-- Link mode -->
+ *   <Button variant="outline" href="/contact" size="lg">
  *   Contact Us
- * </Button>
+ *   </Button>
+ *
+ * @component
  */
 import type { HTMLAttributes } from "astro/types";
-import { Icon } from "astro-icon/components";
+
+import { partClasses, type ClassesProps } from "../../lib/classes.ts";
+import { withPalette, type PaletteProps } from "../../lib/palette.ts";
 import {
   type ButtonVariant,
   type ButtonColor,
@@ -39,8 +44,6 @@ import {
   getButtonClasses,
   getLinkProps,
 } from "./buttonVariants";
-import { withPalette, type PaletteProps } from "../../lib/palette.ts";
-import { partClasses, type ClassesProps } from "../../lib/classes.ts";
 
 type Part =
   /** Loading spinner shown while `loading` is true. */
@@ -55,135 +58,127 @@ type ButtonIconSize = "auto" | "sm" | "md" | "lg";
 interface Props extends HTMLAttributes<"button">, PaletteProps, ClassesProps<Part> {
   /**
    * The visual style variant of the button.
-   * @default 'solid'
+   *
+   * @default "solid"
    */
   variant?: ButtonVariant;
   /**
    * The color theme of the button.
-   * @default 'primary'
+   *
+   * @default "primary"
    */
   color?: ButtonColor;
   /**
    * The size of the button.
-   * @default 'md'
+   *
+   * @default "md"
    */
   size?: ButtonSize;
   /**
    * The HTML button type. Only applies when href is undefined.
-   * @default 'button'
+   *
+   * @default "button"
    */
   type?: "button" | "submit" | "reset";
   /**
    * Whether the button is disabled. Disables user interaction and applies disabled styling.
+   *
    * @default false
    */
   disabled?: boolean | "disabled" | null;
   /**
    * Whether the button should span the full width of its container.
+   *
    * @default false
    */
   fullWidth?: boolean;
   /**
    * Renders the button as a block element.
+   *
    * @default false
    */
   block?: boolean;
   /**
    * Renders the button with extra horizontal padding.
+   *
    * @default false
    */
   wide?: boolean;
   /**
    * Renders the button as a square.
+   *
    * @default false
    */
   square?: boolean;
   /**
    * Renders the button as a circle.
+   *
    * @default false
    */
   circle?: boolean;
-  /**
-   * If provided, renders as an anchor (`<a>`) tag links to this URL.
-   */
+  /** If provided, renders as an anchor (`<a>`) tag links to this URL. */
   href?: string | undefined;
   /**
-   * Whether the link opens in a new tab/window. Only applies when href is provided.
-   * Adds `target="_blank"` and `rel="noopener noreferrer"`.
+   * Whether the link opens in a new tab/window. Only applies when href is provided. Adds
+   * `target="_blank"` and `rel="noopener noreferrer"`.
+   *
    * @default false
    */
   external?: boolean | undefined;
-  /**
-   * Descriptive label for screen readers. Recommended for icon-only buttons.
-   */
+  /** Descriptive label for screen readers. Recommended for icon-only buttons. */
   ariaLabel?: string | undefined;
-  /**
-   * Invoker commands API target element ID.
-   */
+  /** Invoker commands API target element ID. */
   commandfor?: string | undefined;
-  /**
-   * Invoker command action (built-in like "show-modal", "close", or custom starting with "--").
-   */
+  /** Invoker command action (built-in like "show-modal", "close", or custom starting with "--"). */
   command?: string | undefined;
-  /**
-   * Popover API target element ID.
-   */
+  /** Popover API target element ID. */
   popovertarget?: string | undefined;
-  /**
-   * Popover target action.
-   */
+  /** Popover target action. */
   popovertargetaction?: "toggle" | "show" | "hide" | undefined;
-  /**
-   * Additional CSS classes to apply to the button.
-   */
+  /** Additional CSS classes to apply to the button. */
   class?: string;
   /**
    * Shared visual recipe layered on top of the R5 variant/color classes.
-   * @default 'default'
+   *
+   * @default "default"
    */
-  /**
-   * Unique ID for the button element.
-   */
+  /** Unique ID for the button element. */
   id?: string;
   /**
    * Polymorphic tag to render the button as.
-   * @default 'button' (or 'a' if href is provided)
+   *
+   * @default "button" (or 'a' if href is provided)
    */
   as?: string;
-  /**
-   * Anchor target when rendering in link mode (`href` provided).
-   */
+  /** Anchor target when rendering in link mode (`href` provided). */
   target?: string | undefined;
-  /**
-   * Anchor rel when rendering in link mode (`href` provided).
-   */
+  /** Anchor rel when rendering in link mode (`href` provided). */
   rel?: string | undefined;
   /**
    * Whether the button is in a loading state. showed a spinner and disables interaction.
+   *
    * @default false
    */
   loading?: boolean;
-  /**
-   * Alternate label rendered while loading.
-   * Falls back to the default slot when omitted.
-   */
+  /** Alternate label rendered while loading. Falls back to the default slot when omitted. */
   loadingText?: string;
-  /**
-   * Optional icon rendered by the button.
-   */
+  /** Optional icon rendered by the button. */
   icon?: string | undefined;
   /**
    * Position of the icon relative to the label.
-   * @default 'left'
+   *
+   * @default "left"
    */
   iconPosition?: ButtonIconPosition | undefined;
   /**
    * Explicit icon size override.
-   * @default 'auto'
+   *
+   * @default "auto"
    */
   iconSize?: ButtonIconSize;
   /**
    * Disables click animation.
+   *
    * @default false
    */
   noAnimation?: boolean;
@@ -274,24 +269,19 @@ const Tag = (as || (href ? "a" : "button")) as "a" | "button" | "span" | "div";
   {...linkProps}
   {...withPalette(rest)}
 >
-  {
-    loading && (
-      <span
-        class={cls("spinner", "size-4 animate-spin rounded-full border-2 border-current border-r-transparent")}
-        aria-hidden="true"
-      />
-    )
-  }
+  {loading && (
+    <span
+      class={cls(
+        "spinner",
+        "size-4 animate-spin rounded-full border-2 border-current border-r-transparent",
+      )}
+      aria-hidden="true"
+    />
+  )}
   {icon && iconPosition === "left" && !loading && (
     <Icon name={icon} class={cls("icon", resolvedIconSize)} aria-hidden="true" />
   )}
-  {
-    renderedLabel ? (
-      <span class={cls("label")}>{renderedLabel}</span>
-    ) : (
-      <slot />
-    )
-  }
+  {renderedLabel ? <span class={cls("label")}>{renderedLabel}</span> : <slot />}
   {icon && iconPosition === "right" && !loading && (
     <Icon name={icon} class={cls("icon", resolvedIconSize)} aria-hidden="true" />
   )}

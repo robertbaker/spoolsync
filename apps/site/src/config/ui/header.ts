@@ -6,9 +6,9 @@ export const HEADER_UI_CONFIG: SiteHeaderConfig = {
   sticky: "fixed",
   variant: "default",
   glass: true,
-  // The page chrome is the top navigation; the phone menu collapses beneath it. BaseLayout adds
+  // The page chrome is the top navigation; the phone menu is the grid sheet. BaseLayout adds
   // the accent picker, changelog and install buttons through the `header-actions` slot.
-  mobileVariant: "collapse",
+  mobileVariant: "grid",
   mobileMenuButtonStyle: "morph",
   mobileMenuAccentColor: "primary",
   unstyled: false,

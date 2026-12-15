@@ -2,14 +2,15 @@
 /**
  * ReadingProgress Component
  *
- * Sticky top scroll-progress bar using native CSS scroll-driven animations
- * when supported, falling back to an event listener in older browsers.
+ * Sticky top scroll-progress bar using native CSS scroll-driven animations when supported, falling
+ * back to an event listener in older browsers.
  *
  * @component
  */
 import type { HTMLAttributes } from "astro/types";
-import { withPalette, type PaletteProps } from "../../lib/palette";
+
 import { partClasses, type ClassesProps } from "../../lib/classes";
+import { withPalette, type PaletteProps } from "../../lib/palette";
 
 type Part = "bar";
 
@@ -31,17 +32,14 @@ const cls = partClasses<Part>(classes);
 
 <div
   class:list={[
-    "pointer-events-none fixed left-0 right-0 top-0 z-50 bg-transparent",
+    "pointer-events-none fixed top-0 right-0 left-0 z-50 bg-transparent",
     heightClass,
     className,
   ]}
   aria-hidden="true"
   {...withPalette(rest)}
 >
-  <div
-    class={cls("bar", "h-full origin-left scale-x-0 reading-progress-bar", gradientClass)}
-  >
-  </div>
+  <div class={cls("bar", "h-full origin-left scale-x-0 reading-progress-bar", gradientClass)}></div>
 </div>
 
 <style>

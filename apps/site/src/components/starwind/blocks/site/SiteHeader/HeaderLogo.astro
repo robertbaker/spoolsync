@@ -1,6 +1,7 @@
 ---
-import type { HTMLAttributes } from "astro/types";
 import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+
 import SiteLogoImage from "../../../controls/SiteLogoImage/SiteLogoImage.astro";
 import SiteLogoInline from "../../../controls/SiteLogoInline/SiteLogoInline.astro";
 import { withPalette, type PaletteProps } from "../../../lib/palette.ts";
@@ -58,42 +59,38 @@ const srOnlyText = hasVisualLogoAsset ? displayText : undefined;
   {...withPalette(rest)}
 >
   <slot>
-    {
-      icon ? (
-        <SiteLogoInline
-          logoName={icon}
-          class={logoClass}
-          fallbackText={displayText}
-          srOnlyText={srOnlyText}
-          {transparent}
-        />
-      ) : src ? (
-        <SiteLogoImage
-          {src}
-          {width}
-          {height}
-          class={logoClass}
-          fallbackText={displayText}
-          srOnlyText={srOnlyText}
-          {transparent}
-          {loading}
-          {fetchpriority}
-        />
-      ) : (
-        displayText && <span class={fallbackClass}>{displayText}</span>
-      )
-    }
+    {icon ? (
+      <SiteLogoInline
+        logoName={icon}
+        class={logoClass}
+        fallbackText={displayText}
+        srOnlyText={srOnlyText}
+        {transparent}
+      />
+    ) : src ? (
+      <SiteLogoImage
+        {src}
+        {width}
+        {height}
+        class={logoClass}
+        fallbackText={displayText}
+        srOnlyText={srOnlyText}
+        {transparent}
+        {loading}
+        {fetchpriority}
+      />
+    ) : (
+      displayText && <span class={fallbackClass}>{displayText}</span>
+    )}
   </slot>
 </span>
 
-{
-  animate && (
-    <script>
-      import { bootstrapHeaderLogoAnimation } from "./initHeaderLogoAnimation";
-      bootstrapHeaderLogoAnimation();
-    </script>
-  )
-}
+{animate && (
+  <script>
+    import { bootstrapHeaderLogoAnimation } from "./initHeaderLogoAnimation";
+    bootstrapHeaderLogoAnimation();
+  </script>
+)}
 
 <style is:global>
   .site-header-logo {
@@ -290,21 +287,37 @@ const srOnlyText = hasVisualLogoAsset ? displayText : undefined;
     animation: headerLogoLetterDraw 0.64s cubic-bezier(0.25, 1, 0.5, 1) both;
   }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(1),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(1) { animation-delay: 1s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(1) {
+    animation-delay: 1s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(2),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(2) { animation-delay: 1.32s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(2) {
+    animation-delay: 1.32s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(3),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(3) { animation-delay: 1.64s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(3) {
+    animation-delay: 1.64s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(4),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(4) { animation-delay: 1.96s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(4) {
+    animation-delay: 1.96s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(5),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(5) { animation-delay: 2.28s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(5) {
+    animation-delay: 2.28s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(6),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(6) { animation-delay: 2.60s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(6) {
+    animation-delay: 2.6s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(7),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(7) { animation-delay: 2.92s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(7) {
+    animation-delay: 2.92s;
+  }
   .site-header-logo.site-header-logo--animating svg g:not([id]) > path:nth-of-type(8),
-  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(8) { animation-delay: 3.24s; }
+  .site-header-logo.site-header-logo--animating svg > path:nth-of-type(8) {
+    animation-delay: 3.24s;
+  }
 
   /* Accessibility: Prefers reduced motion */
   @media (prefers-reduced-motion: reduce) {

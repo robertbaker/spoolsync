@@ -90,7 +90,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 | Command palette and keyboard shortcuts help            | `packages/spoolsync-web-shared/src/features/command-palette/`, `shortcuts*.ts` | Done   |
 | "Updated to vX" notice; palette section commands       | `changelog-announce.ts`, `palette/`                                            | Done   |
 | Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`                                              | Done   |
-| Installable PWA and offline page                       | `packages/spoolsync-web-shared/src/features/offline/`, `pages/offline.astro`   | Done   |
+| Installable PWA and offline page                       | `packages/spoolsync-web-shared/src/features/offline/`, `apps/web` offline      | Done   |
 
 ## Where the app differs from the Astro pages
 

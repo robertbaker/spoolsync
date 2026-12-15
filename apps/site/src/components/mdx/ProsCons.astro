@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+
 import Card from "~/components/starwind/controls/Card/Card.astro";
 
 const listClasses =
@@ -9,14 +10,20 @@ const listClasses =
 <div class="not-prose my-6 grid gap-4 md:grid-cols-2">
   <Card variant="default" color="success">
     <span slot="title" class="flex items-center gap-2">
-      <Icon name="tabler:circle-check" class="size-5 text-success" />Pros
+      <Icon name="tabler:circle-check" class="text-success size-5" />
+      Pros
     </span>
-    <div class={listClasses}><slot name="pros" /></div>
+    <div class={listClasses}>
+      <slot name="pros" />
+    </div>
   </Card>
   <Card variant="default" color="error">
     <span slot="title" class="flex items-center gap-2">
-      <Icon name="tabler:circle-x" class="size-5 text-error" />Cons
+      <Icon name="tabler:circle-x" class="text-error size-5" />
+      Cons
     </span>
-    <div class={listClasses}><slot name="cons" /></div>
+    <div class={listClasses}>
+      <slot name="cons" />
+    </div>
   </Card>
 </div>

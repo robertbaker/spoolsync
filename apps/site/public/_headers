@@ -1,10 +1,3 @@
-# Service Worker & Manifest - Critical to NEVER cache these
-# This ensures users always find out about new versions immediately
-/sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
-/manifest.webmanifest
-  Cache-Control: no-cache, no-store, must-revalidate
-
 # Astro/Vite Assets - Aggressively cache these
 # These files have hashes in their names (e.g., index.a1b2c3.js), so they are "cache-busted" by definition.
 # When you deploy, the file names transform, so we can cache the old ones forever without risk.

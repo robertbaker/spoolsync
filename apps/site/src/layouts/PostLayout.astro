@@ -1,4 +1,5 @@
 ---
+import { APP_URL } from "@spoolsync/web-shared/config/site";
 import { Icon } from "astro-icon/components";
 import { getImage } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
@@ -11,7 +12,6 @@ import OptimizedImage from "~/components/starwind/controls/OptimizedImage/Optimi
 import ReadingProgress from "~/components/starwind/controls/ReadingProgress/ReadingProgress.astro";
 import { formatDate, formatReadingTime, getReadingTime } from "~/components/starwind/lib/format";
 import { slugify } from "~/components/starwind/lib/string";
-import { APP_URL } from "@spoolsync/web-shared/config/site";
 import { postMetadata } from "~/features/blog/post-metadata";
 
 import BaseLayout from "./BaseLayout.astro";
