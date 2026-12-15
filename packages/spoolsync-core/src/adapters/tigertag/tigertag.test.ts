@@ -51,10 +51,7 @@ describe("planning TigerTag enrichment", () => {
 
   test("keeps unresolved and excluded notes and honors explicit clears", () => {
     const { loaded, tiger, spoolman } = pair("Original note");
-    const { groups } = matchSpools([
-      { ...tiger, price: 12 },
-      { ...spoolman, comment: "Source note", price: 12 },
-    ]);
+    const { groups } = matchSpools([tiger, { ...spoolman, comment: "Source note", price: 12 }]);
     const unresolved = buildPlan(groups, new Map());
     expect(unresolved.get("tigertag")![0]).toMatchObject({
       changes: [{ field: "comment", from: "Original note", to: "Original note | Price: $12.00" }],
@@ -86,10 +83,7 @@ describe("planning TigerTag enrichment", () => {
 
   test("omits metadata that cannot fit in a full note without repeatedly planning a write", () => {
     const { tiger, spoolman } = pair("🧵".repeat(500));
-    const { groups } = matchSpools([
-      { ...tiger, price: 12 },
-      { ...spoolman, price: 12 },
-    ]);
+    const { groups } = matchSpools([tiger, { ...spoolman, price: 12 }]);
     expect(buildPlan(groups, new Map()).has("tigertag")).toBe(false);
   });
 
@@ -124,10 +118,7 @@ describe("planning TigerTag enrichment", () => {
       { id: "TigerData_synthetic", fields: { tags: ["PETG", "favorite"] } },
     ]);
 
-    const priced = matchSpools([
-      { ...tiger, price: 12 },
-      { ...spoolman, price: 12 },
-    ]);
+    const priced = matchSpools([tiger, { ...spoolman, price: 12 }]);
     const pricePlan = buildPlan(priced.groups, new Map());
     expect(await applyToTigertagCloud(cloud, pricePlan.get("tigertag")!)).toMatchObject([
       { ok: true },
@@ -414,88 +405,6 @@ describe("BOM and chip weights", () => {
       "250g",
       "empty",
     ]);
-  });
-
-  test("price is read from a record and planned, written, and created like any other field", () => {
-    const loaded = loadTtag(
-      JSON.stringify([
-        {
-          uid: "TigerData_priced",
-          id_type: 142,
-          id_brand: 46392,
-          id_material: 38256,
-          name: "Spring Leaf",
-          measure: 1000,
-          weight_available: 1000,
-          spoolmanId: 408,
-          price: 18.5,
-        },
-      ]),
-    );
-    expect(loaded.spools[0]!.price).toBe(18.5);
-
-    const tiger = loaded.spools[0]!;
-    const spoolman = makeSpool("spoolman", "408", {
-      ...tiger,
-      source: "spoolman",
-      sourceId: "408",
-      crossIds: { spoolmanId: 408, tigertagUid: tiger.sourceId },
-      price: 21,
-      raw: {},
-    });
-    // The two services disagree, so the chosen value is what gets written.
-    const [conflict] = matchSpools([tiger, spoolman]).groups;
-    const plan = buildPlan(
-      [conflict!],
-      new Map([[conflict!.id, { values: { price: 21 }, createIn: [] }]]),
-    );
-    const update = plan.get("tigertag")![0]!;
-    expect(update.kind === "update" && update.changes.map((c) => c.field)).toContain("price");
-    const file = JSON.parse(exportTtag(loaded, plan.get("tigertag")!).json);
-    expect(file.records[0].price).toBe(21);
-
-    const group = matchSpools([makeSpool("spoolman", "9", { price: 7.25 })]).groups[0]!;
-    const creates = buildPlan(
-      [group],
-      new Map([[group.id, { values: {}, createIn: ["tigertag"] }]]),
-    ).get("tigertag")!;
-    expect(JSON.parse(exportTtag(loadTtag("{}"), creates).json).records[0].price).toBe(7.25);
-  });
-
-  test("created records carry the drying settings and picture of the source filament", () => {
-    const create = (raw: unknown) => {
-      const spool = makeSpool("spoolman", "9", { crossIds: { spoolmanId: 9 }, raw });
-      const group = matchSpools([spool]).groups[0]!;
-      const plan = buildPlan(
-        [group],
-        new Map([[group.id, { values: {}, createIn: ["tigertag"] }]]),
-      );
-      return JSON.parse(exportTtag(loadTtag("{}"), plan.get("tigertag")!).json).records[0];
-    };
-
-    const created = create({
-      filament: {
-        extra: {
-          drying_temp: "55",
-          drying_time: '"6"',
-          image_url: '"https://cdn.example.com/pla.png"',
-        },
-      },
-    });
-    expect(created).toMatchObject({
-      data4: 55,
-      data5: 6,
-      url_img: "https://cdn.example.com/pla.png",
-    });
-
-    // Unusable values leave the defaults: no drying settings, and no picture for a non-web URL.
-    const plain = create({
-      filament: {
-        extra: { drying_temp: "hot", drying_time: "0", image_url: "javascript:alert(1)" },
-      },
-    });
-    expect(plain).toMatchObject({ data4: 0, data5: 0 });
-    expect(plain).not.toHaveProperty("url_img");
   });
 
   test("updated records enrich message and tags in place while preserving uid and exportedBy", () => {

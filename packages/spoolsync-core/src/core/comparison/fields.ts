@@ -71,15 +71,15 @@ const withExtras = (
  * - Spoolio has no density, barcode, location or archived flag, and keeps one nozzle and one bed
  *   temperature (min == max), so only the min fields are compared.
  * - TigerTag cloud records carry `rack` locations (whereas `.ttag` files mark `location` as
- *   unavailable because rack placement is never applied on import); TigerTag has no purchase date
- *   or archived flag, and keeps one nozzle and one bed temperature (data2 == data3), so only the
- *   min fields are compared.
+ *   unavailable because rack placement is never applied on import); TigerTag has no price, purchase
+ *   date or archived flag, and keeps one nozzle and one bed temperature (data2 == data3), so only
+ *   the min fields are compared.
  */
 const BASE_SOURCE_FIELDS: Record<SourceId, ReadonlySet<ComparableField>> = {
   spoolman: without("nozzleTempMin", "nozzleTempMax", "bedTempMin", "bedTempMax"),
   spoolstock: without(),
   spoolio: without("density", "upc", "location", "archived", "nozzleTempMax", "bedTempMax"),
-  tigertag: without("purchasedOn", "archived", "nozzleTempMax", "bedTempMax"),
+  tigertag: without("price", "purchasedOn", "archived", "nozzleTempMax", "bedTempMax"),
   // 3DFP keeps one preferred nozzle and bed temperature per spool, not a range (like Spoolman).
   threeDfp: without(
     "diameter",

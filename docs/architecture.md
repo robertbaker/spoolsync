@@ -10,7 +10,7 @@ overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/
 `cloudflare.config.ts` is the source of truth for its Worker, and the site keeps `wrangler.jsonc` only for
 its local `bun run preview`. The two origins have
 separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
-loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app replaced the website's
+loopback with `spoolsync web`. `docs/web-app-parity.md` records how the app differs from the website's former
 inventory pages.
 
 The Svelte app opens on a filterable inventory workspace. Inventory shows how many spool records
@@ -82,10 +82,6 @@ TigerTag previews the complete note that a sync will write and lists tag additio
 Both file exports and cloud writes use those selections. Note enrichment adds only complete
 entries that fit within the 500-character limit. Rollback files store comparable field changes,
 including note edits. TigerTag tags are outside that format.
-TigerTag stores a price (`price`) as a compared field, so it is read, planned and written like weight or
-colour, and the note still lists it. A TigerTag record created from a Spoolman spool also takes the filament's drying temperature and time
-(`drying_temp`, `drying_time`) and picture (`image_url`) from its fields or extras, when they are usable.
-They come from source metadata in the plan, not from comparable fields, and updates leave them alone.
 On phones, Sync stacks source values under each field and moves focus to the selected spool.
 Apply can search each source's preview and select or deselect matching changes without altering
 choices outside the search. Included only shows the full selection and restores the search when
@@ -237,7 +233,7 @@ offered only when nothing is loaded, so they can never replace a real inventory.
 ## Adapter modules
 
 Adapter entry points preserve their public imports while delegating to modules with narrower
-responsibilities. API writes run through `shared/apply-loop.ts`, which writes each change on its own
+responsibilities. API writes run through `packages/spoolsync-core/src/remote-access/apply-loop.ts`, which writes each change on its own
 and logs it; each adapter supplies how to write a change and the wording of its log lines:
 
 - TigerTag separates its schema, common-model mapping and twin grouping, file loading, record
@@ -395,8 +391,8 @@ and logs it; each adapter supplies how to write a change and the wording of its 
   schema allows no extra field), so it reads back as a measured weight; known limitation: do not sync
   such a spool's weight to other services.
 - SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are read-only file sources, each with load and
-  map modules. SpoolMaster's `.xlsx` export is read as bytes through `shared/xlsx.ts` and
-  `shared/zip.ts` (stored and deflated entries, CRC-verified, via `DecompressionStream`); binary
+  map modules. SpoolMaster's `.xlsx` export is read as bytes through `file-formats/xlsx.ts` and
+  `file-formats/zip.ts` (stored and deflated entries, CRC-verified, via `DecompressionStream`); binary
   sources are listed in `BINARY_SOURCE_IDS`, and `loadInventoryFile` accepts text or bytes. Browser and
   CLI inputs choose bytes or text from `isBinarySource`. SpoolKeep expands its spool counts into
   individual spools (checking the total before expanding, so a huge count cannot exhaust memory),
@@ -533,7 +529,7 @@ tests live beside their code in `apps/site/`, `apps/web/`, and `packages/spoolsy
 CLI integration tests exercise the built JavaScript under Node. Playwright runs against the built
 site through Wrangler on port 4324. See [CONTRIBUTING.md](../CONTRIBUTING.md) for commands.
 
-The Sync sticky bar (`sync/jump-bar.ts`) shows `Pending matches (N)` next to the ready-changes count, with
+The Sync sticky bar (`apps/web/src/features/review/jump-bar.ts`) shows `Pending matches (N)` next to the ready-changes count, with
 "Review matches" and "Jump to apply" links that each hide while their target is on screen.
 
 ## Sync review tools
@@ -645,7 +641,7 @@ assets default, `public, max-age=0, must-revalidate`. `/_astro/*` and the self-h
 
 ## Spool drawer, saved views, and reorder list
 
-The spool drawer (`SpoolDrawer.svelte`, domain logic in `core/workflow/insights/spool-detail.ts`) shows one
+The spool drawer (`SpoolDrawer.svelte`, domain logic in `packages/spoolsync-core/src/workflow/insights/spool-detail.ts`) shows one
 spool across services. `findSpoolDetail` uses Sync's matching (`findMatchesCached`, honouring saved
 answers) to collect every loaded record of the spool, then `detailRows` lays out each field by
 service and flags rows where the services disagree. History is only what is actually stored: the
@@ -712,12 +708,12 @@ word added once to each member's own note (services keep no separate tags), afte
 replacement. Without edits the plan is identical, so the CLI is unchanged. `reconcileBulkEdits`
 carries edits across groups that grow or merge (merged groups keep only parts that agree).
 `SyncSession` owns the edits and the selection (selection is per visit; edits are in the undo history
-and saved per tab in `storage/bulk-edits.ts`, cleared with the resolutions when a connection
+and saved per tab in `apps/web/src/features/review/bulk-edit-storage.ts`, cleared with the resolutions when a connection
 changes). The plan preview marks fields that came from a bulk edit and can clear one per spool, and
 because the same plan feeds Apply, downloads and the CLI-command check, they all see the edits.
 "Copy as CLI command" cannot reproduce a bulk edit and says so through its existing caveat.
 
-**History.** `storage/sync-history.ts` keeps the last 100 applies and downloads under
+**History.** `apps/web/src/features/sync-history/history-storage.ts` keeps the last 100 applies and downloads under
 `spoolsync:sync-history`: time, service, API or download, planned updates and creations, succeeded
 and failed counts, and a short control-character-free error. Entries are sanitized on every read and
 never hold spool details. `ApplyController` (fifth constructor argument) and `DownloadController`
@@ -732,7 +728,7 @@ created; never the whole inventory. It is saved after the write is confirmed and
 sent; if it cannot be saved nothing is written and the person is told how to turn the file off. The
 checkbox on the Apply step ("Save a rollback file before writing to a service", on by default) is the
 `rollbackBeforeApply` preference; file downloads need none, since the original file is the person's
-own. "Roll back a sync" (`sync/rollback-view.ts`) reads such a file (`parseRollback` refuses anything
+own. "Roll back a sync" (`RollbackFileReview.svelte`) reads such a file (`parseRollback` refuses anything
 that is not version 1 JSON for a writable service and drops malformed entries) and `planRollback`
 compares it with the service's current inventory: a field is put back only while it still holds the
 value that was written, so later edits are never overwritten; fields that changed again, spools that
@@ -920,7 +916,7 @@ visitor, so the catalog is kept in three layers, newest data first:
    snapshot fetches live. A rebuild is skipped when the service's freshness token is unchanged. The
    snapshot is only as new as the last deploy; deploy regularly (the Open Filament Database
    rebuilds daily) and visitors still get newer data through layer 3.
-2. _In the browser._ A catalog the browser has seen is kept in IndexedDB (`storage/catalog-db.ts`;
+2. _In the browser._ A catalog the browser has seen is kept in IndexedDB (`apps/web/src/features/reference/catalog-db.ts`;
    the 24,000 Open Filament Database records are far past localStorage's 5 MB), with a small
    description (`ReferenceCacheMeta`: key, time, TTL, credit line, freshness token, count, and
    whether it came from the snapshot or the service) in `spoolsync:reference-cache`. The description
@@ -1044,7 +1040,7 @@ inventory records for the spool, then a typical value from a small brand table (
 rounded and labelled as typical). Browser persistence remains in `packages/spoolsync-web-shared/src/features/weigh-in/saved-tares.ts`; saved values
 live under `spoolsync:weigh-in` as `{ tares: { brandKey: grams } }`, validated by core's
 `sanitizeTares`. "Stage as edit for Sync" calls
-`stageBulkEdit` (`storage/bulk-edits.ts`), which merges `{ remainingWeight }` into the session-stored
+`stageBulkEdit` (`apps/web/src/features/review/bulk-edit-storage.ts`), which merges `{ remainingWeight }` into the session-stored
 bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it like any bulk edit. The button is disabled when no member is in a service that stores a remaining weight
 (`SpoolDetail.canStageWeight`). Staging writes nothing to a service.
 
@@ -1053,7 +1049,7 @@ from `uniqueSpools` (a spool linked across services counts once): totals, percen
 material and by brand, spools running low under the current threshold, and spend and remaining value
 from recorded prices (no currency conversion). Markdown and CSV serialization live there too.
 Weights and money are formatted through an injected `ReportFormat` built from
-`units.ts`, and the CSV names its unit in the headers and defuses formula cells. `load/report-panel.ts`
+`units.ts`, and the CSV names its unit in the headers and defuses formula cells. `apps/web/src/features/insights/InsightsReport.svelte`
 adds an "Inventory report" button beside the combined CSV button, a dialog preview, and print (a
 body-level `#inventory-report-sheet` shown only under `body.printing-report`, like the label sheet),
 HTML (the same DOM serialized into a standalone document), Markdown and CSV downloads.
@@ -1196,7 +1192,7 @@ every catalogue; `t()` never needs a call-site change for a new language beyond 
 native speakers** (including terminology such as "spool", "inventory" and the gender and formality
 choices) before the languages are promoted in the UI or the README.
 
-New CSS for these features (`styles/health.css`) uses logical properties only (`inline-size`,
+New CSS for these features (`apps/web/src/app.css`) uses logical properties only (`inline-size`,
 `margin-block`, `padding-inline`, `inset-inline-start`) so right-to-left languages can be added later.
 
 ## Inventory table tools
@@ -1222,7 +1218,7 @@ The loaded-spools table gained three things, all in the browser and none changin
 app's Organize screen and `spoolsync organize`: card order (by target location), answers
 (in place or not available), search, and the progress file both read and write. A target comes from
 an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. An answer is
-asked again when the target changes. `organize-shelves.ts` draws the room by reading target names
+asked again when the target changes. `OrganizeShelfMap.svelte` draws the room by reading target names
 ("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
 web app's shelf map; the progress file keeps the slot counts of the storage the user added, so its
 empty slots stay (a move never changes them; an old location outside that storage shows only while a

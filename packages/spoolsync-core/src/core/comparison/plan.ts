@@ -174,31 +174,9 @@ function unquoteExtra(value: unknown): string | null {
   return trimmed;
 }
 
-/** A whole number from 1 to 255 in a source's text or number field, or `undefined`. */
-function byteValue(value: unknown): number | undefined {
-  const text = typeof value === "string" ? unquoteExtra(value) : value;
-  if (text == null || text === "") return undefined;
-  const number = Math.round(Number(text));
-  return Number.isFinite(number) && number >= 1 ? Math.min(255, number) : undefined;
-}
-
-function httpUrl(value: unknown): string | undefined {
-  const text = unquoteExtra(value);
-  if (!text) return undefined;
-  try {
-    const url = new URL(text);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function sourceMetadata(members: SpoolGroup["members"]): PlannedCreate["metadata"] | undefined {
   const tags = new Set<string>();
   let purchaseUrl: string | null = null;
-  let imageUrl: string | undefined;
-  let dryingTemp: number | undefined;
-  let dryingTime: number | undefined;
   for (const member of Object.values(members)) {
     if (!member?.raw || typeof member.raw !== "object" || Array.isArray(member.raw)) continue;
     const raw = member.raw as Record<string, unknown>;
@@ -212,13 +190,6 @@ function sourceMetadata(members: SpoolGroup["members"]): PlannedCreate["metadata
         const text = String(item).trim();
         if (text) tags.add(text);
       }
-    }
-    for (const bag of [filament, filament?.["extra"], raw["extra"]]) {
-      if (!bag || typeof bag !== "object" || Array.isArray(bag)) continue;
-      const fields = bag as Record<string, unknown>;
-      imageUrl ??= httpUrl(fields["image_url"]) ?? httpUrl(fields["image"]);
-      dryingTemp ??= byteValue(fields["drying_temp"] ?? fields["dry_temp"]);
-      dryingTime ??= byteValue(fields["drying_time"] ?? fields["dry_time"]);
     }
     if (!purchaseUrl) {
       for (const bag of [raw["extra"], filament?.["extra"]]) {
@@ -235,13 +206,10 @@ function sourceMetadata(members: SpoolGroup["members"]): PlannedCreate["metadata
       }
     }
   }
-  if (!tags.size && !purchaseUrl && !imageUrl && !dryingTemp && !dryingTime) return undefined;
+  if (!tags.size && !purchaseUrl) return undefined;
   return {
     ...(tags.size ? { tags: [...tags] } : {}),
     ...(purchaseUrl ? { purchaseUrl } : {}),
-    ...(imageUrl ? { imageUrl } : {}),
-    ...(dryingTemp ? { dryingTemp } : {}),
-    ...(dryingTime ? { dryingTime } : {}),
   };
 }
 

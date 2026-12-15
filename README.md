@@ -161,7 +161,7 @@ For standalone Linux installs, update your `.env` file and restart the service
   service must be loaded again before applying more changes.
 - Not every service stores every field:
   - **Spoolio** does not store density, barcode, location, or archived status, and cannot hold an unknown price or remaining weight (stored as 0).
-  - **TigerTag** does not store purchase date or archived status, and `.ttag` files cannot hold a location.
+  - **TigerTag** does not store location, price, purchase date, or archived status.
   - **3DFilamentProfiles** does not store diameter, density, max temperatures, barcode, initial weight, or archived status. New rows follow the shape of its own exports, and a Spoolstock link is kept as a `Lot:` line in the notes.
   - **Bambuddy** does not store diameter, density, bed temperatures, barcode, purchase date, or archived status. Its CSV importer only creates new spools and cannot transfer empty spool weights.
   - **FilaMeter** does not store diameter, density, temperatures, barcode, empty spool weight, purchase date, or archived status.
