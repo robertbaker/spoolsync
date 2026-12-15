@@ -1,6 +1,6 @@
 import type { AffiliateProgram, BuyQuery } from "./types";
 
-/** Where shop links on the site point; the Worker in `worker/index.ts` answers these. */
+/** Where shop links on the site point; the route in `apps/site/src/pages/go/` answers these. */
 export const REDIRECT_PREFIX = "/go/";
 
 const MAX_PART = 200;
@@ -65,5 +65,10 @@ export function resolveRedirect(
   }
   const program = programs.find((candidate) => candidate.id === id);
   if (!program) return null;
-  return program.link({ brand, material, color, languages: languagesFromHeader(acceptLanguage) });
+  return program.link({
+    brand,
+    material,
+    color,
+    languages: languagesFromHeader(acceptLanguage),
+  });
 }

@@ -5,7 +5,7 @@
 - [Agent guidance](../AGENTS.md): repository boundaries, behavior invariants, and verification commands.
 - [Architecture](architecture.md): shared package boundaries and the inventory lifecycle.
 - [CLI guide](../packages/spoolsync-cli/README.md): installation, planning, exports, remote writes, and releases.
-- [MCP server](../packages/spoolsync-mcp/README.md): documentation resources, CLI previews, and local web app controls.
+- [MCP server](../packages/spoolsync-mcp/README.md): documentation resources, CLI previews, and controls for the hosted web app.
 - [Shared sync package](../packages/spoolsync-core/README.md): workflow functions, adapters, and package checks.
 - [Shared browser package](../packages/spoolsync-web-shared/README.md): i18n, storage helpers, and features the website and the app both import.
 - [Starwind components](../apps/site/src/components/starwind/UPSTREAM.md): license notice for the MIT-licensed Starwind UI code.

@@ -5,8 +5,7 @@ import path from "node:path";
 
 import { chromium, type Browser, type Page } from "playwright";
 
-import { buildAppUrl, parseAppRoute, type AppRoute } from "./routes";
-import { startWebApp } from "./web-control";
+import { APP_ORIGIN, buildAppUrl, parseAppRoute, type AppRoute } from "./routes";
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const SUPPORTED_UPLOAD_EXTENSIONS = new Set([".json", ".csv", ".xlsx", ".ttag", ".zip"]);
@@ -14,7 +13,6 @@ type WebAppWaitCondition = "text-present" | "text-absent" | "url-contains";
 
 let browser: Browser | undefined;
 let page: Page | undefined;
-let browserPort: number | undefined;
 let pageInitialization: Promise<Page> | undefined;
 
 type WebAppSnapshot = {
@@ -39,13 +37,13 @@ type WebAppSnapshot = {
   }>;
 };
 
-async function ensurePage(port: number): Promise<Page> {
-  if (browser && page && browserPort === port && !page.isClosed()) return page;
+async function ensurePage(): Promise<Page> {
+  if (browser && page && !page.isClosed()) return page;
   if (pageInitialization) {
     const pendingPage = await pageInitialization;
-    if (browser && browserPort === port && !pendingPage.isClosed()) return pendingPage;
+    if (browser && !pendingPage.isClosed()) return pendingPage;
   }
-  const pending = initializePage(port);
+  const pending = initializePage();
   pageInitialization = pending;
   try {
     return await pending;
@@ -63,8 +61,7 @@ async function settleUi(current: Page): Promise<void> {
   );
 }
 
-async function initializePage(port: number): Promise<Page> {
-  const app = await startWebApp(port);
+async function initializePage(): Promise<Page> {
   await closeWebBrowser();
   try {
     browser = await chromium.launch({
@@ -79,28 +76,26 @@ async function initializePage(port: number): Promise<Page> {
       `Could not launch Chromium for web app control. Install it with "bunx playwright install chromium" or set SPOOLSYNC_CHROMIUM_EXECUTABLE to an installed Chromium-based browser. ${detail}`,
     );
   }
-  browserPort = port;
   browser.once("disconnected", () => {
     browser = undefined;
     page = undefined;
-    browserPort = undefined;
   });
   const context = await browser.newContext({ acceptDownloads: true });
   page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  await page.goto(app.url, { waitUntil: "domcontentloaded" });
+  await page.goto(buildAppUrl("inventory"), { waitUntil: "domcontentloaded" });
   await page.locator("#main-content h1").waitFor({ state: "attached" });
   await settleUi(page);
   return page;
 }
 
-export async function openWebApp(port: number): Promise<{ url: string; title: string }> {
-  const current = await ensurePage(port);
+export async function openWebApp(): Promise<{ url: string; title: string }> {
+  const current = await ensurePage();
   return { url: current.url(), title: await current.title() };
 }
 
-export async function inspectWebApp(port: number): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+export async function inspectWebApp(): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
   const fullText = await current.locator("body").innerText();
   const text = fullText.slice(0, 12_000);
   const textTruncated = fullText.length > 12_000;
@@ -200,7 +195,11 @@ export async function inspectWebApp(port: number): Promise<WebAppSnapshot> {
         ...(currentAttr ? { current: currentAttr } : {}),
       });
     }
-    return { dialogOpen: activeDialog !== null, heading: headingText, controls: items };
+    return {
+      dialogOpen: activeDialog !== null,
+      heading: headingText,
+      controls: items,
+    };
   });
   const url = current.url();
   return {
@@ -216,12 +215,13 @@ export async function inspectWebApp(port: number): Promise<WebAppSnapshot> {
 }
 
 export async function navigateWebApp(
-  port: number,
   route: AppRoute,
   query?: Readonly<Record<string, string>>,
 ): Promise<{ url: string; title: string }> {
-  const current = await ensurePage(port);
-  await current.goto(buildAppUrl(port, route, query), { waitUntil: "domcontentloaded" });
+  const current = await ensurePage();
+  await current.goto(buildAppUrl(route, query), {
+    waitUntil: "domcontentloaded",
+  });
   await settleUi(current);
   await current.locator("#main-content h1").waitFor({ state: "attached" });
   await settleUi(current);
@@ -229,12 +229,11 @@ export async function navigateWebApp(
 }
 
 export async function waitForWebApp(
-  port: number,
   condition: WebAppWaitCondition,
   value: string,
   timeoutSeconds: number,
 ): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   try {
     await current.waitForFunction(
       ({ condition: waitCondition, value }: { condition: WebAppWaitCondition; value: string }) => {
@@ -249,11 +248,10 @@ export async function waitForWebApp(
     throw new Error(`Timed out waiting for ${condition}: "${value}".`);
   }
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
 export async function clickWebApp(
-  port: number,
   role: "button" | "link" | "checkbox" | "radio" | "tab" | "menuitem" | "switch",
   name: string,
   occurrence: number,
@@ -267,7 +265,7 @@ export async function clickWebApp(
       "This control clears browser inventory or saved data. Retry with confirmDestructive=true.",
     );
   }
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   const targets = current.getByRole(role, { name, exact: true });
   if (occurrence >= (await targets.count())) {
     throw new Error(`No ${role} named "${name}" exists at occurrence ${occurrence}.`);
@@ -275,7 +273,7 @@ export async function clickWebApp(
   const target = targets.nth(occurrence);
   if (role === "link") {
     const href = await target.getAttribute("href");
-    if (href && new URL(href, current.url()).origin !== `http://127.0.0.1:${port}`) {
+    if (href && new URL(href, current.url()).origin !== APP_ORIGIN) {
       throw new Error(
         "The MCP browser can only follow links that stay inside the local SpoolSync app.",
       );
@@ -283,54 +281,48 @@ export async function clickWebApp(
   }
   await target.click();
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
 export async function fillWebApp(
-  port: number,
   label: string,
   value: string,
   occurrence: number,
 ): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   await current.getByLabel(label, { exact: true }).nth(occurrence).fill(value);
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
 export async function setWebAppCheckbox(
-  port: number,
   label: string,
   checked: boolean,
   occurrence: number,
 ): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   const checkbox = current.getByLabel(label, { exact: true }).nth(occurrence);
   if (checked) await checkbox.check();
   else await checkbox.uncheck();
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
 export async function selectWebAppOption(
-  port: number,
   label: string,
   optionLabel: string,
   occurrence: number,
 ): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   await current
     .getByLabel(label, { exact: true })
     .nth(occurrence)
     .selectOption({ label: optionLabel });
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
-export async function uploadWebAppFiles(
-  port: number,
-  filePaths: string[],
-): Promise<{
+export async function uploadWebAppFiles(filePaths: string[]): Promise<{
   files: Array<{ name: string; bytes: number }>;
   finished: boolean;
   awaitingSourceChoice: boolean;
@@ -352,11 +344,13 @@ export async function uploadWebAppFiles(
       return { filePath, name: path.basename(filePath), bytes: info.size };
     }),
   );
-  const current = await ensurePage(port);
-  const labelPicker = current.getByLabel("Choose inventory export files", { exact: true });
+  const current = await ensurePage();
+  const labelPicker = current.getByLabel("Choose inventory export files", {
+    exact: true,
+  });
   const fallbackPicker = current.locator('#main-content input[type="file"][multiple]').first();
   if (!(await labelPicker.count()) && !(await fallbackPicker.count())) {
-    await current.goto(buildAppUrl(port, "load"), { waitUntil: "domcontentloaded" });
+    await current.goto(buildAppUrl("load"), { waitUntil: "domcontentloaded" });
     await settleUi(current);
     await fallbackPicker.waitFor({ state: "attached" });
   }
@@ -389,7 +383,7 @@ export async function uploadWebAppFiles(
     )
     .then(() => true)
     .catch(() => false);
-  const page = await inspectWebApp(port);
+  const page = await inspectWebApp();
   const awaitingSourceChoice =
     (await current.locator(".source-choice").count()) > 0 ||
     /choose the source|select the source/i.test(page.text);
@@ -402,7 +396,6 @@ export async function uploadWebAppFiles(
 }
 
 export async function downloadWebAppFile(
-  port: number,
   buttonName: string,
   occurrence: number,
 ): Promise<{
@@ -410,7 +403,7 @@ export async function downloadWebAppFile(
   path: string;
   page: Awaited<ReturnType<typeof inspectWebApp>>;
 }> {
-  const current = await ensurePage(port);
+  const current = await ensurePage();
   const button = current.getByRole("button", { name: buttonName, exact: true }).nth(occurrence);
   const [download] = await Promise.all([
     current.waitForEvent("download", { timeout: 30_000 }),
@@ -421,24 +414,26 @@ export async function downloadWebAppFile(
   await mkdir(directory, { recursive: true });
   const savedPath = path.join(directory, `${randomUUID()}-${filename}`);
   await download.saveAs(savedPath);
-  return { filename, path: savedPath, page: await inspectWebApp(port) };
+  return { filename, path: savedPath, page: await inspectWebApp() };
 }
 
-export async function screenshotWebApp(port: number): Promise<Buffer> {
-  const current = await ensurePage(port);
+export async function screenshotWebApp(): Promise<Buffer> {
+  const current = await ensurePage();
   return await current.screenshot({ fullPage: true });
 }
 
-export async function pressKeyWebApp(port: number, key: string): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
+export async function pressKeyWebApp(key: string): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
   await current.keyboard.press(key);
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
-export async function loadSampleWebApp(port: number): Promise<WebAppSnapshot> {
-  const current = await ensurePage(port);
-  await current.goto(buildAppUrl(port, "load", { sample: "1" }), { waitUntil: "domcontentloaded" });
+export async function loadSampleWebApp(): Promise<WebAppSnapshot> {
+  const current = await ensurePage();
+  await current.goto(buildAppUrl("load", { sample: "1" }), {
+    waitUntil: "domcontentloaded",
+  });
   await current.locator("#main-content h1").waitFor({ state: "attached" });
   await current
     .waitForFunction(
@@ -453,14 +448,13 @@ export async function loadSampleWebApp(port: number): Promise<WebAppSnapshot> {
     )
     .catch(() => undefined);
   await settleUi(current);
-  return await inspectWebApp(port);
+  return await inspectWebApp();
 }
 
 export async function closeWebBrowser(): Promise<{ closed: boolean }> {
   const current = browser;
   browser = undefined;
   page = undefined;
-  browserPort = undefined;
   if (!current) return { closed: false };
   await current.close();
   return { closed: true };

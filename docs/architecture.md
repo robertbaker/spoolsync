@@ -5,10 +5,9 @@ TypeScript workspace package. Astro builds the marketing site into `apps/site/di
 app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static assets: the site
 (`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and the app (`apps/web/cloudflare.config.ts`) at
 `app.spoolsync.com`. The site links to the app through `APP_URL` (`packages/spoolsync-web-shared/src/config/site.ts`,
-overridable with `PUBLIC_APP_URL`), and its Worker redirects the old `/app/`, `/load`, `/sync`,
+overridable with `PUBLIC_APP_URL`), and its on-demand routes (`apps/site/src/pages/`, served by the Astro Cloudflare adapter's Worker) redirect the old `/app/`, `/load`, `/sync`,
 `/inventory`, and `/connections` addresses there (`apps/site/src/features/redirects/legacy-pages.ts`). Turborepo (`turbo.json`) builds both and `bun run deploy` ships both with `cf deploy`; each app's
-`cloudflare.config.ts` is the source of truth for its Worker, and the site keeps `wrangler.jsonc` only for
-its local `bun run preview`. The two origins have
+`cloudflare.config.ts` is the source of truth for its Worker (the site's Worker is built by `@astrojs/cloudflare`). The two origins have
 separate browser storage, and nothing is carried over from the website to the app. The CLI npm package stages only the Svelte app files and serves them from
 loopback with `spoolsync web`.
 
@@ -213,8 +212,8 @@ links to the app, and the old addresses redirect there. The top navigation is th
 accent picker (`components/AccentPicker.astro`, wired by `features/theme/accent-picker.ts`), the changelog button and the Install
 button. The site has no command palette or keyboard-shortcuts dialog; those live in the app.
 
-`/connections`, `/load`, `/sync`, and `/inventory` are answered by `apps/site/worker/index.ts`
-(`run_worker_first` in `apps/site/cloudflare.config.ts`), which carries `sample` and `spool` query parameters into
+`/connections`, `/load`, `/sync`, and `/inventory` are answered by on-demand Astro routes
+(`apps/site/src/pages/{load,sync,inventory,connections}.ts`, `legacyPageResponse`), which carry `sample` and `spool` query parameters into
 the app's hash route.
 
 ## Inventory detection and match answers
@@ -668,8 +667,8 @@ punctuation, so `SUN-LU` is SUNLU) or a general shop (`brands: "any"`), and the 
 first, so a SUNLU spool lists SUNLU then Amazon. Links on the page are on-site
 `/go/<program>/<brand>/<material>/<color>` paths (`redirect.ts`; `_` is an empty part, and there is no
 query string), never the shop address, so the affiliate parameters do not appear in the DOM, the CSV
-(`search_url` is the absolute `SITE_URL/go/…` link) or copied text. `apps/site/worker/index.ts` (`main` in
-`apps/site/cloudflare.config.ts`, run first only for `/go/*`) calls `resolveRedirect`, which rebuilds the shop link
+(`search_url` is the absolute `SITE_URL/go/…` link) or copied text. The on-demand route
+`apps/site/src/pages/go/[...program].ts` (`affiliateResponse`) calls `resolveRedirect`, which rebuilds the shop link
 with the program's own `link()` and answers `302` with `no-store`; an unknown program or a malformed
 path goes to `/`. Amazon's store comes from the request's `Accept-Language`. Parts are encoded by
 `encodeURIComponent`, links open with `rel="noopener noreferrer sponsored"`, and only brand, material

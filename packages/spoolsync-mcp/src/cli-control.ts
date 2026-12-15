@@ -103,7 +103,12 @@ export async function runCli(
   args: string[],
   allowWrites: boolean,
   timeoutSeconds: number,
-): Promise<{ exitCode: number; stdout: string; stderr: string; truncated: boolean }> {
+): Promise<{
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+  truncated: boolean;
+}> {
   validateCliArgs(args, allowWrites);
   const safeArgs = buildSafeCliArgs(args);
 
@@ -148,6 +153,11 @@ export async function runCli(
 export async function runCliPreview(
   args: string[],
   timeoutSeconds: number,
-): Promise<{ exitCode: number; stdout: string; stderr: string; truncated: boolean }> {
+): Promise<{
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+  truncated: boolean;
+}> {
   return await runCli(args, false, timeoutSeconds);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { APP_ROUTES, buildAppUrl, parseAppRoute } from "./routes";
+import { APP_ORIGIN, APP_ROUTES, buildAppUrl, parseAppRoute } from "./routes";
 
 describe("app routes", () => {
   test("includes every Svelte app destination and workflow route", () => {
@@ -18,20 +18,21 @@ describe("app routes", () => {
     ]);
   });
 
-  test("builds loopback hash URLs with optional query parameters", () => {
-    expect(buildAppUrl(5173, "inventory")).toBe("http://127.0.0.1:5173/#/inventory");
-    expect(buildAppUrl(4324, "apply", { from: "health" })).toBe(
-      "http://127.0.0.1:4324/#/apply?from=health",
+  test("builds hash URLs on the hosted app with optional query parameters", () => {
+    expect(APP_ORIGIN).toBe("https://app.spoolsync.com");
+    expect(buildAppUrl("inventory")).toBe("https://app.spoolsync.com/#/inventory");
+    expect(buildAppUrl("apply", { from: "health" })).toBe(
+      "https://app.spoolsync.com/#/apply?from=health",
     );
-    expect(buildAppUrl(5173, "review", { spool: "sp-1" })).toBe(
-      "http://127.0.0.1:5173/#/review?spool=sp-1",
+    expect(buildAppUrl("review", { spool: "sp-1" })).toBe(
+      "https://app.spoolsync.com/#/review?spool=sp-1",
     );
   });
 
   test("parses active route names from app URLs", () => {
-    expect(parseAppRoute("http://127.0.0.1:5173/")).toBe("inventory");
-    expect(parseAppRoute("http://127.0.0.1:5173/#/insights")).toBe("insights");
-    expect(parseAppRoute("http://127.0.0.1:5173/#/apply?from=health")).toBe("apply");
+    expect(parseAppRoute("https://app.spoolsync.com/")).toBe("inventory");
+    expect(parseAppRoute("https://app.spoolsync.com/#/insights")).toBe("insights");
+    expect(parseAppRoute("https://app.spoolsync.com/#/apply?from=health")).toBe("apply");
     expect(parseAppRoute("not a url")).toBe("inventory");
   });
 });

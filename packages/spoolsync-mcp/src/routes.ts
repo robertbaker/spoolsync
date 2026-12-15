@@ -13,15 +13,17 @@ export const APP_ROUTES = [
 
 export type AppRoute = (typeof APP_ROUTES)[number];
 
-/** Build a loopback URL for a Svelte app hash route and optional query parameters. */
-export function buildAppUrl(
-  port: number,
-  route: AppRoute,
-  query?: Readonly<Record<string, string>>,
-): string {
+/** The hosted app every MCP browser session talks to; override only for development. */
+export const APP_ORIGIN = (process.env.SPOOLSYNC_APP_URL ?? "https://app.spoolsync.com").replace(
+  /\/+$/,
+  "",
+);
+
+/** Build a URL for a Svelte app hash route and optional query parameters. */
+export function buildAppUrl(route: AppRoute, query?: Readonly<Record<string, string>>): string {
   const params = new URLSearchParams(query);
   const search = params.toString();
-  return `http://127.0.0.1:${port}/#/${route}${search ? `?${search}` : ""}`;
+  return `${APP_ORIGIN}/#/${route}${search ? `?${search}` : ""}`;
 }
 
 /** Extract the active Svelte app route name from a page URL. */

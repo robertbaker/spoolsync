@@ -23,7 +23,10 @@ export function legacyAppResponse(): Response {
 export function legacyPageResponse(url: URL): Response {
   const moved = legacyPageTarget(url, PRODUCTION_APP_URL);
   if (!moved) return new Response("Not found", { status: 404 });
-  return new Response(null, { status: 301, headers: { ...MOVED_HEADERS, Location: moved } });
+  return new Response(null, {
+    status: 301,
+    headers: { ...MOVED_HEADERS, Location: moved },
+  });
 }
 
 /**

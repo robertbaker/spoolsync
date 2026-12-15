@@ -78,7 +78,7 @@ performs additional read-only round-trip checks; personal exports are not requir
 
 ## Project structure
 
-- `apps/site/` contains the Astro website, its Worker, and its `cloudflare.config.ts` (`wrangler.jsonc` remains only for `bun run preview`).
+- `apps/site/` contains the Astro website with the `@astrojs/cloudflare` adapter; its redirects are on-demand routes in `src/pages/`, and `cloudflare.config.ts` configures the Worker (`bun run preview` is `astro preview`).
 - `apps/web/` contains the dedicated Svelte inventory app.
 - `packages/spoolsync-web-shared/` contains the browser modules (i18n, storage, units, services text) both apps import.
 - `packages/spoolsync-core/` contains the shared inventory model, matching, planning, and service adapters.

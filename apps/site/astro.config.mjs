@@ -95,9 +95,9 @@ export default defineConfig({
   adapter: cloudflare({ imageService: "compile" }),
   // Nothing here uses sessions; without this the adapter adds a KV namespace to the Worker.
   session: false,
-  // Pages build to `connections.html` etc., which Workers assets serve at `/connections` with no
-  // trailing-slash redirect.
-  trailingSlash: "never",
+  // Pages build to `connections.html` etc., which Workers assets serve at `/connections`; `ignore`
+  // lets `/app/` reach its redirect route instead of being rewritten to `/app` first.
+  trailingSlash: "ignore",
   build: {
     format: "file",
     inlineStylesheets: "auto",
