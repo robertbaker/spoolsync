@@ -289,6 +289,9 @@ test("parses --skip-empty, --rearrange-all, and --export-moves", () => {
   expect(() => parseOrganizeArgs(["--export-moves"], "p.json")).toThrow(
     "--export-moves needs a value.",
   );
+  expect(() => parseOrganizeArgs(["--export-moves", "--spoolman", "a.json"], "p.json")).toThrow(
+    "--export-moves needs a value.",
+  );
 });
 
 test("skips empty spools when arranging with --skip-empty", async () => {

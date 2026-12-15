@@ -80,7 +80,7 @@ export async function runWorkflow(
     options.reorder ||
     cleanupOnly ||
     referenceOnly ||
-    (options.exportCsv && loaded.size < 2)
+    (options.exportCsv && loaded.size < 2 && !options.cleanup)
   ) {
     // Nothing to compare: a report of what is loaded, an export of it, or both.
     const { staged } = await prepareExports(options, loaded, new Map(), dependencies);

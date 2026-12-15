@@ -237,3 +237,45 @@ test("runs report what changed since the previous snapshot, as text or JSON", as
     expect(String(f.stdout[before]![0])).not.toContain("hanges since");
   }
 });
+
+test("single-inventory --cleanup still runs when --export-csv is also passed", async () => {
+  const f = fixture();
+  const written = new Map<string, string>();
+  f.options.inputs = new Map([["filadex", "filadex.json"]]);
+  f.options.cleanup = true;
+  f.options.outputDir = "out";
+  f.options.exportCsv = "out/all.csv";
+  f.options.createIn = [];
+  f.options.json = true;
+  f.dependencies.readText = async () =>
+    JSON.stringify([
+      {
+        id: 1,
+        name: "Galaxy Black  ",
+        manufacturer: "Prusament",
+        material: "pla",
+        colorCode: "#1f1f24",
+        totalWeight: "1",
+        remainingPercentage: "64",
+      },
+    ]);
+  f.dependencies.stageOutputFiles = async (directory, files) => ({
+    async commit() {
+      for (const file of files) {
+        written.set(
+          file.filename.includes("/") ? file.filename : `${directory}/${file.filename}`,
+          file.text,
+        );
+      }
+      return files.map((file) => file.filename);
+    },
+    async cleanup() {},
+  });
+  await runWorkflow(f.options, f.dependencies, f.output);
+  const report = JSON.parse(String(f.stdout.at(-1)![0]));
+  expect(report.cleanup).toBeDefined();
+  expect(written.has("out/all.csv")).toBe(true);
+  const exported = [...written.entries()].find(([name]) => name.endsWith("filadex.json"))?.[1];
+  expect(exported).toBeDefined();
+  expect(JSON.parse(exported!)[0].material).toBe("PLA");
+});

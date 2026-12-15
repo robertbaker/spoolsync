@@ -57,10 +57,8 @@ function payload(record: Record<string, unknown>, only?: Set<string>): Record<st
       out[key] = value == null ? "" : value;
       continue;
     }
-    if (value === undefined) continue;
-    if (value === "" || value === null) {
-      if (NULLABLE.has(key) && only) out[key] = null;
-      else if (!NULLABLE.has(key) && only) out[key] = "";
+    if (value === undefined || value === "" || value === null) {
+      if (only) out[key] = NULLABLE.has(key) ? null : "";
       continue;
     }
     out[key] = value;

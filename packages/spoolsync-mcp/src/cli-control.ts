@@ -25,6 +25,21 @@ const WRITE_FLAGS = new Set([
   "--export-csv",
 ]);
 
+const ORGANIZE_WRITE_FLAGS = new Set([
+  "--export-plan",
+  "--export-moves",
+  "--export-labels",
+  "--plan",
+  "--reset",
+  "--template",
+  "--add-type",
+  "--add-storage",
+  "--rename-storage",
+  "--empty-storage",
+  "--dry-materials",
+  "--arrange",
+]);
+
 const URL_FLAGS = new Set([
   "--spoolman-url",
   "--filamentdb-url",
@@ -37,13 +52,14 @@ const URL_FLAGS = new Set([
 const MAX_OUTPUT = 64 * 1024;
 
 export function validateCliArgs(args: readonly string[], allowWrites: boolean): void {
+  const isOrganize = args[0] === "organize";
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!;
     const flag = arg.startsWith("--") ? arg.split("=", 1)[0]! : arg;
     if (ALWAYS_BLOCKED_FLAGS.has(flag)) {
       throw new Error(`${flag} is not available through the MCP CLI tool.`);
     }
-    if (WRITE_FLAGS.has(flag) && !allowWrites) {
+    if ((WRITE_FLAGS.has(flag) || (isOrganize && ORGANIZE_WRITE_FLAGS.has(flag))) && !allowWrites) {
       throw new Error(`${flag} requires allowWrites=true on the MCP CLI tool.`);
     }
     if (URL_FLAGS.has(flag)) {

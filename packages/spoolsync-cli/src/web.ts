@@ -110,7 +110,15 @@ async function serveFile(
     });
     if (request.method === "HEAD") response.end();
     else {
-      createReadStream(actual).pipe(response);
+      const stream = createReadStream(actual);
+      stream.once("error", () => {
+        if (!response.headersSent) respond(response, 500, "Internal server error");
+        else response.destroy();
+      });
+      response.once("close", () => {
+        stream.destroy();
+      });
+      stream.pipe(response);
     }
   } catch (error) {
     if (

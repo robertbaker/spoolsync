@@ -233,3 +233,45 @@ test("FilamentDB apply and reload share one client and probe the sign-in once", 
   expect(paths.filter((path) => path === "POST /api/sync")).toHaveLength(1);
   expect(paths.filter((path) => path === "GET /api/spools")).toHaveLength(2);
 });
+
+test("Filadex API apply sends cleared weights when both initial and remaining weights are set to null", async () => {
+  const patches: unknown[] = [];
+  const { baseUrl, fetchImpl } = serve(async (request) => {
+    const path = new URL(request.url).pathname;
+    if (path === "/api/auth/login") {
+      return Response.json({ ok: true }, { headers: { "set-cookie": "token=abc; Path=/" } });
+    }
+    if (path === "/api/filaments" && request.method === "GET") {
+      return Response.json([
+        {
+          id: 1,
+          name: "A",
+          material: "PLA",
+          totalWeight: "1",
+          remainingPercentage: "50",
+        },
+      ]);
+    }
+    if (path === "/api/filaments/1" && request.method === "PATCH") {
+      patches.push(await request.json());
+      return Response.json({ id: 1 });
+    }
+    return Response.json({});
+  });
+  const connection = { baseUrl, username: "me", password: "pw", fetchImpl };
+  const loaded = await loadFiladex(connection);
+  const clearWeights = {
+    kind: "update",
+    source: "filadex",
+    groupId: "g1",
+    spool: loaded.spools[0]!,
+    links: {},
+    changes: [
+      { field: "initialWeight", from: 1000, to: null },
+      { field: "remainingWeight", from: 500, to: null },
+    ],
+  } as unknown as PlannedChange;
+  const result = await applyAndReloadFiladex(connection, [clearWeights]);
+  expect(result.log.map((entry) => entry.ok)).toEqual([true]);
+  expect(patches).toEqual([{ totalWeight: "", remainingPercentage: "" }]);
+});

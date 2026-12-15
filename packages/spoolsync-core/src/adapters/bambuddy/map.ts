@@ -24,6 +24,7 @@ export function mapSpool(
   const id = String(numeric ?? index + 1);
   const authoritative = numeric !== null && !syntheticIds.has(numeric);
   const initialWeight = toPositiveNumber(spool.label_weight);
+  const weightUsed = toNumber(spool.weight_used);
   const costPerKg = toNumber(spool.cost_per_kg);
   const coreWeight = toNumber(spool.core_weight);
   return {
@@ -50,12 +51,9 @@ export function mapSpool(
     upc: null,
     initialWeight,
     remainingWeight:
-      spool.weight_used == null || initialWeight === null
+      weightUsed === null || initialWeight === null
         ? null
-        : Math.max(
-            0,
-            (toPositiveNumber(spool.label_weight) ?? 0) - (toNumber(spool.weight_used) ?? 0),
-          ),
+        : Math.max(0, initialWeight - weightUsed),
     emptySpoolWeight: coreWeight !== null && coreWeight >= 0 ? coreWeight : null,
     location: toText(spool.storage_location),
     price:

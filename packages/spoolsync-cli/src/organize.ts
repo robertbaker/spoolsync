@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { emitKeypressEvents } from "node:readline";
 
+import { ApplyReloadError } from "@spoolsync/core/apply";
 import { isWritableSource } from "@spoolsync/core/core/model";
 import {
   addStorage,
@@ -38,6 +39,7 @@ import {
 } from "@spoolsync/core/workflow";
 
 import { parseArgs } from "./args";
+import { ExecutionError } from "./execution";
 import { loadInputs } from "./inputs";
 import type { Options } from "./options";
 import { applyResults, createPalette } from "./presentation";
@@ -145,7 +147,9 @@ export function parseOrganizeArgs(
     const flag = eq > 0 ? arg.slice(0, eq) : arg;
     const readValue = (): string => {
       const value = eq > 0 ? arg.slice(eq + 1) : args[++i];
-      if (!value) throw new Error(`${flag} needs a value.`);
+      if (!value || (eq <= 0 && value.startsWith("-"))) {
+        throw new Error(`${flag} needs a value.`);
+      }
       return value;
     };
     if (flag === "--add-type" || flag === "--add-storage" || flag === "--rename-storage") {
@@ -302,9 +306,20 @@ async function writeLocations(
       dependencies,
     );
     if (file) output.log(`Saved rollback file ${file}`);
-    const applied = await service.apply(changes, (done, count) =>
-      output.error(`Writing ${label} locations: ${done}/${count}`),
-    );
+    let applied;
+    try {
+      applied = await service.apply(changes, (done, count) =>
+        output.error(`Writing ${label} locations: ${done}/${count}`),
+      );
+    } catch (error) {
+      throw new ExecutionError(
+        error,
+        error instanceof ApplyReloadError ? error.log : [],
+        [],
+        undefined,
+        file ? [file] : [],
+      );
+    }
     output.log(applyResults(applied));
     if (applied.some((entry) => !entry.ok)) output.setExitCode(1);
   }

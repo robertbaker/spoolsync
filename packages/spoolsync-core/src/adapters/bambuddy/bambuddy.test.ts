@@ -78,3 +78,16 @@ test("Bambuddy CSV export leaves unknown weights blank instead of a 0 g label we
     remainingWeight: null,
   });
 });
+
+test("Bambuddy JSON import treats empty or non-numeric weight_used as unknown remainingWeight", () => {
+  const loaded = loadBambuddyFile(
+    JSON.stringify([
+      { id: 1, material: "PLA", label_weight: 1000, weight_used: "" },
+      { id: 2, material: "PETG", label_weight: 1000, weight_used: "N/A" },
+      { id: 3, material: "ABS", label_weight: 1000, weight_used: 0 },
+    ]),
+  );
+  expect(loaded.spools[0]).toMatchObject({ initialWeight: 1000, remainingWeight: null });
+  expect(loaded.spools[1]).toMatchObject({ initialWeight: 1000, remainingWeight: null });
+  expect(loaded.spools[2]).toMatchObject({ initialWeight: 1000, remainingWeight: 1000 });
+});
