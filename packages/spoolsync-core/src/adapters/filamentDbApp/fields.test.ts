@@ -527,3 +527,16 @@ test("a snapshot export gives every planned spool of a filament its new empty-sp
   expect(spools.find((s) => s._id === "s1")!.totalWeight).toBe(750);
   expect(spools.find((s) => s._id === "s2")!.totalWeight).toBe(650);
 });
+
+test("a variant temperature of 0 inherits the template's temperature", async () => {
+  const { mapFilamentSpools } = await import("./map");
+  const parent = { _id: "p", temperatures: { nozzle: 215, bed: 60 }, spools: [] };
+  const variant = {
+    _id: "v",
+    parentId: "p",
+    temperatures: { nozzle: 0, bed: 55 },
+    spools: [{ _id: "s", totalWeight: 500 }],
+  };
+  const [spool] = mapFilamentSpools(variant, parent, {});
+  expect(spool).toMatchObject({ nozzleTempMin: 215, nozzleTempMax: 215, bedTempMin: 55 });
+});

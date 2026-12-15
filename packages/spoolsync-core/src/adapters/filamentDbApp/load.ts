@@ -91,8 +91,11 @@ function loadFilamentDbAppDocument(parsed: unknown): FilamentDbAppLoadResult {
       isTemplate,
     );
     if (isLegacyRoll(filament, isTemplate)) legacy++;
-    const declared = Array.isArray(filament["spools"]) ? filament["spools"].length : 0;
-    skipped += declared - mapped.length;
+    // A legacy filament declares no spools but maps one synthesized roll; that is not a surplus.
+    else {
+      const declared = Array.isArray(filament["spools"]) ? filament["spools"].length : 0;
+      skipped += declared - mapped.length;
+    }
     spools.push(...mapped);
   }
   const warnings: string[] = [];

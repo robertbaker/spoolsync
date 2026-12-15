@@ -47,16 +47,27 @@ function joinNotes(a: unknown, b: unknown): string | null {
 
 /**
  * Maps a row of Spool Hoarder's inventory CSV. `weightBasis` says whether `remainingWeight`
- * includes the empty spool; gross weights are reduced to net filament when the tare is known.
+ * includes the empty spool; gross weights are reduced to net filament when the tare is known, and
+ * otherwise kept as written with a warning.
  */
-export function templateRowToCommon(row: Row, index: number): CommonSpool {
+export function templateRowToCommon(
+  row: Row,
+  index: number,
+  warn?: (message: string) => void,
+): CommonSpool {
   const id = text(field(row, "spoolId")) ?? `row-${index + 1}`;
   const initialWeight = toPositiveNumber(field(row, "spoolSize"));
   const emptySpoolWeight = toNonNegativeNumber(field(row, "emptySpoolWeight"));
   let remainingWeight = toNonNegativeNumber(field(row, "remainingWeight"));
   const basis = text(field(row, "weightBasis"))?.toLowerCase() ?? "";
-  if (remainingWeight !== null && emptySpoolWeight !== null && isGrossBasis(basis))
-    remainingWeight = Math.max(0, remainingWeight - emptySpoolWeight);
+  if (remainingWeight !== null && isGrossBasis(basis)) {
+    if (emptySpoolWeight !== null)
+      remainingWeight = Math.max(0, remainingWeight - emptySpoolWeight);
+    else
+      warn?.(
+        `Spool Hoarder ${id}: remaining weight includes the spool but the empty spool weight is unknown, so the gross weight was kept as the remaining filament.`,
+      );
+  }
   const status = text(field(row, "status"))?.toLowerCase() ?? "";
   const temperature = toPositiveNumber(field(row, "extruderTemp"));
   const bedTemperature = toPositiveNumber(field(row, "bedTemp"));

@@ -291,3 +291,25 @@ describe("3DFilamentProfiles created rows and links", () => {
     });
   });
 });
+
+describe("3DFilamentProfiles notes column names", () => {
+  test("a comment change stays in the existing comment column without adding notes", () => {
+    const text = JSON.stringify([
+      {
+        short_code: "CCC333",
+        brand: "Synth",
+        material: "PLA",
+        comment: "Old text",
+        remaining_grams: 10,
+      },
+    ]);
+    const loaded = loadThreeDfpFile(text);
+    const output = exportThreeDfp(loaded, [
+      update(loaded, [{ field: "comment", from: "Old text", to: "New text" }]),
+    ]);
+    const row = JSON.parse(output.json)[0];
+    expect(row.comment).toBe("New text");
+    expect(Object.hasOwn(row, "notes")).toBe(false);
+    expect(loadThreeDfpFile(output.json).spools[0]!.comment).toBe("New text");
+  });
+});

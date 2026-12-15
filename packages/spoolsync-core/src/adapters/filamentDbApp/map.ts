@@ -36,7 +36,8 @@ function inherited(filament: Bag, parent: Bag | undefined, key: string): unknown
 function temperature(filament: Bag, parent: Bag | undefined, key: string): number | null {
   const own = isBag(filament["temperatures"]) ? filament["temperatures"][key] : undefined;
   const fallback = isBag(parent?.["temperatures"]) ? parent["temperatures"][key] : undefined;
-  return toPositiveNumber(own ?? fallback);
+  // 0 means unset (as everywhere else for temperatures), so it falls through to the parent's value.
+  return toPositiveNumber(own) ?? toPositiveNumber(fallback);
 }
 
 /**

@@ -142,13 +142,14 @@ export function updateRecord(
         );
     }
     if (item.field === "comment") {
-      row[fieldName] = notesWithLot(
-        toText(field(row, "notes", "comment", "description")),
-        value,
-        tagLines(before.notes, before.applied),
+      setNotesText(
+        row,
+        notesWithLot(
+          toText(field(row, ...NOTE_KEYS)),
+          value,
+          tagLines(before.notes, before.applied),
+        ),
       );
-      for (const alias of ["comment", "description"])
-        if (Object.hasOwn(row, alias)) row[alias] = row[fieldName];
     } else if (format === "csv") row[fieldName] = value;
     else if (Object.hasOwn(propertyFields, item.field)) {
       // Some JSON exports carry both the flattened CSV field and nested properties.

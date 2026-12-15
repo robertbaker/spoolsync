@@ -53,7 +53,7 @@ export function mapSpool(
     remainingWeight:
       weightUsed === null || initialWeight === null
         ? null
-        : Math.max(0, initialWeight - weightUsed),
+        : Math.min(initialWeight, Math.max(0, initialWeight - weightUsed)),
     emptySpoolWeight: coreWeight !== null && coreWeight >= 0 ? coreWeight : null,
     location: toText(spool.storage_location),
     price:

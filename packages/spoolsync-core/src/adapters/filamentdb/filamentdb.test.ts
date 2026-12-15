@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import type { PlannedChange } from "../../core/compare";
+import { makeSpool } from "../../core/testing";
 import { buildZip } from "../../file-formats/xlsx-fixture";
 import { listZipEntries, readZipEntry } from "../../file-formats/zip";
 import { exportInventory } from "../../workflow/export/export-inventory";
@@ -8,6 +9,8 @@ import { detectInventorySources } from "../../workflow/sources/detect";
 import { loadInventoryFile } from "../../workflow/sources/load";
 import { applyToFilamentDb } from "./apply";
 import { spoolFileName } from "./files";
+import { mapSpool } from "./map";
+import { createRecord, updateRecord } from "./records";
 
 const red = {
   serial: "A1B2",
@@ -273,4 +276,26 @@ test("updateRecord deletes gtin, batchNumber, and notes on empty or whitespace s
   expect(saved[0]).not.toHaveProperty("gtin");
   expect(saved[0]).not.toHaveProperty("batchNumber");
   expect(saved[0]).not.toHaveProperty("notes");
+});
+
+test("an unknown empty-spool weight stays unknown after a create round trip", async () => {
+  const warnings: string[] = [];
+  const record = createRecord(
+    { ...makeSpool("filamentdb", "x", { emptySpoolWeight: null }) },
+    "x",
+    (message) => warnings.push(message),
+  );
+  expect(record["weightSpool"]).toBe(0);
+  expect(mapSpool(record).emptySpoolWeight).toBeNull();
+  const updated = { ...record };
+  updateRecord(
+    updated,
+    {
+      kind: "update",
+      changes: [{ field: "emptySpoolWeight", from: 200, to: null }],
+      spool: { sourceId: "x" },
+    } as never,
+    () => {},
+  );
+  expect(mapSpool(updated).emptySpoolWeight).toBeNull();
 });

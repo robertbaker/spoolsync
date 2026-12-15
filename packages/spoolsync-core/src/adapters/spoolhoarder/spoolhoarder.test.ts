@@ -167,3 +167,14 @@ ${templateRow({ spoolId: "n", brand: "X", material: "PLA", ...values })}
     expect(alt.spools[0]?.td).toBe(1.2);
   });
 });
+
+test("warns when a gross remaining weight cannot be reduced because the tare is unknown", () => {
+  const load = (emptySpoolWeight: string) =>
+    loadSpoolHoarderCsv(
+      `${TEMPLATE_HEADER}\n${templateRow({ spoolId: "g", brand: "X", material: "PLA", remainingWeight: "600", emptySpoolWeight, weightBasis: "gross" })}\n`,
+    );
+  const unknown = load("");
+  expect(unknown.spools[0]?.remainingWeight).toBe(600);
+  expect(unknown.warnings).toEqual([expect.stringContaining("empty spool weight is unknown")]);
+  expect(load("200").warnings).toEqual([]);
+});

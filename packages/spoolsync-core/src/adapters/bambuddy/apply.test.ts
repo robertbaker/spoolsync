@@ -429,3 +429,14 @@ test("Bambuddy keeps the stored alpha and case of unchanged extra colours", asyn
   ]);
   expect(calls).toEqual([["update", 4, { extra_colors: "ff000080,00ff00,0000FF" }]]);
 });
+
+test("Bambuddy updates send a case-only change to text fields but ignore hex case", async () => {
+  const { client, calls } = fakeClient();
+  await applyToBambuddy(client, [
+    update(4, [
+      { field: "vendor", from: "Polymaker", to: "POLYMAKER" },
+      { field: "colors", from: ["1A2B3C"], to: ["1a2b3c"] },
+    ]),
+  ]);
+  expect(calls[0]).toEqual(["update", 4, { brand: "POLYMAKER" }]);
+});

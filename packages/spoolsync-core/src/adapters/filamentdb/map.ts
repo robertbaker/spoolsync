@@ -33,7 +33,8 @@ export function mapSpool(spool: FilamentDbSpool): CommonSpool {
     upc: toText(spool["gtin"]),
     initialWeight: toPositiveNumber(spool["weightTotal"]),
     remainingWeight: toNonNegativeNumber(spool["weightRemaining"]),
-    emptySpoolWeight: toNonNegativeNumber(spool["weightSpool"]),
+    // Written as 0 when unknown, like diameter and the temperatures, so 0 reads back as unknown.
+    emptySpoolWeight: toPositiveNumber(spool["weightSpool"]),
     location: null,
     price: null,
     purchasedOn: null,

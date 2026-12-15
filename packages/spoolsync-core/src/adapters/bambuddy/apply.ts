@@ -8,14 +8,29 @@ import { numericId } from "./map";
 import { createPayload, updatePayload, type BambuddyWritePlan } from "./payload";
 import type { BambuddySpool, BambuddySpoolPayload } from "./types";
 
-/** Same value as far as Bambuddy cares: absent and empty are alike, hex case does not matter. */
-const same = (a: unknown, b: unknown) =>
-  String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
+/**
+ * Fields whose case is noise: hex colours (the server lowercases extra colours) and `subtype`, the
+ * finish, which SpoolSync matches case-insensitively ("Matte" is "matte").
+ */
+const CASE_INSENSITIVE_FIELDS: ReadonlySet<string> = new Set(["rgba", "extra_colors", "subtype"]);
+
+/**
+ * Same value as far as Bambuddy cares: absent and empty are alike. Case does not matter for those,
+ * but Bambuddy stores other text (brand, name, material, ...) as written, so a case-only change is
+ * a move.
+ */
+const same = (key: string, a: unknown, b: unknown) => {
+  const left = String(a ?? "");
+  const right = String(b ?? "");
+  return CASE_INSENSITIVE_FIELDS.has(key)
+    ? left.toLowerCase() === right.toLowerCase()
+    : left === right;
+};
 
 /** Keeps only the fields that differ from the stored record, so an update sends what moved. */
 function moved(payload: BambuddySpoolPayload, current: BambuddySpool): BambuddySpoolPayload {
   return Object.fromEntries(
-    Object.entries(payload).filter(([key, value]) => !same(value, current[key])),
+    Object.entries(payload).filter(([key, value]) => !same(key, value, current[key])),
   );
 }
 

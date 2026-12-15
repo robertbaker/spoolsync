@@ -91,3 +91,10 @@ test("Bambuddy JSON import treats empty or non-numeric weight_used as unknown re
   expect(loaded.spools[1]).toMatchObject({ initialWeight: 1000, remainingWeight: null });
   expect(loaded.spools[2]).toMatchObject({ initialWeight: 1000, remainingWeight: 1000 });
 });
+
+test("Bambuddy clamps remaining weight to the label weight when weight_used is negative", () => {
+  const loaded = loadBambuddyFile(
+    JSON.stringify([{ id: 1, material: "PLA", label_weight: 1000, weight_used: -50 }]),
+  );
+  expect(loaded.spools[0]).toMatchObject({ initialWeight: 1000, remainingWeight: 1000 });
+});

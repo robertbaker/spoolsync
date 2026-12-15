@@ -37,7 +37,9 @@ export function loadSpoolHoarderCsv(text: string): LoadResult {
       continue;
     }
     const spool =
-      layout === "template" ? templateRowToCommon(row, index) : hueforgeRowToCommon(row, index);
+      layout === "template"
+        ? templateRowToCommon(row, index, (message) => warnings.push(message))
+        : hueforgeRowToCommon(row, index);
     if (seen.has(spool.sourceId)) {
       warnings.push(
         `Row ${index + 2}: ID ${spool.sourceId} appears more than once; using the first row.`,
