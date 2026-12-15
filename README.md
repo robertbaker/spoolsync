@@ -85,7 +85,7 @@ Spoolman usually runs on your local network over plain `http://`. To let SpoolSy
 1. Add this to Spoolman's environment (`docker-compose.yml` `environment:` or `.env`), then restart the server:
 
    ```
-   SPOOLMAN_CORS_ORIGIN=https://www.spoolsync.com
+   SPOOLMAN_CORS_ORIGIN=https://app.spoolsync.com
    ```
 
    On Spoolman-NG, also include the Spoolman host in `SPOOLMAN_ALLOWED_HOSTS` if configured, and enter your
@@ -184,7 +184,7 @@ For standalone Linux installs, update your `.env` file and restart the service
 For setup, verification, and pull request guidance, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 The [documentation index](docs/README.md) links to architecture and package-specific guides.
 
-Bun 1.2 or later, Astro 7 (static output), Tailwind 4, and Starwind UI. Starwind components are
+The repository uses Bun 1.2 or later, Astro 7 with the Cloudflare adapter (website), Svelte (app), Tailwind 4, and Starwind UI. Starwind components are
 vendored in `apps/site/src/components/starwind/`, so installing dependencies does not require a GitHub token.
 
 ```bash
@@ -203,6 +203,8 @@ bun run preview      # built site at http://127.0.0.1:4324
 bun run preview:app  # built app at http://127.0.0.1:4325
 bun run deploy       # build and deploy the site and the app to Cloudflare Workers
 ```
+
+### Using the app
 
 Open https://app.spoolsync.com. Add sources from export files or a direct Spoolman, Bambuddy,
 FilamentDB, or TigerTag cloud connection, then browse loaded spools, follow health findings to the affected records, or review
@@ -260,7 +262,7 @@ The repository is a Turborepo (`turbo.json`); `bun run build` and `bun run deplo
 - `packages/spoolsync-cli`: public npm CLI package, built from the shared sync library.
 - `docs/architecture.md`: current code organization and inventory lifecycle.
 
-Deployed as static assets on two Workers: the website (`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and
+Deployed as two Cloudflare Workers: the website (`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and
 the inventory app (`apps/web/cloudflare.config.ts`) at `app.spoolsync.com`. The website redirects its old
 `/app/` address to the app.
 

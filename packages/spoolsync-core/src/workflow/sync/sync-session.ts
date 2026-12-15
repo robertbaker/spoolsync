@@ -237,14 +237,14 @@ export class SyncSession {
   /** Lays an edit over each group's current one. Returns how many groups were changed. */
   applyBulkEdit(groupIds: readonly string[], patch: BulkEdit, label: string): number {
     const known = new Set(this.match.groups.map((group) => group.id));
-    const targets = groupIds.filter((id) => known.has(id));
+    const targets = [...new Set(groupIds)].filter((id) => known.has(id));
     const next = new Map(this.edits);
     for (const id of targets) {
       const merged = mergeBulkEdit(next.get(id), patch);
       if (merged) next.set(id, merged);
     }
     // Only the targeted groups can differ, so compare just those instead of serializing every edit.
-    const changed = [...new Set(targets)].some((id) => {
+    const changed = targets.some((id) => {
       const after = next.get(id);
       const before = this.edits.get(id);
       return after !== before && JSON.stringify(after) !== JSON.stringify(before);

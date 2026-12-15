@@ -68,7 +68,7 @@ With the current Bun runtime, `expect(promise).rejects` matchers wait internally
 `void`; omit an extra `await` on those assertions. Continue awaiting asynchronous operations
 and Playwright assertions normally.
 On Linux, CI installs Chromium with `bunx playwright install --with-deps chromium`.
-`bun run ci` runs package and app type checks, lint, unit tests, built CLI integration tests,
+`bun run ci` runs the services-docs check, package and app type checks, lint, unit tests, built CLI integration tests,
 and end-to-end tests. It requires the browser installation above.
 
 For documentation-only changes, verify commands against the package scripts and check relative
@@ -103,7 +103,7 @@ new" dialog reads that same file from GitHub.
 
 ## Formatting
 
-`bun run format` formats `src`, `tests`, `tools`, and `packages`. For individual documentation
+`bun run format` formats `tests`, `tools`, `e2e`, `packages`, and `apps`. For individual documentation
 files, use `bunx oxfmt --write README.md CONTRIBUTING.md docs` with the paths you changed.
 `bun install` installs the Git hooks through `bun-git-hooks`. The pre-commit hook formats and
 lint-fixes staged files, then stages those fixes. Review automatic changes before committing.

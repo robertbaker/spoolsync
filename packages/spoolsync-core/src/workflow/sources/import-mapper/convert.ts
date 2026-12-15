@@ -40,6 +40,8 @@ export interface SourceTable {
   kind: "csv" | "json";
   headers: string[];
   rows: SourceRow[];
+  /** 1-based numbers of CSV rows with more cells than headers; the extra cells are not read. */
+  extraCellRows?: number[];
 }
 
 const newRow = (): SourceRow => Object.create(null) as SourceRow;
@@ -69,14 +71,17 @@ function parseCsvTable(text: string): SourceTable {
   if (!dataRows.length) throw new Error("The file has a header but no rows.");
   if (dataRows.length > MAX_MAPPER_ROWS)
     throw new Error(`The file has more than ${MAX_MAPPER_ROWS.toLocaleString("en")} rows.`);
-  const rows = dataRows.map((cells) => {
+  const extraCellRows: number[] = [];
+  const rows = dataRows.map((cells, index) => {
+    if (cells.length > headers.length && cells.slice(headers.length).some((cell) => cell?.trim()))
+      extraCellRows.push(index + 1);
     const row = newRow();
     headers.forEach((header, index) => {
       row[header] = String(cells[index] ?? "").trim();
     });
     return row;
   });
-  return { kind: "csv", headers, rows };
+  return { kind: "csv", headers, rows, ...(extraCellRows.length ? { extraCellRows } : {}) };
 }
 
 function flatten(value: unknown, prefix: string, depth: number, into: SourceRow): void {
@@ -325,6 +330,9 @@ const FIELD_NAMES: Record<MapField, string> = {
   articleNumber: "article number",
 };
 
+/** A single comma followed by three digits, which reads as a thousands group or a decimal. */
+const AMBIGUOUS_GROUP = /^([^\d,.]*[+-]?\d{1,3}),(\d{3})(?=[^\d,.]*$)/;
+
 const round = (value: number, digits = 2) => {
   const factor = 10 ** digits;
   return Math.round(value * factor) / factor;
@@ -349,8 +357,14 @@ export function convertToSpoolmanCsv(
   const sourceRows: number[] = [];
   const output: Record<string, string | number>[] = [];
   const filamentIds = new Map<string, number>();
-  const vendorIds = new Map<string, number>();
+  const vendorIds = new Map<string, { id: number; name: string }>();
   const factor = GRAMS_PER_UNIT[options.weightUnit];
+
+  for (const rowNumber of table.extraCellRows ?? [])
+    changed.push({
+      row: rowNumber,
+      reason: "the row has more cells than the header has columns; the extra cells were ignored.",
+    });
 
   table.rows.forEach((row, index) => {
     const rowNumber = index + 1;
@@ -363,10 +377,12 @@ export function convertToSpoolmanCsv(
       field: MapField,
       accept: (value: number) => boolean,
       why: string,
+      commaIsDecimal = false,
     ): number | null => {
       const raw = cell(field);
       if (!raw) return null;
-      const value = parseLooseNumber(raw);
+      // `1,250` is 1250 in grams but 1.25 in kilograms, pounds or ounces: nobody keeps a 1250 kg spool.
+      const value = parseLooseNumber(commaIsDecimal ? raw.replace(AMBIGUOUS_GROUP, "$1.$2") : raw);
       if (value === null) {
         note(`${FIELD_NAMES[field]} "${raw.slice(0, 40)}" is not a number; left empty.`);
         return null;
@@ -378,11 +394,11 @@ export function convertToSpoolmanCsv(
       return value;
     };
     const grams = (field: MapField): number | null => {
-      const value = number(field, (candidate) => candidate >= 0, "is negative");
+      const value = number(field, (candidate) => candidate >= 0, "is negative", factor !== 1);
       return value === null ? null : round(value * factor);
     };
 
-    const vendor = cell("vendor");
+    const vendorCell = cell("vendor");
     const material = cell("material");
     const name = cell("name");
     const mapped = (Object.keys(mapping) as MapField[]).some((field) => cell(field));
@@ -390,7 +406,7 @@ export function convertToSpoolmanCsv(
       skipped.push({ row: rowNumber, reason: "Every mapped column is empty." });
       return;
     }
-    if (!vendor && !material && !name) {
+    if (!vendorCell && !material && !name) {
       skipped.push({
         row: rowNumber,
         reason: "No brand, material, or name, so the spool cannot be told apart.",
@@ -402,7 +418,10 @@ export function convertToSpoolmanCsv(
     const empty = grams("emptySpoolWeight");
     let remaining = grams("remainingWeight");
     let used = grams("usedWeight");
-    if (remaining !== null && used !== null) used = null;
+    if (remaining !== null && used !== null) {
+      note("used weight ignored because remaining weight is also mapped and takes precedence.");
+      used = null;
+    }
     if (used !== null && initial === null) {
       note(
         "used weight needs a full spool weight to work out what is left; remaining weight left unknown.",
@@ -415,6 +434,9 @@ export function convertToSpoolmanCsv(
       // Spoolman's importer rejects an empty `used_weight` cell, so the converter works it out here.
       remaining = round(Math.max(0, initial - used));
     }
+
+    if (remaining !== null && initial !== null && remaining > initial)
+      note("remaining weight is more than the full spool weight; check the weight unit.");
 
     const colors: string[] = [];
     const rawColor = cell("color");
@@ -443,6 +465,14 @@ export function convertToSpoolmanCsv(
       "is outside 0 to 30 g/cm3",
     );
 
+    // Vendors match without regard to case; the first spelling seen names the vendor everywhere.
+    let vendorEntry = vendorCell ? vendorIds.get(vendorCell.toLowerCase()) : undefined;
+    if (vendorCell && !vendorEntry) {
+      vendorEntry = { id: vendorIds.size + 1, name: vendorCell };
+      vendorIds.set(vendorCell.toLowerCase(), vendorEntry);
+    }
+    const vendor = vendorEntry?.name ?? "";
+
     const filamentKey = [
       vendor,
       material,
@@ -458,16 +488,7 @@ export function convertToSpoolmanCsv(
       filamentId = filamentIds.size + 1;
       filamentIds.set(filamentKey, filamentId);
     }
-    let vendorId: number | "" = "";
-    if (vendor) {
-      const key = vendor.toLowerCase();
-      let existing = vendorIds.get(key);
-      if (existing === undefined) {
-        existing = vendorIds.size + 1;
-        vendorIds.set(key, existing);
-      }
-      vendorId = existing;
-    }
+    const vendorId: number | "" = vendorEntry?.id ?? "";
 
     sourceRows.push(rowNumber);
     output.push({

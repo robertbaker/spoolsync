@@ -29,12 +29,15 @@ function decodeXml(text: string): string {
         body[1] === "x" || body[1] === "X"
           ? Number.parseInt(body.slice(2), 16)
           : Number.parseInt(body.slice(1), 10);
-      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff
+      return Number.isInteger(code) &&
+        code >= 0 &&
+        code <= 0x10ffff &&
+        !(code >= 0xd800 && code <= 0xdfff)
         ? String.fromCodePoint(code)
         : match;
     }
-    const key = body.toLowerCase();
-    return Object.hasOwn(ENTITIES, key) ? ENTITIES[key]! : match;
+    // XML entity names are case-sensitive: `&AMP;` is not `&amp;`.
+    return Object.hasOwn(ENTITIES, body) ? ENTITIES[body]! : match;
   });
 }
 

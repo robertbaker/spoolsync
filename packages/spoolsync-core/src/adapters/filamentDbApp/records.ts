@@ -224,7 +224,13 @@ export function changePatches(
         break;
     }
   }
-  if (newNet && !change.changes.some((c) => c.field === "price") && change.spool.price !== null) {
+  // Clearing the net weight leaves the stored cost alone; there is nothing to derive it from.
+  if (
+    newNet &&
+    netWeight !== null &&
+    !change.changes.some((c) => c.field === "price") &&
+    change.spool.price !== null
+  ) {
     if (netWeight && netWeight > 0) filament.cost = costPerKg(change.spool.price, netWeight);
     else
       context.problem(
