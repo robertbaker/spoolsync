@@ -209,10 +209,7 @@
     <ul class="errors" role="alert">{#each errors as error (error)}<li>{error}</li>{/each}</ul>
   {/if}
   <p class="hint">
-    Built-in catalogs come from the copy on spoolsync.com when there is one, so the service is not
-    contacted. Other fetches happen in this browser only, with no cookies and no sign-in, and a
-    service must allow requests from other sites. If the browser blocks the request, download the
-    data and load it as a file.
+    {tr("app.ref.remoteNote")}
   </p>
 </div>
 

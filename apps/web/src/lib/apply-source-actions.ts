@@ -1,6 +1,8 @@
 import type { PlannedChange } from "@spoolsync/core/core/compare";
 import type { LoadResult, WritableSourceId } from "@spoolsync/core/core/model";
 
+import { tr } from "./i18n";
+
 export interface ExtraDownloadAction {
   label: string;
   alternateIndex?: number;
@@ -26,12 +28,12 @@ export function extraDownloadActions(
   if (isApi) {
     const label =
       source === "spoolman"
-        ? "Download Spoolman JSON"
+        ? tr("app.dl.spoolman")
         : source === "tigertag"
-          ? "Download TigerTag .ttag"
+          ? tr("app.dl.tigertag")
           : source === "bambuddy"
-            ? "Download Bambuddy CSV"
-            : "Download ZIP";
+            ? tr("app.dl.bambuddy")
+            : tr("app.dl.zip");
     actions.push({
       label,
       disabled: busy || (source === "bambuddy" ? !hasCreates : !hasChanges),
@@ -45,7 +47,7 @@ export function extraDownloadActions(
     source === "filamentdb"
   ) {
     actions.push({
-      label: source === "filamentdb" ? "Download JSON" : "Download CSV",
+      label: source === "filamentdb" ? tr("app.dl.json") : tr("app.dl.csv"),
       alternateIndex: 0,
       disabled: busy || !hasChanges,
     });
@@ -60,32 +62,26 @@ export function sourceActionNote(source: WritableSourceId, loaded: LoadResult | 
   const isApi = loaded.origin === "api";
   switch (source) {
     case "spoolman":
-      return isApi
-        ? ""
-        : "Loaded from a file, so changes are saved as a download: every spool in Spoolman's API format, which other tools (and spoolio.net) can read. Spoolman and Spoolman-NG cannot import this file; to write changes to Spoolman, load it from its server.";
+      return isApi ? "" : tr("app.dl.note.spoolman");
     case "spoolio":
-      return "Print logs and settings are kept as they were in your Spoolio export.";
+      return tr("app.dl.note.spoolio");
     case "tigertag":
       if (isApi) {
-        return "Loaded from the TigerTag cloud: Apply writes only the changed fields (both chips of a twin) to your account.";
+        return tr("app.dl.note.tigertagApi");
       }
       return (loaded as { file?: { exportedBy?: string | null } }).file?.exportedBy
-        ? "Contains changed and new materials. Choose Restore in Studio's preview to keep IDs and remaining weights; it should already be selected for the exporting account."
-        : "Choose Restore in Studio's import preview, even on an empty account. Restore keeps IDs and remaining weights; Import creates copies and resets weights to full.";
+        ? tr("app.dl.note.tigertagExported")
+        : tr("app.dl.note.tigertag");
     case "bambuddy":
-      return isApi
-        ? "Loaded from your server: Apply creates, updates and archives spools through its API, which needs an API key with the Manage inventory scope. Writing a remaining weight locks that spool's weight against AMS auto-sync. The CSV download only creates new spools."
-        : "Bambuddy CSV imports always create entries. This file contains newly selected spools. Import it once, then reload your Bambuddy inventory before generating another export.";
+      return isApi ? tr("app.dl.note.bambuddyApi") : tr("app.dl.note.bambuddy");
     case "filadex":
-      return "JSON preserves Filadex fields and IDs; CSV matches Filadex's own CSV import.";
+      return tr("app.dl.note.filadex");
     case "filamentdb":
-      return isApi
-        ? "Loaded from your server: Apply writes each changed spool through POST /api/spools. The ZIP download can go to /api/spools/import."
-        : "A ZIP of one JSON file per spool, which FilamentDB's /api/spools/import accepts. The JSON list is for POSTing one spool at a time to /api/spools.";
+      return isApi ? tr("app.dl.note.filamentdbApi") : tr("app.dl.note.filamentdb");
     case "filameter":
-      return "JSON preserves the FilaMeter backup and document IDs; CSV is available for its mapped CSV importer.";
+      return tr("app.dl.note.filameter");
     case "threeDfp":
-      return "Download a 3DFilamentProfiles export in JSON or CSV.";
+      return tr("app.dl.note.threeDfp");
     default:
       return "";
   }

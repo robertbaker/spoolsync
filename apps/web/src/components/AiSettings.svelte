@@ -5,6 +5,7 @@
     type AssistantProviderId,
   } from "@spoolsync/core/assistant";
 
+  import { tr } from "../lib/i18n";
   import {
     clearAiApiKey,
     readAiApiKey,
@@ -31,6 +32,8 @@
     apiKey = readAiApiKey();
   });
 
+  // The variable sits in <code>, so the sentence is split around it.
+  const ollamaParts = $derived(tr("app.ai.ollama", { setting: "\u0000" }).split("\u0000"));
   const meta = $derived(ASSISTANT_PROVIDERS[config.provider]);
 
   function onProviderChange(event: Event): void {
@@ -77,7 +80,7 @@
     const result = await testAiConnection(config, apiKey);
     testing = false;
     testStatus = result.ok
-      ? { ok: true, text: `Connected: ${result.reply}` }
+      ? { ok: true, text: tr("app.ai.connected", { reply: result.reply }) }
       : { ok: false, text: result.error };
   }
 
@@ -87,7 +90,7 @@
     modelsError = "";
     try {
       models = await fetchAiModels(config, apiKey);
-      if (!models.length) modelsError = "No models returned by this endpoint.";
+      if (!models.length) modelsError = tr("app.ai.noModels");
     } catch (error) {
       modelsError = error instanceof Error ? error.message : String(error);
     } finally {
@@ -98,16 +101,14 @@
 
 <section class="settings-section" aria-labelledby="ai-settings-title">
   <div class="section-intro">
-    <h2 id="ai-settings-title">AI Assistant</h2>
+    <h2 id="ai-settings-title">{tr("app.ai.title")}</h2>
     <p>
-      Connect your own AI provider to ask questions, inspect filament health, and control SpoolSync
-      from the floating assistant (Alt+A). Keys stay in this browser and are never included in
-      settings exports.
+      {tr("app.ai.settingsIntro")}
     </p>
   </div>
 
   <div class="field">
-    <label class="field-label" for="ai-provider">Provider</label>
+    <label class="field-label" for="ai-provider">{tr("app.ai.provider")}</label>
     <select id="ai-provider" value={config.provider} onchange={onProviderChange}>
       {#each ASSISTANT_PROVIDER_IDS as id (id)}
         <option value={id}>{ASSISTANT_PROVIDERS[id].label}</option>
@@ -119,7 +120,7 @@
     {#if meta.requiresApiKey || config.provider === "custom"}
       <div class="field">
         <label class="field-label" for="ai-api-key">
-          API key {meta.requiresApiKey ? "" : "(optional)"}
+          {meta.requiresApiKey ? tr("app.ai.key") : tr("app.ai.keyOptional")}
         </label>
         <div class="input-row">
           <input
@@ -127,32 +128,32 @@
             type={showKey ? "text" : "password"}
             value={apiKey}
             autocomplete="off"
-            placeholder="Paste API key"
+            placeholder={tr("app.ai.pasteKey")}
             oninput={onApiKeyInput}
           />
           <button type="button" class="secondary-btn" onclick={() => (showKey = !showKey)}>
-            {showKey ? "Hide" : "Show"}
+            {showKey ? tr("app.ai.hide") : tr("app.ai.show")}
           </button>
           {#if apiKey}
-            <button type="button" class="secondary-btn" onclick={clearKey}>Clear</button>
+            <button type="button" class="secondary-btn" onclick={clearKey}>{tr("app.ai.clear")}</button>
           {/if}
         </div>
       </div>
     {/if}
 
     <div class="field">
-      <label class="field-label" for="ai-model">Default model</label>
+      <label class="field-label" for="ai-model">{tr("app.ai.defaultModel")}</label>
       <div class="input-row">
         <input
           id="ai-model"
           type="text"
           list="ai-model-options"
           value={config.model}
-          placeholder={meta.modelPlaceholder || "Enter model id"}
+          placeholder={meta.modelPlaceholder || tr("app.ai.modelId")}
           oninput={onModelInput}
         />
         <button type="button" class="secondary-btn" disabled={loadingModels} onclick={loadModels}>
-          {loadingModels ? "Loading…" : "Fetch models"}
+          {loadingModels ? tr("app.ai.loading") : tr("app.ai.fetchModels")}
         </button>
       </div>
       {#if models.length}
@@ -166,14 +167,13 @@
         <p class="status-err">{modelsError}</p>
       {/if}
       <p class="hint">
-        Leave blank to use {meta.defaultModel || "the provider default"}. Pick a model with tool
-        calling support.
+        {tr("app.ai.modelHint", { model: meta.defaultModel || tr("app.ai.providerDefault") })}
       </p>
     </div>
 
     {#if meta.allowsCustomBaseUrl}
       <div class="field">
-        <label class="field-label" for="ai-base-url">Endpoint base URL</label>
+        <label class="field-label" for="ai-base-url">{tr("app.ai.baseUrl")}</label>
         <input
           id="ai-base-url"
           type="url"
@@ -183,8 +183,7 @@
         />
         {#if config.provider === "ollama"}
           <p class="hint">
-            For browser access to local Ollama, start Ollama with
-            <code>OLLAMA_ORIGINS=*</code> (or this origin).
+            {ollamaParts[0]}<code>OLLAMA_ORIGINS=*</code>{ollamaParts[1]}
           </p>
         {/if}
       </div>
@@ -192,7 +191,7 @@
 
     <div class="test-row">
       <button type="button" class="secondary-btn" disabled={testing} onclick={runTest}>
-        {testing ? "Testing…" : "Test connection"}
+        {testing ? tr("app.ai.testing") : tr("app.ai.test")}
       </button>
       {#if testStatus}
         <p class={testStatus.ok ? "status-ok" : "status-err"} role="status">

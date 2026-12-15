@@ -4,10 +4,15 @@
   import { PwaController, type InstallPromptEvent } from "~/scripts/pwa/controller";
 
   import { registerServiceWorker, shouldRegisterServiceWorker } from "../lib/pwa-register";
+  import { APP_VERSION, takeUpdateNotice } from "../lib/settings-changelog";
+  import { revealSection } from "../lib/reveal";
   import { pwaActions, shell } from "../lib/shell-state.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
 
+  let updatedTo = $state<string | null>(null);
+
   onMount(() => {
+    updatedTo = takeUpdateNotice(APP_VERSION);
     const standalone = () =>
       matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -54,6 +59,13 @@
 <div class="pwa-status" role="status" aria-live="polite">
   {#if shell.offline}
     <p class="pwa-pill">{tr("app.pwa.offline")}</p>
+  {/if}
+  {#if updatedTo}
+    <div class="pwa-pill pwa-update">
+      <span>{tr("app.pwa.updated", { version: updatedTo })}</span>
+      <ButtonRoot class="button" onclick={() => { updatedTo = null; revealSection("settings", "changelog-title"); }}>{tr("app.pwa.whatsNew")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => (updatedTo = null)}>{tr("app.common.close")}</ButtonRoot>
+    </div>
   {/if}
   {#if shell.updateWaiting}
     <div class="pwa-pill pwa-update">

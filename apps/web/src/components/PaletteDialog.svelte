@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { revealSection } from "../lib/reveal";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { ButtonRoot } from "./starwind-primitives/button";
   import { local, read, write } from "~/lib/browser/storage/access";
   import { pushRecent, resultsFor } from "~/scripts/palette/rank";
 
+  import { readDisplaySettings, updateDisplaySettings } from "~/lib/units";
+
   import { assistantChat } from "../lib/assistant-chat.svelte";
+  import { combinedCsvFile, downloadTextFile } from "../lib/inventory-export";
   import {
     paletteCommands,
     paletteSpools,
@@ -22,10 +26,12 @@
   import ShellDialog from "./ShellDialog.svelte";
   import { tr } from "../lib/i18n";
 
-  let { destinations, current, inventories }: {
+  let { destinations, current, inventories, onRedraw }: {
     destinations: readonly PaletteDestination[];
     current: string;
     inventories: readonly LoadResult[];
+    /** Screens read display settings when they open, so a change needs them redrawn. */
+    onRedraw: () => void;
   } = $props();
 
   const RECENT_KEY = "spoolsync:app-palette-recent";
@@ -81,6 +87,13 @@
       installAvailable: shell.installAvailable,
       updateWaiting: shell.updateWaiting,
       navigate,
+      reveal: revealSection,
+      weightUnit: readDisplaySettings().weightUnit,
+      toggleUnits: () => {
+        updateDisplaySettings({ weightUnit: readDisplaySettings().weightUnit === "g" ? "oz" : "g" });
+        onRedraw();
+      },
+      downloadCombined: () => downloadTextFile(combinedCsvFile(inventories, new Date())),
       showShortcuts: openShortcuts,
       startTour,
       openSetup,

@@ -20,7 +20,11 @@ function context(overrides: Partial<PaletteContext> = {}) {
     installAvailable: false,
     updateWaiting: false,
     navigate: (hash) => visited.push(hash),
+    reveal: (route, target) => visited.push(`${route}#${target}`),
     showShortcuts: () => {},
+    weightUnit: "g",
+    toggleUnits: () => {},
+    downloadCombined: () => {},
     startTour: () => {},
     openSetup: () => {},
     install: () => {},
@@ -85,4 +89,12 @@ test("a spool opens on Sync by its key", () => {
   spool!.run();
   expect(visited).toEqual([spoolHash("spoolman:7")]);
   expect(spoolHash("spoolman:7")).toBe("#/review?spool=spoolman%3A7");
+});
+
+test("export and weigh-in commands need a loaded inventory, the unit switch does not", () => {
+  const ids = (loadedCount: number) =>
+    paletteCommands(context({ loadedCount }).value).map((item) => item.id);
+  expect(ids(0)).toContain("action:units");
+  expect(ids(0)).not.toContain("action:weigh-in");
+  expect(ids(1)).toEqual(expect.arrayContaining(["action:download-combined", "action:weigh-in"]));
 });

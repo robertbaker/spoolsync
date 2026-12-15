@@ -15,6 +15,7 @@ import {
   type AssistantVisual,
 } from "@spoolsync/core/assistant";
 
+import { t, type MessageKey } from "~/lib/i18n";
 import { loadLowStockPercent } from "~/lib/low-stock";
 import { readDisplaySettings } from "~/lib/units";
 
@@ -57,25 +58,31 @@ const CHAT_STORAGE_KEY = "spoolsync:ai:chat:v1";
 const MAX_STORED_ENTRIES = 60;
 const MAX_STORED_TRANSCRIPT = 40;
 
-const TOOL_LABELS: Record<string, string> = {
-  get_status: "Checking app status",
-  list_spools: "Searching spools",
-  inventory_stats: "Calculating inventory totals",
-  health_report: "Running health check",
-  reorder_list: "Checking low-stock spools",
-  find_duplicates: "Finding duplicates",
-  sync_review_status: "Checking sync status",
-  make_table: "Building table",
-  show_visual: "Rendering chart",
-  export_inventory_csv: "Exporting inventory CSV",
-  navigate_app: "Navigating app",
-  open_ui_overlay: "Opening dialog",
-  list_settings: "Reading settings",
-  update_settings: "Updating settings",
-  load_sample_data: "Loading sample inventories",
-  stage_health_fix: "Staging health fix",
-  accept_all_suggestions: "Accepting sync suggestions",
-  clear_inventories: "Clearing loaded inventories",
+const TOOL_LABELS: Record<string, MessageKey> = {
+  get_status: "app.ai.tool.get_status",
+  list_spools: "app.ai.tool.list_spools",
+  inventory_stats: "app.ai.tool.inventory_stats",
+  health_report: "app.ai.tool.health_report",
+  reorder_list: "app.ai.tool.reorder_list",
+  find_duplicates: "app.ai.tool.find_duplicates",
+  sync_review_status: "app.ai.tool.sync_review_status",
+  get_organize_summary: "app.ai.tool.get_organize_summary",
+  list_organize_spools: "app.ai.tool.list_organize_spools",
+  suggest_organize_spot: "app.ai.tool.suggest_organize_spot",
+  move_organize_spool: "app.ai.tool.move_organize_spool",
+  decide_organize_spool: "app.ai.tool.decide_organize_spool",
+  arrange_organize_spools: "app.ai.tool.arrange_organize_spools",
+  make_table: "app.ai.tool.make_table",
+  show_visual: "app.ai.tool.show_visual",
+  export_inventory_csv: "app.ai.tool.export_inventory_csv",
+  navigate_app: "app.ai.tool.navigate_app",
+  open_ui_overlay: "app.ai.tool.open_ui_overlay",
+  list_settings: "app.ai.tool.list_settings",
+  update_settings: "app.ai.tool.update_settings",
+  load_sample_data: "app.ai.tool.load_sample_data",
+  stage_health_fix: "app.ai.tool.stage_health_fix",
+  accept_all_suggestions: "app.ai.tool.accept_all_suggestions",
+  clear_inventories: "app.ai.tool.clear_inventories",
 };
 
 let seq = 0;
@@ -273,7 +280,7 @@ export class AssistantChatStore {
           }),
         onEvent: (event) => {
           if (event.type === "thinking") {
-            this.thinking = event.afterTools ? "Reviewing tool results…" : "Thinking…";
+            this.thinking = t(event.afterTools ? "app.ai.reviewing" : "app.ai.thinking");
           } else if (event.type === "message" && event.message.role === "assistant") {
             if (event.message.content.trim()) {
               this.entries = [
@@ -287,7 +294,9 @@ export class AssistantChatStore {
               ];
             }
           } else if (event.type === "tool-start") {
-            this.thinking = TOOL_LABELS[event.call.name] ?? `Running ${event.call.name}…`;
+            this.thinking = TOOL_LABELS[event.call.name]
+              ? t(TOOL_LABELS[event.call.name]!)
+              : t("app.ai.running", { name: event.call.name });
             this.entries = [
               ...this.entries,
               {

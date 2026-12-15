@@ -54,6 +54,7 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 | Health findings linked to spools                           | `load/health-dashboard.ts` | Done   |
 | Bulk remaining-weight and location fixes                   | Svelte only                | Done   |
 | Reorder list (copy, download)                              | `load/reorder-panel.ts`    | Done   |
+| Reorder list by brand: shop links, CSV, print              | `load/reorder-panel.ts`    | Done   |
 | Cleanup rules (normalize brands, materials, notes, values) | `load/cleanup-*.ts`        | Done   |
 | Reference data lookup (colors, temps, densities)           | `load/reference-*.ts`      | Done   |
 
@@ -79,12 +80,15 @@ Status: **Done** (in the app), **Partial** (some of it), **Missing** (not in the
 | Feature                                                | Astro source                                    | Status |
 | ------------------------------------------------------ | ----------------------------------------------- | ------ |
 | Sync history with saved rollbacks                      | Svelte only                                     | Done   |
+| Sync history filter, copy, JSON export, clear          | `sync/history-view.ts`                          | Done   |
 | Saved settings: list, forget per group                 | `saved-data-dialog.ts`, `lib/saved-data.ts`     | Done   |
 | Settings export and import (`spoolsync-settings` JSON) | `lib/saved-data/settings-transfer.ts`           | Done   |
 | Backups                                                | `backup-section.ts`, `lib/saved-data/backup.ts` | Done   |
 | Theme and palette picker                               | `display-settings.ts`, `palette-picker.ts`      | Done   |
+| Price currency symbol                                  | `display-settings.ts`                           | Done   |
 | Language picker (en, de, es, fr, nl)                   | `display-settings.ts`, `lib/i18n/`              | Done   |
 | Command palette and keyboard shortcuts help            | `scripts/palette/`, `shortcuts*.ts`             | Done   |
+| "Updated to vX" notice; palette section commands       | `changelog-announce.ts`, `palette/`             | Done   |
 | Guided tour and setup wizard                           | `scripts/tour/`, `scripts/setup/`               | Done   |
 | Installable PWA and offline page                       | `scripts/pwa/`, `pages/offline.astro`           | Done   |
 

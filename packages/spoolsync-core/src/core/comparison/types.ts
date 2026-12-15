@@ -48,6 +48,8 @@ export interface PlannedUpdate {
   requireUnchanged?: true;
   /** Cross-ids from the rest of the group to stamp on this record ({@link LINKABLE_IDS}). */
   links: CrossIds;
+  /** Tags to add to the TigerTag record while preserving its existing tags. */
+  tigertagTags?: readonly string[];
 }
 
 export interface PlannedCreate {
@@ -61,6 +63,11 @@ export interface PlannedCreate {
    * Spoolman spool.
    */
   groupIds: CrossIds;
+  /** Optional non-comparable metadata from source records (e.g. tags, purchase URLs). */
+  metadata?: {
+    tags?: readonly string[];
+    purchaseUrl?: string | null;
+  };
 }
 
 export type PlannedChange = PlannedUpdate | PlannedCreate;

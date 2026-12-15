@@ -117,7 +117,7 @@
       <ButtonRoot class="secondary-button" onclick={() => location.reload()}>{tr("app.set.reload")}</ButtonRoot>
     {/if}
   </div>
-  <p class="saved-status" role="status">{status}{changed ? " Reload the app so every screen forgets it too." : ""}</p>
+  <p class="saved-status" role="status">{status}{changed ? ` ${tr("app.saved.reloadNote")}` : ""}</p>
 </section>
 
 <style>

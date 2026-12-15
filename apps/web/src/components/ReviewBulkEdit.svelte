@@ -120,7 +120,7 @@
           <label for="bulk-edit-tag">{tr("app.bulk.tag")}</label>
           <input id="bulk-edit-tag" type="text" bind:value={tag} maxlength={BULK_EDIT_LIMITS.tag} autocomplete="off"
             autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="bulk-edit-tag-hint" />
-          <small id="bulk-edit-tag-hint">Services keep no separate tags, so it is stored in the note once. {supportText("tag")}</small>
+          <small id="bulk-edit-tag-hint">{tr("app.bulk.tagHint")} {supportText("tag")}</small>
         </div>
       </div>
       <div class="button-row">

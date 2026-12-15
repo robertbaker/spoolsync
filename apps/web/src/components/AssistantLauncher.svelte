@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from "../lib/i18n";
   import type { AssistantFabDock } from "@spoolsync/core/assistant";
 
   import { assistantChat } from "../lib/assistant-chat.svelte";
@@ -162,10 +163,10 @@
     class:dragging
     class:mobile-open={assistantChat.open}
     style={fabStyle}
-    aria-label={assistantChat.open ? "Close AI Assistant" : "Open AI Assistant"}
+    aria-label={assistantChat.open ? tr("app.ai.closeFab") : tr("app.ai.openFab")}
     aria-expanded={assistantChat.open}
     aria-controls="spoolsync-assistant-panel"
-    title="AI Assistant (Alt+A) — drag to dock"
+    title={tr("app.ai.fabTitle")}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
     onpointerup={onPointerUp}

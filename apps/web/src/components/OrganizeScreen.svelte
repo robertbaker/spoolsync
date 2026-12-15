@@ -53,6 +53,7 @@
   import { download } from "~/scripts/sync/presentation";
   import type { SyncSession } from "~/scripts/sync/session";
 
+  import { ORGANIZE_CHANGED } from "../lib/organize-events";
   import { tryLoadSampleInventories } from "../lib/sample-loader";
 
   let sampleStatus = $state("");
@@ -205,6 +206,16 @@
     progress = next;
     saved = write(local, KEY, serializeOrganizeState(next));
   }
+
+  // The assistant saves progress on its own; take it over, or the next change here would undo it.
+  $effect(() => {
+    const reload = () => {
+      history = [...history.slice(-49), progress];
+      progress = loadState();
+    };
+    document.addEventListener(ORGANIZE_CHANGED, reload);
+    return () => document.removeEventListener(ORGANIZE_CHANGED, reload);
+  });
 
   function change(next: OrganizeState): void {
     history = [...history.slice(-49), progress];

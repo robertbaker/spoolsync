@@ -1,7 +1,7 @@
 /** Suggests a place for every spool: materials kept apart, colors together, extras further back. */
 import { colorFamily, hexToLab, type ColorFamily } from "../core/color";
+import { BOXES, formatShelfPosition, parseShelfPosition } from "../core/shelf-position";
 import type { OrganizeCard, OrganizeState } from "./organize";
-import { formatShelfPosition, parseShelfPosition } from "./organize-shelves";
 
 const COLOR_ORDER: readonly ColorFamily[] = [
   "Red",
@@ -330,7 +330,7 @@ export function arrangeOrganizeSpools(
             bin,
             // A bin saved without a size has no limit.
             room: bin && count ? count : Infinity,
-            dry: bin || tier === "Boxes",
+            dry: bin || tier === BOXES,
             depth: Math.max(0, (/, Row (\w)/.exec(tier)?.[1]?.charCodeAt(0) ?? 65) - 65),
           };
         }),
@@ -380,6 +380,11 @@ export function arrangeOrganizeSpools(
   const neutralsBack = options.neutralsBack ?? state.arrangeConfig?.neutralsBack ?? false;
   const smallSpoolsToBins =
     options.smallSpoolsToBins ?? state.arrangeConfig?.smallSpoolsToBins ?? false;
+  const needsBin = ({ spool }: OrganizeCard): boolean =>
+    smallSpoolsToBins &&
+    spool.initialWeight != null &&
+    spool.initialWeight > 0 &&
+    spool.initialWeight <= 250;
   const NEUTRAL_COLORS = new Set<ColorFamily>(["White", "Black", "Gray"]);
   const isNeutralStandard = (card: OrganizeCard): boolean => {
     const hex = card.spool.colors[0];
@@ -403,28 +408,41 @@ export function arrangeOrganizeSpools(
   }
 
   const open = rows.filter((row) => !row.dry).toSorted((a, b) => a.depth - b.depth);
+  const back = open.filter((row) => row.depth > 0).toSorted((a, b) => b.depth - a.depth);
   const dry = rows.filter((row) => row.dry);
   const bins = rows.filter((row) => row.bin);
   const customDry = new Set((state.dryMaterials ?? []).map((m) => m.trim().toUpperCase()));
   let unplaced = 0;
   const unplacedBreakdown = { dry: 0, open: 0 };
-  for (const card of [...firsts, ...neutrals, ...extras]) {
+  const placementOrder = [...firsts, ...neutrals, ...extras];
+  const prioritized = smallSpoolsToBins
+    ? [...placementOrder.filter(needsBin), ...placementOrder.filter((card) => !needsBin(card))]
+    : placementOrder;
+  for (const card of prioritized) {
     const kind = family(card);
     const rowGroup = groupValue(card, grouping);
     const fits = (row: Row) => (row.bin ? row.room > 0 : row.free.length > 0);
     // Bins and boxes separate spools themselves; shelf rows follow the chosen grouping rule.
-    const onShelf = () =>
-      grouping === "none"
-        ? open.find(fits)
-        : (open.find((item) => fits(item) && item.family === rowGroup) ??
-          open.find((item) => fits(item) && item.family === undefined));
+    const onShelf = () => {
+      const rear =
+        neutralsBack && isNeutralStandard(card)
+          ? back.find(
+              (row) =>
+                fits(row) &&
+                (grouping === "none" || row.family === rowGroup || row.family === undefined),
+            )
+          : undefined;
+      return (
+        rear ??
+        (grouping === "none"
+          ? open.find(fits)
+          : (open.find((item) => fits(item) && item.family === rowGroup) ??
+            open.find((item) => fits(item) && item.family === undefined)))
+      );
+    };
     const inDry = () => dry.find(fits);
     const inBin = () => bins.find(fits);
-    const isSmall =
-      smallSpoolsToBins &&
-      card.spool.initialWeight !== null &&
-      card.spool.initialWeight > 0 &&
-      card.spool.initialWeight <= 250;
+    const isSmall = needsBin(card);
     const isDry =
       SENSITIVE.test(card.spool.material?.trim().toUpperCase() ?? "") ||
       customDry.has(kind) ||

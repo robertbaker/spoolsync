@@ -6,7 +6,13 @@
   import { readLoadResult } from "~/lib/browser/storage";
   import { announceChange } from "~/scripts/load/state";
   import type { SyncSession } from "~/scripts/sync/session";
-  import { describeHistoryEntry, formatHistoryTime, readSyncHistory } from "~/lib/browser/storage/sync-history";
+  import {
+    describeHistoryEntry,
+    filterSyncHistory,
+    formatHistoryTime,
+    readSyncHistory,
+    type SyncHistoryFilter,
+  } from "~/lib/browser/storage/sync-history";
   import { clearHealthDrafts } from "../lib/health-drafts";
   import { clearApplySelections } from "../lib/apply-selection";
   import { clearSyncHistoryDraft } from "../lib/sync-history-draft";
@@ -15,6 +21,7 @@
   import { readRollbackReport, savedRollbackReportIds, type RollbackReport } from "../lib/rollback-report-storage";
   import HistoryRollbackPreview from "./HistoryRollbackPreview.svelte";
   import RollbackFileReview from "./RollbackFileReview.svelte";
+  import SyncHistoryTools from "./SyncHistoryTools.svelte";
   import SettingsTransfer from "./SettingsTransfer.svelte";
   import BackupPanel from "./BackupPanel.svelte";
   import ChangelogPanel from "./ChangelogPanel.svelte";
@@ -37,6 +44,8 @@
   let confirmingClear = $state(false);
   let status = $state("");
   let history = $state.raw(readSyncHistory().toReversed());
+  let historyFilter = $state<Required<SyncHistoryFilter>>({ source: "all", via: "all", outcome: "all", query: "" });
+  const shownHistory = $derived(filterSyncHistory(history, historyFilter));
   let rollbacks = $state.raw(savedRollbackIds());
   let reports = $state.raw(savedRollbackReportIds());
   let selected = $state.raw<HistoryRollback | null>(null);
@@ -103,6 +112,12 @@
     refresh();
     history = readSyncHistory().toReversed();
     rollbacks = savedRollbackIds();
+  }
+
+  function afterHistoryCleared(): void {
+    history = [];
+    rollbacks = savedRollbackIds();
+    reports = savedRollbackReportIds();
   }
 
   function clearLoadedInventories(): void {
@@ -228,9 +243,11 @@
     {#if selected && session}
       <HistoryRollbackPreview rollback={selected} {session} initialReport={selectedReport} onApplied={() => session && afterRestore(session)} onReportSaved={refreshReports} onClose={closeRollback} />
     {/if}
+    <SyncHistoryTools bind:filter={historyFilter} shown={shownHistory} total={history.length} disabled={selected !== null} onCleared={afterHistoryCleared} />
     {#if history.length}
+      {#if !shownHistory.length}<p class="status-message">{tr("app.set.hist.noMatch")}</p>{/if}
       <ol class="activity-list">
-        {#each history as entry}
+        {#each shownHistory as entry}
           <li>
             <time datetime={entry.at}>{formatHistoryTime(entry.at)}</time>{describeHistoryEntry(entry)}
             {#if session && entry.rollbackId}

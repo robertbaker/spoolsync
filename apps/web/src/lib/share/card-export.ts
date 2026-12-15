@@ -1,5 +1,6 @@
 /** Browser side of sharing a card: rasterize it, then download, copy, or hand it to the system. */
 
+import { tr } from "../i18n";
 import type { CardSvg } from "./card-svg";
 
 export const svgDataUrl = (svg: string): string =>
@@ -14,11 +15,11 @@ export async function cardPng(card: CardSvg, scale = 2): Promise<Blob> {
   canvas.width = card.width * scale;
   canvas.height = card.height * scale;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("This browser cannot draw the image.");
+  if (!context) throw new Error(tr("app.share.noDraw"));
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("The image could not be created."))),
+      (blob) => (blob ? resolve(blob) : reject(new Error(tr("app.share.noImage")))),
       "image/png",
     ),
   );

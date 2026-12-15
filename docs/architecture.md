@@ -77,6 +77,10 @@ Users can leave out individual fields, link IDs, or new records. File exports an
 the selected plan. Apply remembers inclusion choices and undo and redo in the tab across refresh
 and navigation. Sync and Health previews have separate selection histories tied to the loaded
 inventory snapshots. Each filtered bulk action is one history step.
+TigerTag previews the complete note that a sync will write and lists tag additions separately.
+Both file exports and cloud writes use those selections. Note enrichment adds only complete
+entries that fit within the 500-character limit. Rollback files store comparable field changes,
+including note edits. TigerTag tags are outside that format.
 On phones, Sync stacks source values under each field and moves focus to the selected spool.
 Apply can search each source's preview and select or deselect matching changes without altering
 choices outside the search. Included only shows the full selection and restores the search when
@@ -1564,7 +1568,11 @@ web app's shelf map; the progress file keeps the slot counts of the storage the 
 empty slots stay (a move never changes them; an old location outside that storage shows only while a
 spool is there), along with the user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
-`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added; its rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`), never from old locations. Swiping never writes. `planOrganizeLocations` plans only the
+`arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
+Rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`).
+The back-row option prefers the deepest compatible shelf rows for regular neutral spools.
+The small-spool option assigns tote space to those spools before other spools can use it.
+Swiping never writes. `planOrganizeLocations` plans only the
 location of in-place spools that differ: the web app writes it for server inventories through the
 apply controller (rollback file always saved), and the CLI with `--write-locations --apply`.
 

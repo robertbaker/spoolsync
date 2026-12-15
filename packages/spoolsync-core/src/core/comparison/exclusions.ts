@@ -5,7 +5,7 @@ import type { PlannedChange } from "./types";
 export interface ChangePart {
   /** Stable for the same service, group and part; used to remember an exclusion. */
   key: string;
-  kind: "field" | "links" | "create";
+  kind: "field" | "links" | "tags" | "create";
   field?: ComparableField;
 }
 
@@ -27,6 +27,8 @@ export function changeParts(change: PlannedChange): ChangePart[] {
   }));
   if (Object.keys(change.links).length)
     parts.push({ key: partKey(change.source, change.groupId, "links"), kind: "links" });
+  if (change.tigertagTags?.length)
+    parts.push({ key: partKey(change.source, change.groupId, "tags"), kind: "tags" });
   return parts;
 }
 
@@ -56,8 +58,17 @@ export function omitExcluded(
       const links = excluded.has(partKey(change.source, change.groupId, "links"))
         ? {}
         : change.links;
-      if (fields.length || Object.keys(links).length)
-        kept.push({ ...change, changes: fields, links });
+      const { tigertagTags, ...update } = change;
+      const tags = excluded.has(partKey(change.source, change.groupId, "tags"))
+        ? undefined
+        : tigertagTags;
+      if (fields.length || Object.keys(links).length || tags?.length)
+        kept.push({
+          ...update,
+          changes: fields,
+          links,
+          ...(tags?.length ? { tigertagTags: tags } : {}),
+        });
     }
     result.set(source, kept);
   }

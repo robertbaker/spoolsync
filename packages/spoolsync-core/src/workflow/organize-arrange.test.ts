@@ -267,7 +267,7 @@ describe("arrangeOrganizeSpools strategies", () => {
   });
 
   test("neutralsBack places White, Black, and Gray standard PLA and duplicates on back rows", () => {
-    const state = rackState({ "Tier 1, Row A": 2, "Tier 1, Row B": 4 });
+    const state = rackState({ "Tier 1, Row A": 3, "Tier 1, Row B": 4 });
     const spools = [
       spool("pla-white", { material: "PLA+", colors: ["FFFFFF"] }),
       spool("pla-black", { material: "PLA Pro", colors: ["111111"] }),
@@ -282,9 +282,31 @@ describe("arrangeOrganizeSpools strategies", () => {
     expect(result.state.plan["spoolman:pla-blue"]).toBe("Rack - Tier 1, Row A, Slot 2");
     expect(result.state.plan["spoolman:pla-black"]).toContain("Row B");
     expect(result.state.plan["spoolman:pla-white"]).toContain("Row B");
-    expect(
-      result.state.plan["spoolman:red-2"] ?? result.state.plan["spoolman:pla-red-2"],
-    ).toBeDefined();
+    expect(result.state.plan["spoolman:pla-red-2"]).toBe("Rack - Tier 1, Row A, Slot 3");
+  });
+
+  test("reserves bin space for small spools when full-size spools can use boxes", () => {
+    const state: OrganizeState = {
+      ...emptyOrganizeState(),
+      unitTypes: { Tote: "bin", Drybox: "boxes" },
+      layout: { Tote: { "": 1 }, Drybox: { Boxes: 1 } },
+    };
+    const cards = organizeCards(
+      [
+        spool("nylon", { material: "PA", initialWeight: 1000 }),
+        spool("mini", { material: "PLA", initialWeight: 250 }),
+      ],
+      state,
+    );
+    const result = arrangeOrganizeSpools(state, cards, {
+      smallSpoolsToBins: true,
+      sortBy: ["material-az"],
+    });
+    expect(result.unplaced).toBe(0);
+    expect(result.state.plan).toEqual({
+      "spoolman:mini": "Tote",
+      "spoolman:nylon": "Drybox - Box 1",
+    });
   });
 
   test("smallSpoolsToBins places <=250g spools in totes/bins only and never on shelves", () => {

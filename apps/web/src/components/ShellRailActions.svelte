@@ -24,7 +24,7 @@
     <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
   {/if}
   <div class="rail-help">
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}>AI Assistant</ButtonRoot>
+    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}>{tr("app.ai.title")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>{tr("app.shell.tour")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>{tr("app.shell.setup")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}>{tr("app.shell.shortcuts")}</ButtonRoot>

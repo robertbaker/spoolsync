@@ -301,9 +301,9 @@ describe("TigertagCloud", () => {
       expect(write).toMatchObject({
         docId,
         exists: "true",
-        mask: ["weight_available", "spoolmanId", "last_update"],
+        mask: ["weight_available", "spoolmanId", "tags", "last_update"],
       });
-      expect(write!.fields).toMatchObject({ weight_available: 700, spoolmanId: 51 });
+      expect(write!.fields).toMatchObject({ weight_available: 700, spoolmanId: 51, tags: ["PLA"] });
     }
     expect(created).toMatchObject({
       exists: "false",

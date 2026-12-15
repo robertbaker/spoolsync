@@ -15,6 +15,8 @@ import {
 } from "~/lib/browser/storage";
 import { SERVICE_VIEWS } from "~/lib/services";
 
+import { tr } from "./i18n";
+
 /** Address and credential as the form holds them; the secret is an API key or session token. */
 export interface ServerCredentials {
   baseUrl: string;
@@ -51,13 +53,22 @@ export function normalizeServerUrl(value: string): string {
 export const SERVER_CONNECTIONS = {
   bambuddy: {
     source: "bambuddy",
-    title: "Connect to Bambuddy",
-    description: "Fetch spools from your Bambuddy server. Requests go straight from this tab.",
-    urlLabel: "Bambuddy server address",
+    get title() {
+      return tr("app.server.bambuddy.title");
+    },
+    get description() {
+      return tr("app.server.bambuddy.description");
+    },
+    get urlLabel() {
+      return tr("app.server.bambuddy.urlLabel");
+    },
     urlPlaceholder: "http://bambuddy.local:8000",
-    secretLabel: "API key",
-    secretHint:
-      "Needs an API key with the Read status scope. Kept for this tab only and cleared when it closes.",
+    get secretLabel() {
+      return tr("app.server.bambuddy.secretLabel");
+    },
+    get secretHint() {
+      return tr("app.server.bambuddy.secretHint");
+    },
     secretRequired: true,
     saved() {
       const saved = loadBambuddyConnection();
@@ -76,13 +87,22 @@ export const SERVER_CONNECTIONS = {
   },
   filamentdb: {
     source: "filamentdb",
-    title: "Connect to FilamentDB",
-    description: "Fetch spools from your FilamentDB server. Requests go straight from this tab.",
-    urlLabel: "FilamentDB server address",
+    get title() {
+      return tr("app.server.filamentdb.title");
+    },
+    get description() {
+      return tr("app.server.filamentdb.description");
+    },
+    get urlLabel() {
+      return tr("app.server.filamentdb.urlLabel");
+    },
     urlPlaceholder: "http://filamentdb.local:3000",
-    secretLabel: "Session token",
-    secretHint:
-      "Only needed when user management is on. Kept for this tab only and cleared when it closes.",
+    get secretLabel() {
+      return tr("app.server.filamentdb.secretLabel");
+    },
+    get secretHint() {
+      return tr("app.server.filamentdb.secretHint");
+    },
     secretRequired: false,
     saved() {
       const saved = loadFilamentDbConnection();

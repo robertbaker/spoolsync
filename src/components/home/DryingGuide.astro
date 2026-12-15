@@ -2,6 +2,7 @@
 /**
  * Reference guide with typical filament drying temperatures and times.
  */
+import { APP_URL } from "~/config/site";
 import { Icon } from "astro-icon/components";
 import Button from "~/components/starwind/controls/Button/Button.astro";
 
@@ -209,12 +210,12 @@ const dryingData: readonly MaterialDryingInfo[] = [
           <Icon name="material-symbols:dry-cleaning" class="size-5" aria-hidden="true" />
         </div>
         <div>
-          <p class="font-bold text-foreground">Integrated into the Load &amp; Sync drawer</p>
+          <p class="font-bold text-foreground">Built into the app’s Workshop screen</p>
           <p class="text-muted-foreground text-[0.72rem]">When you load spools, SpoolSync groups spools that need drying and remembers your last drying dates.</p>
         </div>
       </div>
       <Button
-        href="/load"
+        href={`${APP_URL}#/workshop`}
         color="primary"
         size="md"
         icon="material-symbols:arrow-forward"

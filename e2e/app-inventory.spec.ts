@@ -372,3 +372,17 @@ test("SpoolDrawer Print labels renders a label sheet cleanly in screen and print
   await expect(sheet).toHaveCount(0);
   await expect(dialog).toBeVisible();
 });
+
+test("the Health reorder list groups by brand and downloads a CSV", async ({ page }) => {
+  await loadInventory(page);
+  await page.goto(`${APP_URL}#/tools`);
+  const reorder = page.getByRole("region", { name: "Running low", exact: true }).first();
+  await expect(reorder.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  await expect(reorder.getByRole("link", { name: /^Search .+ filament$/ }).first()).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.spoolsync\.com\/go\//,
+  );
+  const download = page.waitForEvent("download");
+  await reorder.getByRole("button", { name: "Download shopping list (CSV)" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^spoolsync-reorder-.+\.csv$/);
+});

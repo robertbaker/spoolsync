@@ -44,6 +44,8 @@
   let route = $state<Route>("inventory");
   let session = $state.raw<SyncSession | null>(null);
   let inventoryRevision = $state(0);
+  /** Bumped when the assistant changes a setting, so the open screen reads it again. */
+  let settingsRevision = $state(0);
   let batch = new HealthBatch();
   let healthBatch = $state.raw(batch.snapshot);
   let draftScope = $state("");
@@ -183,7 +185,10 @@
       stagedFixCount: healthBatch.fixes.length,
       stageHealthCorrection,
       onSyncChanged: () => inventoryRevision++,
-      onSettingsChanged: () => assistantChat.refreshSettings(),
+      onSettingsChanged: () => {
+        assistantChat.refreshSettings();
+        settingsRevision++;
+      },
       navigate: (hash) => {
         location.hash = hash;
       },
@@ -291,6 +296,7 @@
       {#if !draftSaved && (route === "inventory" || route === "tools" || (route === "apply" && healthPreview))}
         <p class="notice" role="status">{tr("app.shell.draftUnsaved")}</p>
       {/if}
+      {#key settingsRevision}
       {#if route === "inventory"}
         <InventoryScreen {inventories} {session} {issue} stagedFixCount={healthBatch.fixes.length}>
           {#snippet recordFixes(spool: CommonSpool)}
@@ -364,9 +370,10 @@
           <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
         {/await}
       {/if}
+      {/key}
     </div>
   </main>
   {@render navigation(true)}
-  <ShellOverlays destinations={navItems} current={route === "load" ? "load" : section} {inventories} />
+  <ShellOverlays destinations={navItems} current={route === "load" ? "load" : section} {inventories} onRedraw={() => settingsRevision++} />
   <AssistantLauncher />
 </div>

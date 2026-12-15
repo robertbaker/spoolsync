@@ -11,10 +11,11 @@
   import ShortcutsDialog from "./ShortcutsDialog.svelte";
   import TourDialog from "./TourDialog.svelte";
 
-  let { destinations, current, inventories }: {
+  let { destinations, current, inventories, onRedraw }: {
     destinations: readonly PaletteDestination[];
     current: string;
     inventories: readonly LoadResult[];
+    onRedraw: () => void;
   } = $props();
 
   const sequence = new ShortcutSequence();
@@ -62,7 +63,7 @@
 
 <svelte:window onkeydown={keydown} />
 
-<PaletteDialog {destinations} {current} {inventories} />
+<PaletteDialog {destinations} {current} {inventories} {onRedraw} />
 <ShortcutsDialog />
 <SetupGuide />
 <TourDialog />

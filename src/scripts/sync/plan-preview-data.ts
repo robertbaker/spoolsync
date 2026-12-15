@@ -95,6 +95,12 @@ export function previewPlan(
             t("sync.preview.linkIds", { links: linkText(change.links) }),
             t("sync.preview.linkIdsLabel"),
           );
+        if (part.kind === "tags")
+          return item(
+            part.key,
+            t("sync.preview.addTags", { tags: change.tigertagTags?.join(", ") ?? "" }),
+            t("sync.preview.tagsLabel"),
+          );
         const field = part.field!;
         const found = change.changes.find((candidate) => candidate.field === field)!;
         return item(

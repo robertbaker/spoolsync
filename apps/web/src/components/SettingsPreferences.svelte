@@ -1,13 +1,14 @@
 <script lang="ts">
   import { DEFAULT_LOW_STOCK_PERCENT, LOW_STOCK_CHOICES, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
   import { readPreferences, updatePreferences } from "~/lib/preferences";
-  import { readDisplaySettings, updateDisplaySettings, type WeightUnit } from "~/lib/units";
+  import { CURRENCIES, readDisplaySettings, updateDisplaySettings, type CurrencyCode, type WeightUnit } from "~/lib/units";
   import { LOCALE_NAMES, LOCALES, setLocale, type Locale } from "~/lib/i18n";
   import { currentLocale, tr } from "../lib/i18n";
 
   const UNITS = ["g", "oz"] as const satisfies readonly WeightUnit[];
 
   let weightUnit = $state<WeightUnit>(readDisplaySettings().weightUnit);
+  let currency = $state<CurrencyCode>(readDisplaySettings().currency);
   let autoFetch = $state(readPreferences().autoFetch === true);
   let lowStock = $state(loadLowStockPercent());
   const lowStockChoices = $derived(
@@ -20,6 +21,11 @@
 
   function chooseUnit(unit: WeightUnit): void {
     weightUnit = updateDisplaySettings({ weightUnit: unit }).weightUnit;
+  }
+
+  function chooseCurrency(event: Event): void {
+    const value = (event.currentTarget as HTMLSelectElement).value as CurrencyCode;
+    currency = updateDisplaySettings({ currency: value }).currency;
   }
 
   function toggleAutoFetch(event: Event): void {
@@ -62,6 +68,16 @@
     </div>
     <p class="hint">{tr("app.prefs.weightsHint")}</p>
   </fieldset>
+
+  <div class="field">
+    <label class="field-label" for="pref-currency">{tr("display.currency")}</label>
+    <select id="pref-currency" value={currency} aria-describedby="pref-currency-hint" onchange={chooseCurrency}>
+      {#each CURRENCIES as code (code)}
+        <option value={code}>{code || tr("display.currency.none")}</option>
+      {/each}
+    </select>
+    <p class="hint" id="pref-currency-hint">{tr("display.currency.hint")}</p>
+  </div>
 
   <div class="field">
     <label class="option" for="pref-auto-fetch">

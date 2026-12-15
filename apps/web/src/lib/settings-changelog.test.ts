@@ -9,6 +9,7 @@ import {
   fetchChangelogText,
   markChangelogRead,
   readChangelogCache,
+  takeUpdateNotice,
   type ChangelogStore,
 } from "./settings-changelog";
 
@@ -93,4 +94,12 @@ test("marking read returns the earlier baseline and records the running version"
   expect(store.data.get(CHANGELOG_READ_KEY)).toBe("0.3.0");
   expect(store.data.get(CHANGELOG_SEEN_KEY)).toBe("0.3.0");
   expect(markChangelogRead("0.3.0", memoryStore())).toBeNull();
+});
+
+test("an update is announced once, and never on a first visit", () => {
+  const store = memoryStore();
+  expect(takeUpdateNotice("1.0.0", store)).toBeNull();
+  expect(takeUpdateNotice("1.1.0", store)).toBe("1.1.0");
+  expect(takeUpdateNotice("1.1.0", store)).toBeNull();
+  expect(store.data.get(CHANGELOG_READ_KEY)).toBe("1.0.0");
 });

@@ -7,10 +7,8 @@
   } from "@spoolsync/core/core/model";
   import {
     checkInventoryHealth,
-    formatReorderList,
     HEALTH_ISSUES,
     reorderItems,
-    spoolKey,
     summarizeInventory,
     type CorrectableHealthIssue,
     type HealthCorrection,
@@ -21,6 +19,7 @@
   import { tryLoadSampleInventories } from "../lib/sample-loader";
   import type { HealthBatchSnapshot, HistoryDirection, StagedHealthFix } from "@spoolsync/core/workflow";
   import BulkHealthFixes from "./BulkHealthFixes.svelte";
+  import ReorderPanel from "./ReorderPanel.svelte";
   import CleanupPanel from "./CleanupPanel.svelte";
   import ReferencePanel from "./ReferencePanel.svelte";
   import { ButtonRoot } from "./starwind-primitives/button";
@@ -36,7 +35,6 @@
     onPreview: () => void;
   } = $props();
   let status = $state("");
-  let showAllLow = $state(false);
   let sampleStatus = $state("");
 
   async function trySamples(): Promise<void> {
@@ -53,19 +51,7 @@
     ),
   );
   const reorder = $derived(reorderItems(inventories, loadMatchDecisions(), loadLowStockPolicy()));
-  const reorderText = $derived(formatReorderList(reorder));
   const summaries = $derived(inventories.map((inventory) => summarizeInventory(inventory)));
-
-  function downloadReorderList(): void {
-    const blob = new Blob([reorderText], { type: "text/plain;charset=utf-8" });
-    const href = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = href;
-    link.download = `spoolsync-reorder-${new Date().toISOString().slice(0, 10)}.txt`;
-    link.click();
-    URL.revokeObjectURL(href);
-    status = tr("app.tools.reorderDownloaded", { count: reorder.length });
-  }
 </script>
 
 <section aria-labelledby="tools-title">
@@ -127,36 +113,7 @@
         {/if}
       </section>
 
-      <section class="tool-card" aria-labelledby="reorder-title">
-        <div class="tool-heading">
-          <h2 class="section-heading" id="reorder-title">{tr("app.tools.runningLow")}</h2>
-          <span class="count-pill" class:urgent={reorder.length > 0}>{reorder.length}</span>
-        </div>
-        <p class="tool-description">
-          {tr("app.tools.lowHint")}
-        </p>
-        {#if reorder.length}
-          <ul class="low-list">
-            {#each (showAllLow ? reorder : reorder.slice(0, 6)) as item (`${item.spool.source}:${item.spool.sourceId}`)}
-              <li>
-                <span><a href={`#/review?spool=${encodeURIComponent(spoolKey(item.spool))}`}>{[item.spool.vendor, item.spool.material, item.spool.name].filter(Boolean).join(" ") || tr("app.tools.unlabelled")}</a><small>{SOURCE_LABELS[item.spool.source]}</small></span>
-                <strong>{item.spool.remainingWeight === null ? tr("app.tools.weightUnknown") : tr("app.tools.gramsLeft", { grams: Math.round(item.spool.remainingWeight) })}</strong>
-              </li>
-            {/each}
-          </ul>
-          {#if reorder.length > 6}
-            <div class="low-more-row">
-              <p class="more-note">{tr("app.tools.showingLow", { shown: showAllLow ? reorder.length : 6, total: reorder.length })}</p>
-              <ButtonRoot class="text-action" onclick={() => { showAllLow = !showAllLow; }}>
-                {showAllLow ? tr("app.tools.showFewer") : tr("app.pager.all", { total: reorder.length })}
-              </ButtonRoot>
-            </div>
-          {/if}
-          <ButtonRoot class="button secondary" onclick={downloadReorderList}>{tr("app.tools.downloadReorder")}</ButtonRoot>
-        {:else}
-          <div class="tool-empty-note">{tr("app.tools.noLow")}</div>
-        {/if}
-      </section>
+      <ReorderPanel items={reorder} />
     </div>
 
     <CleanupPanel {inventories} />
@@ -193,25 +150,18 @@
   .tool-card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; }
   .tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tool-description { min-height: 42px; margin: 10px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-  .health-pill, .count-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: var(--secondary); padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .health-pill { display: inline-flex; min-height: 28px; align-items: center; border-radius: 999px; background: var(--secondary); padding: 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
   .health-pill { background: var(--orange-soft); color: var(--orange-dark); }
   .health-pill.good { background: color-mix(in oklab, var(--green) 14%, var(--paper)); color: var(--green); }
-  .count-pill.urgent { background: var(--orange-soft); color: var(--orange-dark); }
-  .metric-list, .low-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-  .metric-list li, .low-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
-  .metric-list a, .low-list a { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
-  .metric-list strong, .low-list > li > strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
-  .low-more-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
-  .more-note { margin: 0; color: var(--muted); font-size: 12px; }
+  .metric-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .metric-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+  .metric-list a { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
+  .metric-list strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
   :global(.text-action) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
   .tool-empty-note { border-radius: 9px; background: var(--secondary); padding: 16px; color: var(--muted); font-size: 13px; }
-  .low-list li { min-height: 54px; }
-  .low-list li > span { display: grid; gap: 3px; min-width: 0; }
-  .low-list li > span a { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-  .low-list small { color: var(--muted); font-size: 11px; }
   .tool-card :global(.button) { margin-top: 12px; }
   .inventory-breakdown { margin-top: 20px; }
   @media (max-width: 900px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
-  @media (max-width: 440px) { .tool-summary { grid-template-columns: 1fr; } .tool-card { padding: 16px; } .low-list li { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 10px; } .low-list > li > strong { text-align: start; } }
+  @media (max-width: 440px) { .tool-summary { grid-template-columns: 1fr; } .tool-card { padding: 16px; } }
   @media print { .tools-page-heading .button-row { display: none; } }
 </style>

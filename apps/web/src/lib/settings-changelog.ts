@@ -9,6 +9,7 @@ import {
 } from "~/lib/changelog";
 
 import cliPackage from "../../../../packages/spoolsync-cli/package.json";
+import { tr } from "./i18n";
 
 /** The running SpoolSync version; releases are cut from the CLI package. */
 export const APP_VERSION: string = cliPackage.version;
@@ -73,7 +74,7 @@ export async function fetchChangelogText(
 export function describeChangelogFailure(error: unknown): string {
   return error instanceof Error && error.name !== "AbortError" && error.name !== "TimeoutError"
     ? error.message
-    : "It took too long to answer.";
+    : tr("app.log.timeout");
 }
 
 export interface ChangelogView {
@@ -90,7 +91,7 @@ export interface ChangelogView {
 export function changelogView(text: string, current: string, seen: string | null): ChangelogView {
   const all = parseChangelog(text);
   const note = !all.length
-    ? "The changelog lists no releases yet."
+    ? tr("app.log.empty")
     : !findRelease(all, current)
       ? `Version ${current} is not in the changelog yet, so it includes changes that have not been released.`
       : isOlderThanLatest(all, current)
@@ -116,4 +117,21 @@ export function markChangelogRead(
   store.write(CHANGELOG_SEEN_KEY, current);
   store.write(CHANGELOG_READ_KEY, current);
   return seen;
+}
+
+/**
+ * The version to announce, once, on the first load after it changed. A first-ever visit only
+ * records the version, so nobody is told about an update they never had.
+ */
+export function takeUpdateNotice(
+  current: string,
+  store: ChangelogStore = browserChangelogStore,
+): string | null {
+  const seen = store.read(CHANGELOG_SEEN_KEY);
+  if (!current || seen === current) return null;
+  store.write(CHANGELOG_SEEN_KEY, current);
+  if (!seen) return null;
+  // The version they had before is the baseline for "new since you last looked".
+  if (store.read(CHANGELOG_READ_KEY) === null) store.write(CHANGELOG_READ_KEY, seen);
+  return current;
 }

@@ -210,8 +210,7 @@ FilamentDB, or TigerTag cloud connection, then browse loaded spools, follow heal
 matches across inventories. You can stage weight and location corrections for supported sources and
 preview the changes before exporting or confirming a write. Writes to a connected service save a
 rollback file first by default. Spoolman must allow the app's exact origin through CORS. The connection
-form shows the required origin. The analysis, cleanup, and reference tools listed as missing in
-`docs/web-app-parity.md` remain at `/load` and `/sync` on the website while the migration continues.
+form shows the required origin.
 
 ### MCP server
 

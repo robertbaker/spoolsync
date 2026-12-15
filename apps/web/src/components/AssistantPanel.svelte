@@ -7,6 +7,7 @@
     type AssistantTable,
   } from "@spoolsync/core/assistant";
 
+  import { tr } from "../lib/i18n";
   import { assistantChat } from "../lib/assistant-chat.svelte";
   import AssistantVisual from "./AssistantVisual.svelte";
 
@@ -43,8 +44,8 @@
   const providerLabel = $derived(ASSISTANT_PROVIDERS[assistantChat.config.provider].label);
   const subtitle = $derived(
     assistantChat.config.provider === "none"
-      ? "AI is off"
-      : `${providerLabel} · ${assistantChat.activeModel || "no model"}`,
+      ? tr("app.ai.off")
+      : `${providerLabel} · ${assistantChat.activeModel || tr("app.ai.noModel")}`,
   );
 
   $effect(() => {
@@ -100,22 +101,22 @@
   class="assistant-panel"
   style={panelStyle}
   role="dialog"
-  aria-label="AI Assistant"
+  aria-label={tr("app.ai.title")}
   tabindex="-1"
   onkeydown={onPanelKeydown}
 >
   <header class="panel-header">
     <div class="header-copy">
-      <h2>AI Assistant</h2>
+      <h2>{tr("app.ai.title")}</h2>
       <p>{subtitle}</p>
     </div>
     <div class="header-actions">
       <button
         type="button"
         class="icon-btn"
-        aria-label="Assistant quick settings"
+        aria-label={tr("app.ai.quickLabel")}
         aria-expanded={showSettings}
-        title="Quick settings"
+        title={tr("app.ai.quick")}
         onclick={() => (showSettings = !showSettings)}
       >
         ⚙
@@ -123,8 +124,8 @@
       <button
         type="button"
         class="icon-btn"
-        aria-label="Clear conversation"
-        title="Clear conversation"
+        aria-label={tr("app.ai.clearChat")}
+        title={tr("app.ai.clearChat")}
         disabled={!assistantChat.entries.length}
         onclick={() => assistantChat.clear()}
       >
@@ -133,8 +134,8 @@
       <button
         type="button"
         class="icon-btn"
-        aria-label="Close assistant"
-        title="Close (Esc)"
+        aria-label={tr("app.ai.close")}
+        title={tr("app.ai.closeEsc")}
         onclick={onClose}
       >
         ✕
@@ -146,14 +147,14 @@
     <div class="quick-settings">
       <div class="qs-field">
         <span class="qs-label-row">
-          <label for="assistant-qs-model">Model override</label>
+          <label for="assistant-qs-model">{tr("app.ai.modelOverride")}</label>
           <button
             type="button"
             class="link-btn"
             disabled={assistantChat.modelsLoading || assistantChat.config.provider === "none"}
             onclick={() => void assistantChat.refreshModels()}
           >
-            {assistantChat.modelsLoading ? "Loading…" : "Fetch models"}
+            {assistantChat.modelsLoading ? tr("app.ai.loading") : tr("app.ai.fetchModels")}
           </button>
         </span>
         <input
@@ -161,7 +162,7 @@
           type="text"
           list="assistant-qs-model-list"
           value={assistantChat.prefs.model}
-          placeholder={assistantChat.config.model || "Use Settings default"}
+          placeholder={assistantChat.config.model || tr("app.ai.useDefault")}
           oninput={(e) =>
             assistantChat.updatePrefs({ model: (e.currentTarget as HTMLInputElement).value })}
         />
@@ -183,7 +184,7 @@
           onchange={(e) =>
             assistantChat.updatePrefs({ showFab: (e.currentTarget as HTMLInputElement).checked })}
         />
-        <span>Show floating assistant button</span>
+        <span>{tr("app.ai.showFab")}</span>
       </label>
       {#if assistantChat.prefs.showFab && assistantChat.prefs.fabDock}
         <button
@@ -191,11 +192,11 @@
           class="link-btn"
           onclick={() => assistantChat.updatePrefs({ fabDock: null })}
         >
-          Reset button position
+          {tr("app.ai.resetFab")}
         </button>
       {/if}
       <button type="button" class="link-btn" onclick={openAiSettings}>
-        Open Settings → AI Assistant
+        {tr("app.ai.openSettings")}
       </button>
     </div>
   {/if}
@@ -204,14 +205,13 @@
     {#if !assistantChat.entries.length}
       <div class="empty-state">
         <p class="empty-intro">
-          Ask about your spools, check inventory health, chart remaining weight, or tell me to
-          navigate and update settings.
+          {tr("app.ai.intro")}
         </p>
         {#if assistantChat.readinessError}
           <div class="setup-banner">
             <p>{assistantChat.readinessError}</p>
             <button type="button" class="primary-btn" onclick={openAiSettings}>
-              Configure AI in Settings
+              {tr("app.ai.configure")}
             </button>
           </div>
         {/if}
@@ -239,10 +239,10 @@
               <button
                 type="button"
                 class="copy-btn"
-                aria-label="Copy message"
+                aria-label={tr("app.ai.copyMessage")}
                 onclick={() => void copyReply(entry.id, entry.text)}
               >
-                {copiedId === entry.id ? "Copied" : "Copy"}
+                {copiedId === entry.id ? tr("app.ai.copied") : tr("app.ai.copy")}
               </button>
             </div>
           {:else if entry.kind === "tool"}
@@ -262,19 +262,19 @@
                     class="primary-btn"
                     onclick={() => assistantChat.resolveConfirmation(entry.callId, true)}
                   >
-                    Approve
+                    {tr("app.ai.approve")}
                   </button>
                   <button
                     type="button"
                     class="secondary-btn"
                     onclick={() => assistantChat.resolveConfirmation(entry.callId, false)}
                   >
-                    Decline
+                    {tr("app.ai.decline")}
                   </button>
                 </div>
               {:else}
                 <span class="confirm-state">
-                  {entry.status === "approved" ? "Approved" : "Declined"}
+                  {entry.status === "approved" ? tr("app.ai.approved") : tr("app.ai.declined")}
                 </span>
               {/if}
             </div>
@@ -283,7 +283,7 @@
               <div class="table-head">
                 <div>
                   <h4>{entry.table.title}</h4>
-                  <small>{entry.table.rows.length} rows</small>
+                  <small>{tr("app.ai.rows", { count: entry.table.rows.length })}</small>
                 </div>
                 <button
                   type="button"
@@ -315,7 +315,7 @@
               </div>
               {#if entry.table.rows.length > 8}
                 <div class="table-more">
-                  Showing first 8 of {entry.table.rows.length} rows — download CSV for all
+                  {tr("app.ai.firstRows", { count: entry.table.rows.length })}
                 </div>
               {/if}
             </div>
@@ -326,7 +326,7 @@
               <p>{entry.text}</p>
               {#if assistantChat.readinessError}
                 <button type="button" class="secondary-btn" onclick={openAiSettings}>
-                  Open Settings → AI Assistant
+                  {tr("app.ai.openSettings")}
                 </button>
               {/if}
             </div>
@@ -345,13 +345,13 @@
       bind:this={composer}
       bind:value={draft}
       rows="1"
-      placeholder="Ask SpoolSync AI…"
-      aria-label="Message AI assistant"
+      placeholder={tr("app.ai.ask")}
+      aria-label={tr("app.ai.message")}
       onkeydown={onComposerKeydown}
     ></textarea>
     {#if assistantChat.busy}
       <button type="button" class="secondary-btn" onclick={() => assistantChat.stop()}>
-        Stop
+        {tr("app.ai.stop")}
       </button>
     {:else}
       <button
@@ -360,7 +360,7 @@
         disabled={!draft.trim()}
         onclick={sendDraft}
       >
-        Send
+        {tr("app.ai.send")}
       </button>
     {/if}
   </footer>

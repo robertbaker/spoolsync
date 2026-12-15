@@ -1,3 +1,5 @@
+import { enrichedNote, enrichmentTags, missingTags } from "../../adapters/tigertag/enrichment";
+import type { TigertagRaw } from "../../adapters/tigertag/schema";
 import { recordKey } from "../matching/keys";
 import type { SpoolGroup } from "../matching/types";
 import {
@@ -12,7 +14,14 @@ import { applyEditToValues, editedField, type BulkEdit } from "./edits";
 import { SOURCE_FIELDS } from "./fields";
 import { defaultResolution, mergedValues, presentSources } from "./groups";
 import { strictValuesEqual, type RecordEdits } from "./record-edits";
-import type { FieldValue, FieldChange, GroupResolution, PlannedChange } from "./types";
+import type {
+  FieldValue,
+  FieldChange,
+  GroupResolution,
+  PlannedChange,
+  PlannedCreate,
+  SpoolValues,
+} from "./types";
 import { valuesEqual } from "./values";
 
 const cloneFieldValue = (v: FieldValue): FieldValue => (Array.isArray(v) ? [...v] : v);
@@ -150,6 +159,108 @@ function missingLinks(
   return out;
 }
 
+function unquoteExtra(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      return typeof parsed === "string" ? parsed.trim() || null : trimmed;
+    } catch {
+      return trimmed.slice(1, -1).trim() || null;
+    }
+  }
+  return trimmed;
+}
+
+function sourceMetadata(members: SpoolGroup["members"]): PlannedCreate["metadata"] | undefined {
+  const tags = new Set<string>();
+  let purchaseUrl: string | null = null;
+  for (const member of Object.values(members)) {
+    if (!member?.raw || typeof member.raw !== "object" || Array.isArray(member.raw)) continue;
+    const raw = member.raw as Record<string, unknown>;
+    const filament =
+      raw["filament"] && typeof raw["filament"] === "object" && !Array.isArray(raw["filament"])
+        ? (raw["filament"] as Record<string, unknown>)
+        : undefined;
+    for (const list of [raw["tags"], filament?.["tags"]]) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        const text = String(item).trim();
+        if (text) tags.add(text);
+      }
+    }
+    if (!purchaseUrl) {
+      for (const bag of [raw["extra"], filament?.["extra"]]) {
+        if (!bag || typeof bag !== "object" || Array.isArray(bag)) continue;
+        for (const [k, v] of Object.entries(bag as Record<string, unknown>)) {
+          if (!/(purchase|buy|store|shop|url|link)/i.test(k)) continue;
+          const text = unquoteExtra(v);
+          if (text && /^https?:\/\//i.test(text)) {
+            purchaseUrl = text;
+            break;
+          }
+        }
+        if (purchaseUrl) break;
+      }
+    }
+  }
+  if (!tags.size && !purchaseUrl) return undefined;
+  return {
+    ...(tags.size ? { tags: [...tags] } : {}),
+    ...(purchaseUrl ? { purchaseUrl } : {}),
+  };
+}
+
+function planTigertagEnrichment(
+  member: CommonSpool,
+  values: SpoolValues,
+  targets: ReadonlyMap<ComparableField, FieldValue>,
+  changes: FieldChange[],
+  metadata: PlannedCreate["metadata"] | undefined,
+): string[] {
+  const records = (member.raw as Partial<TigertagRaw> | undefined)?.records;
+  if (!records?.length) return [];
+  const changing = new Set(changes.map(({ field }) => field));
+  // A native field edit can be excluded separately in Apply, so it cannot supply metadata here.
+  const location = member.unavailable?.includes("location")
+    ? values.location
+    : changing.has("location")
+      ? null
+      : member.location;
+  const noteChange = changes.find(({ field }) => field === "comment");
+  const originalNote = records[0]?.["message"];
+  const comment = noteChange
+    ? (noteChange.to as string | null)
+    : typeof originalNote === "string"
+      ? originalNote
+      : member.comment;
+  const canEnrichNote = noteChange || records.every((record) => record["message"] === originalNote);
+  if (canEnrichNote && (!targets.has("comment") || comment)) {
+    const note = enrichedNote(
+      comment,
+      { ...values, location },
+      member.crossIds.spoolmanId,
+      metadata?.purchaseUrl,
+    );
+    if (note !== comment) {
+      if (noteChange) noteChange.to = note;
+      else changes.push({ field: "comment", from: member.comment, to: note });
+    }
+  }
+  const tags = enrichmentTags(
+    {
+      location,
+      material: changing.has("material") ? null : member.material,
+      initialWeight: changing.has("initialWeight") ? null : member.initialWeight,
+      remainingWeight: changing.has("remainingWeight") ? null : member.remainingWeight,
+    },
+    metadata,
+  );
+  return [...new Set(records.flatMap((record) => missingTags(record["tags"], tags)))];
+}
+
 /**
  * Turns resolutions into per-service changes. Groups with a pending match suggestion
  * (`pendingGroupIds`) are not created anywhere yet: if the suggestion is right, the spool already
@@ -224,7 +335,17 @@ export function buildPlan(
           });
       }
       const memberLinks = missingLinks(member, links, source);
-      if (changes.length || Object.keys(memberLinks).length) {
+      const tigertagTags =
+        source === "tigertag" && presentSources(group).length > 1
+          ? planTigertagEnrichment(
+              member,
+              applyEditToValues(mergedValues(group, resolution, recordEdits), edit),
+              targets,
+              changes,
+              sourceMetadata(group.members),
+            )
+          : [];
+      if (changes.length || Object.keys(memberLinks).length || tigertagTags.length) {
         push({
           kind: "update",
           source,
@@ -232,12 +353,14 @@ export function buildPlan(
           spool: member,
           changes,
           links: memberLinks,
+          ...(tigertagTags.length ? { tigertagTags } : {}),
         });
       }
     }
     for (const source of WRITABLE_SOURCE_IDS) {
       if (!resolution.createIn.includes(source)) continue;
       if (group.members[source] || pendingGroupIds.has(group.id)) continue;
+      const metadata = source === "tigertag" ? sourceMetadata(group.members) : undefined;
       push({
         kind: "create",
         source,
@@ -245,6 +368,7 @@ export function buildPlan(
         values: applyEditToValues(mergedValues(group, resolution, recordEdits), edit),
         links: missingLinks(undefined, links, source),
         groupIds: links,
+        ...(metadata ? { metadata } : {}),
       });
     }
   }

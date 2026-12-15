@@ -1,6 +1,7 @@
 import type { PlannedCreate, PlannedUpdate, SpoolValues } from "../../core/compare";
 import type { ComparableField } from "../../core/model";
 import { systemRuntime, type AdapterRuntime } from "../shared/runtime";
+import { enrichedNote, enrichmentTags, missingTags, TIGERTAG_NOTE_LIMIT } from "./enrichment";
 import { grams } from "./map";
 import { resolveRackCoord } from "./rack";
 import { aspectId, brandId, diameterId, finishLabels, materialId, NO_ASPECT } from "./reference";
@@ -255,7 +256,7 @@ function setField(
     }
     case "comment":
       if (value == null) delete target["message"];
-      else target["message"] = Array.from(String(value)).slice(0, 500).join("");
+      else target["message"] = Array.from(String(value)).slice(0, TIGERTAG_NOTE_LIMIT).join("");
       break;
     default:
       break;
@@ -349,6 +350,10 @@ export function updatedRecords(
     );
     for (const { field, to } of ordered) setField(record, field, to, racksByName);
     if (change.links.spoolmanId !== undefined) record["spoolmanId"] = change.links.spoolmanId;
+    const originalTags = record["tags"];
+    const tags = missingTags(originalTags, change.tigertagTags ?? []);
+    if (tags.length)
+      record["tags"] = [...(Array.isArray(originalTags) ? originalTags : []), ...tags];
     return record as TtagRecord;
   });
 }
@@ -362,5 +367,12 @@ export function createdRecord(
   const record = newRecord(change.values, runtime, racksByName) as Record<string, unknown>;
   const spoolmanId = change.links.spoolmanId ?? change.groupIds.spoolmanId;
   if (spoolmanId !== undefined) record["spoolmanId"] = spoolmanId;
+
+  const comment = typeof record["message"] === "string" ? record["message"] : null;
+  const note = enrichedNote(comment, change.values, spoolmanId, change.metadata?.purchaseUrl);
+  if (note !== comment) record["message"] = note;
+  const tags = enrichmentTags(change.values, change.metadata);
+  if (tags.length) record["tags"] = tags;
+
   return record as TtagRecord;
 }

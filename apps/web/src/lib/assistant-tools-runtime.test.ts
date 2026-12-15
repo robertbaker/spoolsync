@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
+import { SPOOLSYNC_ASSISTANT_SETTINGS } from "@spoolsync/core/assistant";
 import type { LoadResult } from "@spoolsync/core/core/model";
 import {
   parseOrganizeState,
   serializeOrganizeState,
   type OrganizeState,
 } from "@spoolsync/core/workflow";
+
+import { LOCALES } from "~/lib/i18n";
+import { CURRENCIES } from "~/lib/units";
 
 import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./assistant-tools-runtime";
 
@@ -379,4 +383,11 @@ describe("assistant-tools-runtime", () => {
     );
     expect(unknownSpool.ok).toBe(false);
   });
+});
+
+it("the assistant offers every currency and language the app does", () => {
+  const options = (id: string) =>
+    SPOOLSYNC_ASSISTANT_SETTINGS.find((spec) => spec.id === id)?.options;
+  expect(options("display.currency")).toEqual(CURRENCIES.map((code) => code || "none"));
+  expect(options("display.language")).toEqual([...LOCALES]);
 });

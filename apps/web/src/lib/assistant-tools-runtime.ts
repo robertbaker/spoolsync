@@ -43,14 +43,21 @@ import {
 } from "@spoolsync/core/workflow";
 
 import { local, read, write } from "~/lib/browser/storage/access";
+import { getLocale, setLocale, type Locale } from "~/lib/i18n";
 import { currentLowStockRule, loadLowStockPercent, saveLowStockPercent } from "~/lib/low-stock";
 import { readPreferences, updatePreferences } from "~/lib/preferences";
 import { sampleInventories, saveSampleInventories } from "~/lib/sample-data";
-import { readDisplaySettings, updateDisplaySettings, type WeightUnit } from "~/lib/units";
+import {
+  readDisplaySettings,
+  updateDisplaySettings,
+  type CurrencyCode,
+  type WeightUnit,
+} from "~/lib/units";
 import { announceChange } from "~/scripts/load/state";
 import type { SyncSession } from "~/scripts/sync/session";
 
 import { readAssistantPrefs, saveAssistantPrefs } from "./ai-settings";
+import { ORGANIZE_CHANGED } from "./organize-events";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme-settings";
 
 export interface AssistantRuntimeContext {
@@ -96,7 +103,10 @@ const ORGANIZE_STATUS_FILTERS = [
 
 function saveOrganizeState(state: OrganizeState): boolean {
   try {
-    return write(local, ORGANIZE_KEY, serializeOrganizeState(state));
+    const saved = write(local, ORGANIZE_KEY, serializeOrganizeState(state));
+    if (saved && typeof document !== "undefined")
+      document.dispatchEvent(new CustomEvent(ORGANIZE_CHANGED));
+    return saved;
   } catch {
     return false;
   }
@@ -691,6 +701,8 @@ export async function runSpoolSyncAssistantTool(
       const theme = readTheme();
       const values: Record<string, unknown> = {
         "display.weightUnit": display.weightUnit,
+        "display.currency": display.currency || "none",
+        "display.language": getLocale(),
         "inventory.lowStockPercent": loadLowStockPercent(),
         "sync.autoFetch": prefs.autoFetch === true,
         "appearance.mode": theme,
@@ -711,6 +723,10 @@ export async function runSpoolSyncAssistantTool(
       for (const { spec, value } of parsed.changes) {
         if (spec.id === "display.weightUnit") {
           updateDisplaySettings({ weightUnit: value as WeightUnit });
+        } else if (spec.id === "display.currency") {
+          updateDisplaySettings({ currency: value === "none" ? "" : (value as CurrencyCode) });
+        } else if (spec.id === "display.language") {
+          setLocale(value as Locale);
         } else if (spec.id === "inventory.lowStockPercent") {
           saveLowStockPercent(Number(value));
         } else if (spec.id === "sync.autoFetch") {

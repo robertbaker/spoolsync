@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import { exportTtag, loadTtag, type TigertagRaw } from ".";
-import { buildPlan } from "../../core/compare";
+import { buildPlan, changeParts, omitExcluded } from "../../core/compare";
 import { matchSpools } from "../../core/match";
 import { makeSpool } from "../../core/testing";
+import { applyToTigertagCloud } from "./cloud-workflow";
 import { brandId, materialId } from "./reference";
 
 const text = await Bun.file(new URL("./fixtures/studio.ttag", import.meta.url)).text();
@@ -17,6 +18,113 @@ test("TigerTag comment limits preserve complete Unicode characters", () => {
   ).get("tigertag")!;
   const output = exportTtag(loadTtag("{}"), creates);
   expect(loadTtag(output.json).spools[0]!.comment).toBe("x" + "🧵".repeat(499));
+});
+
+describe("planning TigerTag enrichment", () => {
+  function pair(message: string, existingTags = ["PETG"]) {
+    const loaded = loadTtag(
+      JSON.stringify([
+        {
+          uid: "TigerData_synthetic",
+          id_type: 142,
+          id_brand: 46392,
+          id_material: 38256,
+          name: "Spring Leaf",
+          measure: 1000,
+          weight_available: 1000,
+          spoolmanId: 408,
+          message,
+          tags: existingTags,
+        },
+      ]),
+    );
+    const tiger = loaded.spools[0]!;
+    const spoolman = makeSpool("spoolman", "408", {
+      ...tiger,
+      source: "spoolman",
+      sourceId: "408",
+      crossIds: { spoolmanId: 408, tigertagUid: tiger.sourceId },
+      raw: {},
+    });
+    return { loaded, tiger, spoolman };
+  }
+
+  test("keeps unresolved and excluded notes and honors explicit clears", () => {
+    const { loaded, tiger, spoolman } = pair("Original note");
+    const { groups } = matchSpools([tiger, { ...spoolman, comment: "Source note", price: 12 }]);
+    const unresolved = buildPlan(groups, new Map());
+    expect(unresolved.get("tigertag")![0]).toMatchObject({
+      changes: [{ field: "comment", from: "Original note", to: "Original note | Price: $12.00" }],
+    });
+
+    const groupId = groups[0]!.id;
+    const plan = buildPlan(
+      groups,
+      new Map([
+        [groupId, { values: { comment: "Source note", remainingWeight: 500 }, createIn: [] }],
+      ]),
+    );
+    const note = changeParts(plan.get("tigertag")![0]!).find(({ field }) => field === "comment")!;
+    const selected = omitExcluded(plan, new Set([note.key]));
+    expect(JSON.parse(exportTtag(loaded, selected.get("tigertag")!).json).records[0]).toMatchObject(
+      {
+        message: "Original note",
+        weight_available: 500,
+      },
+    );
+
+    const cleared = buildPlan(
+      groups,
+      new Map([[groupId, { values: { comment: null }, createIn: [] }]]),
+    );
+    const clearFile = JSON.parse(exportTtag(loaded, cleared.get("tigertag")!).json);
+    expect(clearFile.records[0]).not.toHaveProperty("message");
+  });
+
+  test("omits metadata that cannot fit in a full note without repeatedly planning a write", () => {
+    const { tiger, spoolman } = pair("🧵".repeat(500));
+    const { groups } = matchSpools([tiger, { ...spoolman, price: 12 }]);
+    expect(buildPlan(groups, new Map()).has("tigertag")).toBe(false);
+  });
+
+  test("keeps selectable tag-only updates and writes selected enrichment to the cloud", async () => {
+    const { tiger, spoolman } = pair("Original note");
+    const { groups } = matchSpools([
+      tiger,
+      {
+        ...spoolman,
+        raw: { tags: ["favorite"] },
+      },
+    ]);
+    const plan = buildPlan(groups, new Map());
+    const parts = changeParts(plan.get("tigertag")![0]!);
+    expect(parts).toHaveLength(1);
+    const { key, kind } = parts[0]!;
+    expect(kind).toBe("tags");
+    const selected = omitExcluded(plan, new Set(["unrelated field"]));
+    expect(selected.get("tigertag")).toHaveLength(1);
+    expect(omitExcluded(plan, new Set([key])).get("tigertag")).toEqual([]);
+
+    const writes: Array<{ id: string; fields: Record<string, unknown> }> = [];
+    const cloud = {
+      async writeDocument(id: string, fields: Record<string, unknown>) {
+        writes.push({ id, fields });
+      },
+    };
+    expect(await applyToTigertagCloud(cloud, selected.get("tigertag")!)).toMatchObject([
+      { ok: true },
+    ]);
+    expect(writes).toMatchObject([
+      { id: "TigerData_synthetic", fields: { tags: ["PETG", "favorite"] } },
+    ]);
+
+    const priced = matchSpools([tiger, { ...spoolman, price: 12 }]);
+    const pricePlan = buildPlan(priced.groups, new Map());
+    expect(await applyToTigertagCloud(cloud, pricePlan.get("tigertag")!)).toMatchObject([
+      { ok: true },
+    ]);
+    expect(writes[1]?.fields).toHaveProperty("message", "Original note | Price: $12.00");
+  });
 });
 
 test("TigerTag does not report truncation for Unicode notes within the character limit", () => {
@@ -268,5 +376,94 @@ describe("BOM and chip weights", () => {
     const file = JSON.parse(exportTtag(loaded, plan.get("tigertag")!).json);
     const written = file.records.map((r: { weight_available?: number }) => r.weight_available);
     expect(written).toContain(801);
+  });
+
+  test("created records include location, price, purchase link, and tags from source metadata", () => {
+    const spool = makeSpool("spoolman", "408", {
+      crossIds: { spoolmanId: 408 },
+      material: "PLA",
+      initialWeight: 250,
+      remainingWeight: 0,
+      location: "Drybox - Hygrometer 6-Pack - Box 2",
+      price: 18.69,
+      raw: {
+        tags: ["favorite"],
+        extra: { spoolstock_purchase_source: '"https://example.com/filament"' },
+      },
+    });
+    const group = matchSpools([spool]).groups[0]!;
+    const plan = buildPlan([group], new Map([[group.id, { values: {}, createIn: ["tigertag"] }]]));
+    const file = JSON.parse(exportTtag(loadTtag("{}"), plan.get("tigertag")!).json);
+    const created = file.records[0];
+    expect(created.message).toBe(
+      "Location: Drybox - Hygrometer 6-Pack - Box 2 | Price: $18.69 | Buy: https://example.com/filament | Spoolman #408",
+    );
+    expect(created.tags).toEqual([
+      "favorite",
+      "PLA",
+      "Drybox - Hygrometer 6-Pack",
+      "250g",
+      "empty",
+    ]);
+  });
+
+  test("updated records enrich message and tags in place while preserving uid and exportedBy", () => {
+    const loaded = loadTtag(
+      JSON.stringify({
+        format: "tigertag",
+        kind: "ttag",
+        version: 1,
+        exportedBy: "HheEXUmniyeXRWrsERSpX0VTG9j1",
+        records: [
+          {
+            uid: "TigerData_existing123",
+            id_type: 142,
+            id_brand: 46392,
+            id_material: 38256,
+            name: "Spring Leaf",
+            measure: 1000,
+            weight_available: 1000,
+            spoolmanId: 408,
+            tags: ["existing-tag"],
+          },
+        ],
+      }),
+    );
+    const existing = loaded.spools[0]!;
+    const spoolman = makeSpool("spoolman", "408", {
+      crossIds: { spoolmanId: 408, tigertagUid: "TigerData_existing123" },
+      vendor: existing.vendor,
+      material: existing.material,
+      name: existing.name,
+      colors: existing.colors,
+      initialWeight: existing.initialWeight,
+      remainingWeight: existing.remainingWeight,
+      location: "Drybox - Hygrometer 6-Pack - Box 2",
+      price: 18.69,
+      raw: {
+        tags: ["favorite"],
+        extra: { spoolstock_purchase_source: '"https://example.com/filament"' },
+      },
+    });
+    const { groups } = matchSpools([existing, spoolman]);
+    const plan = buildPlan(groups, new Map());
+    const result = exportTtag(loaded, plan.get("tigertag")!);
+    expect(result).toMatchObject({ updated: 1, created: 0, restoresInPlace: true });
+
+    const file = JSON.parse(result.json);
+    expect(file.exportedBy).toBe("HheEXUmniyeXRWrsERSpX0VTG9j1");
+    expect(file.records[0]).toMatchObject({
+      uid: "TigerData_existing123",
+      spoolmanId: 408,
+      message:
+        "Location: Drybox - Hygrometer 6-Pack - Box 2 | Price: $18.69 | Buy: https://example.com/filament | Spoolman #408",
+      tags: ["existing-tag", "favorite", "PETG", "Drybox - Hygrometer 6-Pack"],
+    });
+
+    // Re-importing the exported .ttag and comparing again is idempotent (no duplicate notes or spurious updates).
+    const reloaded = loadTtag(result.json);
+    const secondGroups = matchSpools([reloaded.spools[0]!, spoolman]).groups;
+    const secondPlan = buildPlan(secondGroups, new Map());
+    expect(secondPlan.get("tigertag")).toBeUndefined();
   });
 });

@@ -2,7 +2,7 @@
   import { tr, trDate } from "../lib/i18n";
   import { onDestroy } from "svelte";
 
-  import { CHANGELOG_PAGE_URL, countItems, filterReleases, shortHash } from "~/lib/changelog";
+  import { CHANGELOG_PAGE_URL, countItems, filterReleases, presentKinds, type SectionKind, shortHash } from "~/lib/changelog";
   import {
     APP_VERSION,
     changelogView,
@@ -13,6 +13,7 @@
     type ChangelogView,
   } from "../lib/settings-changelog";
   import { ButtonRoot } from "./starwind-primitives/button";
+  import { ToggleRoot } from "./starwind-primitives/toggle";
   import { Collapsible } from "./starwind-primitives/collapsible";
 
   /** The newest releases start expanded. */
@@ -28,7 +29,14 @@
   /** Rejects a response that arrives after a newer request or after the panel closed. */
   let revision = 0;
 
-  const shown = $derived(view ? filterReleases(view.releases, { query }) : []);
+  let kinds = $state<SectionKind[]>([]);
+  const available = $derived(view ? presentKinds(view.releases) : []);
+  const shown = $derived(view ? filterReleases(view.releases, { query, kinds }) : []);
+  const filtering = $derived(query.trim() !== "" || kinds.length > 0);
+
+  function toggleKind(kind: SectionKind, on: boolean): void {
+    kinds = on ? [...kinds, kind] : kinds.filter((value) => value !== kind);
+  }
 
   async function load(): Promise<void> {
     const id = ++revision;
@@ -91,29 +99,39 @@
     {#if open}
       <p class="changelog-note"><a class="changelog-link" href={CHANGELOG_PAGE_URL} target="_blank" rel="noopener noreferrer">{tr("app.log.full")}<span class="visually-hidden">{tr("app.log.newTab")}</span></a></p>
       <p class="changelog-status" class:error={failed} role="status">
-        {#if loading && !view}Loading release notes…{:else}{notice}{/if}
+        {#if loading && !view}{tr("app.log.loading")}{:else}{notice}{/if}
       </p>
       {#if view}
         {#if view.note}<p class="changelog-note">{view.note}</p>{/if}
         {#if view.newVersions.size}
-          <p class="changelog-note">{view.newVersions.size} {view.newVersions.size === 1 ? "release" : "releases"} new since v{seen}.</p>
+          <p class="changelog-note">{tr("app.log.newSince", { count: view.newVersions.size, version: seen ?? "" })}</p>
         {/if}
         <label class="field-label" for="changelog-search">{tr("app.log.search")}</label>
         <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query}
           onkeydown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); query = ""; } }} />
+        {#if available.length > 1}
+          <div class="kind-chips" role="group" aria-label={tr("app.log.kinds")}>
+            {#each available as kind (kind)}
+              <ToggleRoot class="chip" pressed={kinds.includes(kind)} onPressedChange={(on) => toggleKind(kind, on)}>{tr(`app.log.kind.${kind}`)}</ToggleRoot>
+            {/each}
+          </div>
+        {/if}
         {#if shown.length}
           <ol class="release-list" aria-label={tr("app.log.releases")}>
             {#each shown as release, index (release.version)}
               <li>
-                <Collapsible.Root open={index < OPEN_BY_DEFAULT || query.trim() !== ""}>
+                <Collapsible.Root open={index < OPEN_BY_DEFAULT || filtering}>
                   <Collapsible.Trigger class="release-trigger">
                     <span class="release-version">v{release.version}</span>
                     {#if release.date}<time datetime={release.date}>{release.date}</time>{/if}
                     {#if release.version === APP_VERSION}<span class="pill current">{tr("app.log.here")}</span>{/if}
                     {#if view.newVersions.has(release.version)}<span class="pill new">{tr("app.log.new")}</span>{/if}
-                    <span class="release-count">{countItems(release)} {countItems(release) === 1 ? "change" : "changes"}</span>
+                    <span class="release-count">{tr("app.log.changes", { count: countItems(release) })}</span>
                   </Collapsible.Trigger>
                   <Collapsible.Panel>
+                    {#if release.url}
+                      <p class="changelog-note"><a class="changelog-link" href={release.url} target="_blank" rel="noopener noreferrer">{tr("app.log.compare")}<span class="visually-hidden">{tr("app.log.newTab")}</span></a></p>
+                    {/if}
                     {#each release.sections as section (section.title)}
                       <h3>{section.title}</h3>
                       <ul class="release-items">
@@ -137,7 +155,7 @@
               </li>
             {/each}
           </ol>
-          {#if view.truncated && !query.trim()}
+          {#if view.truncated && !filtering}
             <p class="changelog-note">{tr("app.log.older")}</p>
           {/if}
         {:else}
@@ -149,6 +167,9 @@
 </section>
 
 <style>
+  .kind-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .kind-chips :global(.chip) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font: inherit; font-size: .8rem; min-height: 36px; padding: .3rem .8rem; }
+  .kind-chips :global(.chip[aria-pressed="true"]) { border-color: var(--orange); font-weight: 650; }
   h2, p { margin: 0; }
   h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
   h3 { color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: .85rem 0 .3rem; text-transform: uppercase; }
