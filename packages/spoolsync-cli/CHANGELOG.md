@@ -1,5 +1,87 @@
 # Changelog
 
+## [1.0.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v0.12.0...spoolsync-cli-v1.0.0) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+* **site:** drop the saved-settings dialog and tighten the CSP
+* **site:** remove the old inventory pages in favour of the app
+
+### Features
+
+* arrange spools into storage automatically ([c584247](https://github.com/robertbaker/spoolsync/commit/c5842471c00e4b01aa537d0d3ccdd7691c894876))
+* **cli:** serve the web app with `spoolsync web` ([01a7e6e](https://github.com/robertbaker/spoolsync/commit/01a7e6ea1b23ef542e1ba800fc6b7f7fc095a63f))
+* **core:** add advanced arrangement customization controls ([9b48e8d](https://github.com/robertbaker/spoolsync/commit/9b48e8dc518d7951109903960376cb5c97e8c876))
+* **core:** add health corrections and single-inventory cleanup ([46677b8](https://github.com/robertbaker/spoolsync/commit/46677b8fa5dd8263b5dcfbf0d58ee4e17cad252d))
+* **core:** expand organize, TigerTag, sync history, CLI, and MCP support ([794b0a8](https://github.com/robertbaker/spoolsync/commit/794b0a8555dd53bd18fe502f4c1684d044a05260))
+* **core:** record confirmed Spoolman writes and guard rollback restores ([5bb4983](https://github.com/robertbaker/spoolsync/commit/5bb498339056f11c3c7fea93db2bf0ab776f0073))
+* **i18n:** add translations for chart grouping and filament data ([1d90171](https://github.com/robertbaker/spoolsync/commit/1d90171c8c817a938e3a3ab2da9620b4806ab715))
+* **mcp:** add MCP server for docs, CLI previews, and web app control ([c75e225](https://github.com/robertbaker/spoolsync/commit/c75e225a9ca6d1b52e83a24526e528bff3c738bf))
+* **mcp:** add webapp_wait and occurrence targeting ([2ce448e](https://github.com/robertbaker/spoolsync/commit/2ce448e39288d91dc53ad46b7e5f32abe66bd231))
+* **mcp:** let the web app tools choose select options ([d34ca98](https://github.com/robertbaker/spoolsync/commit/d34ca98f362bd397890e95b49b7fdcc0418b0e8e))
+* **mcp:** support all Svelte app routes and controls ([b34662e](https://github.com/robertbaker/spoolsync/commit/b34662e830da790b7515dd65252eeb66e58e0dde))
+* **site:** point inventory links at /app/ ([9d79d54](https://github.com/robertbaker/spoolsync/commit/9d79d548cfa822270df1ec96e2c5b229ca2eb7d3))
+* **web-shared:** update inventory navigation link ([cf3c20b](https://github.com/robertbaker/spoolsync/commit/cf3c20b09b63ae16963ff6e2e90d2b9a382cda67))
+* **web:** add AI assistant panel, settings, and tool runtime ([da95305](https://github.com/robertbaker/spoolsync/commit/da95305182c60bbad0aea76db277e5f326c52c2e))
+* **web:** add Apply alternate downloads and per-service export notes ([86428f2](https://github.com/robertbaker/spoolsync/commit/86428f210098140945feac9bc356a71a9511a9d4))
+* **web:** add dedicated Svelte inventory app ([3a4cc34](https://github.com/robertbaker/spoolsync/commit/3a4cc34b3afcb44bc55de192c9d73e37e8e0b509))
+* **web:** add inline drawer actions, sticky bars, and workflow polish ([44b3794](https://github.com/robertbaker/spoolsync/commit/44b37947db81f8fe6cd7c29d97834cc4b51a670a))
+* **web:** add inventory screen, health fixes, and spool filters ([32365db](https://github.com/robertbaker/spoolsync/commit/32365db080baad6d6628c50f83b9f9ff18866eb4))
+* **web:** add language choice to the app ([2b377a8](https://github.com/robertbaker/spoolsync/commit/2b377a856f5ee739be9db766b45226b1da8664d3))
+* **web:** add organize and share capabilities ([6a70ada](https://github.com/robertbaker/spoolsync/commit/6a70adaddfa78473a4821fb68d930fd61443980c))
+* **web:** add Spoolman rollback from sync history and persist health drafts ([2025bf3](https://github.com/robertbaker/spoolsync/commit/2025bf3cf50493b304723f5ceb3ccab25f59bc44))
+* **web:** add Sync and Apply selection history, preview search, and paging ([61028d0](https://github.com/robertbaker/spoolsync/commit/61028d0a20ad0ecaad11388b0238016002c34ab3))
+* **web:** close gaps with the old inventory pages ([2cd6881](https://github.com/robertbaker/spoolsync/commit/2cd6881c58e54ff7103c379efb2175923d4e54e9))
+* **web:** dedicated app on app.spoolsync.com with full parity ([be8ca3a](https://github.com/robertbaker/spoolsync/commit/be8ca3a06ccf6b823c59e5eebff36114f1b1de01))
+* **web:** enable sync history step comparison ([e5cfb06](https://github.com/robertbaker/spoolsync/commit/e5cfb0646884c8c369f8ee000746a51af9da08c0))
+* **web:** filter rollback outcomes in attempt comparison ([1b2655f](https://github.com/robertbaker/spoolsync/commit/1b2655f90717d0f9268c8a26ec891553488cc757))
+* **web:** implement rollback result persistence and attempt comparison ([dab1481](https://github.com/robertbaker/spoolsync/commit/dab1481b1e6c5ddac80c60b9428c8c1986506435))
+* **web:** improve sync workflow and review experience ([7c9dc97](https://github.com/robertbaker/spoolsync/commit/7c9dc97cf7b6ec0d7e622c318385ba02d69e9862))
+* **web:** stage spool health fixes from drawer ([f7de33e](https://github.com/robertbaker/spoolsync/commit/f7de33e1772d7c0a9e389a6906a2201236274d37))
+* **web:** support color and location grouping in charts ([1f6c9a5](https://github.com/robertbaker/spoolsync/commit/1f6c9a544c652f1d96716c683e5d8fa79680f100))
+* **web:** translate cleanup and reference data ([960c1fe](https://github.com/robertbaker/spoolsync/commit/960c1fef76acc3065073955ac9926e3530102fda))
+* **web:** translate inventory health and bulk fixes ([772d61d](https://github.com/robertbaker/spoolsync/commit/772d61dfdac9d664979a11c5d66d659c5b0091bc))
+* **web:** translate Organize ([3c495b3](https://github.com/robertbaker/spoolsync/commit/3c495b36936773a2a97f15d8038c9cb51d3a412c))
+* **web:** translate remaining app screens and shell ([e82ae5c](https://github.com/robertbaker/spoolsync/commit/e82ae5ca91b7613781084335e0f5f04311706ea5))
+* **web:** translate Share and finish language coverage ([b4b424a](https://github.com/robertbaker/spoolsync/commit/b4b424a066f33f9b1dbbde87294a23a5871edb7e))
+* **web:** translate Sync history and rollback ([938c130](https://github.com/robertbaker/spoolsync/commit/938c1308cfb74d51f0640f1d2b539215389306eb))
+* **web:** translate the Apply screen ([8bcc33e](https://github.com/robertbaker/spoolsync/commit/8bcc33eb7eec7809a5a1087bc2bdcab2a788be79))
+* **web:** translate the Insights screen ([01ba77d](https://github.com/robertbaker/spoolsync/commit/01ba77d0e210b61c7ea1b248278168c23d98bce3))
+* **web:** translate the Inventory screen ([ef5745b](https://github.com/robertbaker/spoolsync/commit/ef5745ba2f16aa4865ada50b9d774f23585f1388))
+* **web:** translate the Load screen ([c071315](https://github.com/robertbaker/spoolsync/commit/c07131566e0f162c65886d340b49568a8a6525c7))
+* **web:** translate the service connection forms ([e9e4ec9](https://github.com/robertbaker/spoolsync/commit/e9e4ec9bf76713a6e59fc88fbab583f89ec97930))
+* **web:** translate the Settings screen ([bbe2891](https://github.com/robertbaker/spoolsync/commit/bbe289164e61925a2123adf80a8bcb8e5e4070bf))
+* **web:** translate the Sync review screen ([70d3e35](https://github.com/robertbaker/spoolsync/commit/70d3e35db88381430414bd4ccc660c3bed33e8b3))
+* **web:** translate the Workshop screen ([3984a51](https://github.com/robertbaker/spoolsync/commit/3984a510d075098ce376412017811a92f4607a51))
+
+### Bug Fixes
+
+* **affiliates:** update store handling ([bfc3048](https://github.com/robertbaker/spoolsync/commit/bfc3048262dd466d524d0420d4ea15105ce88610))
+* **cli,mcp:** keep saved rollback files on write, skip --no-user-config for standalone modes, and serialize web app lifecycle ([0352d1e](https://github.com/robertbaker/spoolsync/commit/0352d1e3b719af6db39b54ea2664e7edf95994fa))
+* **core, site:** improve path and numeric validation ([6a8e585](https://github.com/robertbaker/spoolsync/commit/6a8e585ff7198edb5ec6af8d5fc9bf99e2cad081))
+* **core:** keep link URLs intact in assistant markdown, sanitize label colors, and compare rollback values by field ([87841e2](https://github.com/robertbaker/spoolsync/commit/87841e2675ec87a2c02efe3bc3a5e02c08acca9a))
+* **core:** reject negative weights and prices and harden insight totals ([8132022](https://github.com/robertbaker/spoolsync/commit/8132022cc628cb544e58dce73c8feb7cb119a918))
+* **hooks:** lint staged files in batches ([1118ee7](https://github.com/robertbaker/spoolsync/commit/1118ee7e68b85aca6f27179cf62558c4c1422cc0))
+* keep arrange inside saved storage and tidy organize edge cases ([b52c398](https://github.com/robertbaker/spoolsync/commit/b52c398ae4e5adcad407c5e7643fdcbe495e4579))
+* keep shelf-map moves from changing saved storage ([94b4875](https://github.com/robertbaker/spoolsync/commit/94b48756d7fe8d3e167944a41a10529b93054568))
+* **site,web:** fix resource card cropping, hero wrap, workshop row clipping, and share actions ([982cf0e](https://github.com/robertbaker/spoolsync/commit/982cf0e574246987464917b4beb4bbc1b516e63a))
+* **site,web:** improve focus handling, touch targets, and weigh-in tare matching ([a830209](https://github.com/robertbaker/spoolsync/commit/a8302092ef720f29502f63b914c219318c2ef3fb))
+* **site:** pin tablet hover-rail footer controls to prevent horizontal shift ([52af2b6](https://github.com/robertbaker/spoolsync/commit/52af2b6e68c311337e538eeb59fdcb7bfc974407))
+* **web,site:** improve responsive grids and tablet rail layout across viewports ([8ad177f](https://github.com/robertbaker/spoolsync/commit/8ad177fc0e851909080d5e3c59c63df480227056))
+* **web,site:** polish dropdowns, rail icons, FAB clearance, and label alignment ([15af30f](https://github.com/robertbaker/spoolsync/commit/15af30fe5d300bcd0d6b77a02f7148e4f41d93c8))
+* **web:** align select padding across remaining feature screens ([1a49a97](https://github.com/robertbaker/spoolsync/commit/1a49a978d5a022ee57d7584b6e79284dbc045452))
+* **web:** finish the Organize progress download ([ac5d9e7](https://github.com/robertbaker/spoolsync/commit/ac5d9e73c3ce2bda4f9ca62e2f1689f03fefbbcb))
+* **web:** fix drawer table wrapping, workshop mobile overflow, and bottom nav docking ([9514f01](https://github.com/robertbaker/spoolsync/commit/9514f01a71c7ae56038eca61d3194f8b067a864a))
+* **web:** keep share card values whole and skip zod's eval probe ([2149971](https://github.com/robertbaker/spoolsync/commit/2149971927d35a975d0ce91c5bf0eba82fd4489d))
+* **web:** preserve select chevron padding in health and rollback filters ([858b1a0](https://github.com/robertbaker/spoolsync/commit/858b1a077d3ffc88b21692be2b336bf78fb754f0))
+* **web:** show every shop for low spools and add About links ([96fa415](https://github.com/robertbaker/spoolsync/commit/96fa415aa66b7c2176fc2c296c861c1459adf24d))
+* **web:** tighten mobile sticky bar gap and group inventory tools ([3726a39](https://github.com/robertbaker/spoolsync/commit/3726a396f8d141280be99bdf52f01d38bd5220ca))
+
+### Code Refactoring
+
+* **site:** drop the saved-settings dialog and tighten the CSP ([ba72354](https://github.com/robertbaker/spoolsync/commit/ba7235498a9db25bcce3a318542633c5421aeb8e))
+* **site:** remove the old inventory pages in favour of the app ([d0f59c8](https://github.com/robertbaker/spoolsync/commit/d0f59c895e3e86f77ea12e7b1c42436070c238b0))
+
 ## [0.12.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v0.11.2...spoolsync-cli-v0.12.0) (2026-11-21)
 
 ### Features
