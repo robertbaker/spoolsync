@@ -70,8 +70,10 @@
 <style>
   .spool-filters { min-inline-size: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; }
   label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 650; }
-  :is(input, select) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 10px; }
+  :is(input, select) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.45rem; padding-inline-start: 10px; }
+  input { padding-inline-end: 10px; }
   :global(.clear-filters) { grid-column: 1 / -1; justify-self: start; }
   @media (max-width: 720px) { .spool-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 500px) { .search { grid-column: 1 / -1; } }
+  @media (max-width: 400px) { .spool-filters { grid-template-columns: minmax(0, 1fr); } }
 </style>

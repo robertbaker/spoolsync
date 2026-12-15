@@ -78,9 +78,12 @@
     const taken = stagedAssignments(corrections, choice, null);
     return candidates.some((spool) => !taken.has(spoolKey(spool)));
   })?.[0]);
+  const hasValue = $derived(
+    typeof value === "number" ? Number.isFinite(value) : value !== undefined && value !== "",
+  );
   const canStage = $derived(
-    selectedRows.length > 0 && value !== undefined && value !== "" &&
-    (value !== staged?.value || !selected.isSubsetOf(staged.spoolKeys) || selected.size !== staged.spoolKeys.size),
+    selectedRows.length > 0 && hasValue &&
+    (!staged || value !== staged.value || !selected.isSubsetOf(staged.spoolKeys) || selected.size !== staged.spoolKeys.size),
   );
 
   $effect(() => {
@@ -90,7 +93,7 @@
   $effect(() => {
     if (draftScope !== initialScope) return;
     editorSaved = saveHealthEditor(draftScope, surface, {
-      opened, adding, issue, editingId, selected: [...selected], selectedOnly, grams, location, filters,
+      opened, adding, issue, editingId, selected: [...selected], selectedOnly, grams: grams ?? undefined, location, filters,
       undo: undoSelection.map(({ keys, action }) => ({ keys: [...keys], action })),
       redo: redoSelection.map(({ keys, action }) => ({ keys: [...keys], action })),
     });
@@ -200,7 +203,7 @@
 
   async function stage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (disabled || !activeIssue || !canStage || value === undefined || value === "") return;
+    if (disabled || !activeIssue || !canStage || !hasValue || value === undefined || value === "") return;
     const saved = onStage({ issue: activeIssue, spoolKeys: new Set(selectedRows.map(spoolKey)), value }, editingId);
     if (!saved) {
       status = tr("app.fix.changed");
@@ -425,7 +428,8 @@
   .fix-form { display: grid; justify-items: start; gap: 12px; padding: 0 18px 18px; }
   .fix-toolbar { width: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
   .field { min-width: 0; display: grid; flex: 1 1 220px; gap: 4px; font-size: 13px; font-weight: 650; }
-  .field :is(select, input) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-inline: 10px; }
+  .field :is(select, input) { min-height: 42px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.45rem; padding-inline-start: 10px; }
+  .field input { padding-inline-end: 10px; }
   .fix-records { width: 100%; max-block-size: 20rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-block-start: 1px solid var(--line); }
   .record { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 52px; gap: 12px; border-block-end: 1px solid var(--line); padding: 8px; font-size: 13px; cursor: pointer; }
   .record:hover { background: var(--accent-soft); }

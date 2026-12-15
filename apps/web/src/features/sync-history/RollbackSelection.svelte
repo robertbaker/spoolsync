@@ -166,7 +166,8 @@
   .spool-choice { font-weight: 600; }
   .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
   .filters label { display: grid; gap: 4px; min-inline-size: 0; flex: 1 1 160px; font-size: 13px; font-weight: 650; }
-  .filters :is(input, select) { inline-size: 100%; min-block-size: 42px; padding-inline: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  .filters :is(input, select) { inline-size: 100%; min-block-size: 42px; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  .filters input { padding-inline-end: 10px; }
   .filter-status { color: var(--muted); font-size: 13px; }
   :global(.button[aria-disabled="true"]) { cursor: not-allowed; opacity: .5; }
 </style>
