@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
   import { fieldLabel, tr } from "../../i18n";
   import { tick } from "svelte";
   import { compareGroup } from "@spoolsync/core/core/compare";
@@ -164,16 +165,9 @@
     return true;
   }
 
-  function isTypingTarget(target: EventTarget | null): boolean {
-    if (!(target instanceof HTMLElement)) return false;
-    if (target.isContentEditable) return true;
-    if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-    return target instanceof HTMLInputElement && target.type !== "checkbox" && target.type !== "radio";
-  }
-
   function historyShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    if (isTypingTarget(event.target) || document.querySelector("dialog[open]")) return;
+    if (isTypingTarget(event.target instanceof Element ? event.target : null) || document.querySelector("dialog[open]")) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreHistory(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreHistory("redo")) event.preventDefault();

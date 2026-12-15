@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isTypingTarget } from "~/features/keyboard-shortcuts/shortcuts";
   import { tr } from "../../i18n";
   import { acceptedRecordEdits } from "../cleanup/record-edits";
   import {
@@ -155,16 +156,9 @@
     return true;
   }
 
-  function isTypingTarget(target: EventTarget | null): boolean {
-    if (!(target instanceof HTMLElement)) return false;
-    if (target.isContentEditable) return true;
-    if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
-    return target instanceof HTMLInputElement && target.type !== "checkbox" && target.type !== "radio";
-  }
-
   function selectionShortcut(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    if (!outputs.length || isTypingTarget(event.target) || document.querySelector("dialog[open]")) return;
+    if (!outputs.length || isTypingTarget(event.target instanceof Element ? event.target : null) || document.querySelector("dialog[open]")) return;
     const key = event.key.toLowerCase();
     if (key === "z" && restoreSelection(event.shiftKey ? "redo" : "undo")) event.preventDefault();
     if (key === "y" && event.ctrlKey && !event.shiftKey && restoreSelection("redo")) event.preventDefault();
