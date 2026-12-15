@@ -18,7 +18,7 @@
  *   tags={["astro", "tutorial"]}
  *   index={0}
  *   />
- *   ```
+ *   ```;
  *
  * @features
  * - Responsive image with hover scale effect
@@ -156,7 +156,7 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
             alt={coverAlt ?? ""}
             class={cls(
               "image",
-              "h-52 w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105",
+              "aspect-video w-full bg-muted/30 object-contain motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105",
             )}
             priority={priority}
             sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"

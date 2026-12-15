@@ -199,6 +199,7 @@
     cursor: pointer;
     font-size: 13.5px;
     font-weight: 650;
+    line-height: 1.35;
     text-align: start;
   }
 
@@ -212,6 +213,7 @@
     color: var(--muted);
     font-size: 12.5px;
     font-weight: 400;
+    line-height: 1.35;
   }
 
   .hint {

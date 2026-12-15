@@ -18,7 +18,7 @@
  *   tags={["performance", "web", "optimization"]}
  *   badgeText="Editor's pick"
  *   />
- *   ```
+ *   ```;
  *
  * @features
  * - Split layout with image on left, content on right
@@ -157,7 +157,7 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
             alt={coverAlt ?? title}
             class={cls(
               "image",
-              "h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105",
+              "aspect-video w-full bg-muted/30 object-contain lg:h-full motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105",
             )}
             priority
             fetchpriority="high"
