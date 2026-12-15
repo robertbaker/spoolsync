@@ -31,3 +31,11 @@ test("the 64-character cut only counts as equal for Spoolman", () => {
   expect(valuesEqual("name", cut, full, "spoolman")).toBe(true);
   expect(valuesEqual("name", cut, full, "spoolio")).toBe(false);
 });
+
+test("a difference of exactly the tolerance is equal despite binary rounding noise", () => {
+  // 128.3 - 127.8 is 0.5000000000000142 in floating point.
+  expect(valuesEqual("remainingWeight", 127.8, 128.3)).toBe(true);
+  expect(valuesEqual("density", 1.13, 1.135)).toBe(true);
+  expect(valuesEqual("remainingWeight", 127.8, 128.31)).toBe(false);
+  expect(clusterByTolerance("remainingWeight", [127.8, 128.3])).toEqual([0, 0]);
+});

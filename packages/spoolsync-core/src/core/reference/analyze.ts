@@ -89,7 +89,7 @@ function sameValue(
   if (field === "colors")
     return compareColorLists(spool as string[], reference as string[])?.verdict === "match";
   if (typeof spool === "number" && typeof reference === "number")
-    return Math.abs(spool - reference) <= (TOLERANCE[field] ?? 0);
+    return Math.abs(spool - reference) <= (TOLERANCE[field] ?? 0) + 1e-9;
   if (typeof spool !== "string" || typeof reference !== "string") return spool === reference;
   switch (field) {
     case "vendor":

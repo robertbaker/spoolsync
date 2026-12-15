@@ -17,6 +17,9 @@ const TOLERANCE: Partial<Record<ComparableField, number>> = {
   bedTempMax: 0.5,
 };
 
+/** Absorbs binary rounding noise at a tolerance boundary (128.3 - 127.8 is 0.5000000000000142). */
+const TOLERANCE_NOISE = 1e-9;
+
 const normalizeText = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
 
 export function isBlank(value: FieldValue): boolean {
@@ -47,7 +50,7 @@ export function clusterByTolerance(field: ComparableField, values: readonly numb
   let current = -1;
   for (const index of order) {
     const value = values[index]!;
-    if (current < 0 || value - base > tolerance) {
+    if (current < 0 || value - base > tolerance + TOLERANCE_NOISE) {
       current++;
       base = value;
     }
@@ -88,7 +91,7 @@ export function valuesEqual(
     return true;
   }
   if (typeof a === "number" && typeof b === "number")
-    return Math.abs(a - b) <= (TOLERANCE[field] ?? 0);
+    return Math.abs(a - b) <= (TOLERANCE[field] ?? 0) + TOLERANCE_NOISE;
   if (typeof a === "string" && typeof b === "string")
     return (
       normalizeText(a) === normalizeText(b) ||

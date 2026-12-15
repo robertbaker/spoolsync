@@ -17,7 +17,7 @@ import {
 import { AMBIGUOUS_GAP, MATCH_MIN, ReferenceCatalog, nameTokens, tokenSimilarity } from "./catalog";
 import { parseReferenceFile } from "./file";
 import { GENERIC_MAPPING, parseMapping, parsePath, readPath, recordsOf } from "./mapping";
-import { parseTemperatureRange } from "./normalize";
+import { normalizeReferenceRecord, parseTemperatureRange } from "./normalize";
 import { DEFAULT_REFERENCE_POLICY, type ReferenceFilament } from "./types";
 
 const ref = (overrides: Partial<ReferenceFilament> = {}): ReferenceFilament => ({
@@ -565,4 +565,39 @@ describe("accepted proposals and the plan", () => {
     expect(merged.get("spoolio:A")).toEqual({ material: "PETG" });
     expect(cleanup.get("spoolman:1")).toEqual({ vendor: "eSUN", density: 1.1 });
   });
+});
+
+describe("decimal readings of dotted numbers in reference files", () => {
+  const context = { providerId: "file", providerLabel: "File", attribution: "a", license: null };
+  const record = {
+    brand: "Acme",
+    material: "PLA",
+    color: "Red",
+    density: "1.240",
+    weight: "1.250",
+  };
+
+  test("a three-decimal density is a decimal, not thousands", () => {
+    const { filament, warnings } = normalizeReferenceRecord(record, GENERIC_MAPPING, context);
+    expect(filament?.density).toBe(1.24);
+    expect(warnings).toEqual([]);
+  });
+
+  test("a three-decimal kilogram weight is a decimal", () => {
+    const { filament } = normalizeReferenceRecord(
+      record,
+      { ...GENERIC_MAPPING, weightUnit: "kg" },
+      context,
+    );
+    expect(filament?.initialWeight).toBe(1250);
+  });
+});
+
+test("a diameter exactly at the comparison tolerance is the same value", () => {
+  // 1.77 - 1.75 is 0.020000000000000018 in floating point.
+  const spool = makeSpool("spoolman", "1", { diameter: 1.77 });
+  const diff = diffSpool(spool, ref(), new ReferenceCatalog([ref()])).find(
+    (d) => d.field === "diameter",
+  );
+  expect(diff?.status).toBe("same");
 });

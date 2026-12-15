@@ -116,3 +116,10 @@ describe("normalizeHex, normalizeDate, normalizeBarcode", () => {
     expect(normalizeBarcode("AB12")).toBeNull();
   });
 });
+
+describe("normalizeDate with equal day and month", () => {
+  test("05/05/2024 can only be read one way", () => {
+    expect(normalizeDate("05/05/2024")).toEqual({ date: "2024-05-05", ambiguous: false });
+    expect(normalizeDate("05/06/2024")).toBeNull();
+  });
+});

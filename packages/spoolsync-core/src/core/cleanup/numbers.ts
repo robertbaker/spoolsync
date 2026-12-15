@@ -268,6 +268,8 @@ export function normalizeDate(input: string): NormalizedDate | null {
   match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(text);
   if (match) {
     const [a, b, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    if (a === b && a <= 12 && isRealDate(year, a, b))
+      return { date: `${year}-${pad(a)}-${pad(b)}`, ambiguous: false };
     if (a > 12 && b <= 12 && isRealDate(year, b, a))
       return { date: `${year}-${pad(b)}-${pad(a)}`, ambiguous: false };
     if (b > 12 && a <= 12 && isRealDate(year, a, b))

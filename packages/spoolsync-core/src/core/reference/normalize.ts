@@ -101,9 +101,11 @@ function colorFromCell(value: string | number | null, strict: boolean): string |
   return hexFromCell(value, strict) ?? hexFromRgb(value);
 }
 
-function numberCell(value: string | number | null): number | null {
+function numberCell(value: string | number | null, dotIsDecimal = false): number | null {
   if (typeof value === "number") return value;
   if (value === null) return null;
+  // "1.240" g/cm3 or "1.250" kg is a decimal, not one thousand two hundred forty.
+  if (dotIsDecimal && /^\d+\.\d+$/.test(value)) return Number(value);
   const parsed = parseDecimal(value);
   return parsed ? parsed.value : null;
 }
@@ -166,7 +168,7 @@ function weight(
     if (!parsed) return reject();
     if (parsed.unit !== null) return inRange(parsed.grams, range) ? parsed.grams : reject();
     // The exact number, because `parsed.grams` is rounded for grams and this may yet be kilograms.
-    grams = numberCell(value) ?? parsed.grams;
+    grams = numberCell(value, mapping.weightUnit === "kg") ?? parsed.grams;
   }
   if (mapping.weightUnit === "kg" || (mapping.weightUnit === "auto" && grams > 0 && grams <= 10))
     grams *= 1000;
@@ -279,7 +281,7 @@ export function normalizeReferenceRecord(
       diameter = null;
     }
   }
-  const densityRaw = numberCell(pick(record, mapping, "density"));
+  const densityRaw = numberCell(pick(record, mapping, "density"), true);
   let density: number | null = null;
   if (densityRaw !== null) {
     if (inRange(densityRaw, DENSITY_RANGE)) density = densityRaw;
@@ -358,12 +360,12 @@ export function normalizeReferenceRecord(
     else warnings.push(`Price ${JSON.stringify(priceRaw)} was not usable.`);
   }
 
-  const dryingTempRaw = numberCell(pick(record, mapping, "dryingTemp"));
+  const dryingTempRaw = numberCell(pick(record, mapping, "dryingTemp"), true);
   const dryingTemp =
     dryingTempRaw !== null && inRange(dryingTempRaw, DRYING_TEMP_RANGE)
       ? Math.round(dryingTempRaw)
       : null;
-  const dryingHoursRaw = numberCell(pick(record, mapping, "dryingHours"));
+  const dryingHoursRaw = numberCell(pick(record, mapping, "dryingHours"), true);
   const dryingHours =
     dryingHoursRaw !== null && inRange(dryingHoursRaw, DRYING_HOURS_RANGE)
       ? Math.round(dryingHoursRaw * 10) / 10

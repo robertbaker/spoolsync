@@ -329,7 +329,7 @@ export class ReferenceCatalog {
         }
       }
       if (spool.diameter != null && reference.diameter !== null) {
-        if (Math.abs(spool.diameter - reference.diameter) <= 0.02) {
+        if (Math.abs(spool.diameter - reference.diameter) <= 0.02 + 1e-9) {
           score += 4;
           reasons.push("same diameter");
         } else {
