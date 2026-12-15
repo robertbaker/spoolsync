@@ -18,11 +18,10 @@ export const SOCIAL_LINKS: Record<string, string> = {};
 export const NAV_LINKS = [
   {
     href: APP_URL,
-    label: "Inventory",
-    text: "Inventory",
-    icon: "material-symbols:inventory-2-outline",
+    label: "Open app",
+    text: "Open app",
+    icon: "material-symbols:rocket-launch-outline",
   },
-  { href: "/", label: "Home", text: "Home", icon: "material-symbols:home-outline-rounded" },
   {
     href: "/resources",
     label: "Resources",
