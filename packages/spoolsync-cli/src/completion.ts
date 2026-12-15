@@ -1,4 +1,4 @@
-import { COMPARABLE_FIELDS, WRITABLE_SOURCE_IDS } from "@spoolsync/core/core/model";
+import { COMPARABLE_FIELDS, SOURCE_IDS, WRITABLE_SOURCE_IDS } from "@spoolsync/core/core/model";
 
 import { OUTPUT_FORMATS } from "./json-report";
 
@@ -294,6 +294,7 @@ export const OPTION_SPECS: readonly OptionSpec[] = [
 ];
 
 const writable = WRITABLE_SOURCE_IDS.join(" ");
+const allSources = SOURCE_IDS.join(" ");
 const formats = OUTPUT_FORMATS.join(" ");
 const resolutions = COMPARABLE_FIELDS.map((field) => `${field}=`).join(" ");
 
@@ -304,14 +305,21 @@ function bash(): string {
       .join("|");
   return `# bash completion for spoolsync. Load it with: source <(spoolsync --completion bash)
 _spoolsync() {
-  local cur prev
+  local cur prev head=""
   cur="\${COMP_WORDS[COMP_CWORD]}"
   prev="\${COMP_WORDS[COMP_CWORD-1]}"
+  # '=' is a word break, so fold "--option=value" and "field=source" back onto the option or field.
+  if [[ "$cur" == "=" ]]; then cur=""
+  elif [[ "$prev" == "=" ]]; then prev="\${COMP_WORDS[COMP_CWORD-2]}"; fi
   case "$prev" in
     ${byKind("writable-sources")})
-      COMPREPLY=($(compgen -W "${writable}" -- "$cur")); return ;;
+      # Comma lists complete the last item and keep what was already typed.
+      if [[ "$cur" == *,* ]]; then head="\${cur%,*},"; cur="\${cur##*,}"; fi
+      COMPREPLY=($(compgen -P "$head" -W "${writable}" -- "$cur")); return ;;
     --resolve)
       COMPREPLY=($(compgen -W "${resolutions}" -- "$cur")); compopt -o nospace 2>/dev/null; return ;;
+    ${COMPARABLE_FIELDS.join("|")})
+      COMPREPLY=($(compgen -W "${allSources}" -- "$cur")); return ;;
     --completion)
       COMPREPLY=($(compgen -W "${COMPLETION_SHELLS.join(" ")}" -- "$cur")); return ;;
     --format)
@@ -346,7 +354,9 @@ function zsh(): string {
       text: ":value:",
       flag: "",
     }[spec.kind];
-    return `    '${spec.flag}[${text}]${value}'`;
+    // "=-" lets zsh complete both "--option value" and "--option=value".
+    const joiner = spec.kind === "flag" ? "" : "=-";
+    return `    '${spec.flag}${joiner}[${text}]${value}'`;
   });
   return `#compdef spoolsync
 # zsh completion for spoolsync. Save as _spoolsync in a directory on your $fpath, or run:

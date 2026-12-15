@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -9,6 +9,7 @@ import {
   savableSettings,
   saveUserConfig,
   userConfigPath,
+  writeTextAtomic,
   type UserConfigEnvironment,
 } from "./user-config";
 
@@ -136,4 +137,15 @@ test("saving refuses service URLs that carry a credential in the query string", 
   options.spoolmanUrl = "http://s/?token=SECRET";
   expect(() => savableSettings(options)).toThrow("contains credentials");
   expect(() => savableSettings(options)).not.toThrow("SECRET");
+});
+
+test("replacing a file keeps its permissions and a new file stays private", async () => {
+  if (process.platform === "win32") return;
+  const file = path.join(directory, "export.csv");
+  await writeTextAtomic(file, "a");
+  expect((await stat(file)).mode & 0o777).toBe(0o600);
+  await chmod(file, 0o644);
+  await writeTextAtomic(file, "b");
+  expect(await readFile(file, "utf8")).toBe("b");
+  expect((await stat(file)).mode & 0o777).toBe(0o644);
 });

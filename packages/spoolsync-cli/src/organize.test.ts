@@ -278,6 +278,38 @@ test("renames and empties storage units via CLI flags", async () => {
   }
 });
 
+test("--rename-storage rejects more than two names instead of dropping the rest", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "Bookshelf - Tier 1, Slot 1", "Red")]));
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false };
+    const deps: OrganizeDependencies = {
+      cli: defaultDependencies,
+      writeText: async () => {},
+      readKey: async () => "q",
+      interactive: false,
+    };
+    await expect(
+      runOrganize(
+        [
+          "--spoolman",
+          inventory,
+          "--no-user-config",
+          "--progress",
+          path.join(directory, "p.json"),
+          "--rename-storage",
+          "a,b,c",
+        ],
+        output,
+        deps,
+      ),
+    ).rejects.toThrow("--rename-storage needs old,new names.");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("parses --skip-empty, --rearrange-all, and --export-moves", () => {
   const parsed = parseOrganizeArgs(
     ["--arrange", "--skip-empty", "--rearrange-all", "--export-moves", "moves.txt"],

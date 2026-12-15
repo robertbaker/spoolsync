@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import path from "node:path";
 
-import { buildSafeCliArgs, resolveCliCommand, validateCliArgs } from "./cli-control";
+import { buildSafeCliArgs, LimitedOutput, resolveCliCommand, validateCliArgs } from "./cli-control";
 
 test("validateCliArgs blocks mutating organize flags when allowWrites is false", () => {
   for (const args of [
@@ -52,4 +52,24 @@ test("resolveCliCommand runs the same CLI script with the same runtime in the ca
 
 test("validateCliArgs refuses to start a nested MCP server", () => {
   expect(() => validateCliArgs(["mcp"], true)).toThrow(/cannot start another MCP server/);
+});
+
+test("LimitedOutput keeps a character split across chunks intact", () => {
+  const bytes = new TextEncoder().encode("a€b");
+  const out = new LimitedOutput();
+  out.write(bytes.slice(0, 2));
+  out.write(bytes.slice(2));
+  out.end();
+  expect(out.value).toBe("a€b");
+});
+
+test("LimitedOutput is not truncated when output exactly fills the limit", () => {
+  const out = new LimitedOutput();
+  out.write(new TextEncoder().encode("x".repeat(64 * 1024)));
+  out.end();
+  expect(out.value.length).toBe(64 * 1024);
+  expect(out.truncated).toBe(false);
+  out.write(new TextEncoder().encode("y"));
+  expect(out.truncated).toBe(true);
+  expect(out.value.length).toBe(64 * 1024);
 });

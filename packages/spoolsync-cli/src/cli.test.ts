@@ -1397,7 +1397,7 @@ test("completion scripts offer --format and list exactly the known options", asy
       shell === "fish"
         ? [...stdout.matchAll(/^complete -c spoolsync -l (\S+)/gm)].map((match) => `--${match[1]}`)
         : shell === "zsh"
-          ? [...stdout.matchAll(/^ {4}'(--[\w-]+)\[/gm)].map((match) => match[1]!)
+          ? [...stdout.matchAll(/^ {4}'(--[\w-]+)(?:=-)?\[/gm)].map((match) => match[1]!)
           : (/compgen -W "(--[^"]*)" -- "\$cur"\)\)\n {2}fi/.exec(stdout)?.[1] ?? "").split(" ");
     expect(new Set(names)).toEqual(new Set(KNOWN_OPTIONS));
   }

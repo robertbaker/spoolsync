@@ -57,6 +57,18 @@ test("bash completes option values, files, and option names", () => {
   expect(run(["spoolsync", "--resolve", "mat"], 2)).toEqual(["material="]);
   expect(run(["spoolsync", "--completion", ""], 2)).toEqual(["bash", "zsh", "fish"]);
   expect(run(["spoolsync", "--sum"], 1)).toEqual(["--summary"]);
+  // "=" is a word break in bash, so the pieces arrive as separate words.
+  expect(run(["spoolsync", "--create-in", "="], 2)).toEqual(
+    run(["spoolsync", "--create-in", ""], 2),
+  );
+  expect(run(["spoolsync", "--create-in", "=", "spoolm"], 3)).toEqual(["spoolman"]);
+  expect(run(["spoolsync", "--empty", "spoolman,spoolio"], 2)).toEqual(["spoolman,spoolio"]);
+  expect(run(["spoolsync", "--empty", "spoolman,spoolio,spoolm"], 2)).toEqual([
+    "spoolman,spoolio,spoolman",
+  ]);
+  expect(run(["spoolsync", "--resolve", "=", "mat"], 3)).toEqual(["material="]);
+  expect(run(["spoolsync", "--resolve", "material", "=", "spoolman"], 4)).toEqual(["spoolman"]);
+  expect(run(["spoolsync", "--resolve", "material", "=", ""], 4).length).toBeGreaterThan(1);
 });
 
 test("shell names are validated", () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { rename, rm, writeFile } from "node:fs/promises";
+import { chmod, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -140,12 +140,19 @@ export async function clearUserConfig(file: string): Promise<boolean> {
   }
 }
 
-/** Writes text to a file atomically (temporary file, then rename), readable only by the owner. */
+/**
+ * Writes text to a file atomically (temporary file, then rename). A new file is readable only by
+ * the owner; replacing an existing file keeps that file's permissions (not applicable on Windows).
+ */
 export async function writeTextAtomic(file: string, text: string, mode = 0o600): Promise<void> {
   await ensureDirectory(path.dirname(file), 0o700);
   const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
   try {
     await writeFile(temporary, text, { mode, flag: "wx" });
+    if (process.platform !== "win32") {
+      const existing = await stat(file).catch(() => undefined);
+      if (existing?.isFile()) await chmod(temporary, existing.mode & 0o7777);
+    }
     await rename(temporary, file);
   } catch (error) {
     await rm(temporary, { force: true });

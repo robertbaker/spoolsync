@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { version } from "../package.json";
 import { parseArgs } from "./args";
 import { checkConfig, expandConfig } from "./config";
+import { flagPositions, hasFlagAtPosition } from "./flag-positions";
 import { help } from "./help";
 import { requestsJson } from "./json-report";
 import { runOrganize } from "./organize";
@@ -91,7 +92,7 @@ try {
   } else if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
     // Help must remain available even when saved settings cannot be read.
     help();
-  } else if (args.some((arg) => arg === "--version" || arg === "-V")) {
+  } else if (hasFlagAtPosition(args, "--version") || hasFlagAtPosition(args, "-V")) {
     const rest = args.filter((arg, index) => {
       if (arg === "--version" || arg === "-V" || arg === "--json" || arg === "--format=json")
         return false;
@@ -117,7 +118,7 @@ try {
       if (extra) throw new Error(`${flag} cannot be combined with ${extra}`);
       return target;
     };
-    if (args.includes("--config-path")) {
+    if (hasFlagAtPosition(args, "--config-path")) {
       const extra = args.find((arg) => arg !== "--config-path");
       if (extra) throw new Error(`--config-path cannot be combined with ${extra}`);
       output.log(configFile);
@@ -221,8 +222,9 @@ try {
         onNote: (message) => output.error(message),
       });
       jsonMode = options.json;
+      const positions = flagPositions(args);
       const configIndex = args.findIndex(
-        (arg) => arg === "--config" || arg.startsWith("--config="),
+        (arg, index) => positions.has(index) && (arg === "--config" || arg.startsWith("--config=")),
       );
       const explicitConfig =
         configIndex < 0

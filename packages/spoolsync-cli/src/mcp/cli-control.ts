@@ -76,9 +76,40 @@ export function validateCliArgs(args: readonly string[], allowWrites: boolean): 
   }
 }
 
-function appendLimited(current: string, chunk: Buffer): string {
-  if (current.length >= MAX_OUTPUT) return current;
-  return (current + chunk.toString("utf8")).slice(0, MAX_OUTPUT);
+/** Collects child output as text: a streaming decoder keeps characters split across chunks intact. */
+export class LimitedOutput {
+  private readonly decoder = new TextDecoder("utf-8");
+  private text = "";
+  private overflowed = false;
+
+  write(chunk: Uint8Array): void {
+    this.add(this.decoder.decode(chunk, { stream: true }));
+  }
+
+  end(): void {
+    this.add(this.decoder.decode());
+  }
+
+  get value(): string {
+    return this.text;
+  }
+
+  /** True only when output was actually discarded, not when it exactly filled the limit. */
+  get truncated(): boolean {
+    return this.overflowed;
+  }
+
+  private add(piece: string): void {
+    if (!piece) return;
+    if (this.overflowed) return;
+    const room = MAX_OUTPUT - this.text.length;
+    if (piece.length > room) {
+      this.text += piece.slice(0, room);
+      this.overflowed = true;
+    } else {
+      this.text += piece;
+    }
+  }
 }
 
 const NO_USER_CONFIG_INCOMPATIBLE = new Set([
@@ -132,8 +163,8 @@ export async function runCli(
   const cli = resolveCliCommand();
 
   return await new Promise((resolve, reject) => {
-    let stdout = "";
-    let stderr = "";
+    const stdout = new LimitedOutput();
+    const stderr = new LimitedOutput();
     let timedOut = false;
     const child = spawn(cli.command, [...cli.args, ...safeArgs], {
       cwd: cli.cwd,
@@ -148,10 +179,10 @@ export async function runCli(
     }, timeoutSeconds * 1000);
 
     child.stdout.on("data", (chunk: Buffer) => {
-      stdout = appendLimited(stdout, chunk);
+      stdout.write(chunk);
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      stderr = appendLimited(stderr, chunk);
+      stderr.write(chunk);
     });
     child.once("error", (error) => {
       clearTimeout(timer);
@@ -159,11 +190,13 @@ export async function runCli(
     });
     child.once("close", (code) => {
       clearTimeout(timer);
+      stdout.end();
+      stderr.end();
       resolve({
         exitCode: timedOut ? 124 : (code ?? 1),
-        stdout: timedOut ? `${stdout}\nCLI preview timed out.` : stdout,
-        stderr,
-        truncated: stdout.length >= MAX_OUTPUT || stderr.length >= MAX_OUTPUT,
+        stdout: timedOut ? `${stdout.value}\nCLI preview timed out.` : stdout.value,
+        stderr: stderr.value,
+        truncated: stdout.truncated || stderr.truncated,
       });
     });
   });
