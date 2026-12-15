@@ -49,16 +49,30 @@ export async function applyToPrintStudio(
           );
         const label = `PrintStudio lot ${id}`;
         const plan = updatePlan(current, change.changes, label);
+        // Keep `fresh` in step with each write so a later change to this lot starts from its new state.
+        const next: PrintStudioLot = { ...current };
         if (plan.put) {
           await client.updateLot(id, plan.put);
           saved = true;
+          Object.assign(next, plan.put);
+          fresh.set(id, next);
         }
-        if (plan.clear.length) await client.clearDetails(id, plan.clear);
+        if (plan.clear.length) {
+          await client.clearDetails(id, plan.clear);
+          for (const key of plan.clear) delete next[key];
+          fresh.set(id, next);
+        }
         const rawOnHand = current["quantityOnHand"];
         const onHand = typeof rawOnHand === "number" && Number.isFinite(rawOnHand) ? rawOnHand : 0;
-        if (plan.quantity !== undefined && plan.quantity !== onHand) {
-          await client.adjustStock(id, plan.quantity - onHand, STOCK_REASON);
-          saved = true;
+        if (plan.quantity !== undefined) {
+          // Grams carry float residue (0.3 - 0.1), so round the delta to micrograms.
+          const delta = Math.round((plan.quantity - onHand) * 1e6) / 1e6;
+          if (delta !== 0) {
+            await client.adjustStock(id, delta, STOCK_REASON);
+            saved = true;
+            next["quantityOnHand"] = plan.quantity;
+            fresh.set(id, next);
+          }
         }
         plan.notes.forEach(note);
         return `Updated lot ${id}: ${changedFieldNames(change).join(", ")}`;

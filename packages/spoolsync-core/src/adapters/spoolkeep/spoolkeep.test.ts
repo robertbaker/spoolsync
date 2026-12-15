@@ -174,3 +174,20 @@ test("malformed records do not reserve IDs for generated spools", () => {
   expect(result.warnings.some((warning) => warning.includes("price"))).toBe(true);
   expect(result.warnings.some((warning) => warning.includes("collides"))).toBe(false);
 });
+
+describe("SpoolKeep colour field", () => {
+  const colorsOf = (color: string) =>
+    loadSpoolKeepJson(JSON.stringify([record({ color, newQuantity: 1, usedQuantity: 0 })]))
+      .spools[0]!.colors;
+
+  test("reads #rgb, #rrggbb and unprefixed hex with a digit", () => {
+    expect(colorsOf("#f80")).toEqual(["FF8800"]);
+    expect(colorsOf("#FF8800")).toEqual(["FF8800"]);
+    expect(colorsOf("a1b2c3")).toEqual(["A1B2C3"]);
+  });
+
+  test("leaves colour words spelled with a-f letters as names", () => {
+    for (const word of ["Decade", "Facade", "Beaded", "bad", "fab"])
+      expect(colorsOf(word)).toEqual([]);
+  });
+});

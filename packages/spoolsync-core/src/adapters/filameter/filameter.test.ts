@@ -237,3 +237,15 @@ test("FilaMeter rejects negative price and ignores negative CSV used_weight", ()
   const fromCsv = loadFilameterFile("filament,material,remaining,used_weight\nRed,PLA,200,-50\n");
   expect(fromCsv.spools[0]).toMatchObject({ initialWeight: 200, remainingWeight: 200 });
 });
+
+test("FilaMeter applies two updates to the same spool cumulatively", () => {
+  const loaded = loadFilameterFile(docs);
+  const out = exportFilameter(loaded, [
+    update([{ field: "remainingWeight", from: 900, to: 600 }], loaded.spools[0]),
+    update([{ field: "price", from: 20, to: null }], loaded.spools[0]),
+  ]);
+  const doc = JSON.parse(out.json).regular[0];
+  expect(doc).toMatchObject({ used_weight: 400, total_weight: 1000 });
+  expect("price" in doc).toBe(false);
+  expect(out.updated).toBe(2);
+});

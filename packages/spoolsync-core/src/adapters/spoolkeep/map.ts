@@ -4,13 +4,20 @@ import type { SpoolKeepRecord } from "./schema";
 
 export type SpoolKeepCondition = "new" | "used" | "none";
 
-/** SpoolKeep stores a colour name, or occasionally a hex code, in the same `color` field. */
+/**
+ * SpoolKeep stores a colour name, or occasionally a hex code, in the same `color` field. A `#`
+ * marks a hex code (`#rgb` or `#rrggbb`). Without one, six hex digits only count when at least one
+ * is a digit, so colour words spelled with a-f ("Decade", "Facade", "Beaded") stay names.
+ */
 function colorFields(value: string | null | undefined): {
   name: string | null;
   colors: string[];
 } {
   const text = toText(value);
-  const hex = text && /^#?[0-9a-f]{6}$/i.test(text) ? toHex(text) : null;
+  const isHex =
+    text !== null &&
+    (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text) || /^(?=[a-f]*\d)[0-9a-f]{6}$/i.test(text));
+  const hex = isHex ? toHex(text) : null;
   return { name: text, colors: hex ? [hex] : [] };
 }
 

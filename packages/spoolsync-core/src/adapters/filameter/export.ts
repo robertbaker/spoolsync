@@ -32,16 +32,16 @@ export function exportFilameter(
         throw new Error(
           `FilaMeter spool ${change.spool.sourceId} is missing. Reload the inventory and try again.`,
         );
+      // Later updates to the same spool build on this one, so keep the lookup current.
       doc = updateDoc(existing, change, warnings);
+      const index = regular.indexOf(existing);
+      if (index >= 0) regular[index] = doc;
+      byId.set(change.spool.sourceId, doc);
       updated++;
     } else {
       doc = createDoc(change, warnings, runtime);
       regular.push(doc);
       created++;
-    }
-    if (change.kind === "update") {
-      const index = regular.indexOf(byId.get(change.spool.sourceId)!);
-      if (index >= 0) regular[index] = doc;
     }
   }
   const jsonValue = isBackup

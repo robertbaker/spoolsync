@@ -367,3 +367,15 @@ test("applyToPrintStudio treats missing quantityOnHand as 0 instead of sending N
   const stockAdjust = server.requests.find((request) => request.path.endsWith("/adjust-stock"));
   expect(stockAdjust?.body).toMatchObject({ quantityDelta: 250 });
 });
+
+test("the stock delta is rounded so float residue is not sent", async () => {
+  const server = createFakePrintStudio(
+    lots().map((lot) => (lot.id === "local-aa" ? { ...lot, quantityOnHand: 0.3 } : lot)),
+  );
+  const client = new PrintStudioClient(connection, server.fetchImpl);
+  await applyToPrintStudio(client, [
+    update("local-aa", [{ field: "remainingWeight", from: 0.3, to: 0.4 }]),
+  ]);
+  const adjust = server.requests.find((request) => request.path.endsWith("/adjust-stock"));
+  expect((adjust!.body as { quantityDelta: number }).quantityDelta).toBe(0.1);
+});
