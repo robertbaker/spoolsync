@@ -14,10 +14,8 @@
     createEmptyInventory,
     detectInventorySources,
     ImportQueue,
-    isPendingImport,
     loadInventoryFile,
     MAX_IMPORT_BATCH,
-    type ImportNotice,
     type ImportTask,
   } from "@spoolsync/core/workflow";
   import { clearLoadResult, readLoadResult, saveLoadResult } from "./inventory-storage";
@@ -31,7 +29,7 @@
   import { BROWSER_API_SOURCES, SERVER_CONNECTIONS, type ServerConnectionService } from "./server-connections";
   import FileHistoryReminder from "./FileHistoryReminder.svelte";
   import ImportMapper from "./ImportMapper.svelte";
-  import LoadFilePreview from "./LoadFilePreview.svelte";
+  import LoadImportQueue from "./LoadImportQueue.svelte";
   import LoadServiceFiles from "./LoadServiceFiles.svelte";
   import ServerConnection from "./ServerConnection.svelte";
   import SpoolmanConnection from "./SpoolmanConnection.svelte";
@@ -97,7 +95,6 @@
   const showingSamples = $derived(isSampleInventory(inventories));
 
   let totalSpools = $derived(inventories.reduce((total, inventory) => total + inventory.spools.length, 0));
-  let pendingCount = $derived(imports.filter(isPendingImport).length);
 
   function refreshInventories(): void {
     inventories = SOURCE_IDS.flatMap((source) => {
@@ -124,37 +121,6 @@
       document.removeEventListener(CONNECTION_CHANGED, invalidateConnection);
     };
   });
-
-  function statusText(task: ImportTask): string {
-    if (task.status === "loaded") return tr("app.load.status.loaded", { count: task.spoolCount ?? 0 });
-    return tr(`app.load.status.${task.status}`);
-  }
-
-  function noticeText(notice: ImportNotice): string {
-    switch (notice.kind) {
-      case "too-big":
-        return tr("app.load.msg.tooBig");
-      case "batch-full":
-        return tr("app.load.msg.batch", { count: notice.count });
-      case "reread":
-        return tr("app.load.msg.reread");
-      case "ambiguous":
-        return tr("app.load.msg.ambiguous");
-      case "unknown":
-        return tr("app.load.msg.unknown");
-      case "unknown-mappable":
-        return tr("app.load.msg.unknownMappable");
-      case "source-changed":
-        return tr("app.load.msg.changed", { service: SOURCE_LABELS[notice.source] });
-      case "failed":
-        return notice.message ?? tr("app.load.msg.unreadable");
-      case "loaded":
-        return [
-          notice.mapped ? tr("app.load.msg.mapped") : "",
-          notice.warnings ? tr("app.load.msg.notes", { count: notice.warnings }) : "",
-        ].filter(Boolean).join(" ");
-    }
-  }
 
   /** A reminder for next time: name, size, and count only, never the contents. */
   function rememberFile(file: File, result: LoadResult): void {
@@ -434,53 +400,13 @@
   </Collapsible.Root>
 
   {#if imports.length}
-    <section class="import-queue" aria-labelledby="queue-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="queue-title">{tr("app.load.queue.title")}</h2>
-          <p role="status" aria-live="polite">{pendingCount ? tr("app.load.queue.pending", { count: pendingCount }) : tr("app.load.queue.done")}</p>
-        </div>
-        {#if pendingCount === 0}
-          <ButtonRoot class="text-action" onclick={() => queue.clearFinished()}>{tr("app.load.queue.clear")}</ButtonRoot>
-        {/if}
-      </div>
-      <ul class="activity-list">
-        {#each imports as task (task.id)}
-          <li class="activity-row" class:error-row={task.status === "error"}>
-            <span class="activity-dot" class:active-dot={task.status === "reading"} class:success-dot={task.status === "loaded"} class:error-dot={task.status === "error"} aria-hidden="true"></span>
-            <div class="activity-copy">
-              <strong>{task.file.name}</strong>
-              <span>{task.source ? SOURCE_LABELS[task.source] : statusText(task)}</span>
-              {#if task.notice && noticeText(task.notice)}<p>{noticeText(task.notice)}</p>{/if}
-              {#if task.status === "error" && task.mappable}
-                <div class="map-action">
-                  <ButtonRoot class="choice-button" onclick={() => mapperTask = task}>{tr("app.load.queue.map")}</ButtonRoot>
-                </div>
-              {/if}
-              {#if task.status === "loaded" && task.result}
-                <LoadFilePreview result={task.result} fileName={task.file.name} />
-              {/if}
-              {#if task.status === "choice" && task.candidates}
-                <fieldset class="source-choice">
-                  <legend>{tr("app.load.queue.which")}</legend>
-                  {#each task.candidates as candidate (candidate.source)}
-                    <ButtonRoot
-                      class="choice-button"
-                      onclick={() => void queue.choose(task, candidate.source)}
-                      disabled={isProcessing}
-                    >
-                      <span>{SOURCE_LABELS[candidate.source]}</span>
-                      <span class="candidate-count">{trNumber(candidate.spoolCount)} {tr("app.ins.spoolsNoun", { count: candidate.spoolCount })}</span>
-                    </ButtonRoot>
-                  {/each}
-                </fieldset>
-              {/if}
-            </div>
-            <span class="activity-status" role="status">{statusText(task)}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
+    <LoadImportQueue
+      tasks={imports}
+      {isProcessing}
+      onMap={(task) => (mapperTask = task)}
+      onChoose={(task, source) => queue.choose(task, source)}
+      onClear={() => queue.clearFinished()}
+    />
   {/if}
 
   <section class="loaded-section" aria-labelledby="loaded-title">
@@ -593,25 +519,14 @@
   .auto-fetch input { accent-color: var(--primary); block-size: 1rem; flex: 0 0 1rem; margin-block-start: .15rem; }
   .auto-fetch input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .auto-fetch p { color: var(--muted); font-size: .77rem; line-height: 1.45; padding-inline-start: 1.6rem; }
-  .map-action { margin-block-start: .5rem; }
-  .loaded-section, .import-queue { border-block-start: 1px solid var(--line); margin-block-start: 2.4rem; padding-block-start: 1.45rem; }
-  .activity-list, .inventory-list { list-style: none; margin: 1rem 0 0; padding: 0; }
-  .activity-row, .inventory-row { align-items: center; border-block-start: 1px solid var(--line); display: flex; gap: .85rem; min-height: 68px; padding: .8rem .25rem; }
-  .activity-copy, .inventory-name { display: flex; flex: 1; flex-direction: column; gap: .18rem; min-width: 0; }
-  .activity-copy strong, .inventory-name strong { font-size: .9rem; font-weight: 620; overflow-wrap: anywhere; }
-  .activity-copy > span, .inventory-name > span { color: var(--muted); font-size: .8rem; }
-  .activity-copy p { color: var(--muted); font-size: .82rem; margin-block-start: .3rem; }
-  .activity-status { color: var(--muted); font-size: .78rem; white-space: nowrap; }
-  .activity-dot { background: #d8d4cd; border-radius: 50%; flex: 0 0 9px; height: 9px; }
-  .activity-dot.active-dot { animation: pulse 1.1s ease-in-out infinite alternate; background: var(--accent); }
-  .activity-dot.success-dot { background: #44845d; }
-  .activity-dot.error-dot { background: #b23b32; }
-  .error-row .activity-copy > span { color: #a73931; }
-  .source-choice { border: 0; display: flex; flex-wrap: wrap; gap: .45rem; margin: .75rem 0 .2rem; padding: 0; }
-  .source-choice legend { color: var(--ink); font-size: .82rem; font-weight: 620; margin-block-end: .45rem; }
+  .loaded-section { border-block-start: 1px solid var(--line); margin-block-start: 2.4rem; padding-block-start: 1.45rem; }
+  .inventory-list { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .inventory-row { align-items: center; border-block-start: 1px solid var(--line); display: flex; gap: .85rem; min-height: 68px; padding: .8rem .25rem; }
+  .inventory-name { display: flex; flex: 1; flex-direction: column; gap: .18rem; min-width: 0; }
+  .inventory-name strong { font-size: .9rem; font-weight: 620; overflow-wrap: anywhere; }
+  .inventory-name > span { color: var(--muted); font-size: .8rem; }
   :global(.choice-button) { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; gap: .65rem; min-height: 40px; padding: .45rem .7rem; }
   :global(.choice-button:hover) { border-color: var(--primary); }
-  .candidate-count { color: var(--muted); font-size: .74rem; }
   :global(.text-action) { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-size: .85rem; font-weight: 640; padding: .4rem 0; text-decoration: none; }
   .service-mark { align-items: center; background: var(--secondary); border-radius: 9px; color: var(--ink); display: grid; flex: 0 0 38px; font-size: 1rem; font-weight: 700; height: 38px; justify-content: center; }
   :global(.unload-action) { background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--muted); cursor: pointer; font: inherit; font-size: .78rem; min-height: 36px; padding: .4rem .7rem; }
@@ -620,16 +535,13 @@
   .empty-state p { color: var(--ink); font-size: .94rem; font-weight: 650; margin: 0 0 .35rem; }
   .empty-state > span:last-child { font-size: .84rem; }
   .visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-  @keyframes pulse { to { opacity: .35; } }
   @media (max-width: 960px) {
     .intake-layout { grid-template-columns: 1fr; }
     .dropzone { min-height: 220px; padding: 1.5rem 1.25rem; }
   }
   @media (max-width: 680px) {
     .page-heading { align-items: start; flex-direction: column; }
-    .activity-row { align-items: start; flex-wrap: wrap; }
-    .activity-status { inline-size: 100%; padding-inline-start: calc(9px + .85rem); white-space: normal; }
-    .section-heading { align-items: start; flex-wrap: wrap; }
+      .section-heading { align-items: start; flex-wrap: wrap; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
