@@ -193,6 +193,16 @@ export function formatDate(
   return format.format(date);
 }
 
+/**
+ * The local calendar day as `YYYY-MM-DD`. `toISOString()` gives the UTC day, which is wrong near
+ * midnight.
+ */
+export function localDay(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 /** Keeps several tabs on the same language: another tab saving the setting updates this one. */
 let watching = false;
 

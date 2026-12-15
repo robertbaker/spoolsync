@@ -111,7 +111,15 @@ export function summarizeApplyPlan(
     if (!isWritableSource(source) || !changes.length) return [];
     const included = selected.get(source) ?? [];
     const updates = included.filter(({ kind }) => kind === "update").length;
-    return [{ source, changes, included, updates, creations: included.length - updates }];
+    return [
+      {
+        source,
+        changes,
+        included,
+        updates,
+        creations: included.length - updates,
+      },
+    ];
   });
 }
 

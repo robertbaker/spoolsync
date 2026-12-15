@@ -30,43 +30,18 @@ import {
   reconcileResolutions,
   withResolutionBasis,
 } from "../../planner";
+import {
+  freezeResolution,
+  syncHistoryLimit,
+  type HistorySave,
+  type SyncHistoryEntry,
+  type SyncPersistence,
+} from "./sync-history";
 import { compareSyncHistory } from "./sync-history-preview";
 
-export const syncHistoryLimit = 50;
-
-function freezeResolution(resolution: GroupResolution): void {
-  if (Object.isFrozen(resolution)) return;
-  Object.freeze(resolution.values);
-  Object.freeze(resolution.createIn);
-  Object.freeze(resolution);
-}
-
-/** A point in the history: the plan's choices and the answers given to possible matches. */
-export interface SyncHistoryEntry {
-  label: string;
-  resolutions: Map<string, GroupResolution>;
-  decisions: MatchDecisions;
-  excluded: Set<string>;
-  bulkEdits: Map<string, BulkEdit>;
-}
-
-export interface SyncHistory {
-  undo: SyncHistoryEntry[];
-  redo: SyncHistoryEntry[];
-}
-
-type HistorySave = "history" | "limited" | "unavailable";
-
-export interface SyncPersistence {
-  saveResolutions(resolutions: ReadonlyMap<string, GroupResolution>): void;
-  saveMatchDecisions(decisions: MatchDecisions): void;
-  saveBulkEdits?(edits: ReadonlyMap<string, BulkEdit>): void;
-  history?: {
-    scope(inventories: Iterable<LoadResult>): string;
-    load(scope: string): SyncHistory | undefined;
-    save(scope: string, history: SyncHistory): HistorySave;
-  };
-}
+// Public entry point: callers import the history types from here.
+export { syncHistoryLimit };
+export type { SyncHistory, SyncHistoryEntry, SyncPersistence } from "./sync-history";
 
 export class SyncSession {
   match: MatchResult = { groups: [], suggestions: [], problems: [] };
@@ -453,7 +428,10 @@ export class SyncSession {
 
   /** How many possible matches the visitor has answered, saved across visits. */
   decisionCounts(): { same: number; different: number } {
-    return { same: this.decisions.confirmed.length, different: this.decisions.rejected.length };
+    return {
+      same: this.decisions.confirmed.length,
+      different: this.decisions.rejected.length,
+    };
   }
 
   /** Forgets every saved match answer so those pairs are suggested again. */

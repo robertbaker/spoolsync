@@ -3,7 +3,9 @@ import { describe, expect, test } from "bun:test";
 import { convertToSpoolmanCsv, parseSourceTable } from "./convert";
 
 const convert = (text: string, mapping: Record<string, string>, weightUnit: "g" | "kg" = "g") =>
-  convertToSpoolmanCsv(parseSourceTable(text), mapping as never, { weightUnit });
+  convertToSpoolmanCsv(parseSourceTable(text), mapping as never, {
+    weightUnit,
+  });
 
 describe("convertToSpoolmanCsv", () => {
   test("reads 1,250 as 1.25 kg, not 1250 kg", () => {
@@ -48,7 +50,10 @@ describe("convertToSpoolmanCsv", () => {
       initialWeight: "w",
     });
     expect(result.changed).toEqual([
-      expect.objectContaining({ row: 1, reason: expect.stringContaining("extra cells") }),
+      expect.objectContaining({
+        row: 1,
+        reason: expect.stringContaining("extra cells"),
+      }),
     ]);
   });
 });

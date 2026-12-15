@@ -6,7 +6,7 @@ import {
   normalizeAssistantVisual,
   type AssistantMessage,
 } from "./assistant-model";
-import { coerceAssistantSettingValue, SPOOLSYNC_ASSISTANT_SETTINGS } from "./assistant-tools";
+import { coerceAssistantSettingValue, SPOOLSYNC_ASSISTANT_SETTINGS } from "./assistant-settings";
 import { clampLimit } from "./inventory-queries";
 
 describe("assistant argument handling", () => {

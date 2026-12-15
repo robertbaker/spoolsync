@@ -171,7 +171,11 @@ export function suggestMapping(
     const key = normalizeHeader(stripUnit(header));
     const field = aliasIndex.get(key);
     if (field)
-      ranked.push({ header, field, rank: ALIASES[field].map(normalizeHeader).indexOf(key) });
+      ranked.push({
+        header,
+        field,
+        rank: ALIASES[field].map(normalizeHeader).indexOf(key),
+      });
   }
   ranked.sort((a, b) => a.rank - b.rank || headers.indexOf(a.header) - headers.indexOf(b.header));
   for (const { header, field } of ranked) {

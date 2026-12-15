@@ -10,8 +10,8 @@ import {
   type WritableSourceId,
 } from "../../core/model";
 import { matchesSpoolSearch, spoolFilterKey } from "./spool-filters";
+import type { SyncHistoryEntry } from "./sync-history";
 import { syncGroupTitle } from "./sync-preview";
-import type { SyncHistoryEntry } from "./sync-session";
 
 type MatchChoice = "confirmed" | "separate" | "undecided";
 
@@ -19,7 +19,13 @@ type SearchableSpool = Parameters<typeof matchesSpoolSearch>[0];
 export type SyncHistoryFilter = "all" | "match" | "field";
 
 export type SyncHistoryChange = { spools: readonly SearchableSpool[] } & (
-  | { kind: "match"; key: string; title: string; from: MatchChoice; to: MatchChoice }
+  | {
+      kind: "match";
+      key: string;
+      title: string;
+      from: MatchChoice;
+      to: MatchChoice;
+    }
   | {
       kind: "field";
       key: string;
@@ -101,7 +107,14 @@ export function compareSyncHistory(
     const members = (keys ?? [])
       .map((key) => records.get(key))
       .filter((spool) => spool !== undefined);
-    changes.push({ kind: "match", key: pair, title, from, to, spools: members });
+    changes.push({
+      kind: "match",
+      key: pair,
+      title,
+      from,
+      to,
+      spools: members,
+    });
   }
 
   const groupsById = new Map(groups.map((group) => [group.id, group]));

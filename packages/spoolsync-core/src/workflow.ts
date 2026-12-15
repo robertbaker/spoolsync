@@ -237,6 +237,7 @@ export {
   storageRacks,
   toggleLockedTier,
   type OrganizeStatusFilter,
+  type ShelfLocator,
 } from "./workflow/organize/view";
 export { formatShelfLabelsHtml, formatSpoolStickersHtml } from "./workflow/organize/labels";
 export type { Shelf, ShelfPosition, ShelfSlot, ShelfStats } from "./workflow/organize/shelves";

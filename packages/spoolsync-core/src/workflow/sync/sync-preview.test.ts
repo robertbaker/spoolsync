@@ -12,8 +12,14 @@ import { previewPlanSelection, restrictApplySelection, summarizeApplyPlan } from
 
 test("filtered Apply selection changes only matching parts and undoes the bulk action together", () => {
   const changes: PlannedUpdate[] = [
-    { groupId: "first", spool: makeSpool("spoolman", "41", { name: "Long Blue PLA" }) },
-    { groupId: "second", spool: makeSpool("spoolman", "42", { name: "Black PETG" }) },
+    {
+      groupId: "first",
+      spool: makeSpool("spoolman", "41", { name: "Long Blue PLA" }),
+    },
+    {
+      groupId: "second",
+      spool: makeSpool("spoolman", "42", { name: "Black PETG" }),
+    },
   ].map((entry) => ({
     ...entry,
     kind: "update",

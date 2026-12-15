@@ -2,12 +2,18 @@ import { expect, test } from "bun:test";
 
 import { groupKey, pairKey, recordKey } from "../../core/match";
 import { makeSpool } from "../../core/testing";
+import type { SyncHistoryEntry } from "./sync-history";
 import { compareSyncHistory, filterSyncHistoryChanges } from "./sync-history-preview";
-import type { SyncHistoryEntry } from "./sync-session";
 
 test("finds either spool's history rows and combines search with the selected change type", () => {
-  const left = makeSpool("spoolman", "41", { vendor: "North", name: "Midnight" });
-  const right = makeSpool("spoolio", "42", { vendor: "South", name: "Sunrise" });
+  const left = makeSpool("spoolman", "41", {
+    vendor: "North",
+    name: "Midnight",
+  });
+  const right = makeSpool("spoolio", "42", {
+    vendor: "South",
+    name: "Sunrise",
+  });
   const pair = pairKey(recordKey(left), recordKey(right));
   const id = groupKey([recordKey(left), recordKey(right)]);
   const before: SyncHistoryEntry = {
