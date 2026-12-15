@@ -7,8 +7,11 @@ export interface ReferenceOutput {
 export class ReferenceReporter {
   private checks = 0;
   private failures = 0;
+  private readonly output: ReferenceOutput;
 
-  constructor(private readonly output: ReferenceOutput) {}
+  constructor(output: ReferenceOutput) {
+    this.output = output;
+  }
 
   passed(): void {
     this.checks++;

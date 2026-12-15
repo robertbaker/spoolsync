@@ -4,6 +4,6 @@
     "tsBuildInfoFile": "./node_modules/.cache/spoolsync-root.tsbuildinfo",
     "types": ["bun-types", "@types/node"]
   },
-  "include": ["tests", "e2e", "tests/bun-test-matchers.d.ts"],
+  "include": ["tests", "e2e", "tools", "tests/bun-test-matchers.d.ts"],
   "exclude": ["node_modules"]
 }

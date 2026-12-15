@@ -3,7 +3,7 @@ import { SERVICES } from "@spoolsync/core/core/services";
 import { socialCardStyles, type SocialCardFonts } from "./styles";
 
 function serviceNamesSentence(): string {
-  const names = SERVICES.map((service) => service.name);
+  const names = Object.values(SERVICES).map((service) => service.name);
   if (names.length <= 2) return names.join(" and ");
   return `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
 }
