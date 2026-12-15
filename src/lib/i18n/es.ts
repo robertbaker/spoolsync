@@ -2466,6 +2466,8 @@ export const es: Catalogue = {
     "Un enlace guarda el contenido de la tarjeta después del {hash}, que no se envía a ningún servidor. Cualquiera con el enlace puede leerlo.",
   "app.share.localNote":
     " Esta copia de SpoolSync se ejecuta en este equipo, así que sus enlaces solo se abren aquí.",
+  "app.reorder.privacy":
+    "Los enlaces a tiendas se abren en una pestaña nueva. El enlace solo contiene marca, material y color; SpoolSync no envía tu inventario a ningún sitio.",
   "app.reorder.noBrand": "Sin marca",
   "app.reorder.left": "Quedan {weight}",
   "app.reorder.searchBrand": "Buscar esta marca en {shop}",
@@ -2515,6 +2517,15 @@ export const es: Catalogue = {
   "app.palette.reference": "Comparar con datos de referencia",
   "app.palette.weighIn": "Pesar una bobina",
   "app.palette.sinceVisit": "Mostrar los cambios desde tu última visita",
+  "app.about.title": "Acerca de",
+  "app.about.support": "Apóyanos en Ko-fi",
+  "app.about.credits": "Créditos",
+  "app.about.privacy": "Privacidad y enlaces de afiliado",
+  "app.about.source": "Código fuente",
+  "app.about.license": "Licencia (AGPL-3.0)",
+  "app.about.issue": "Informar de un problema",
+  "app.about.independent":
+    "SpoolSync es independiente y no está afiliado a {services} ni cuenta con su respaldo. Todos los nombres y logotipos son marcas de sus respectivos propietarios.",
   "app.ai.off": "La IA está desactivada",
   "app.ai.noModel": "sin modelo",
   "app.ai.title": "Asistente de IA",

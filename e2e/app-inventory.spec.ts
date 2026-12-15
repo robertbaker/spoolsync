@@ -382,7 +382,25 @@ test("the Health reorder list groups by brand and downloads a CSV", async ({ pag
     "href",
     /^https:\/\/www\.spoolsync\.com\/go\//,
   );
+  // Every shop for a spool is offered, so a maker's store does not hide the general ones.
+  await expect(reorder.getByRole("link", { name: /^Search Amazon for / }).first()).toHaveAttribute(
+    "href",
+    /\/go\/amazon\//,
+  );
   const download = page.waitForEvent("download");
   await reorder.getByRole("button", { name: "Download shopping list (CSV)" }).click();
   expect((await download).suggestedFilename()).toMatch(/^spoolsync-reorder-.+\.csv$/);
+});
+
+test("Settings links to support, legal pages, and source", async ({ page }) => {
+  await page.goto(`${APP_URL}#/settings`);
+  const about = page.getByRole("region", { name: "About", exact: true });
+  await expect(about.getByRole("link", { name: "Support us on Ko-fi" })).toHaveAttribute(
+    "href",
+    "https://ko-fi.com/spool_sync",
+  );
+  await expect(about.getByRole("link", { name: "Privacy and affiliate links" })).toHaveAttribute(
+    "href",
+    "https://www.spoolsync.com/privacy",
+  );
 });

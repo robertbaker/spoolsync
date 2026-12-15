@@ -2434,6 +2434,8 @@ export const en = {
     "A link holds the card’s contents after the {hash}, which is not sent to a server. Anyone with the link can read it.",
   "app.share.localNote":
     " This copy of SpoolSync runs on this computer, so its links only open here.",
+  "app.reorder.privacy":
+    "Shop links open in a new tab. Only the brand, material and color are in a link; SpoolSync does not send your inventory anywhere.",
   "app.reorder.noBrand": "No brand",
   "app.reorder.left": "{weight} left",
   "app.reorder.searchBrand": "Search this brand at {shop}",
@@ -2482,6 +2484,15 @@ export const en = {
   "app.palette.reference": "Match with reference data",
   "app.palette.weighIn": "Weigh in a spool",
   "app.palette.sinceVisit": "Show what changed since your last visit",
+  "app.about.title": "About",
+  "app.about.support": "Support us on Ko-fi",
+  "app.about.credits": "Credits",
+  "app.about.privacy": "Privacy and affiliate links",
+  "app.about.source": "Source code",
+  "app.about.license": "License (AGPL-3.0)",
+  "app.about.issue": "Report an issue",
+  "app.about.independent":
+    "SpoolSync is independent and not affiliated with or endorsed by {services}. All names and logos are trademarks of their respective owners.",
   "app.ai.off": "AI is off",
   "app.ai.noModel": "no model",
   "app.ai.title": "AI Assistant",

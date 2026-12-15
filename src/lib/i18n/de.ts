@@ -2481,6 +2481,8 @@ export const de: Catalogue = {
     "Ein Link enthält den Karteninhalt nach dem {hash}, der nicht an einen Server gesendet wird. Jeder mit dem Link kann ihn lesen.",
   "app.share.localNote":
     " Diese SpoolSync-Kopie läuft auf diesem Computer, daher öffnen sich ihre Links nur hier.",
+  "app.reorder.privacy":
+    "Shop-Links öffnen in einem neuen Tab. Nur Marke, Material und Farbe stehen im Link; SpoolSync sendet deinen Bestand nirgendwohin.",
   "app.reorder.noBrand": "Ohne Marke",
   "app.reorder.left": "{weight} übrig",
   "app.reorder.searchBrand": "Diese Marke bei {shop} suchen",
@@ -2530,6 +2532,15 @@ export const de: Catalogue = {
   "app.palette.reference": "Mit Referenzdaten abgleichen",
   "app.palette.weighIn": "Spule wiegen",
   "app.palette.sinceVisit": "Änderungen seit dem letzten Besuch anzeigen",
+  "app.about.title": "Über",
+  "app.about.support": "Unterstütze uns auf Ko-fi",
+  "app.about.credits": "Danksagungen",
+  "app.about.privacy": "Datenschutz und Affiliate-Links",
+  "app.about.source": "Quellcode",
+  "app.about.license": "Lizenz (AGPL-3.0)",
+  "app.about.issue": "Problem melden",
+  "app.about.independent":
+    "SpoolSync ist unabhängig und weder mit {services} verbunden noch von ihnen unterstützt. Alle Namen und Logos sind Marken ihrer jeweiligen Inhaber.",
   "app.ai.off": "KI ist aus",
   "app.ai.noModel": "kein Modell",
   "app.ai.title": "KI-Assistent",

@@ -2447,6 +2447,8 @@ export const nl: Catalogue = {
     "Een link bevat de inhoud van de kaart na de {hash}, die niet naar een server wordt gestuurd. Iedereen met de link kan hem lezen.",
   "app.share.localNote":
     " Deze kopie van SpoolSync draait op deze computer, dus de links werken alleen hier.",
+  "app.reorder.privacy":
+    "Winkellinks openen in een nieuw tabblad. Alleen merk, materiaal en kleur staan in de link; SpoolSync stuurt je voorraad nergens heen.",
   "app.reorder.noBrand": "Geen merk",
   "app.reorder.left": "{weight} over",
   "app.reorder.searchBrand": "Dit merk zoeken bij {shop}",
@@ -2495,6 +2497,15 @@ export const nl: Catalogue = {
   "app.palette.reference": "Vergelijken met referentiegegevens",
   "app.palette.weighIn": "Een spoel wegen",
   "app.palette.sinceVisit": "Tonen wat er sinds je vorige bezoek is veranderd",
+  "app.about.title": "Over",
+  "app.about.support": "Steun ons op Ko-fi",
+  "app.about.credits": "Credits",
+  "app.about.privacy": "Privacy en affiliatelinks",
+  "app.about.source": "Broncode",
+  "app.about.license": "Licentie (AGPL-3.0)",
+  "app.about.issue": "Probleem melden",
+  "app.about.independent":
+    "SpoolSync is onafhankelijk en niet verbonden aan of goedgekeurd door {services}. Alle namen en logo’s zijn merken van hun respectieve eigenaren.",
   "app.ai.off": "AI staat uit",
   "app.ai.noModel": "geen model",
   "app.ai.title": "AI-assistent",

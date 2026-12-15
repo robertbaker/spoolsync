@@ -28,7 +28,10 @@ test("mobile app navigation keeps tools and storage settings local", async ({ pa
   await mobileNavigation.getByRole("link", { name: "Settings" }).click();
   await expect(page.locator("#settings-title")).toBeVisible();
   await expect(page.getByText(new URL(APP_URL).host, { exact: false })).toBeVisible();
-  await expect(page.locator('#main-content a[href^="https://"]')).toHaveCount(0);
+  // Settings never hands a task to another site; only the About section links out.
+  await expect(
+    page.locator('#main-content a[href^="https://"]:not([aria-labelledby="about-title"] a)'),
+  ).toHaveCount(0);
 
   await page.getByRole("button", { name: "Clear loaded inventories" }).click();
   await expect(page.getByRole("heading", { name: "Clear 1 inventory?" })).toBeVisible();

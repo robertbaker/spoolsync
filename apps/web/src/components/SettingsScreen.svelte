@@ -24,6 +24,7 @@
   import SyncHistoryTools from "./SyncHistoryTools.svelte";
   import SettingsTransfer from "./SettingsTransfer.svelte";
   import BackupPanel from "./BackupPanel.svelte";
+  import AboutPanel from "./AboutPanel.svelte";
   import ChangelogPanel from "./ChangelogPanel.svelte";
   import SavedDataPanel from "./SavedDataPanel.svelte";
   import AiSettings from "./AiSettings.svelte";
@@ -272,6 +273,8 @@
   </section>
 
   <ChangelogPanel />
+
+  <AboutPanel />
 </section>
 
 <style>

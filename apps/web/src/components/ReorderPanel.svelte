@@ -111,6 +111,7 @@
   </div>
   <p class="tool-description">{tr("app.tools.lowHint")}</p>
   {#if items.length}
+    <p class="disclosure">{tr("app.reorder.privacy")}</p>
     {#each disclosures as disclosure (disclosure)}
       <p class="disclosure">{disclosure}</p>
     {/each}
@@ -124,12 +125,15 @@
         </div>
         <ul class="low-list">
           {#each group.shown as { spool, fraction } (spoolKey(spool))}
-            {@const link = spoolBuyLinks(spool)[0]}
             <li>
               <span>
                 <a href={spoolHash(spoolKey(spool))}>{itemLabel(spool)}</a>
                 <small>{SOURCE_LABELS[spool.source]}{#if spool.location} · {spool.location}{/if}</small>
-                {#if link}{@render shop(link, tr("app.reorder.buy", { shop: link.shop }), tr("app.reorder.buyLabel", { shop: link.shop, name: itemLabel(spool) }))}{/if}
+                <span class="shops">
+                  {#each spoolBuyLinks(spool) as link (link.programId)}
+                    {@render shop(link, tr("app.reorder.buy", { shop: link.shop }), tr("app.reorder.buyLabel", { shop: link.shop, name: itemLabel(spool) }))}
+                  {/each}
+                </span>
               </span>
               <strong>{weightLeft(spool, fraction)}</strong>
             </li>
@@ -187,6 +191,7 @@
   .low-list li > span { display: grid; gap: 3px; min-width: 0; }
   .low-list li > strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
   a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .shops { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .shop { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12px; }
   .code { cursor: pointer; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; color: var(--ink); font-family: ui-monospace, monospace; padding: 2px 6px; min-block-size: 24px; }
   .low-more-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
