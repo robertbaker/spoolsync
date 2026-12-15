@@ -74,7 +74,11 @@ test("mobile bottom navbar, tablet rail, and Starwind collapsible disclosure wor
   await expect(bottomNav).toBeHidden();
   const rail = page.locator("aside.rail");
   await expect(rail).toBeVisible();
-  const railBox = await rail.boundingBox();
-  expect(railBox).not.toBeNull();
-  expect(railBox!.width).toBeLessThanOrEqual(80);
+  // The icon-only rail peeks open under the pointer and animates its width, so move the pointer
+  // away and wait for the width to settle.
+  await page.mouse.move(700, 600);
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-sidebar", "collapsed");
+  await expect
+    .poll(async () => (await rail.boundingBox())?.width ?? Infinity)
+    .toBeLessThanOrEqual(80);
 });

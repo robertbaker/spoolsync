@@ -107,6 +107,13 @@ test("the phone bar fits at 360px with the rest under More", async ({ page }) =>
   await expect(page).toHaveURL(/#\/workshop$/);
   await expect(more).toBeHidden();
   await expect(bar.getByRole("button", { name: /More/ })).toHaveClass(/active/);
+
+  // The footer links live in the phone More menu; the desktop rail no longer carries them.
+  await bar.getByRole("button", { name: /More/ }).click();
+  await expect(page.getByRole("link", { name: /SpoolSync website/ })).toHaveAttribute(
+    "href",
+    "https://www.spoolsync.com/",
+  );
 });
 
 test("the manifest and worker are served, and loopback never registers a worker", async ({
@@ -125,10 +132,6 @@ test("the manifest and worker are served, and loopback never registers a worker"
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
     "href",
     "./manifest.webmanifest",
-  );
-  await expect(page.getByRole("link", { name: /SpoolSync website/ }).first()).toHaveAttribute(
-    "href",
-    "https://www.spoolsync.com/",
   );
   const registrations = await page.evaluate(
     async () => (await navigator.serviceWorker.getRegistrations()).length,
