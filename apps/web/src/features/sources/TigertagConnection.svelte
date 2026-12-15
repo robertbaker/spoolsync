@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { clearTigertagSession, loadTigertagSession, saveRefreshedTigertagSession, saveTigertagSession } from "./tigertag-session-storage";
   import { announceConnectionChange } from "./connection-events";
@@ -17,6 +17,10 @@
 
   onMount(() => {
     if (autoFetch && signedInAs) void fetchInventory();
+  });
+
+  onDestroy(() => {
+    operation += 1;
   });
 
   let signedInAs = $state(loadTigertagSession()?.email ?? null);

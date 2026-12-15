@@ -1195,4 +1195,16 @@ describe("applyToSpoolman review regressions", () => {
     const stuck = await (await send("PATCH", `/spool/${ok.id}`, { remaining_weight: 300 })).json();
     expect(stuck.remaining_weight).toBe(0);
   });
+
+  test("settleRemainingWeight drops remaining_weight when filamentWeight is 0", async () => {
+    const { settleRemainingWeight } = await import("./spool-parameters");
+    const patch: Record<string, unknown> = { remaining_weight: 500 };
+    const warnings: string[] = [];
+    settleRemainingWeight(patch, { ...spool(1), initial_weight: null }, 0, (message) =>
+      warnings.push(message),
+    );
+    expect(patch).not.toHaveProperty("remaining_weight");
+    expect(patch).not.toHaveProperty("initial_weight");
+    expect(warnings.length).toBeGreaterThan(0);
+  });
 });

@@ -192,7 +192,10 @@
     }
   });
 
-  onDestroy(() => fetchController?.abort());
+  onDestroy(() => {
+    operation += 1;
+    fetchController?.abort();
+  });
 </script>
 
 <section class="spoolman-panel" aria-labelledby="spoolman-title">

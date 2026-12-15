@@ -54,7 +54,8 @@ export async function applyToPrintStudio(
           saved = true;
         }
         if (plan.clear.length) await client.clearDetails(id, plan.clear);
-        const onHand = Number(current["quantityOnHand"]);
+        const rawOnHand = current["quantityOnHand"];
+        const onHand = typeof rawOnHand === "number" && Number.isFinite(rawOnHand) ? rawOnHand : 0;
         if (plan.quantity !== undefined && plan.quantity !== onHand) {
           await client.adjustStock(id, plan.quantity - onHand, STOCK_REASON);
           saved = true;

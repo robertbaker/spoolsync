@@ -119,6 +119,7 @@ export class AssistantChatStore {
   private abortController: AbortController | null = null;
   private confirmations = new Map<string, (approved: boolean) => void>();
   private runtimeProvider: (() => AssistantRuntimeContext) | null = null;
+  private chatGeneration = 0;
 
   constructor() {
     this.restoreChat();
@@ -132,11 +133,19 @@ export class AssistantChatStore {
   }
 
   refreshSettings(): void {
-    this.config = readAiConfig();
-    this.apiKey = readAiApiKey();
+    const nextConfig = readAiConfig();
+    const nextApiKey = readAiApiKey();
+    const connectionChanged =
+      nextConfig.provider !== this.config.provider ||
+      nextConfig.baseUrl !== this.config.baseUrl ||
+      nextApiKey !== this.apiKey;
+    this.config = nextConfig;
+    this.apiKey = nextApiKey;
     this.prefs = readAssistantPrefs();
-    this.models = [];
-    this.modelsError = null;
+    if (connectionChanged) {
+      this.models = [];
+      this.modelsError = null;
+    }
   }
 
   async refreshModels(): Promise<void> {
@@ -196,6 +205,7 @@ export class AssistantChatStore {
   }
 
   clear(): void {
+    this.chatGeneration += 1;
     this.stop();
     this.entries = [];
     this.transcript = [];
@@ -217,6 +227,7 @@ export class AssistantChatStore {
     }
 
     const userMsg: AssistantMessage = { role: "user", content: text };
+    const generation = this.chatGeneration;
     this.transcript = [...this.transcript, userMsg];
     this.entries = [...this.entries, { id: nextId("user"), kind: "user", text }];
     this.busy = true;
@@ -253,7 +264,7 @@ export class AssistantChatStore {
           const ctx = this.runtimeProvider?.();
           if (!ctx) return { ok: false, error: "App runtime is not ready." };
           const result = await runSpoolSyncAssistantTool(call, ctx);
-          if (result.ok && result.download) {
+          if (generation === this.chatGeneration && result.ok && result.download) {
             triggerDownload(
               result.download.filename,
               result.download.content,
@@ -264,6 +275,10 @@ export class AssistantChatStore {
         },
         confirm: (call, tool) =>
           new Promise<boolean>((resolve) => {
+            if (generation !== this.chatGeneration) {
+              resolve(false);
+              return;
+            }
             this.confirmations.set(call.id, resolve);
             this.entries = [
               ...this.entries,
@@ -278,6 +293,7 @@ export class AssistantChatStore {
             ];
           }),
         onEvent: (event) => {
+          if (generation !== this.chatGeneration) return;
           if (event.type === "thinking") {
             this.thinking = t(event.afterTools ? "app.ai.reviewing" : "app.ai.thinking");
           } else if (event.type === "message" && event.message.role === "assistant") {
@@ -302,7 +318,9 @@ export class AssistantChatStore {
                 id: nextId("tool"),
                 kind: "tool",
                 callId: event.call.id,
-                label: TOOL_LABELS[event.call.name] ?? event.call.name,
+                label: TOOL_LABELS[event.call.name]
+                  ? t(TOOL_LABELS[event.call.name]!)
+                  : event.call.name,
                 status: "running",
               },
             ];
@@ -330,9 +348,11 @@ export class AssistantChatStore {
           }
         },
       });
-      this.transcript = [...this.transcript, ...added].slice(-MAX_STORED_TRANSCRIPT);
+      if (generation === this.chatGeneration) {
+        this.transcript = [...this.transcript, ...added].slice(-MAX_STORED_TRANSCRIPT);
+      }
     } catch (error) {
-      if (!(error instanceof AssistantAbortedError)) {
+      if (generation === this.chatGeneration && !(error instanceof AssistantAbortedError)) {
         this.entries = [
           ...this.entries,
           {
@@ -346,7 +366,7 @@ export class AssistantChatStore {
       if (this.abortController === abort) this.abortController = null;
       this.busy = false;
       this.thinking = null;
-      this.persistChat();
+      if (generation === this.chatGeneration) this.persistChat();
     }
   }
 

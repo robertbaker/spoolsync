@@ -341,3 +341,29 @@ test("the import file holds new lots only, reads back, and warns about omitted u
   const reloaded = loadPrintStudioFile(result.json);
   expect(reloaded.spools[0]).toMatchObject({ vendor: "Sunlu", name: "Grey", remainingWeight: 500 });
 });
+
+test("applyToPrintStudio treats missing quantityOnHand as 0 instead of sending NaN", async () => {
+  const server = createFakePrintStudio([
+    {
+      id: "local-no-qty",
+      family: "filament",
+      code: "pla",
+      label: "PLA",
+      unit: "g",
+      sourceSystem: "local",
+    } as unknown as PrintStudioLot,
+  ]);
+  const log = await applyToPrintStudio(new PrintStudioClient(connection, server.fetchImpl), [
+    {
+      kind: "update",
+      source: "printstudio",
+      groupId: "g1",
+      spool: makeSpool("printstudio", "local-no-qty"),
+      links: {},
+      changes: [{ field: "remainingWeight", from: null, to: 250 }],
+    },
+  ]);
+  expect(log[0]?.ok).toBe(true);
+  const stockAdjust = server.requests.find((request) => request.path.endsWith("/adjust-stock"));
+  expect(stockAdjust?.body).toMatchObject({ quantityDelta: 250 });
+});

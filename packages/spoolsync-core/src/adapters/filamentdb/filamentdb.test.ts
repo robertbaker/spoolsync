@@ -247,3 +247,30 @@ test("API writes send the lot, finish and TD to POST /api/spools", async () => {
   expect(saved[0]).toMatchObject({ finish: "glossy", transmissionDistance: 3 });
   expect(saved[0]).not.toHaveProperty("batchNumber");
 });
+
+test("updateRecord deletes gtin, batchNumber, and notes on empty or whitespace strings", async () => {
+  const loaded = await loadInventoryFile(
+    "filamentdb",
+    JSON.stringify([{ ...red, gtin: "123", batchNumber: "L1", notes: "Note" }]),
+  );
+  const saved: Array<Record<string, unknown>> = [];
+  const log = await applyToFilamentDb(
+    {
+      listSpools: async () => [
+        { ...structuredClone(red), gtin: "123", batchNumber: "L1", notes: "Note" },
+      ],
+      saveSpool: async (spool) => void saved.push(spool),
+    },
+    [
+      update("A1B2", loaded.spools[0]!, [
+        ["upc", "123", "   "],
+        ["lotNr", "L1", ""],
+        ["comment", "Note", "  "],
+      ]),
+    ],
+  );
+  expect(log[0]).toMatchObject({ ok: true });
+  expect(saved[0]).not.toHaveProperty("gtin");
+  expect(saved[0]).not.toHaveProperty("batchNumber");
+  expect(saved[0]).not.toHaveProperty("notes");
+});

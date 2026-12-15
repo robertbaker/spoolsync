@@ -12,6 +12,7 @@ import { sanitizeViews } from "../inventory/saved-views";
 import { isDefaultColumns, sanitizeColumns } from "../inventory/table-columns";
 import { sanitizeColumnMaps } from "../sources/column-map-storage";
 import { sanitizeFileHistory } from "../sources/file-history-storage";
+import { WORKSHOP_LABEL_SELECTIONS } from "../workshop/label-options";
 import { LABEL_PRESETS, LABEL_SELECTIONS } from "../workshop/labels";
 import { SAVED_GROUPS } from "./groups";
 import { sanitizePreferences } from "./preferences";
@@ -89,7 +90,8 @@ export function isValidEntry(key: string, text: string): boolean {
         const value = JSON.parse(text) as { preset?: unknown; selection?: unknown };
         return (
           LABEL_PRESETS.some((preset) => preset.id === value.preset) &&
-          LABEL_SELECTIONS.some((selection) => selection.id === value.selection)
+          (LABEL_SELECTIONS.some((selection) => selection.id === value.selection) ||
+            WORKSHOP_LABEL_SELECTIONS.some((selection) => selection === value.selection))
         );
       }
       case "spoolsync:saved-views":

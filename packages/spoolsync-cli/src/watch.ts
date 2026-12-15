@@ -25,10 +25,15 @@ const DEFAULT_ABORT_GRACE_MS = 5000;
 
 export const defaultWatchDependencies: WatchDependencies = {
   // Watching the directory, not the file, survives editors that save by replacing the file.
-  watchDirectory: (directory, onEvent) =>
-    fsWatch(directory, { persistent: true }, (_event, filename) =>
+  watchDirectory: (directory, onEvent) => {
+    const watcher = fsWatch(directory, { persistent: true }, (_event, filename) =>
       onEvent(filename === null ? null : String(filename)),
-    ),
+    );
+    watcher.on("error", () => {
+      watcher.close();
+    });
+    return watcher;
+  },
   debounceMs: 250,
   now: () => new Date(),
 };

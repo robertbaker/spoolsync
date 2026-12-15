@@ -114,7 +114,7 @@ export function tigertagToCommon(
     bedTempMax: temperature(record, "data7", "bed", "temp_max"),
     upc: toText(record["barcode"]) ?? toText(record["sku"]),
     initialWeight: grams(record),
-    remainingWeight: toNumber(record["weight_available"]),
+    remainingWeight: toNonNegativeNumber(record["weight_available"]),
     emptySpoolWeight:
       toNonNegativeNumber(record["container_weight"]) ?? containerWeight(record["container_id"]),
     location: rackLocation(record, options.racksById),

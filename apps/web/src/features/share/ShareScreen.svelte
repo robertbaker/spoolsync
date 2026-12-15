@@ -135,7 +135,7 @@
       <p>{tr("app.share.badLinkText")}</p>
       <a class="button" href="#/share">{tr("app.share.makeOwnCard")}</a>
     </div>
-  {:else if !card}
+  {:else if !linked && !spools.length}
     <div class="empty-state">
       <strong>{tr("app.share.noSpools")}</strong>
       <p>{tr("app.share.noSpoolsText")}</p>
@@ -196,6 +196,7 @@
     {/if}
 
     <div class="share-output">
+    {#if card}
     <figure class="preview">
       <img src={svgDataUrl(card.svg)} width={card.width} height={card.height} alt={card.description} />
     </figure>
@@ -218,6 +219,11 @@
     <p class="hint">
       {#each tr("app.share.linkNote", { hash: "\u0000" }).split("\u0000") as part, index (index)}{#if index}<code>#</code>{/if}{part}{/each}{onThisComputer ? tr("app.share.localNote") : ""}
     </p>
+    {:else}
+      <div class="empty-state">
+        <p>{tr("app.plan.noMatch")}</p>
+      </div>
+    {/if}
     </div>
     </div>
   {/if}

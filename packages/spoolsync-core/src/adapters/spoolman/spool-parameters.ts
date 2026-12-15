@@ -105,7 +105,7 @@ export function settleRemainingWeight(
   // An initial weight of 0 cannot carry a remaining weight (Spoolman derives max(0 - used, 0)), so
   // it counts as missing. Unlike a missing one it is not inherited on a filament move.
   if (current.initial_weight) return;
-  if (filamentWeight == null) return drop();
+  if (filamentWeight == null || filamentWeight <= 0) return drop();
   if (current.initial_weight === 0) {
     patch.initial_weight = filamentWeight;
     return;

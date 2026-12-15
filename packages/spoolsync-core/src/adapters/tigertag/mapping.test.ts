@@ -4,6 +4,7 @@ import { exportTtag, loadTtag } from ".";
 import { buildPlan, type PlannedCreate, type PlannedUpdate } from "../../core/compare";
 import { matchSpools } from "../../core/match";
 import { makeSpool } from "../../core/testing";
+import { tigertagToCommon } from "./map";
 import { aspectId, aspectLabel } from "./reference";
 
 const base = {
@@ -163,5 +164,10 @@ describe("TigerTag unknown remaining weight", () => {
     });
     expect(record["weight_available"]).toBe(1000);
     expect(output.warnings.join("\n")).toContain("remaining weight is unknown");
+  });
+
+  test("negative weight_available maps to null remainingWeight", () => {
+    const mapped = tigertagToCommon([{ ...base, weight_available: -5 }]);
+    expect(mapped.remainingWeight).toBeNull();
   });
 });

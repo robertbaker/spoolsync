@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { isValidEntry } from "./portable";
 import type { BackupInspection } from "./saved-data";
 import {
   acceptedGroups,
@@ -54,4 +55,13 @@ test("restore summary mentions removed and skipped entries", () => {
       removed: [],
     }),
   ).toBe("Restored 1 setting. Reload the app to use them.");
+});
+
+test("isValidEntry accepts workshop 'chosen' label selection", () => {
+  expect(
+    isValidEntry(
+      "spoolsync:label-options",
+      JSON.stringify({ preset: "small", selection: "chosen" }),
+    ),
+  ).toBe(true);
 });

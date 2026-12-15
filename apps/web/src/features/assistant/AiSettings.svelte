@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import {
     ASSISTANT_PROVIDERS,
     ASSISTANT_PROVIDER_IDS,
@@ -36,7 +37,23 @@
   const ollamaParts = $derived(tr("app.ai.ollama", { setting: "\u0000" }).split("\u0000"));
   const meta = $derived(ASSISTANT_PROVIDERS[config.provider]);
 
+  let testAttempt = 0;
+  let modelsAttempt = 0;
+
+  onDestroy(() => {
+    testAttempt += 1;
+    modelsAttempt += 1;
+  });
+
+  function invalidateAiRequests(): void {
+    testAttempt += 1;
+    modelsAttempt += 1;
+    testing = false;
+    loadingModels = false;
+  }
+
   function onProviderChange(event: Event): void {
+    invalidateAiRequests();
     const provider = (event.currentTarget as HTMLSelectElement).value as AssistantProviderId;
     const nextMeta = ASSISTANT_PROVIDERS[provider];
     config = saveAiConfig({
@@ -50,8 +67,11 @@
   }
 
   function onBaseUrlInput(event: Event): void {
+    invalidateAiRequests();
     const baseUrl = (event.currentTarget as HTMLInputElement).value;
     config = saveAiConfig({ ...config, baseUrl });
+    models = [];
+    modelsError = "";
     testStatus = null;
   }
 
@@ -62,39 +82,54 @@
   }
 
   function onApiKeyInput(event: Event): void {
+    invalidateAiRequests();
     apiKey = (event.currentTarget as HTMLInputElement).value;
     saveAiApiKey(apiKey);
+    models = [];
+    modelsError = "";
     testStatus = null;
   }
 
   function clearKey(): void {
+    invalidateAiRequests();
     apiKey = "";
     clearAiApiKey();
+    models = [];
+    modelsError = "";
     testStatus = null;
   }
 
   async function runTest(): Promise<void> {
     if (testing) return;
+    const attempt = ++testAttempt;
     testing = true;
     testStatus = null;
-    const result = await testAiConnection(config, apiKey);
-    testing = false;
-    testStatus = result.ok
-      ? { ok: true, text: tr("app.ai.connected", { reply: result.reply }) }
-      : { ok: false, text: result.error };
+    try {
+      const result = await testAiConnection(config, apiKey);
+      if (attempt !== testAttempt) return;
+      testStatus = result.ok
+        ? { ok: true, text: tr("app.ai.connected", { reply: result.reply }) }
+        : { ok: false, text: result.error };
+    } finally {
+      if (attempt === testAttempt) testing = false;
+    }
   }
 
   async function loadModels(): Promise<void> {
     if (loadingModels) return;
+    const attempt = ++modelsAttempt;
     loadingModels = true;
     modelsError = "";
     try {
-      models = await fetchAiModels(config, apiKey);
+      const next = await fetchAiModels(config, apiKey);
+      if (attempt !== modelsAttempt) return;
+      models = next;
       if (!models.length) modelsError = tr("app.ai.noModels");
     } catch (error) {
+      if (attempt !== modelsAttempt) return;
       modelsError = error instanceof Error ? error.message : String(error);
     } finally {
-      loadingModels = false;
+      if (attempt === modelsAttempt) loadingModels = false;
     }
   }
 </script>

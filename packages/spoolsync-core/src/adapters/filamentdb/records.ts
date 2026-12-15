@@ -55,10 +55,12 @@ export function updateRecord(
       case "bedTempMax":
         record["temperatureBedMax"] = toNumber(to) ?? 0;
         break;
-      case "upc":
-        if (to == null) delete record["gtin"];
-        else record["gtin"] = toText(to);
+      case "upc": {
+        const text = toText(to);
+        if (text === null) delete record["gtin"];
+        else record["gtin"] = text;
         break;
+      }
       case "initialWeight":
         record["weightTotal"] = toNumber(to) ?? 0;
         break;
@@ -68,10 +70,12 @@ export function updateRecord(
       case "emptySpoolWeight":
         record["weightSpool"] = toNumber(to) ?? 0;
         break;
-      case "lotNr":
-        if (to == null) delete record["batchNumber"];
-        else record["batchNumber"] = toText(to);
+      case "lotNr": {
+        const text = toText(to);
+        if (text === null) delete record["batchNumber"];
+        else record["batchNumber"] = text;
         break;
+      }
       case "finish": {
         const finish = writeFinish(to);
         if (to == null) delete record["finish"];
@@ -83,10 +87,12 @@ export function updateRecord(
         if (to == null) delete record["transmissionDistance"];
         else record["transmissionDistance"] = toNumber(to) ?? 0;
         break;
-      case "comment":
-        if (to == null) delete record["notes"];
-        else record["notes"] = toText(to);
+      case "comment": {
+        const text = toText(to);
+        if (text === null) delete record["notes"];
+        else record["notes"] = text;
         break;
+      }
       default:
         break;
     }
