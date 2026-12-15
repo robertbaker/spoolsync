@@ -390,3 +390,21 @@ it("the assistant offers every currency and language the app does", () => {
   expect(options("display.currency")).toEqual(CURRENCIES.map((code) => code || "none"));
   expect(options("display.language")).toEqual([...LOCALES]);
 });
+
+it("clearing inventories through the assistant also clears their drafts", async () => {
+  sessionStorage.clear();
+  sessionStorage.setItem("spoolsync:load:spoolman", "{}");
+  for (const key of [
+    "spoolsync:health-draft",
+    "spoolsync:health-editor:health",
+    "spoolsync:apply-selections",
+    "spoolsync:sync-history-draft",
+  ])
+    sessionStorage.setItem(key, "{}");
+  const result = await runSpoolSyncAssistantTool(
+    { id: "c1", name: "clear_inventories", arguments: {} },
+    makeContext(),
+  );
+  expect(result.ok).toBe(true);
+  expect(sessionStorage.length).toBe(0);
+});

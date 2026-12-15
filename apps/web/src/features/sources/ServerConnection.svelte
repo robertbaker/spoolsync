@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { announceConnectionChange } from "./connection-events";
   import { announceChange } from "./load-state";
@@ -36,6 +36,12 @@
   onMount(() => {
     // Only a saved connection with every credential it needs; a tab-only secret may be gone.
     if (autoFetch && hasSaved) void fetchSpools();
+  });
+
+  // A fetch that finishes after this screen is gone must not save credentials the person may have
+  // forgotten in the meantime.
+  onDestroy(() => {
+    operation += 1;
   });
 
   function submit(event: SubmitEvent): void {

@@ -120,6 +120,8 @@ export class AssistantChatStore {
   private confirmations = new Map<string, (approved: boolean) => void>();
   private runtimeProvider: (() => AssistantRuntimeContext) | null = null;
   private chatGeneration = 0;
+  /** Bumped when the connection changes, so a model list fetched with the old one is dropped. */
+  private modelsRevision = 0;
 
   constructor() {
     this.restoreChat();
@@ -143,6 +145,8 @@ export class AssistantChatStore {
     this.apiKey = nextApiKey;
     this.prefs = readAssistantPrefs();
     if (connectionChanged) {
+      this.modelsRevision += 1;
+      this.modelsLoading = false;
       this.models = [];
       this.modelsError = null;
     }
@@ -150,14 +154,17 @@ export class AssistantChatStore {
 
   async refreshModels(): Promise<void> {
     if (this.modelsLoading || this.config.provider === "none") return;
+    const revision = ++this.modelsRevision;
     this.modelsLoading = true;
     this.modelsError = null;
     try {
-      this.models = await fetchAiModels(this.config, this.apiKey);
+      const models = await fetchAiModels(this.config, this.apiKey);
+      if (revision === this.modelsRevision) this.models = models;
     } catch (error) {
-      this.modelsError = error instanceof Error ? error.message : String(error);
+      if (revision === this.modelsRevision)
+        this.modelsError = error instanceof Error ? error.message : String(error);
     } finally {
-      this.modelsLoading = false;
+      if (revision === this.modelsRevision) this.modelsLoading = false;
     }
   }
 

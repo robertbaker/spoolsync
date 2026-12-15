@@ -118,7 +118,12 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
     label: "Sync history",
     description:
       "When each apply or download happened, with counts per service and any error text. Never spool details. Kept on this device only and never exported.",
-    keys: ["spoolsync:sync-history"],
+    keys: [
+      "spoolsync:sync-history",
+      // Rollback records and attempt reports are cleared with the history they belong to.
+      "spoolsync:history-rollbacks",
+      "spoolsync:history-rollback-results",
+    ],
     storage: "local",
   },
   {
@@ -149,6 +154,12 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
       "spoolsync:reference-accepted",
       "spoolsync:reference-choices",
       "spoolsync:spoolman-token",
+      // Drafts and undo histories tied to the loaded inventories go with them.
+      "spoolsync:health-draft",
+      "spoolsync:health-editor:*",
+      "spoolsync:apply-selections",
+      "spoolsync:rollback-selections",
+      "spoolsync:sync-history-draft",
     ],
     storage: "session",
   },

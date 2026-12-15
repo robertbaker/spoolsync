@@ -49,6 +49,8 @@ import {
 } from "@spoolsync/web-shared/features/units/units";
 import { getLocale, setLocale, type Locale } from "@spoolsync/web-shared/i18n";
 
+import { clearApplySelections } from "../apply/apply-selection";
+import { clearHealthDrafts } from "../health/drafts";
 import {
   currentLowStockRule,
   loadLowStockPercent,
@@ -60,6 +62,7 @@ import { readPreferences, updatePreferences } from "../settings/preferences";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "../settings/theme-settings";
 import { announceChange } from "../sources/load-state";
 import { sampleInventories, saveSampleInventories } from "../sources/sample-data";
+import { clearSyncHistoryDraft } from "../sync-history/history-draft";
 import { readAssistantPrefs, saveAssistantPrefs } from "./ai-settings";
 
 export interface AssistantRuntimeContext {
@@ -590,6 +593,10 @@ export async function runSpoolSyncAssistantTool(
         for (const key of Object.keys(window.sessionStorage)) {
           if (key.startsWith("spoolsync:load:")) window.sessionStorage.removeItem(key);
         }
+        // Drafts and selection histories belong to the inventories being cleared.
+        clearHealthDrafts();
+        clearApplySelections();
+        clearSyncHistoryDraft();
         announceChange();
       } catch {
         return { ok: false, error: "Could not access session storage to clear inventories." };

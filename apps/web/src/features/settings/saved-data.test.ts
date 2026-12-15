@@ -516,3 +516,27 @@ test("language, table columns, column mappings and health history are saved, por
   ]);
   expect(forgetGroup("history")).toBe(0);
 });
+
+test("forgetting sync history also removes its rollback records and attempt reports", () => {
+  localStorage.setItem("spoolsync:sync-history", "[]");
+  localStorage.setItem("spoolsync:history-rollbacks", "[]");
+  localStorage.setItem("spoolsync:history-rollback-results", "[]");
+  expect(listSavedData().map((item) => item.group.id)).toEqual(["sync-history"]);
+  expect(forgetGroup("sync-history")).toBe(3);
+  expect(localStorage.getItem("spoolsync:history-rollbacks")).toBeNull();
+  expect(localStorage.getItem("spoolsync:history-rollback-results")).toBeNull();
+});
+
+test("forgetting loaded inventories also removes their drafts and selection histories", () => {
+  for (const key of [
+    "spoolsync:health-draft",
+    "spoolsync:health-editor:health",
+    "spoolsync:health-editor:preview",
+    "spoolsync:apply-selections",
+    "spoolsync:rollback-selections",
+    "spoolsync:sync-history-draft",
+  ])
+    sessionStorage.setItem(key, "{}");
+  expect(forgetGroup("inventories")).toBe(6);
+  expect(sessionStorage.length).toBe(0);
+});

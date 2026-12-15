@@ -59,8 +59,9 @@
     }
   });
 
-  function persist(): void {
-    if (!saveViews(views)) status = tr("views.saveFailed");
+  /** Saves the list and reports `message`, unless storage refused it and the view is not kept. */
+  function persist(message: string): void {
+    status = saveViews(views) ? message : tr("views.saveFailed");
   }
 
   /** Applies a view, noting a narrowing filter this screen does not offer. */
@@ -79,8 +80,7 @@
     views = result.views;
     selectedId = result.view.id;
     name = result.view.name;
-    persist();
-    status = message;
+    persist(message);
   }
 
   function choose(id: string): void {
@@ -113,8 +113,7 @@
     views = deleteView(views, view.id);
     selectedId = "";
     name = "";
-    persist();
-    status = tr("views.deleted", { name: view.name });
+    persist(tr("views.deleted", { name: view.name }));
     select?.focus();
   }
 
