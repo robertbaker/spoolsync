@@ -84,7 +84,7 @@
             <p class="saved-description">{savedGroupDescription(item.group.id)}</p>
             <p class="saved-size">{tr("app.set.entries", { count: item.keys.length })} · {formatBytes(item.bytes)}</p>
           </div>
-          <ButtonRoot class="secondary-button" data-forget-group={item.group.id} aria-label={tr("app.set.saved.forgetLabel", { group: savedGroupLabel(item.group.id) })} onclick={() => forget(item, index)}>{tr("app.set.saved.forget")}</ButtonRoot>
+          <ButtonRoot class="clear-button quiet-clear forget-one" data-forget-group={item.group.id} aria-label={tr("app.set.saved.forgetLabel", { group: savedGroupLabel(item.group.id) })} onclick={() => forget(item, index)}>{tr("app.set.saved.forget")}</ButtonRoot>
         </li>
       {/each}
     </ul>
@@ -95,7 +95,7 @@
   <div class="saved-actions">
     {#if items.length}
       <AlertDialog.Root bind:open={confirmingAll}>
-        <AlertDialog.Trigger class="clear-button">{tr("app.set.saved.forgetAll")}</AlertDialog.Trigger>
+        <AlertDialog.Trigger class="clear-button quiet-clear">{tr("app.set.saved.forgetAll")}</AlertDialog.Trigger>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop />
           <AlertDialog.Viewport>
@@ -136,7 +136,9 @@
   .saved-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-block-start: 1rem; }
   .saved-actions:empty { display: none; }
   .saved-status { color: var(--muted); font-size: .8rem; margin-block-start: .75rem; min-height: 1.2em; }
+  .saved-list li :global(.forget-one) { flex: none; min-height: 36px; padding-block: .35rem; }
   @media (max-width: 480px) {
     .saved-list li { flex-direction: column; gap: .5rem; }
+    .saved-list li :global(.forget-one) { min-height: 42px; }
   }
 </style>

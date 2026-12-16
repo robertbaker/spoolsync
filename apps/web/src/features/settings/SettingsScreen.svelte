@@ -219,9 +219,16 @@
         <span aria-hidden="true">·</span>
         <strong>{trNumber(spoolCount)}</strong> {tr("app.ins.spoolsNoun", { count: spoolCount })}
       </p>
+      {#if inventories.length}
+        <ul class="inventory-list" aria-label={tr("app.set.inv.list")}>
+          {#each inventories as inventory (inventory.source)}
+            <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{trNumber(inventory.spools.length)} {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}</span></li>
+          {/each}
+        </ul>
+      {/if}
       <AlertDialog.Root bind:open={confirmingClear}>
         <AlertDialog.Trigger
-          class="clear-button"
+          class="clear-button quiet-clear inventory-clear"
           disabled={inventories.length === 0 || selected !== null}
           onclick={() => { status = ""; }}
         >
@@ -248,13 +255,6 @@
     {/if}
 
     <p class="status-message" role="status" aria-live="polite">{status}</p>
-    {#if inventories.length}
-      <ul class="inventory-list" aria-label={tr("app.set.inv.list")}>
-        {#each inventories as inventory (inventory.source)}
-          <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{trNumber(inventory.spools.length)} {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}</span></li>
-        {/each}
-      </ul>
-    {/if}
   </section>
   <SettingsTransfer onImported={afterStoredSettingsChanged} />
   <BackupPanel onRestored={afterStoredSettingsChanged} />
@@ -332,13 +332,18 @@
   :global(.clear-button), :global(.secondary-button) { align-items: center; border: 1px solid transparent; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; font-weight: 650; justify-content: center; min-height: 42px; padding: .6rem .95rem; }
   :global(.clear-button) { background: var(--danger); color: var(--paper); }
   :global(.clear-button:hover:not(:disabled)) { opacity: .9; }
+  /* Quiet variant for the buttons that open a confirmation; the confirm button inside the dialog stays solid. */
+  :global(.clear-button.quiet-clear) { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+  :global(.clear-button.quiet-clear:hover:not(:disabled)) { background: color-mix(in srgb, var(--danger) 12%, transparent); opacity: 1; }
+  :global(.clear-button.quiet-clear:disabled) { background: transparent; border-color: var(--line); color: var(--muted); }
   :global(.clear-button:disabled) { background: var(--secondary); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
   :global(.secondary-button) { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
   :global(.secondary-button:hover) { background: var(--accent-soft); border-color: var(--primary); }
   :global(.clear-button:focus-visible), :global(.secondary-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .status-message { color: var(--muted); font-size: .82rem; margin-block-start: .75rem; min-height: 1.3em; }
   .storage-warning { color: var(--danger); font-size: .84rem; margin-block-start: 1rem; }
-  .inventory-list { border-block-start: 1px solid var(--line); list-style: none; margin: 1rem 0 0; padding: 0; }
+  .inventory-list { border-block-start: 1px solid var(--line); list-style: none; margin: 0 0 1rem; padding: 0; }
+  :global(.inventory-clear) { margin-block-start: 0; }
   .inventory-list li { align-items: center; border-block-end: 1px solid var(--line); display: flex; font-size: .82rem; justify-content: space-between; min-height: 42px; padding-inline: .25rem; }
   .inventory-list li span:last-child { color: var(--muted); }
   .activity-list { list-style: none; padding: 0; margin-block-start: 12px; }
