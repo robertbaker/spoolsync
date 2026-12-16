@@ -35,8 +35,10 @@
   li > span { color: var(--muted); font-size: 13px; }
   dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
   dl > div { min-inline-size: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
-  dt { font-size: 12px; }
+  dt { font-size: 12px; font-weight: 650; letter-spacing: .02em; }
   dt, p { color: var(--muted); }
   dd { margin: 0; }
+  dl > div:last-child { background: var(--accent-soft); border-color: var(--primary); }
+  li > strong { overflow-wrap: anywhere; }
   @media (max-width: 480px) { dl { grid-template-columns: minmax(0, 1fr); } }
 </style>

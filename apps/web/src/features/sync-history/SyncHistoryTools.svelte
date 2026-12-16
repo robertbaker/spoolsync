@@ -99,5 +99,11 @@
   label { display: grid; gap: .2rem; color: var(--muted); font-size: .78rem; font-weight: 650; }
   select, input { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; min-height: 42px; max-inline-size: 100%; padding-inline: .75rem; }
   input { flex: 1 1 10rem; }
+  select:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  @media (max-width: 520px) {
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    label:first-child, input { grid-column: 1 / -1; }
+    select { inline-size: 100%; }
+  }
   .count { color: var(--muted); font-size: .8rem; margin-block-start: .5rem; }
 </style>

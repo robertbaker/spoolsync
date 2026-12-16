@@ -87,7 +87,10 @@
   :global(.step) { display: grid; inline-size: 100%; text-align: start; gap: 2px; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font: inherit; background: var(--paper); color: var(--ink); }
   :global(button.step) { cursor: pointer; min-block-size: 44px; }
   :global(button.step:hover), :global(button.step[aria-pressed="true"]) { background: var(--accent-soft); border-color: var(--primary); }
-  .step.current { border-color: var(--line-strong); }
+  .step.current { border-color: var(--line-strong); border-inline-start: 4px solid var(--primary); }
+  :global(button.step:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .preview { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
+  .preview :global(.button) { inline-size: fit-content; }
   :global(.step strong) { text-transform: capitalize; }
   small, p { color: var(--muted); }
   .preview { min-inline-size: 0; }
@@ -95,6 +98,7 @@
   @media (max-width: 650px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     ol { max-block-size: 12rem; }
+    .preview { border-inline-start: 0; padding-inline-start: 0; }
     .preview :global(ul) { max-block-size: none; }
   }
 </style>
