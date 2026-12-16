@@ -106,6 +106,7 @@ export const en = {
   "table.columns": "Columns",
   "table.columns.reset": "Show all columns",
   "table.columns.aria": "Table columns",
+  "table.export": "Export",
   "table.export.csv": "Export view (CSV)",
   "table.export.json": "Export view (JSON)",
   "table.export.hint": "Exports the spools shown now, in table order, with weights in grams.",

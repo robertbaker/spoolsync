@@ -96,6 +96,7 @@ export const es: Catalogue = {
   "table.columns": "Columnas",
   "table.columns.reset": "Mostrar todas las columnas",
   "table.columns.aria": "Columnas de la tabla",
+  "table.export": "Exportar",
   "table.export.csv": "Exportar vista (CSV)",
   "table.export.json": "Exportar vista (JSON)",
   "table.export.hint":

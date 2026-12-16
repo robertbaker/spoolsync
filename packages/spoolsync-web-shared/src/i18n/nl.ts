@@ -95,6 +95,7 @@ export const nl: Catalogue = {
   "table.columns": "Kolommen",
   "table.columns.reset": "Alle kolommen tonen",
   "table.columns.aria": "Tabelkolommen",
+  "table.export": "Exporteren",
   "table.export.csv": "Weergave exporteren (CSV)",
   "table.export.json": "Weergave exporteren (JSON)",
   "table.export.hint": "Exporteert de nu getoonde spoelen in tabelvolgorde, met gewichten in gram.",

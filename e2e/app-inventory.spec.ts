@@ -209,6 +209,7 @@ test("the current view and every spool download as CSV with a byte-order mark", 
   await expect(bodyRows(page)).toHaveCount(1);
 
   const viewDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("button", { name: "Export view (CSV)" }).click();
   const view = await viewDownload;
   expect(view.suggestedFilename()).toMatch(/^spoolsync-view-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -217,6 +218,7 @@ test("the current view and every spool download as CSV with a byte-order mark", 
   expect(viewText.trim().split(/\r\n/)).toHaveLength(2);
 
   const allDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("button", { name: "Download all as CSV" }).click();
   const all = await allDownload;
   expect(all.suggestedFilename()).toMatch(/^spoolsync-inventory-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -263,6 +265,7 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
   await expect(rules.getByRole("combobox", { name: "Threshold for PLA" })).toHaveValue("50");
   await expect(page.getByRole("button", { name: "Running low (2)" })).toBeVisible();
 
+  await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("button", { name: "Copy reorder list" }).click();
   await expect(page.getByText("Copied 2 spools to reorder.")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -272,7 +275,7 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
 test("the inventory tools fit a narrow phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loadInventory(page);
-  await expect(page.getByRole("button", { name: "Export view (CSV)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export", exact: true })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

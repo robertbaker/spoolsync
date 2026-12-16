@@ -24,6 +24,7 @@
   import { inventoryHash, sharedViewFromHash, supportedInsight } from "./view-routes";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import InventoryColumns from "./InventoryColumns.svelte";
+  import InventoryExportMenu from "./InventoryExportMenu.svelte";
   import InventoryLowStockRules from "./InventoryLowStockRules.svelte";
   import InventoryViews from "./InventoryViews.svelte";
   import InventoryTable from "./InventoryTable.svelte";
@@ -364,13 +365,7 @@
         </fieldset>
         <InventoryColumns {columns} onChange={changeColumns} />
         <a class="tool-button" href="#/workshop">{tr("app.nav.workshop")}</a>
-        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("csv")}>{tr("table.export.csv")}</ButtonRoot>
-        <ButtonRoot class="tool-button" aria-describedby="export-view-hint" onclick={() => exportView("json")}>{tr("table.export.json")}</ButtonRoot>
-        <span id="export-view-hint" class="sr-only">{tr("table.export.hint")}</span>
-        <ButtonRoot class="tool-button" onclick={downloadAll}>{tr("app.inv.downloadAll")}</ButtonRoot>
-        {#if lowCount > 0}
-          <ButtonRoot class="tool-button" onclick={copyReorderList}>{tr("app.inv.copyReorder")}</ButtonRoot>
-        {/if}
+        <InventoryExportMenu showReorder={lowCount > 0} onExportView={exportView} onDownloadAll={downloadAll} onCopyReorder={copyReorderList} />
       </div>
 
       {#if rulesOpen}

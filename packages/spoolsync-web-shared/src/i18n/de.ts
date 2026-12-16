@@ -96,6 +96,7 @@ export const de: Catalogue = {
   "table.columns": "Spalten",
   "table.columns.reset": "Alle Spalten anzeigen",
   "table.columns.aria": "Tabellenspalten",
+  "table.export": "Exportieren",
   "table.export.csv": "Ansicht exportieren (CSV)",
   "table.export.json": "Ansicht exportieren (JSON)",
   "table.export.hint":
