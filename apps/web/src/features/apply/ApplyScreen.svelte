@@ -277,17 +277,21 @@
           {/if}
         </p>
       </div>
-      <div class="apply-selection-history"><SelectionHistoryControls label={tr("app.apply.selHistory")} canUndo={!busy && selection.undo.length > 0}
-        canRedo={!busy && selection.redo.length > 0} onRestore={restoreSelection} /></div>
       <p class="selection-status" role="status">{savedSelection ? selectionMessage : ""}</p>
       {#if savedSelection?.saved === "selection"}
         <p role="status">{tr("app.apply.saved")}</p>
       {:else if savedSelection?.saved === "unavailable"}
         <p role="status">{tr("app.apply.notSaved")}</p>
       {/if}
+      {#snippet selectionHistory()}
+        <div class="apply-selection-history"><SelectionHistoryControls label={tr("app.apply.selHistory")} canUndo={!busy && selection.undo.length > 0}
+          canRedo={!busy && selection.redo.length > 0} onRestore={restoreSelection} /></div>
+      {/snippet}
       {#if changeCount}
         <ApplyPlanTools summary={planSummary} cliCommand={healthCorrections ? undefined : cliCommand} {fileSources}
-          {busy} disabled={applyDisabled} onDownloadAll={downloadAll} />
+          {busy} disabled={applyDisabled} onDownloadAll={downloadAll} history={selectionHistory} />
+      {:else}
+        <div class="history-only">{@render selectionHistory()}</div>
       {/if}
       <div class="service-actions">
         {#each outputs as { source, changes, included, updates, creations } (source)}
@@ -338,6 +342,7 @@
 
 <style>
   .section-intro p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
+  .history-only { margin-block:14px; }
   .selection-status:empty { margin: 0; }
   .selection-status:not(:empty) { color: var(--muted); font-size: 13px; }
   .remote-apply { align-items:center; background:var(--orange-soft); border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:12px; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; margin-block-start:1rem; padding:1rem; }

@@ -32,7 +32,7 @@
 <article>
   <header>
     <h3>{label}</h3>
-    <p>{tr("app.card.updates", { count: updates })}{#if !corrections} · {tr("app.card.creations", { count: creations })}{/if}</p>
+    <p>{tr("app.card.updates", { count: updates })}{#if !corrections}<span aria-hidden="true">{" · "}</span>{tr("app.card.creations", { count: creations })}{/if}</p>
   </header>
   <PlanDetails sourceLabel={label} {changes} {excluded} disabled={selectionDisabled} {onSelection} startOpen={corrections} />
   {#if options}{@render options(source)}{/if}
