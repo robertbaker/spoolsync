@@ -67,7 +67,14 @@
 
 <ShellDialog bind:open={shell.setupOpen} labelledby="setup-title" width="34rem" onopen={reset} onclose={dismissSetup}>
   <div class="setup-header">
-    <p class="setup-progress" role="status">{tr("wizard.progress", { current: position + 1, total: steps.length })}</p>
+    <div class="setup-progress-group">
+      <p class="setup-progress" role="status">{tr("wizard.progress", { current: position + 1, total: steps.length })}</p>
+      <div class="setup-dots" aria-hidden="true">
+        {#each steps as _, dot (dot)}
+          <span class:done={dot <= position}></span>
+        {/each}
+      </div>
+    </div>
     <ButtonRoot class="setup-close" aria-label={tr("app.common.close")} onclick={close}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M18 6 6 18M6 6l12 12" />
@@ -135,6 +142,30 @@
     justify-content: space-between;
     gap: 0.75rem;
     margin-block-end: 0.5rem;
+  }
+
+  .setup-progress-group {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+    gap: 0.375rem;
+  }
+
+  .setup-dots {
+    display: flex;
+    gap: 0.25rem;
+    max-inline-size: 12rem;
+  }
+
+  .setup-dots span {
+    flex: 1;
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--secondary);
+  }
+
+  .setup-dots span.done {
+    background: var(--primary);
   }
 
   .setup-progress {
@@ -215,6 +246,21 @@
 
   .setup-app:hover {
     background: var(--secondary);
+  }
+
+  .setup-app:has(:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 440px) {
+    .setup-actions > :global(.button-row) {
+      inline-size: 100%;
+    }
+
+    .setup-actions > :global(.button-row > .button) {
+      flex: 1;
+    }
   }
 
   .setup-app:has(:checked) {

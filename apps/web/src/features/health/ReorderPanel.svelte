@@ -184,8 +184,10 @@
   .disclosure, .more-note, small, .coupon { color: var(--muted); font-size: 12px; }
   .disclosure { margin: 0 0 6px; }
   .brand-group { margin-block-start: 14px; }
-  .brand-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-  h3 { margin: 0; font-size: 14px; }
+  .brand-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; padding-block-end: 4px; }
+  h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .code:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .low-list li > strong { white-space: nowrap; }
   .low-list { margin: 4px 0 0; padding: 0; list-style: none; }
   .low-list li { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 6px; font-size: 13px; }
   .low-list li > span { display: grid; gap: 3px; min-width: 0; }

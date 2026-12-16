@@ -432,7 +432,11 @@
   .field input { padding-inline-end: 10px; }
   .fix-records { width: 100%; max-block-size: 20rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-block-start: 1px solid var(--line); }
   .record { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 52px; gap: 12px; border-block-end: 1px solid var(--line); padding: 8px; font-size: 13px; cursor: pointer; }
-  .record:hover { background: var(--accent-soft); }
+  .record:hover, .record:has(:checked) { background: var(--accent-soft); }
+  .record:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .record:has(:disabled) { cursor: default; opacity: .65; }
+  :global(.bulk-fixes-trigger:hover) { background: var(--accent-soft); border-radius: 14px; }
+  :global(.bulk-fixes-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 14px; }
   .record input { width: 16px; height: 16px; accent-color: var(--accent); }
   .record :is(small, strong) { display: block; overflow-wrap: anywhere; }
   .record small, .fix-status { color: var(--muted); font-size: 13px; }

@@ -173,7 +173,23 @@
   }
 
   .tour-progress span.done {
+    background: color-mix(in oklab, var(--primary) 45%, var(--secondary));
+  }
+
+  .tour-progress span:last-child.done,
+  .tour-progress span.done:has(+ span:not(.done)) {
     background: var(--primary);
+  }
+
+  @media (max-width: 440px) {
+    .tour-actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .tour-actions :global(.button-row > .button) {
+      flex: 1;
+    }
   }
 
   .tour-actions {
