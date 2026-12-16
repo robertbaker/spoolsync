@@ -1,4 +1,4 @@
-import type { SourceId } from "../../packages/spoolsync-core/src/core/model";
+import type { SourceId } from "@spoolsync/core/core/model";
 
 export function sourceFromFilename(name: string): SourceId | null {
   const normalized = name.toLowerCase();

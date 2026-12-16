@@ -5,7 +5,8 @@ import {
   providerById,
   type ReferenceIO,
   type ReferenceResponse,
-} from "../../packages/spoolsync-core/src/core/reference";
+} from "@spoolsync/core/core/reference";
+
 import { buildSnapshots } from "./build";
 
 const swatch = (id: number) => ({

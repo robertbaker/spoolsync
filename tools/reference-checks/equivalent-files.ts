@@ -1,5 +1,6 @@
-import type { CommonSpool } from "../../packages/spoolsync-core/src/core/model";
-import { loadInventoryFile, exportInventory } from "../../packages/spoolsync-core/src/workflow";
+import type { CommonSpool } from "@spoolsync/core/core/model";
+import { loadInventoryFile, exportInventory } from "@spoolsync/core/workflow";
+
 import { compare, stable } from "./compare";
 import type { ReferenceReporter } from "./reporter";
 

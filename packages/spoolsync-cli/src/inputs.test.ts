@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { buildXlsx } from "../../spoolsync-core/src/file-formats/xlsx-fixture";
+import { buildXlsx } from "@spoolsync/core/file-formats/xlsx-fixture";
+
 import { parseArgs } from "./args";
 import { loadInputs } from "./inputs";
 import { defaultDependencies } from "./runtime";

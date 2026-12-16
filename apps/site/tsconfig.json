@@ -2,8 +2,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@spoolsync/core": ["../../packages/spoolsync-core/src/index.ts"],
-      "@spoolsync/core/*": ["../../packages/spoolsync-core/src/*"],
       "~/*": ["./src/*"],
       "@layouts/*": ["./src/layouts/*"],
       "@/types": ["./src/types/index.ts"],

@@ -1,6 +1,7 @@
-import type { PlannedChange } from "../../packages/spoolsync-core/src/core/compare";
-import type { LoadResult, WritableSourceId } from "../../packages/spoolsync-core/src/core/model";
-import { loadInventoryFile, exportInventory } from "../../packages/spoolsync-core/src/workflow";
+import type { PlannedChange } from "@spoolsync/core/core/compare";
+import type { LoadResult, WritableSourceId } from "@spoolsync/core/core/model";
+import { loadInventoryFile, exportInventory } from "@spoolsync/core/workflow";
+
 import { compare } from "./compare";
 import type { ReferenceReporter } from "./reporter";
 

@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 
+import { SOURCE_IDS } from "@spoolsync/core/core/model";
+import { countWord } from "@spoolsync/core/core/services";
 import { SERVICE_VIEWS } from "@spoolsync/web-shared/features/services/services";
 
 import { OPTION_SPECS } from "../packages/spoolsync-cli/src/completion";
-import { SOURCE_IDS } from "../packages/spoolsync-core/src/core/model";
-import { countWord } from "../packages/spoolsync-core/src/core/services";
 import { GENERATORS, renderRegions, syncDocs, unknownRegions } from "./sync-services-docs";
 
 const root = resolve(import.meta.dir, "..");

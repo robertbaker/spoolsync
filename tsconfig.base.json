@@ -1,10 +1,6 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
-    "paths": {
-      "@spoolsync/core": ["./packages/spoolsync-core/src/index.ts"],
-      "@spoolsync/core/*": ["./packages/spoolsync-core/src/*"]
-    },
     "target": "esnext",
     "module": "ESNext",
     "moduleResolution": "bundler",

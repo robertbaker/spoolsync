@@ -1,5 +1,6 @@
-import { isWritableSource, type CommonSpool } from "../../packages/spoolsync-core/src/core/model";
-import { loadInventoryFile } from "../../packages/spoolsync-core/src/workflow";
+import { isWritableSource, type CommonSpool } from "@spoolsync/core/core/model";
+import { loadInventoryFile } from "@spoolsync/core/workflow";
+
 import { auditConversions } from "./conversions";
 import { auditCycles } from "./cycles";
 import { auditEdits } from "./edits";

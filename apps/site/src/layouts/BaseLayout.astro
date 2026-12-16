@@ -3,6 +3,7 @@ import { allServiceNames } from "@spoolsync/web-shared/features/services/service
 import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
+import cliPackage from "spoolsync/package.json";
 
 import AccentPicker from "~/components/AccentPicker.astro";
 import SiteBaseLayout from "~/components/starwind/layouts/SiteBaseLayout.astro";
@@ -22,8 +23,6 @@ import {
   normalizeSeoPath,
   shouldNoindexPath,
 } from "~/config/seo";
-
-import cliPackage from "../../../../packages/spoolsync-cli/package.json";
 
 import globalStylesheetHref from "~/styles/global.css?url";
 

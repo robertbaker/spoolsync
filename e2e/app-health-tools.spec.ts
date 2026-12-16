@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { encodeSnapshot } from "@spoolsync/core/core/reference/snapshot";
 
-import { encodeSnapshot } from "../packages/spoolsync-core/src/core/reference/snapshot";
 import { APP_URL } from "./app-url";
 
 const referenceCsv = {

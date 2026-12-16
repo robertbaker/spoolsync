@@ -14,13 +14,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+import { SERVICE_COUNT_WORD, formatLabel } from "@spoolsync/core/core/services";
 import {
   SERVICE_VIEWS,
   joinNames,
   type ServiceView,
 } from "@spoolsync/web-shared/features/services/services";
-
-import { SERVICE_COUNT_WORD, formatLabel } from "../packages/spoolsync-core/src/core/services";
 
 /** Markdown files that contain regions, relative to the repository root. */
 export const DOC_FILES = [

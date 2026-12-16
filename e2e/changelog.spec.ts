@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-import cliPackage from "../packages/spoolsync-cli/package.json" with { type: "json" };
+import cliPackage from "spoolsync/package.json" with { type: "json" };
 
 const version = cliPackage.version;
 const RAW = "https://raw.githubusercontent.com/**";

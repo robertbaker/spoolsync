@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { createFakeSpoolman } from "@spoolsync/core/adapters/spoolman/fake-server";
 
-import { createFakeSpoolman } from "../packages/spoolsync-core/src/adapters/spoolman/fake-server";
 import { APP_URL } from "./app-url";
 
 const cors = {

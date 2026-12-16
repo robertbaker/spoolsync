@@ -7,8 +7,8 @@ import {
   releasesSince,
   type ChangelogRelease,
 } from "@spoolsync/web-shared/features/changelog/changelog";
+import cliPackage from "spoolsync/package.json";
 
-import cliPackage from "../../../../../packages/spoolsync-cli/package.json";
 import { tr } from "../../i18n";
 
 /** The running SpoolSync version; releases are cut from the CLI package. */

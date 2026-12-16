@@ -10,7 +10,9 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
-    "@spoolsync/web-shared": "workspace:*"
+    "@spoolsync/core": "workspace:*",
+    "@spoolsync/web-shared": "workspace:*",
+    "spoolsync": "workspace:*"
   },
   "devDependencies": {
     "cf": "^1.1.0",

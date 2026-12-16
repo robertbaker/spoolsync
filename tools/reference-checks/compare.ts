@@ -1,5 +1,5 @@
-import { valuesEqual } from "../../packages/spoolsync-core/src/core/compare";
-import { COMPARABLE_FIELDS, type CommonSpool } from "../../packages/spoolsync-core/src/core/model";
+import { valuesEqual } from "@spoolsync/core/core/compare";
+import { COMPARABLE_FIELDS, type CommonSpool } from "@spoolsync/core/core/model";
 
 export function stable(value: unknown, omitNull = false): unknown {
   if (Array.isArray(value)) return value.map((item) => stable(item, omitNull));

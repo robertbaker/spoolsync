@@ -1,6 +1,7 @@
 import { gunzipSync } from "node:zlib";
 
-import { flattenOpenPrintTag } from "../../packages/spoolsync-core/src/core/reference/openprinttag";
+import { flattenOpenPrintTag } from "@spoolsync/core/core/reference/openprinttag";
+
 import type { SnapshotSource } from "./build";
 
 const REPOSITORY = "OpenPrintTag/openprinttag-database";

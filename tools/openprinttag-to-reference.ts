@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { flattenOpenPrintTag } from "../packages/spoolsync-core/src/core/reference/openprinttag";
+import { flattenOpenPrintTag } from "@spoolsync/core/core/reference/openprinttag";
 
 function yamlFiles(dir: string): string[] {
   const out: string[] = [];

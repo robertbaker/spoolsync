@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@release-it/conventional-changelog": "^12.0.2",
+    "@spoolsync/core": "workspace:*",
     "release-it": "^21.3.0"
   },
   "engines": {

@@ -9,7 +9,7 @@ import {
   snapshotPath,
   type ReferenceIO,
   type ReferenceProvider,
-} from "../../packages/spoolsync-core/src/core/reference";
+} from "@spoolsync/core/core/reference";
 
 /** Everything the builder touches outside itself, so tests run without a network or disk. */
 export interface SnapshotDeps {

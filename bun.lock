@@ -9,6 +9,7 @@
         "@spoolsync/web-shared": "workspace:*",
         "@starwind-ui/runtime": "^1.6.0",
         "papaparse": "^5.7.2",
+        "spoolsync": "workspace:*",
         "tailwind-merge": "^3.7.3",
         "tw-animate-css": "^1.5.0",
         "zod": "^4.6.7",
@@ -51,8 +52,10 @@
         "@iconify-json/material-symbols": "^1.2.103",
         "@iconify-json/simple-icons": "^1.2.107",
         "@iconify-json/tabler": "^1.2.52",
+        "@spoolsync/core": "workspace:*",
         "@spoolsync/web-shared": "workspace:*",
         "astro-icon": "^1.2.0",
+        "spoolsync": "workspace:*",
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
@@ -63,7 +66,9 @@
       "name": "@spoolsync/app",
       "version": "0.1.0",
       "dependencies": {
+        "@spoolsync/core": "workspace:*",
         "@spoolsync/web-shared": "workspace:*",
+        "spoolsync": "workspace:*",
       },
       "devDependencies": {
         "cf": "^1.1.0",
@@ -85,6 +90,7 @@
       },
       "devDependencies": {
         "@release-it/conventional-changelog": "^12.0.2",
+        "@spoolsync/core": "workspace:*",
         "release-it": "^21.3.0",
       },
     },
@@ -99,6 +105,9 @@
     "packages/spoolsync-web-shared": {
       "name": "@spoolsync/web-shared",
       "version": "0.1.0",
+      "dependencies": {
+        "@spoolsync/core": "workspace:*",
+      },
     },
   },
   "packages": {

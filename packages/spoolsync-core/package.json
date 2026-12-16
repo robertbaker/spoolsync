@@ -16,6 +16,7 @@
     "./import-mapper/convert": "./src/workflow/sources/import-mapper/convert.ts",
     "./import-mapper/report": "./src/workflow/sources/import-mapper/report.ts",
     "./core/*": "./src/core/*.ts",
+    "./file-formats/*": "./src/file-formats/*.ts",
     "./adapters/*": "./src/adapters/*/index.ts",
     "./adapters/spoolman/*": "./src/adapters/spoolman/*.ts",
     "./adapters/tigertag/*": "./src/adapters/tigertag/*.ts",

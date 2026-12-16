@@ -1,10 +1,7 @@
-import { WRITABLE_SOURCE_IDS } from "../../packages/spoolsync-core/src/core/model";
-import type { LoadResult } from "../../packages/spoolsync-core/src/core/model";
-import {
-  createEmptyInventory,
-  loadInventoryFile,
-  exportInventory,
-} from "../../packages/spoolsync-core/src/workflow";
+import { WRITABLE_SOURCE_IDS } from "@spoolsync/core/core/model";
+import type { LoadResult } from "@spoolsync/core/core/model";
+import { createEmptyInventory, loadInventoryFile, exportInventory } from "@spoolsync/core/workflow";
+
 import type { ReferenceReporter } from "./reporter";
 
 export async function auditConversions(

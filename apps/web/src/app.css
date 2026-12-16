@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "./**/*.{svelte,ts}";
-@source "../../../packages/spoolsync-web-shared/src/browser/notifications.ts";
+@source "../node_modules/@spoolsync/web-shared/src/browser/notifications.ts";
 
 @theme inline {
   --color-card: var(--card);

@@ -12,9 +12,10 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { createFakePrintStudio } from "../../spoolsync-core/src/adapters/printstudio/fake-server";
-import { createFakeSpoolman } from "../../spoolsync-core/src/adapters/spoolman/fake-server";
-import { buildXlsx } from "../../spoolsync-core/src/file-formats/xlsx-fixture";
+import { createFakePrintStudio } from "@spoolsync/core/adapters/printstudio/fake-server";
+import { createFakeSpoolman } from "@spoolsync/core/adapters/spoolman/fake-server";
+import { buildXlsx } from "@spoolsync/core/file-formats/xlsx-fixture";
+
 import { version } from "../package.json";
 
 /**
