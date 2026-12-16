@@ -80,9 +80,15 @@ test("labels print as a sheet on their own", async ({ page }) => {
     };
   });
 
-  await expect(page.getByRole("article", { name: /^Label for / }).first()).toBeVisible();
-  await page.getByLabel("Label size").selectOption("small");
-  await page.getByRole("button", { name: "Print labels" }).click();
+  const labels = page.getByRole("region", { name: "Print labels", exact: true });
+  await page
+    .getByRole("navigation", { name: "Jump to" })
+    .getByRole("button", { name: "Print labels" })
+    .click();
+  await expect(labels.getByRole("heading", { name: "Print labels" })).toBeFocused();
+  await expect(labels.getByRole("article", { name: /^Label for / }).first()).toBeVisible();
+  await labels.getByLabel("Label size").selectOption("small");
+  await labels.getByRole("button", { name: "Print labels" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-printed-labels", /^[1-9]\d*$/);
   await expect(page.locator(".workshop-label-sheet")).toHaveCount(0);
 
