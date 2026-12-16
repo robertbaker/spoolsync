@@ -31,7 +31,7 @@
           <div role="row" class:diff={item.kind === "conflict"}>
             <span role="rowheader">{tr(item.kind === "conflict" ? "app.cmp.choose" : "app.cmp.fill", { field: fieldLabel(item.field) })}</span>
             {#each sources as source (source)}
-              <span role="cell"><span class="source-name" aria-hidden="true">{SOURCE_LABELS[source]}</span><span>{printable(item.field, group.members[source]?.[item.field])}</span></span>
+              <span role="cell" class:chosen={item.kind === "conflict" && item.selected >= 0 && item.options[item.selected]?.sources.includes(source)}><span class="source-name" aria-hidden="true">{SOURCE_LABELS[source]}</span><span>{printable(item.field, group.members[source]?.[item.field])}</span></span>
             {/each}
           </div>
           {#if item.kind === "conflict"}
@@ -63,6 +63,9 @@
   [role="columnheader"], [role="rowheader"], [role="cell"] { border-block-end: 1px solid var(--line); min-inline-size: 0; padding: 10px 12px; }
   [role="columnheader"], [role="rowheader"] { background: var(--secondary); font-weight: 700; }
   .diff { background: var(--orange-soft); }
+  .diff [role="rowheader"] { box-shadow: inset 3px 0 0 var(--orange); }
+  [role="cell"].chosen { background: color-mix(in srgb, var(--green) 14%, transparent); box-shadow: inset 0 -2px 0 var(--green); font-weight: 650; }
+  [role="cell"].chosen > span:last-child::after { content: " ✓" / ""; color: var(--green); }
   .source-name { display: none; }
   .resolution-row [role="cell"] { grid-column: 2 / -1; }
   .empty-row [role="cell"] { grid-column: 1 / -1; }

@@ -277,6 +277,7 @@
   .review-card { margin-block-start:8px; border:1px solid var(--line-strong); border-radius:12px; corner-shape:squircle; background:var(--paper); padding:14px; touch-action:pan-y; transition:transform .2s var(--ease-out), border-color .2s; }
   .review-card:global([data-swipe="right"]) { border-color:var(--green); }
   .review-card:global([data-swipe="left"]) { border-color:var(--orange); }
+  .review-actions :global(.button:first-child) { flex:1.4 1 0; }
   .review-pair { display:grid; grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr); align-items:center; gap:8px; font-size:14px; }
   .review-pair div { display:grid; gap:2px; min-width:0; }
   .review-pair small, .reasons { color:var(--muted); font-size:12px; }
@@ -287,7 +288,11 @@
   @media (max-width:600px) {
     .suggestion-row { align-items:stretch; flex-direction:column; }
     .suggestion-names { grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); }
-    .suggestion-row .button-row :global(.button), .review-actions :global(.button), .bulk-answers :global(.button) { flex:1 1 140px; }
+    .suggestion-row .button-row :global(.button), .bulk-answers :global(.button) { flex:1 1 140px; }
+    .review-actions { display:grid; grid-template-columns:1fr 1fr; }
+    .review-actions :global(.button:first-child), .review-actions :global(.button:nth-child(2)) { grid-column:span 1; min-block-size:48px; }
+    .review-actions :global(.button) { inline-size:100%; }
+    .review-actions :global(.button:nth-child(n+3)) { min-block-size:44px; }
   }
   @media print {
     .match-answers, .review-start, .bulk-answers, .review-panel-head :global(.button), .hint, .review-actions, .suggestion-row .button-row { display:none; }
