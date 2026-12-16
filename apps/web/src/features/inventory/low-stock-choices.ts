@@ -55,9 +55,12 @@ export function scopeChoices(
 ): Array<[value: string, label: string]> {
   if (scope === "brands") return normalizedNames(spools, "vendor");
   if (scope === "materials") return normalizedNames(spools, "material");
-  return spools
-    .toSorted((a, b) => spoolRuleLabel(a).localeCompare(spoolRuleLabel(b)))
-    .map((spool) => [lowStockSpoolKey(spool), spoolRuleLabel(spool)]);
+  // Labels are built once per spool, not on every comparison, which matters with thousands of spools.
+  const labelled = spools.map((spool): [string, string] => [
+    lowStockSpoolKey(spool),
+    spoolRuleLabel(spool),
+  ]);
+  return labelled.toSorted((a, b) => a[1].localeCompare(b[1]));
 }
 
 /** A readable name for a saved rule key; falls back to the key when nothing loaded matches it. */

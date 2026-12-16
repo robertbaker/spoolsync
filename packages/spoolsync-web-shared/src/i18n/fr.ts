@@ -2612,6 +2612,13 @@ export const fr: Catalogue = {
     "Nécessaire seulement avec la gestion des utilisateurs. Conservé pour cet onglet seulement et effacé à sa fermeture.",
   "app.log.timeout": "La réponse a pris trop de temps.",
   "app.log.empty": "Le journal des modifications ne liste encore aucune version.",
+  "app.log.unreleased":
+    "La version {version} n'est pas encore dans le journal des modifications ; elle inclut donc des changements non publiés.",
+  "app.log.newer":
+    "Une version plus récente, {version}, est disponible. Rechargez la page pour l'obtenir.",
+  "app.toast.region": "Notifications",
+  "app.toast.dismiss": "Fermer la notification",
+  "app.toast.downloaded": "{filename} téléchargé",
   "app.share.noDraw": "Ce navigateur ne peut pas dessiner l’image.",
   "app.share.noImage": "L’image n’a pas pu être créée.",
 };

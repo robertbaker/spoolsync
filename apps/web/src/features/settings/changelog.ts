@@ -93,9 +93,9 @@ export function changelogView(text: string, current: string, seen: string | null
   const note = !all.length
     ? tr("app.log.empty")
     : !findRelease(all, current)
-      ? `Version ${current} is not in the changelog yet, so it includes changes that have not been released.`
+      ? tr("app.log.unreleased", { version: current })
       : isOlderThanLatest(all, current)
-        ? `A newer version, ${all[0]!.version}, is available. Reload the page to get it.`
+        ? tr("app.log.newer", { version: all[0]!.version })
         : null;
   return {
     releases: all.slice(0, CHANGELOG_MAX_RELEASES),

@@ -2591,6 +2591,12 @@ export const es: Catalogue = {
     "Solo hace falta con la gestión de usuarios activada. Se guarda solo en esta pestaña y se borra al cerrarla.",
   "app.log.timeout": "Tardó demasiado en responder.",
   "app.log.empty": "El registro de cambios aún no tiene versiones.",
+  "app.log.unreleased":
+    "La versión {version} aún no está en el registro de cambios, por lo que incluye cambios sin publicar.",
+  "app.log.newer": "Hay una versión más nueva, {version}. Recarga la página para obtenerla.",
+  "app.toast.region": "Notificaciones",
+  "app.toast.dismiss": "Descartar notificación",
+  "app.toast.downloaded": "{filename} descargado",
   "app.share.noDraw": "Este navegador no puede dibujar la imagen.",
   "app.share.noImage": "No se pudo crear la imagen.",
 };

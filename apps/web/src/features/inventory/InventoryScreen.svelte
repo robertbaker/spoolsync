@@ -77,6 +77,10 @@
   let pendingShared = $state<ViewSettings | null>(null);
 
   const rows = $derived(inventories.flatMap((inventory) => inventory.spools));
+  // A source filter outlives its inventory when a connection changes; drop it so the table is not empty.
+  $effect(() => {
+    if (source && !inventories.some((inventory) => inventory.source === source)) source = "";
+  });
   const affectedSpools = $derived(checkInventoryHealth(inventories).affected);
   const materials = $derived(
     [...new Set(rows.map((spool) => spool.material?.trim()).filter((value): value is string => Boolean(value)))].toSorted((a, b) => a.localeCompare(b)),

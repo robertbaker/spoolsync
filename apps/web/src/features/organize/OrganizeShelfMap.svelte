@@ -226,6 +226,11 @@
       popup.document.open();
       popup.document.write(html);
       popup.document.close();
+      // The page's inline `onclick` is blocked by the app's content security policy, which a
+      // popup inherits, so the button is wired from here.
+      popup.document
+        .querySelector(".print-btn")
+        ?.addEventListener("click", () => popup.print());
       popup.focus();
       return;
     }

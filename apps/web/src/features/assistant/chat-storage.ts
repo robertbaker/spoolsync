@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "@spoolsync/core/assistant";
+import { renderAssistantMarkdown, type AssistantMessage } from "@spoolsync/core/assistant";
 
 import type { AssistantChatEntry } from "./assistant-chat.svelte";
 
@@ -104,11 +104,14 @@ export function parseStoredChat(raw: string): {
     ? parsed["transcript"].filter(isMessage)
     : [];
   return {
-    entries: entries.map((entry) =>
-      entry.kind === "confirm" && entry.status === "pending"
-        ? { ...entry, status: "declined" as const }
-        : entry,
-    ),
+    entries: entries.map((entry) => {
+      if (entry.kind === "confirm" && entry.status === "pending")
+        return { ...entry, status: "declined" as const };
+      // The saved markup is never trusted: it is drawn again from the saved text.
+      if (entry.kind === "assistant")
+        return { ...entry, html: renderAssistantMarkdown(entry.text) };
+      return entry;
+    }),
     transcript,
   };
 }

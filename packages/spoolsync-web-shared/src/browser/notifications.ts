@@ -1,5 +1,6 @@
 /** Inline notices and transient toasts built in script. */
 
+import { t } from "../i18n";
 import { h, type Child } from "./dom-elements";
 
 const TONES = {
@@ -37,7 +38,7 @@ export function showToast(
       class:
         "fixed bottom-[var(--toast-bottom)] right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0",
       role: "region",
-      "aria-label": "Notifications",
+      "aria-label": t("app.toast.region"),
     });
     document.body.append(container);
   }
@@ -55,7 +56,7 @@ export function showToast(
         type: "button",
         class:
           "ml-2 inline-flex size-7 shrink-0 items-center justify-center rounded text-xs opacity-70 hover:opacity-100 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-        "aria-label": "Dismiss notification",
+        "aria-label": t("app.toast.dismiss"),
       },
       h("span", { "aria-hidden": "true" }, "✕"),
     ),

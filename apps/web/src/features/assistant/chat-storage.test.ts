@@ -41,3 +41,23 @@ test("a stored chat of the wrong shape is ignored", () => {
   expect(entries).toEqual([{ id: "e", kind: "error", text: "boom" }]);
   expect(transcript).toEqual([]);
 });
+
+test("saved assistant markup is redrawn from the text, never restored as stored", () => {
+  const { entries } = parseStoredChat(
+    JSON.stringify({
+      entries: [
+        {
+          id: "a",
+          kind: "assistant",
+          text: "**PLA** <script>alert(1)</script>",
+          html: "<img src=x onerror=alert(1)>",
+        },
+      ],
+      transcript: [],
+    }),
+  );
+  const html = (entries[0] as { html: string }).html;
+  expect(html).not.toContain("onerror");
+  expect(html).not.toContain("<script>");
+  expect(html).toContain("<strong>PLA</strong>");
+});

@@ -2567,6 +2567,13 @@ export const nl: Catalogue = {
     "Alleen nodig met gebruikersbeheer. Alleen voor dit tabblad bewaard en gewist bij sluiten.",
   "app.log.timeout": "Het antwoord duurde te lang.",
   "app.log.empty": "Het wijzigingslogboek bevat nog geen releases.",
+  "app.log.unreleased":
+    "Versie {version} staat nog niet in het wijzigingslogboek en bevat dus wijzigingen die nog niet zijn uitgebracht.",
+  "app.log.newer":
+    "Er is een nieuwere versie, {version}, beschikbaar. Herlaad de pagina om die te krijgen.",
+  "app.toast.region": "Meldingen",
+  "app.toast.dismiss": "Melding sluiten",
+  "app.toast.downloaded": "{filename} gedownload",
   "app.share.noDraw": "Deze browser kan de afbeelding niet tekenen.",
   "app.share.noImage": "De afbeelding kon niet worden gemaakt.",
 };

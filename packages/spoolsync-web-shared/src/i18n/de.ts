@@ -2606,6 +2606,13 @@ export const de: Catalogue = {
     "Nur bei aktivierter Benutzerverwaltung nötig. Es bleibt nur in diesem Tab und wird beim Schließen gelöscht.",
   "app.log.timeout": "Die Antwort hat zu lange gedauert.",
   "app.log.empty": "Das Änderungsprotokoll nennt noch keine Versionen.",
+  "app.log.unreleased":
+    "Version {version} steht noch nicht im Änderungsprotokoll und enthält daher noch nicht veröffentlichte Änderungen.",
+  "app.log.newer":
+    "Eine neuere Version, {version}, ist verfügbar. Lade die Seite neu, um sie zu erhalten.",
+  "app.toast.region": "Benachrichtigungen",
+  "app.toast.dismiss": "Benachrichtigung schließen",
+  "app.toast.downloaded": "{filename} heruntergeladen",
   "app.share.noDraw": "Dieser Browser kann das Bild nicht zeichnen.",
   "app.share.noImage": "Das Bild konnte nicht erstellt werden.",
 };

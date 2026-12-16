@@ -2556,6 +2556,12 @@ export const en = {
     "Only needed when user management is on. Kept for this tab only and cleared when it closes.",
   "app.log.timeout": "It took too long to answer.",
   "app.log.empty": "The changelog lists no releases yet.",
+  "app.log.unreleased":
+    "Version {version} is not in the changelog yet, so it includes changes that have not been released.",
+  "app.log.newer": "A newer version, {version}, is available. Reload the page to get it.",
+  "app.toast.region": "Notifications",
+  "app.toast.dismiss": "Dismiss notification",
+  "app.toast.downloaded": "Downloaded {filename}",
   "app.share.noDraw": "This browser cannot draw the image.",
   "app.share.noImage": "The image could not be created.",
 } as const;
