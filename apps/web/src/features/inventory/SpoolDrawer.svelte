@@ -294,7 +294,7 @@
                 <tr class:differs={row.differs}>
                   <th scope="row">{row.label}{#if row.differs}<span class="differs-note">{tr("app.drawer.differs")}</span>{/if}</th>
                   {#each row.values as value, valueIndex (valueIndex)}
-                    <td>
+                    <td class:empty={isEmpty(value)}>
                       {#if row.kind === "colors" && Array.isArray(value) && value.length}
                         <span class="colors">
                           {#each value as color, colorIndex (colorIndex)}
@@ -424,8 +424,8 @@
   .spool-drawer::backdrop { background:rgb(0 0 0 / 0); backdrop-filter:blur(2px); transition-property:background-color, display, overlay; transition-duration:.22s; transition-timing-function:ease-out; transition-behavior:allow-discrete; }
   .spool-drawer[open]::backdrop { background:rgb(0 0 0 / .28); }
   @starting-style { .spool-drawer[open]::backdrop { background:rgb(0 0 0 / 0); } }
-  .drawer-body { display:grid; gap:22px; padding:22px; }
-  .drawer-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .drawer-body { --pad:22px; display:grid; gap:22px; padding:var(--pad); }
+  .drawer-header { position:sticky; inset-block-start:0; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding:var(--pad) var(--pad) 12px; background:var(--canvas); border-block-end:1px solid var(--line); }
   .drawer-header h2 { margin:0; font-size:clamp(19px, 2vw, 23px); font-weight:750; letter-spacing:-.02em; overflow-wrap:anywhere; }
   .drawer-header h2:focus-visible { outline:2px solid var(--primary); outline-offset:3px; border-radius:4px; }
   .drawer-header p { margin:6px 0 0; color:var(--muted); font-size:14px; }
@@ -457,7 +457,10 @@
   .organize-link { color:var(--primary); font-weight:600; text-decoration:none; white-space:nowrap; }
   .organize-link:hover { text-decoration:underline; }
   code { font-size:12.5px; }
-  @media (max-width:540px) { .drawer-body { padding:16px; gap:18px; } }
+  .empty { color:var(--muted); opacity:.6; }
+  tbody th { position:sticky; inset-inline-start:0; background:var(--paper); }
+  tr.differs th { background:color-mix(in oklab, var(--warning) 10%, var(--paper)); }
+  @media (max-width:540px) { .drawer-body { --pad:16px; gap:18px; } }
   .workshop-label-sheet { display:none; }
   @media print {
     :global(body:has(> .workshop-label-sheet) > :not(.workshop-label-sheet)) { display:none !important; }

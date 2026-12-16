@@ -96,11 +96,14 @@
 
 <style>
   .spool-edits { border-block-start:1px solid var(--line); margin-block-start:18px; padding-block-start:16px; }
-  h3 { font-size:15px; font-weight:700; }
+  h3 { margin:0 0 6px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
   p, small { color:var(--muted); font-size:13px; }
-  form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:14px; }
+  p { margin:0; }
+  form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:12px 0; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+  form + form { margin-block-start:8px; }
   label { display:grid; gap:4px; flex:1 1 145px; font-size:13px; font-weight:650; }
   input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding:0 10px; }
+  input:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
   input:user-invalid { border-color:var(--danger); }
   small { flex-basis:100%; }
   .edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
