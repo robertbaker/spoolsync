@@ -4,12 +4,13 @@ import {
   type SourceId,
   type WritableSourceId,
 } from "../../core/model";
+import { decodeText } from "../../file-formats/text";
 
 export type LoaderStrategy = (input: string | Uint8Array) => Promise<LoadResult>;
 export type LoaderRegistry = Record<SourceId, LoaderStrategy>;
 
 function decodeInventoryText(input: string | Uint8Array): string {
-  let text = typeof input === "string" ? input : new TextDecoder().decode(input);
+  let text = typeof input === "string" ? input : decodeText(input);
   // Windows exports may include a UTF-8 BOM, including in JSON files.
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   if (!/\S/.test(text))

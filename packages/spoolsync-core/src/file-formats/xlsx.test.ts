@@ -53,6 +53,52 @@ describe("readXlsx", () => {
   });
 });
 
+describe("readXlsx hostile markup", () => {
+  const workbook = (sheet: string, sharedStrings?: string) =>
+    buildZip([
+      {
+        name: "xl/workbook.xml",
+        content: '<workbook><sheets><sheet name="Stock" r:id="rId1"/></sheets></workbook>',
+      },
+      {
+        name: "xl/_rels/workbook.xml.rels",
+        content:
+          '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+      },
+      { name: "xl/worksheets/sheet1.xml", content: sheet },
+      ...(sharedStrings ? [{ name: "xl/sharedStrings.xml", content: sharedStrings }] : []),
+    ]);
+
+  test("unterminated tags do not make parsing quadratic", async () => {
+    const started = performance.now();
+    const rows = '<row r="1"><c r="A1"><v>1</v></c>'.repeat(30_000);
+    const parsed = await readXlsx(
+      workbook(`<worksheet><sheetData>${rows}</sheetData></worksheet>`),
+    );
+    await readXlsx(workbook("<worksheet/>", `<sst>${"<si><t>x".repeat(30_000)}</sst>`));
+    expect(parsed.sheets[0]?.rows).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  test("rejects sparse rows that would pad far beyond the file size", async () => {
+    const rows = '<row r="1"><c r="XFD1"><v>1</v></c></row>'.repeat(2000);
+    expect(
+      readXlsx(workbook(`<worksheet><sheetData>${rows}</sheetData></worksheet>`)),
+    ).rejects.toThrow("too large");
+  });
+
+  test("an empty shared-string index is not the first string", async () => {
+    const cell = '<row r="1"><c r="A1" t="s"><v></v></c></row>';
+    const parsed = await readXlsx(
+      workbook(
+        `<worksheet><sheetData>${cell}</sheetData></worksheet>`,
+        "<sst><si><t>first</t></si></sst>",
+      ),
+    );
+    expect(parsed.sheets[0]?.rows).toEqual([[null]]);
+  });
+});
+
 describe("excelSerialToDate", () => {
   test("converts serials and rejects out-of-range values", () => {
     expect(excelSerialToDate(46328)).toBe("2026-11-02");

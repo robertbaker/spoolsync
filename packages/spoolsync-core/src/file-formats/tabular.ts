@@ -20,7 +20,7 @@ export function strictHeaders(transform: (header: string) => string = (header) =
 /** Spreadsheet exports can declare their delimiter on a separate first line. */
 export function csvInput(text: string): { text: string; delimiter: string } {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-  const marker = /^sep=([,;\t|])\r?\n/i.exec(text);
+  const marker = /^sep=([,;\t|])(?:\r\n|\n|\r)/i.exec(text);
   return marker
     ? { text: text.slice(marker[0].length), delimiter: marker[1]! }
     : { text, delimiter: "" };

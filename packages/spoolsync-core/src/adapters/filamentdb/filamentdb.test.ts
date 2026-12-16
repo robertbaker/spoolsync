@@ -299,3 +299,24 @@ test("an unknown empty-spool weight stays unknown after a create round trip", as
   );
   expect(mapSpool(updated).emptySpoolWeight).toBeNull();
 });
+
+test("rejects a ZIP whose files add up to far more than any spool export", async () => {
+  const filler = `[${" ".repeat(20 * 1024 * 1024)}]`;
+  const zip = buildZip([
+    { name: "a-b-c-d.json", content: filler },
+    { name: "a-b-c-e.json", content: filler },
+  ]);
+  expect(loadInventoryFile("filamentdb", zip)).rejects.toThrow("too large");
+});
+
+test("reads spool JSON saved as UTF-16 by PowerShell redirection", async () => {
+  const text = JSON.stringify([{ serial: "Ä1", type: "PLA", brand: "Café" }]);
+  const bytes = new Uint8Array(2 + text.length * 2);
+  bytes.set([0xff, 0xfe]);
+  for (let i = 0; i < text.length; i++) {
+    bytes[2 + i * 2] = text.charCodeAt(i) & 0xff;
+    bytes[3 + i * 2] = text.charCodeAt(i) >> 8;
+  }
+  const loaded = await loadInventoryFile("filamentdb", bytes);
+  expect(loaded.spools.map((spool) => spool.sourceId)).toEqual(["Ä1"]);
+});

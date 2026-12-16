@@ -1,3 +1,4 @@
+import { decodeText } from "../../file-formats/text";
 import { listZipEntries, readZipEntry, ZipError, writeZip } from "../../file-formats/zip";
 import type { FilamentDbSpool } from "./types";
 
@@ -29,6 +30,9 @@ export function spoolFileName(spool: FilamentDbSpool): string {
   return `${type}-${brand}-${color}-${serial}.json`;
 }
 
+/** Each entry is capped by the ZIP reader; this bounds what thousands of entries add up to. */
+const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
+
 /** Reads every `.json` file of a FilamentDB ZIP export as text, in archive order. */
 export async function readSpoolZip(
   bytes: Uint8Array,
@@ -40,13 +44,17 @@ export async function readSpoolZip(
     throw new Error(zipMessage(error));
   }
   const files: Array<{ name: string; text: string }> = [];
+  let total = 0;
   for (const entry of entries) {
     if (entry.name.endsWith("/") || !entry.name.toLowerCase().endsWith(".json")) continue;
     try {
       const data = await readZipEntry(bytes, entry);
+      total += data.byteLength;
+      if (total > MAX_TOTAL_BYTES)
+        throw new ZipError("A file inside this spreadsheet is too large to read.");
       files.push({
         name: entry.name,
-        text: new TextDecoder().decode(data).replace(/^﻿/, ""),
+        text: decodeText(data).replace(/^﻿/, ""),
       });
     } catch (error) {
       throw new Error(`${entry.name}: ${zipMessage(error)}`);

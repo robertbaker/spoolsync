@@ -1,4 +1,4 @@
-import { stripBom } from "../../file-formats/text";
+import { decodeText, stripBom } from "../../file-formats/text";
 import { readSpoolZip } from "./files";
 import { mapSpool } from "./map";
 import type { FilamentDbSpool, FilamentDbLoadResult } from "./types";
@@ -102,7 +102,7 @@ export async function loadFilamentDbInput(
       throw new Error("The inventory file is empty. Choose an export from your service.");
     if (input.byteLength >= 4 && input[0] === 0x50 && input[1] === 0x4b)
       return loadFilamentDbZip(input);
-    input = new TextDecoder().decode(input);
+    input = decodeText(input);
   }
   const text = input.replace(/^﻿/, "");
   if (!text.trim())

@@ -44,7 +44,9 @@ export const round2 = (value: number) => Math.round(value * 100) / 100;
 
 export function mapRecord(record: FiladexRecord, index: number): CommonSpool {
   const id =
-    record["id"] != null && record["id"] !== "" ? String(record["id"]) : `row-${index + 1}`;
+    (typeof record["id"] === "string" && record["id"] !== "") || typeof record["id"] === "number"
+      ? String(record["id"])
+      : `row-${index + 1}`;
   const kg = toKilogramNumber(record["totalWeight"]);
   const initial = kg !== null && kg > 0 ? round2(kg * 1000) : null;
   const rawPercentage = toNumber(record["remainingPercentage"]);
