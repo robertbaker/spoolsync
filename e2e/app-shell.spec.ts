@@ -13,6 +13,15 @@ const spoolio = {
   ),
 };
 
+test("the app serves its Inter font", async ({ page }) => {
+  await page.goto(APP_URL);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const faces = await page.evaluate(async () =>
+    (await document.fonts.load("16px Inter")).map((face) => face.status),
+  );
+  expect(faces).toEqual(["loaded"]);
+});
+
 test("the command palette navigates to screens and finds a loaded spool", async ({ page }) => {
   await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);

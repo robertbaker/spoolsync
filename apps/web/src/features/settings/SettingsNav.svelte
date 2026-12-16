@@ -74,7 +74,7 @@
 </nav>
 
 <style>
-  .settings-nav { background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); border-block-end: 1px solid var(--line); display: grid; gap: .25rem; grid-template-columns: minmax(0, 1fr); inset-block-start: 0; margin-block-end: .5rem; padding-block: .6rem; position: sticky; z-index: 5; }
+  .settings-nav { background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); border-block-end: 1px solid var(--line); display: grid; gap: .25rem; grid-template-columns: minmax(0, 1fr); inset-block-start: var(--app-topbar-height, 0px); margin-block-end: .5rem; padding-block: .6rem; position: sticky; z-index: 5; }
   .nav-search { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font: inherit; font-size: .82rem; inline-size: 100%; min-height: 36px; padding: .35rem .85rem; }
   .nav-search:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   .nav-count { color: var(--muted); font-size: .74rem; }

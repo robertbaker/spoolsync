@@ -248,6 +248,7 @@ test("settings search stays visible after using a mobile section shortcut", asyn
     )
     .toBeGreaterThanOrEqual(0);
 
+  await search.click();
   await search.fill("Sync history");
   await expect(heading).toBeVisible();
   await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeHidden();

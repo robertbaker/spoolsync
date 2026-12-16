@@ -398,7 +398,8 @@ and logs it; each adapter supplies how to write a change and the wording of its 
   and Spool Hoarder detects its inventory or HueForge layout from the headers. SpoolMaster rejects a
   sheet whose numeric columns it reads (weights, remaining, price, price per kg, diameter,
   temperatures) collapse to the same name (for example "Remaining (g)" and "Remaining (%)"); other
-  duplicate columns keep the first.
+  duplicate columns keep the first. Numeric dates use the workbook's 1900 or 1904 date system.
+  The fictitious February 29, 1900 is imported as a missing date.
   Its remaining percentage is read as points when above 1 and as an Excel fraction from 0 to 1, which
   is reported as ambiguous because it could be a literal 0.5%. Spoolio, Spool and SpoolKeep JSON loads
   (and file detection) strip a UTF-8 BOM (SpoolApp strips it too, and skips a later duplicate ID with a warning), and Spoolio, 3DFilamentProfiles and Spool warn when an ID
@@ -513,6 +514,9 @@ data; unavailable browser storage remains safe to access.
 `groups.ts` lists and forgets what is stored (including the AI assistant settings and chat, the drying log and
 recent commands, which are never exported), `portable.ts` holds the rules for what may move between
 browsers, and `settings-transfer.ts` and `backup.ts` are the two file formats built on those rules.
+Settings search stays fixed alongside its shortcuts. On narrow screens the shortcut row scrolls
+horizontally while the search field and match count stay visible. Jumping to a section moves
+keyboard focus to its heading and scrolls it into view below the sticky bar.
 
 ## Website content and styles
 
@@ -1042,7 +1046,7 @@ empty weight starts from the visitor's saved value for the brand, then the empty
 inventory records for the spool, then a typical value from a small brand table (`KNOWN_TARES`,
 rounded and labelled as typical). Browser persistence remains in `packages/spoolsync-web-shared/src/features/weigh-in/saved-tares.ts`; saved values
 live under `spoolsync:weigh-in` as `{ tares: { brandKey: grams } }`, validated by core's
-`sanitizeTares`. "Stage as edit for Sync" calls
+`sanitizeTares`, which also accepts older flat maps. "Stage as edit for Sync" calls
 `stageBulkEdit` (`apps/web/src/features/review/bulk-edit-storage.ts`), which merges `{ remainingWeight }` into the session-stored
 bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it like any bulk edit. The button is disabled when no member is in a service that stores a remaining weight
 (`SpoolDetail.canStageWeight`). Staging writes nothing to a service.

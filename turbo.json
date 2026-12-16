@@ -5,6 +5,14 @@
     "build": {
       "outputs": ["dist/**", ".cloudflare/**"]
     },
+    "@spoolsync/app#build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/site/public/fonts/inter-latin-variable-wghtOnly-normal.woff2",
+        "$TURBO_ROOT$/packages/spoolsync-web-shared/src/browser/notifications.ts"
+      ],
+      "outputs": ["dist/**"]
+    },
     "deploy": {
       "dependsOn": ["build"],
       "cache": false

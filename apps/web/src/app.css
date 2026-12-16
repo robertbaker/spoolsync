@@ -1,10 +1,19 @@
 @import "tailwindcss";
 @source "./**/*.{svelte,ts}";
-@source "../../../src/browser/notifications.ts";
+@source "../../../packages/spoolsync-web-shared/src/browser/notifications.ts";
+
+@theme inline {
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-success: var(--success);
+  --color-error: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+}
 
 @font-face {
   font-family: Inter;
-  src: url("../../../public/fonts/inter-latin-variable-wghtOnly-normal.woff2") format("woff2");
+  src: url("../../site/public/fonts/inter-latin-variable-wghtOnly-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -59,6 +68,7 @@
 
   --rail-width: 17rem;
   --rail-collapsed: 4.5rem;
+  --toast-bottom: 1.5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1095,6 +1105,18 @@ dt {
 /* ---- Mobile Layout & Floating Bottom Navbar (< 768px) ------------------------------------- */
 
 @media (max-width: 767.98px) {
+  :root {
+    --app-topbar-height: 52px;
+    --toast-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  #toast-container {
+    inline-size: auto;
+    inset-inline: 0.5rem;
+    margin-inline-start: auto;
+    padding-inline: 0;
+  }
+
   html {
     scroll-padding-top: 4rem;
     scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
@@ -1118,7 +1140,7 @@ dt {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 52px;
+    min-height: var(--app-topbar-height);
     padding: 8px 16px;
   }
 
