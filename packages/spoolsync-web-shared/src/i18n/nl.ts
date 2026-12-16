@@ -523,6 +523,7 @@ export const nl: Catalogue = {
   "app.ins.emptyHint":
     "Grafieken, de kwaliteitsscore, dubbele spoelen en het voorraadrapport gebruiken de voorraden die in dit tabblad geladen zijn.",
   "app.ins.remainingChart": "Grafiek van resterend filament",
+  "app.ins.jump": "Ga naar",
   "app.ins.groupChart": "Grafiek groeperen",
   "app.ins.costChart": "Grafiek van kosten per kilogram",
   "app.ins.groupCost": "Kostengrafiek groeperen",

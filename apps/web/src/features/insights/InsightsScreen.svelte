@@ -122,6 +122,23 @@
         }),
       );
   }
+
+  const sections = $derived([
+    { id: "insights-health-title", label: tr("health.title") },
+    { id: "insights-filters-title", label: tr("app.ins.filters.title") },
+    { id: "insights-changes-title", label: tr("app.ins.changes.title") },
+    { id: "insights-watchlist-title", label: tr("app.ins.watch.title") },
+    { id: "insights-duplicates-title", label: tr("app.ins.chip.duplicates") },
+    { id: "insights-report-title", label: tr("app.ins.report.title") },
+  ]);
+
+  function jumpTo(id: string): void {
+    const heading = document.getElementById(id);
+    if (!heading) return;
+    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
 </script>
 
 <section class="insights" aria-labelledby="insights-title">
@@ -144,6 +161,12 @@
     </section>
   {:else}
     <InsightsStats {inventories} {format} />
+
+    <nav class="jump" aria-label={tr("app.ins.jump")}>
+      {#each sections as section (section.id)}
+        <button type="button" onclick={() => jumpTo(section.id)}>{section.label}</button>
+      {/each}
+    </nav>
 
     <div class="grid two">
       {#if remaining.length}
@@ -224,6 +247,12 @@
 <style>
   .insights { display: grid; gap: 16px; }
   .insights > header { margin-block-end: 8px; }
+  .insights :global(.section-heading) { scroll-margin-block-start: 90px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jump button { min-block-size: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+  .jump button:hover { border-color: var(--primary); background: var(--accent-soft); }
+  .jump button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  @media print { .jump { display: none; } }
   .grid { display: grid; gap: 16px; }
   .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
   .card { min-inline-size: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; scroll-margin-block-start: 80px; }

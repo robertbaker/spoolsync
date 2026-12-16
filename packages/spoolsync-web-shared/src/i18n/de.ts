@@ -531,6 +531,7 @@ export const de: Catalogue = {
   "app.ins.emptyHint":
     "Diagramme, der Datenqualitätswert, Duplikate und der Inventarbericht nutzen die in diesem Tab geladenen Inventare.",
   "app.ins.remainingChart": "Diagramm des verbleibenden Filaments",
+  "app.ins.jump": "Springe zu",
   "app.ins.groupChart": "Diagramm gruppieren",
   "app.ins.costChart": "Diagramm der Kosten pro Kilogramm",
   "app.ins.groupCost": "Kostendiagramm gruppieren",

@@ -534,6 +534,7 @@ export const fr: Catalogue = {
   "app.ins.emptyHint":
     "Les graphiques, le score de qualité, les doublons et le rapport utilisent les inventaires chargés dans cet onglet.",
   "app.ins.remainingChart": "Graphique du filament restant",
+  "app.ins.jump": "Aller à",
   "app.ins.groupChart": "Regrouper le graphique",
   "app.ins.costChart": "Graphique du coût au kilogramme",
   "app.ins.groupCost": "Regrouper le graphique des coûts",

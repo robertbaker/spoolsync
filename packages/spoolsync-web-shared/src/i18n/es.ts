@@ -528,6 +528,7 @@ export const es: Catalogue = {
   "app.ins.emptyHint":
     "Los gráficos, la puntuación de calidad, los duplicados y el informe usan los inventarios cargados en esta pestaña.",
   "app.ins.remainingChart": "Gráfico de filamento restante",
+  "app.ins.jump": "Ir a",
   "app.ins.groupChart": "Agrupar el gráfico",
   "app.ins.costChart": "Gráfico de coste por kilogramo",
   "app.ins.groupCost": "Agrupar el gráfico de costes",

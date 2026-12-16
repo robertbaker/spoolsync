@@ -543,6 +543,7 @@ export const en = {
   "app.ins.emptyHint":
     "Charts, the data health score, duplicates, and the inventory report use the inventories loaded in this tab.",
   "app.ins.remainingChart": "Remaining filament chart",
+  "app.ins.jump": "Jump to",
   "app.ins.groupChart": "Group the chart",
   "app.ins.costChart": "Cost per kilogram chart",
   "app.ins.groupCost": "Group the cost chart",
