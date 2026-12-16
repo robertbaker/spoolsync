@@ -92,7 +92,10 @@ export interface FixtureSheet {
 }
 
 /** Builds a workbook using shared strings, as Excel and Google Sheets write them. */
-export function buildXlsx(sheets: readonly FixtureSheet[], options: { stored?: boolean } = {}) {
+export function buildXlsx(
+  sheets: readonly FixtureSheet[],
+  options: { stored?: boolean; date1904?: boolean } = {},
+) {
   const shared: string[] = [];
   const sharedIndex = (text: string) => {
     const existing = shared.indexOf(text);
@@ -124,7 +127,7 @@ export function buildXlsx(sheets: readonly FixtureSheet[], options: { stored?: b
     {
       name: "xl/workbook.xml",
       stored,
-      content: `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets
+      content: `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${options.date1904 ? '<workbookPr date1904="1"/>' : ""}<sheets>${sheets
         .map(
           (sheet, index) =>
             `<sheet name="${escapeXml(sheet.name)}" sheetId="${index + 1}" r:id="rId${index + 10}"/>`,

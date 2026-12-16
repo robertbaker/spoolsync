@@ -267,6 +267,7 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
 
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("button", { name: "Copy reorder list" }).click();
+  await expect(page.getByRole("button", { name: "Export", exact: true })).toBeFocused();
   await expect(page.getByText("Copied 2 spools to reorder.")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("Running low (2):");

@@ -12,6 +12,7 @@ export interface XlsxSheet {
 
 export interface XlsxWorkbook {
   sheets: XlsxSheet[];
+  date1904: boolean;
 }
 
 const ENTITIES: Record<string, string> = {
@@ -211,6 +212,8 @@ export async function readXlsx(bytes: Uint8Array): Promise<XlsxWorkbook> {
   const entries = listZipEntries(bytes);
   const workbookXml = await readZipText(bytes, entries, "xl/workbook.xml");
   if (!workbookXml) throw new ZipError("This is not an Excel (.xlsx) workbook.");
+  const properties = startTags(workbookXml, "workbookPr").next().value ?? "";
+  const date1904 = attribute(properties, "date1904");
   const relsXml = (await readZipText(bytes, entries, "xl/_rels/workbook.xml.rels")) ?? "";
   const targets = new Map<string, string>();
   for (const attributes of startTags(relsXml, "Relationship")) {
@@ -239,12 +242,18 @@ export async function readXlsx(bytes: Uint8Array): Promise<XlsxWorkbook> {
       throw new ZipError("A file inside this spreadsheet is too large to read.");
     sheets.push(parseSheet(name, sheetXml, sharedStrings, budget));
   }
-  return { sheets };
+  return { sheets, date1904: date1904 === "1" || date1904 === "true" };
 }
 
-/** Converts an Excel date serial (1900 system) to `YYYY-MM-DD`, or `null` when out of range. */
-export function excelSerialToDate(serial: number): string | null {
-  if (!Number.isFinite(serial) || serial < 1 || serial > 2958465) return null;
-  const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 86_400_000);
+/** Converts an Excel date serial to `YYYY-MM-DD`, or `null` for an invalid calendar date. */
+export function excelSerialToDate(serial: number, date1904 = false): string | null {
+  if (!Number.isFinite(serial)) return null;
+  const day = Math.floor(serial);
+  const maxDay = date1904 ? 2957003 : 2958465;
+  if (day < (date1904 ? 0 : 1) || day > maxDay) return null;
+  // Excel's 1900 system reserves serial 60 for the fictitious February 29, 1900.
+  if (!date1904 && day === 60) return null;
+  const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, day < 60 ? 31 : 30);
+  const date = new Date(epoch + day * 86_400_000);
   return date.toISOString().slice(0, 10);
 }

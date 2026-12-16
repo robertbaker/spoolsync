@@ -15,6 +15,7 @@
 
   function run(action: () => void): void {
     open = false;
+    trigger?.focus({ preventScroll: true });
     action();
   }
 

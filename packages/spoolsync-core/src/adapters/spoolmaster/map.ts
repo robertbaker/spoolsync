@@ -58,8 +58,8 @@ function text(value: XlsxCell | undefined): string | null {
   return toText(value);
 }
 
-function date(value: XlsxCell | undefined): string | null {
-  if (typeof value === "number") return excelSerialToDate(value);
+function date(value: XlsxCell | undefined, date1904: boolean): string | null {
+  if (typeof value === "number") return excelSerialToDate(value, date1904);
   return toDate(value);
 }
 
@@ -82,7 +82,11 @@ function remainingFraction(
   return percent;
 }
 
-export function spoolmasterToCommon(row: SpoolmasterRow, warnings?: string[]): CommonSpool {
+export function spoolmasterToCommon(
+  row: SpoolmasterRow,
+  warnings?: string[],
+  date1904 = false,
+): CommonSpool {
   const { values } = row;
   const id = `row-${row.rowNumber}`;
   const initialWeight = toPositiveNumber(values["initial weight"]);
@@ -116,7 +120,7 @@ export function spoolmasterToCommon(row: SpoolmasterRow, warnings?: string[]): C
     emptySpoolWeight: null,
     location: text(values["location"]),
     price,
-    purchasedOn: date(values["date added"]),
+    purchasedOn: date(values["date added"], date1904),
     lotNr: text(values["batch / sku"]),
     finish: null,
     td: null,

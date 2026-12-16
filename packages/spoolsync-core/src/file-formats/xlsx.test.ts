@@ -106,4 +106,12 @@ describe("excelSerialToDate", () => {
     expect(excelSerialToDate(0)).toBeNull();
     expect(excelSerialToDate(Number.NaN)).toBeNull();
   });
+
+  test("handles the 1900 leap-year boundary and the last supported calendar day", () => {
+    expect(excelSerialToDate(1)).toBe("1900-01-01");
+    expect(excelSerialToDate(59.5)).toBe("1900-02-28");
+    expect(excelSerialToDate(60.5)).toBeNull();
+    expect(excelSerialToDate(61)).toBe("1900-03-01");
+    expect(excelSerialToDate(2958465.75)).toBe("9999-12-31");
+  });
 });

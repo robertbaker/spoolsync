@@ -36,6 +36,29 @@ function workbook(rows: Array<Array<string | number | null>>) {
 }
 
 describe("loadSpoolmasterXlsx", () => {
+  test("uses the workbook's 1904 date system for numeric dates", async () => {
+    const bytes = buildXlsx(
+      [
+        {
+          name: "Stock",
+          rows: [
+            ["Brand", "Material", "Date added"],
+            ["Example", "PLA", 0],
+            ["Example", "PETG", 44866.5],
+            ["Example", "ABS", "2026-11-02"],
+          ],
+        },
+      ],
+      { date1904: true },
+    );
+    const { spools } = await loadInventoryFile("spoolmaster", bytes);
+    expect(spools.map((spool) => spool.purchasedOn)).toEqual([
+      "1904-01-01",
+      "2026-11-02",
+      "2026-11-02",
+    ]);
+  });
+
   test("maps the Stock sheet and ignores the Shopping List", async () => {
     const result = await loadSpoolmasterXlsx(
       workbook([

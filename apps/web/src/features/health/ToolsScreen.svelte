@@ -52,6 +52,14 @@
   );
   const reorder = $derived(reorderItems(inventories, loadMatchDecisions(), loadLowStockPolicy()));
   const summaries = $derived(inventories.map((inventory) => summarizeInventory(inventory)));
+
+  function jumpTo(id: string): void {
+    const heading = document.getElementById(id);
+    if (!heading) return;
+    heading.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
 </script>
 
 <section aria-labelledby="tools-title">
@@ -83,8 +91,8 @@
     <section class="tool-summary" aria-label={tr("app.tools.summary")}>
       <article><span>{tr("app.tools.inventories")}</span><strong>{inventories.length}</strong></article>
       <article><span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong></article>
-      <article><span>{tr("app.tools.needCheck")}</span><strong>{health.affected}</strong></article>
-      <article><span>{tr("app.tools.runningLow")}</span><strong>{reorder.length}</strong></article>
+      <button type="button" class="stat" onclick={() => jumpTo("health-title")}><span>{tr("app.tools.needCheck")}</span><strong>{health.affected}</strong></button>
+      <button type="button" class="stat" onclick={() => jumpTo("reorder-title")}><span>{tr("app.tools.runningLow")}</span><strong>{reorder.length}</strong></button>
     </section>
 
     {#if correctionOptions.size}
@@ -143,7 +151,10 @@
   .tools-empty { margin-top: 28px; }
   .tools-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
   .tool-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 18px; }
-  .tool-summary article { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; corner-shape: squircle; background: var(--paper); padding: 15px 17px; }
+  .tool-summary article, .tool-summary .stat { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; corner-shape: squircle; background: var(--paper); padding: 15px 17px; }
+  .tool-summary .stat { font: inherit; color: inherit; text-align: start; cursor: pointer; }
+  .tool-summary .stat:hover { border-color: var(--primary); background: var(--accent-soft); }
+  .tool-summary .stat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .tool-summary span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
   .tool-summary strong { font-size: 25px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
   .tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

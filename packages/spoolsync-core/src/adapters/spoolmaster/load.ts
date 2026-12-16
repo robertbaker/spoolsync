@@ -1,5 +1,10 @@
 import type { LoadResult } from "../../core/model";
-import { readXlsx, type XlsxCell, type XlsxSheet } from "../../file-formats/xlsx";
+import {
+  readXlsx,
+  type XlsxCell,
+  type XlsxSheet,
+  type XlsxWorkbook,
+} from "../../file-formats/xlsx";
 import { ZipError } from "../../file-formats/zip";
 import {
   columnKey,
@@ -50,15 +55,15 @@ function sheet0Header(sheet: XlsxSheet): Map<string, number> | null {
 
 /** Loads a SpoolMaster `.xlsx` export (Stock sheet) into common spools. */
 export async function loadSpoolmasterXlsx(bytes: Uint8Array): Promise<LoadResult> {
-  let sheets: XlsxSheet[];
+  let workbook: XlsxWorkbook;
   try {
-    sheets = (await readXlsx(bytes)).sheets;
+    workbook = await readXlsx(bytes);
   } catch (error) {
     if (error instanceof ZipError)
       throw new Error(`${error.message} Export your stock from SpoolMaster as an Excel workbook.`);
     throw error;
   }
-  const sheet = findStockSheet(sheets);
+  const sheet = findStockSheet(workbook.sheets);
   const columns = sheet ? sheet0Header(sheet) : null;
   if (!sheet || !columns)
     throw new Error(
@@ -80,7 +85,7 @@ export async function loadSpoolmasterXlsx(bytes: Uint8Array): Promise<LoadResult
     for (const [name, column] of columns) values[name] = cells[column] ?? null;
     if (Object.values(values).every((value) => value === null || value === "")) continue;
     const row: SpoolmasterRow = { rowNumber, values };
-    const spool = spoolmasterToCommon(row, warnings);
+    const spool = spoolmasterToCommon(row, warnings, workbook.date1904);
     if (!spool.vendor && !spool.material && !spool.name) {
       warnings.push(`Row ${rowNumber}: no brand, material, or color; skipped.`);
       continue;

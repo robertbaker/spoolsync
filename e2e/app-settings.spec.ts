@@ -228,3 +228,29 @@ test("settings fit a 390px screen", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("settings search stays visible after using a mobile section shortcut", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSettings(page);
+
+  const search = page.getByRole("searchbox", { name: "Search settings" });
+  const navigation = page.getByRole("navigation").filter({ has: search });
+  await navigation.getByRole("button", { name: "Sync history", exact: true }).click();
+  const heading = page.getByRole("heading", { name: "Sync history", exact: true });
+  await expect(heading).toBeFocused();
+  await expect(search).toBeInViewport({ ratio: 0.95 });
+  await expect
+    .poll(
+      async () =>
+        (await heading.boundingBox())!.y -
+        (await navigation.evaluate((element) => element.getBoundingClientRect().bottom)),
+    )
+    .toBeGreaterThanOrEqual(0);
+
+  await search.fill("Sync history");
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeHidden();
+  await search.press("Escape");
+  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
+});

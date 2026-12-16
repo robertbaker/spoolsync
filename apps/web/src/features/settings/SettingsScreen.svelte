@@ -59,6 +59,7 @@
   let storageRevision = $state(0);
 
   let searchQuery = $state("");
+  let navHeight = $state(0);
   let screen: HTMLElement | undefined;
   let search = $state.raw<SettingsSearchResult>({ matches: null, count: 0 });
 
@@ -159,7 +160,7 @@
   });
 </script>
 
-<section class="settings-screen" aria-labelledby="settings-title" bind:this={screen}>
+<section class="settings-screen" aria-labelledby="settings-title" bind:this={screen} style:--settings-nav-height={`${navHeight}px`}>
   <header class="settings-header">
     <div>
       <h1 class="page-heading" id="settings-title">{tr("app.nav.settings")}</h1>
@@ -167,7 +168,7 @@
     </div>
   </header>
 
-  <SettingsNav bind:query={searchQuery} matches={search.matches} count={search.count} />
+  <SettingsNav bind:query={searchQuery} bind:height={navHeight} matches={search.matches} count={search.count} />
   {#if search.matches && search.count === 0}
     <p class="status-message" role="status">{tr("app.set.search.none", { query: searchQuery.trim() })}</p>
   {/if}
@@ -314,7 +315,7 @@
   .settings-header { margin-block-end: 1rem; }
   .settings-group { margin-block-end: 1.5rem; }
   .group-label { border-block-end: 2px solid var(--primary); color: var(--ink); font-size: .74rem; font-weight: 700; letter-spacing: .08em; margin: 1.5rem 0 0; padding-block-end: .45rem; text-transform: uppercase; }
-  :global(.settings-section) { scroll-margin-block-start: 7.5rem; }
+  :global(.settings-section) { scroll-margin-block-start: calc(var(--settings-nav-height, 0px) + .5rem); }
   h2, p { margin: 0; }
   .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
   .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
