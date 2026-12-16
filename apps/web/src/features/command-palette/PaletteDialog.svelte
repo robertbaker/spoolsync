@@ -298,6 +298,10 @@
     color: var(--ink);
   }
 
+  [role="option"][aria-selected="true"] {
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+
   .palette-title {
     min-inline-size: 0;
     overflow: hidden;
@@ -331,6 +335,13 @@
     padding-inline: 0.25rem;
     color: var(--muted);
     font-size: 12px;
+  }
+
+  /* Keyboard hints mean nothing on touch-only devices. */
+  @media (hover: none) and (pointer: coarse) {
+    .palette-hints {
+      display: none;
+    }
   }
 
   kbd {

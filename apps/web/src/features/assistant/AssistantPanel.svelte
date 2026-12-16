@@ -159,7 +159,7 @@
         </div>
       </div>
     {:else}
-      <div class="entries-list">
+      <div class="entries-list" role="log" aria-label={tr("app.ai.title")}>
         {#each assistantChat.entries as entry (entry.id)}
           {#if entry.kind === "user"}
             <div class="msg msg-user">{entry.text}</div>
@@ -328,6 +328,36 @@
   .icon-btn:disabled {
     opacity: 0.4;
     cursor: default;
+  }
+  .icon-btn:focus-visible,
+  .copy-btn:focus-visible,
+  .suggestion-btn:focus-visible,
+  .primary-btn:focus-visible,
+  .secondary-btn:focus-visible,
+  .composer textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    .icon-btn {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+    .copy-btn {
+      min-block-size: 36px;
+      padding-inline: 0.7rem;
+    }
+    .suggestion-btn {
+      min-block-size: 44px;
+    }
+    .primary-btn,
+    .secondary-btn {
+      min-block-size: 44px;
+    }
+    .composer textarea {
+      font-size: 16px;
+      min-block-size: 44px;
+    }
   }
   .messages-viewport {
     flex: 1;
