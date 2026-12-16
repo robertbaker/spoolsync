@@ -719,6 +719,7 @@ export const fr: Catalogue = {
     "Ajoutez d’abord un inventaire. L’Atelier travaille sur les bobines chargées dans ce navigateur.",
   "app.ws.addSources": "Ajouter des sources",
   "app.ws.chosen": "Bobine choisie",
+  "app.ws.jump": "Aller à",
   "app.ws.search": "Rechercher dans les bobines chargées",
   "app.ws.searchPlaceholder": "Marque, matière, couleur ou identifiant",
   "app.ws.matching": "Bobines correspondantes",

@@ -707,6 +707,7 @@ export const nl: Catalogue = {
     "Voeg eerst een voorraad toe. De Werkplaats werkt met de spoelen die in deze browser geladen zijn.",
   "app.ws.addSources": "Bronnen toevoegen",
   "app.ws.chosen": "Gekozen spoel",
+  "app.ws.jump": "Ga naar",
   "app.ws.search": "Geladen spoelen doorzoeken",
   "app.ws.searchPlaceholder": "Merk, materiaal, kleur of id",
   "app.ws.matching": "Overeenkomende spoelen",

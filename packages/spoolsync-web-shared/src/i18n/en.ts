@@ -725,6 +725,7 @@ export const en = {
     "Add an inventory first. The Workshop works on the spools you have loaded in this browser.",
   "app.ws.addSources": "Add sources",
   "app.ws.chosen": "Chosen spool",
+  "app.ws.jump": "Jump to",
   "app.ws.search": "Search loaded spools",
   "app.ws.searchPlaceholder": "Brand, material, color, or id",
   "app.ws.matching": "Matching spools",

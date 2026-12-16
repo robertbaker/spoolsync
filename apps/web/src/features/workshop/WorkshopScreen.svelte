@@ -44,6 +44,21 @@
     return query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : [];
   });
 
+  const sections = $derived([
+    { id: "chosen-title", label: tr("app.ws.chosen") },
+    ...(session && target ? [{ id: "weigh-in-title", label: tr("app.weigh.title") }] : []),
+    { id: "labels-title", label: tr("app.labels.title") },
+    { id: "drying-title", label: tr("app.dry.title") },
+  ]);
+
+  function jumpTo(id: string): void {
+    const heading = document.getElementById(id);
+    if (!heading) return;
+    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
+
   async function choose(spool: CommonSpool): Promise<void> {
     chosenKey = spoolKey(spool);
     search = "";
@@ -69,6 +84,12 @@
     {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
   </div>
 {:else}
+  <nav class="jump" aria-label={tr("app.ws.jump")}>
+    {#each sections as section (section.id)}
+      <button type="button" onclick={() => jumpTo(section.id)}>{section.label}</button>
+    {/each}
+  </nav>
+
   <div class="workshop-grid">
     <ScanPanel {spools} onFind={choose} />
 
@@ -148,6 +169,51 @@
   .workshop-grid {
     display: grid;
     gap: 18px;
+  }
+
+  .workshop-grid :global(.section-heading) {
+    scroll-margin-block-start: 90px;
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block-end: 16px;
+  }
+
+  .jump button {
+    min-block-size: 32px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    padding: 0 12px;
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .jump button:hover {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+
+  .jump button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media print {
+    .jump {
+      display: none;
+    }
+  }
+
+  #chosen-title:focus,
+  .workshop-grid :global(.section-heading:focus) {
+    outline: none;
   }
 
   .workshop-card {

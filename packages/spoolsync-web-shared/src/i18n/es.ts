@@ -712,6 +712,7 @@ export const es: Catalogue = {
     "Añade primero un inventario. El Taller trabaja con las bobinas cargadas en este navegador.",
   "app.ws.addSources": "Añadir fuentes",
   "app.ws.chosen": "Bobina elegida",
+  "app.ws.jump": "Ir a",
   "app.ws.search": "Buscar bobinas cargadas",
   "app.ws.searchPlaceholder": "Marca, material, color o id",
   "app.ws.matching": "Bobinas que coinciden",

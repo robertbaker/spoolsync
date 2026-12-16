@@ -715,6 +715,7 @@ export const de: Catalogue = {
     "Fügen Sie zuerst ein Inventar hinzu. Die Werkstatt arbeitet mit den Spulen, die in diesem Browser geladen sind.",
   "app.ws.addSources": "Quellen hinzufügen",
   "app.ws.chosen": "Gewählte Spule",
+  "app.ws.jump": "Springe zu",
   "app.ws.search": "Geladene Spulen durchsuchen",
   "app.ws.searchPlaceholder": "Marke, Material, Farbe oder ID",
   "app.ws.matching": "Passende Spulen",
