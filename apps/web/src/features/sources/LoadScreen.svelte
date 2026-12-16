@@ -495,7 +495,7 @@
   :global(.secondary-action:disabled) { cursor: not-allowed; opacity: .55; background: var(--secondary); border-color: var(--line); color: var(--muted); }
   :global(.secondary-action:focus-visible), :global(.text-action:focus-visible), :global(.unload-action:focus-visible), :global(.choice-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .other-connections, .start-options { margin-block-start: 1.6rem; }
-  .start-options { display: grid; gap: .5rem; justify-items: start; }
+  .start-options { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .5rem; justify-items: start; padding: 1rem 1.1rem; }
   .start-options h2 { font-size: .98rem; margin: 0; }
   .start-empty { align-items: end; display: flex; flex-wrap: wrap; gap: .6rem; }
   .start-empty label { display: grid; font-size: .82rem; font-weight: 640; gap: .35rem; }
@@ -503,8 +503,10 @@
   .start-hint { color: var(--muted); font-size: .79rem; line-height: 1.45; margin: 0; }
   .start-status { color: var(--muted); font-size: .8rem; margin: 0; }
   .start-status:empty { display: none; }
-  .other-connections h2 { font-size: .98rem; margin: 0 0 .25rem; }
-  .other-connections :global(.connection-disclosure) { border: 0; margin-block-start: .6rem; padding: 0; }
+  .other-connections { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .other-connections h2 { flex: 0 0 100%; font-size: .98rem; margin: 0 0 .1rem; }
+  .other-connections :global(.connection-disclosure) { border: 0; margin-block-start: 0; padding: 0; }
+  .other-connections :global(.connection-disclosure[data-state="open"]) { flex: 0 0 100%; }
   .other-connections :global(.supported-services-panel) { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-block-start: .6rem; padding: 1rem 1.1rem; }
   .connection-hint { margin-block-end: .75rem; }
   :global(.supported-services) { border-block-start:1px solid var(--line); margin-block-start:1.6rem; padding-block-start:1rem; }
@@ -531,7 +533,7 @@
   .service-mark { align-items: center; background: var(--secondary); border-radius: 9px; color: var(--ink); display: grid; flex: 0 0 38px; font-size: 1rem; font-weight: 700; height: 38px; justify-content: center; }
   :global(.unload-action) { background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--muted); cursor: pointer; font: inherit; font-size: .78rem; min-height: 36px; padding: .4rem .7rem; }
   :global(.unload-action:hover) { border-color: var(--primary); color: var(--ink); }
-  .empty-state { align-items: center; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); color: var(--muted); display: flex; flex-direction: column; margin-top: 1rem; min-height: 140px; justify-content: center; padding: 1.5rem; text-align: center; }
+  .empty-state { align-items: center; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); color: var(--muted); display: flex; flex-direction: column; margin-top: 1rem; justify-content: center; padding: 1.25rem; text-align: center; }
   .empty-state p { color: var(--ink); font-size: .94rem; font-weight: 650; margin: 0 0 .35rem; }
   .empty-state > span:last-child { font-size: .84rem; }
   .visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
@@ -540,8 +542,10 @@
     .dropzone { min-height: 220px; padding: 1.5rem 1.25rem; }
   }
   @media (max-width: 680px) {
-    .page-heading { align-items: start; flex-direction: column; }
-      .section-heading { align-items: start; flex-wrap: wrap; }
+    .page-heading { align-items: start; flex-direction: column; margin-block-end: 1.25rem; }
+    .section-heading { align-items: start; flex-wrap: wrap; }
+    .start-empty, .start-empty label, .start-empty select { inline-size: 100%; }
+    .start-empty :global(.secondary-action) { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
