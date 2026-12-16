@@ -163,12 +163,13 @@
               onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} /></label>
             <label>
               {tr("app.share.spool")}
-              <select value={chosen ? spoolKey(chosen) : ""} onchange={(event) => (pickedSpool = event.currentTarget.value)}>
+              <select value={chosen ? spoolKey(chosen) : ""} disabled={!matches.length} aria-describedby={matches.length ? undefined : "share-no-match"} onchange={(event) => (pickedSpool = event.currentTarget.value)}>
                 {#each matches as spool (spoolKey(spool))}
                   <option value={spoolKey(spool)}>{spoolLabel(spool)} ({spool.sourceId})</option>
                 {/each}
               </select>
             </label>
+            {#if !matches.length}<p class="hint no-match" id="share-no-match" role="status">{tr("app.plan.noMatch")}</p>{/if}
           </div>
           <fieldset>
             <legend>{tr("app.share.style")}</legend>
@@ -235,7 +236,13 @@
   .share-output { display: grid; gap: 14px; min-inline-size: 0; }
   @media (min-width: 960px) {
     .share-layout:not(.single) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    /* The card stays in view while the long option list is scrolled. */
+    .share-layout:not(.single) .share-output { position: sticky; inset-block-start: 16px; }
   }
+  @media (pointer: coarse) {
+    .choices label { min-block-size: 44px; }
+  }
+  .no-match { grid-column: 1 / -1; margin-block-start: -4px; }
   .card-panel { display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; min-inline-size: 0; }
   fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
   legend, .fields label { font-size: 13.5px; font-weight: 650; }
