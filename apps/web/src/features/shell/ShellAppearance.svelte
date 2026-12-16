@@ -71,7 +71,7 @@
 </div>
 
 <style>
-  .rail-appearance { display: grid; gap: 0.5rem; margin-block-start: 0.5rem; border-block-start: 1px solid var(--line); padding-block-start: 0.5rem; }
+  .rail-appearance { display: grid; gap: 0.5rem; padding: 0.25rem 0.5rem 0.5rem; }
   .modes { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-strong); border-radius: 10px; corner-shape: squircle; overflow: clip; }
   .mode, .swatch { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; }
   .mode { min-block-size: 32px; color: var(--muted); }

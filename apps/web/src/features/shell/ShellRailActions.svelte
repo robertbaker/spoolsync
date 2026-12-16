@@ -35,15 +35,23 @@
   {#if shell.updateWaiting}
     <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
   {/if}
-  <div class="rail-help">
+  <div class="rail-ai">
     <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.ai} /></svg>{tr("app.ai.title")}</ButtonRoot>
+  </div>
+  <details class="rail-group">
+    <summary>{tr("app.shell.help")}</summary>
+    <div class="rail-help">
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.tour} /></svg>{tr("app.shell.tour")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.setup} /></svg>{tr("app.shell.setup")}</ButtonRoot>
     <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.keys} /></svg>{tr("app.shell.shortcuts")}</ButtonRoot>
     <ButtonRoot class="rail-action" onclick={() => revealSection("settings", "changelog-title")}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.changelog} /></svg>{tr("app.log.title")}</ButtonRoot>
     <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer"><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.cli} /></svg>{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true" class="rail-out">↗</span></a>
-  </div>
-  <ShellAppearance />
+    </div>
+  </details>
+  <details class="rail-group">
+    <summary>{tr("app.theme.title")}</summary>
+    <ShellAppearance />
+  </details>
 </div>
 
 <style>
@@ -92,9 +100,28 @@
 
   .rail-help {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.125rem;
   }
+
+  .rail-group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 32px;
+    border-radius: 8px;
+    padding: 0 0.5rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12.5px;
+    list-style: none;
+  }
+
+  .rail-group summary::-webkit-details-marker { display: none; }
+  .rail-group summary::after { content: "▾"; font-size: 10px; transition: rotate 0.15s; }
+  .rail-group[open] summary::after { rotate: 180deg; }
+  .rail-group summary:hover { background: var(--secondary); color: var(--ink); }
+  .rail-group summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .rail-group > :global(.rail-appearance), .rail-group > .rail-help { margin-block-start: 0.25rem; }
 
   :global(.rail-action),
   .rail-help a {

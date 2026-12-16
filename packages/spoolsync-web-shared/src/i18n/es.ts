@@ -271,6 +271,7 @@ export const es: Catalogue = {
   "app.shell.noSources": "No hay fuentes cargadas",
   "app.shell.draftUnsaved":
     "El navegador no pudo guardar tus correcciones. Mantén esta página abierta para conservar tus últimos cambios.",
+  "app.shell.help": "Ayuda",
   "app.shell.search": "Buscar y comandos",
   "app.shell.install": "Instalar la app",
   "app.shell.update": "Recargar para actualizar",

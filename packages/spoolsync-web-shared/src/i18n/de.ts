@@ -274,6 +274,7 @@ export const de: Catalogue = {
   "app.shell.noSources": "Keine Quellen geladen",
   "app.shell.draftUnsaved":
     "Der Browser konnte Ihre Korrekturen nicht speichern. Lassen Sie diese Seite geöffnet, damit Ihre letzten Änderungen erhalten bleiben.",
+  "app.shell.help": "Hilfe",
   "app.shell.search": "Suche & Befehle",
   "app.shell.install": "App installieren",
   "app.shell.update": "Neu laden zum Aktualisieren",

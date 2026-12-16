@@ -270,6 +270,7 @@ export const fr: Catalogue = {
   "app.shell.noSources": "Aucune source chargée",
   "app.shell.draftUnsaved":
     "Le navigateur n’a pas pu enregistrer vos corrections. Gardez cette page ouverte pour conserver vos dernières modifications.",
+  "app.shell.help": "Aide",
   "app.shell.search": "Recherche et commandes",
   "app.shell.install": "Installer l’app",
   "app.shell.update": "Recharger pour mettre à jour",

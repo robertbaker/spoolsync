@@ -268,6 +268,7 @@ export const nl: Catalogue = {
   "app.shell.noSources": "Geen bronnen geladen",
   "app.shell.draftUnsaved":
     "De browser kon je correcties niet opslaan. Houd deze pagina open om je laatste wijzigingen te bewaren.",
+  "app.shell.help": "Help",
   "app.shell.search": "Zoeken en opdrachten",
   "app.shell.install": "App installeren",
   "app.shell.update": "Herladen om bij te werken",

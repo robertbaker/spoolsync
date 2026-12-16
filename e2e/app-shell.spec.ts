@@ -59,6 +59,7 @@ test("keyboard shortcuts open help and jump between screens", async ({ page }) =
 
 test("the guided tour walks the screens and ends with Escape", async ({ page }) => {
   await page.goto(APP_URL);
+  await page.getByText("Help", { exact: true }).click();
   await page.getByRole("button", { name: "Take a tour" }).click();
   const tour = page.getByRole("dialog", { name: "Welcome to SpoolSync" });
   await expect(tour).toBeVisible();
@@ -75,6 +76,7 @@ test("the guided tour walks the screens and ends with Escape", async ({ page }) 
 
 test("the setup guide explains exports and opens Add sources", async ({ page }) => {
   await page.goto(APP_URL);
+  await page.getByText("Help", { exact: true }).click();
   await page.getByRole("button", { name: "Setup guide" }).click();
   const guide = page.getByRole("dialog", { name: "Which apps do you use?" });
   await expect(guide).toBeVisible();

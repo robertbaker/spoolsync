@@ -444,7 +444,8 @@ dt {
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   text-overflow: ellipsis;
 }
 

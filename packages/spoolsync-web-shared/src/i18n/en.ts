@@ -279,6 +279,7 @@ export const en = {
   "app.shell.noSources": "No sources loaded",
   "app.shell.draftUnsaved":
     "The browser couldn’t save your health batch. Keep this page open to preserve your latest changes.",
+  "app.shell.help": "Help",
   "app.shell.search": "Search & commands",
   "app.shell.install": "Install app",
   "app.shell.update": "Reload to update",
