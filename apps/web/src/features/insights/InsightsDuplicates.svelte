@@ -81,6 +81,6 @@
   .members { margin: 4px 0 0; padding-inline-start: 1.2rem; color: var(--muted); }
   .why { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
   .group-actions { margin-block-start: 8px; }
-  :global(.text-button) { border: 0; background: none; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+  :global(.text-button) { border: 0; background: none; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; min-block-size: 32px; text-decoration: underline; text-underline-offset: 3px; }
   :global(.text-button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

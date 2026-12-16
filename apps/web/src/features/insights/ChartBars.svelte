@@ -118,7 +118,10 @@
   .bar-tooltip { position: absolute; inset-inline-start: 0; inset-block-start: 100%; z-index: 2; display: none; margin-block-start: 2px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); padding: 4px 8px; color: var(--ink); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 14px oklch(0 0 0 / 12%); pointer-events: none; }
   .bar-hit:hover .bar-tooltip, .bar-hit:focus-visible .bar-tooltip { display: block; }
   :global(.chart-table) { margin-block-start: 12px; font-size: 12px; }
-  :global(.chart-table-trigger) { display: inline-flex; align-items: center; min-block-size: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--muted); font: inherit; font-weight: 650; }
+  :global(.chart-table-trigger) { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--muted); font: inherit; font-weight: 650; }
+  :global(.chart-table-trigger)::after { content: "+"; color: var(--accent-text); font-size: 15px; font-weight: 600; }
+  :global(.chart-table-trigger[aria-expanded="true"])::after { content: "\2212"; }
+  :global(.chart-table-trigger:hover) { color: var(--ink); }
   .table-scroll { overflow-x: auto; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; text-align: start; }
   th, td { padding: 5px 12px 5px 0; text-align: start; }

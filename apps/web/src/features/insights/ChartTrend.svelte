@@ -86,7 +86,10 @@
   .line { fill: none; stroke: var(--chart-mark); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
   .point { fill: var(--chart-mark); }
   :global(.chart-table) { margin-block-start: 12px; font-size: 12px; }
-  :global(.chart-table-trigger) { display: inline-flex; align-items: center; min-block-size: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--muted); font: inherit; font-weight: 650; }
+  :global(.chart-table-trigger) { display: inline-flex; align-items: center; gap: 6px; min-block-size: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--muted); font: inherit; font-weight: 650; }
+  :global(.chart-table-trigger)::after { content: "+"; color: var(--accent-text); font-size: 15px; font-weight: 600; }
+  :global(.chart-table-trigger[aria-expanded="true"])::after { content: "\2212"; }
+  :global(.chart-table-trigger:hover) { color: var(--ink); }
   :global(.chart-table-trigger:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .table-scroll { overflow-x: auto; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; }
