@@ -30,6 +30,7 @@
   let revision = 0;
 
   let kinds = $state<SectionKind[]>([]);
+  let releaseOverrides = $state<Record<string, boolean>>({});
   const available = $derived(view ? presentKinds(view.releases) : []);
   const shown = $derived(view ? filterReleases(view.releases, { query, kinds }) : []);
   const filtering = $derived(query.trim() !== "" || kinds.length > 0);
@@ -120,7 +121,12 @@
           <ol class="release-list" aria-label={tr("app.log.releases")}>
             {#each shown as release, index (release.version)}
               <li>
-                <Collapsible.Root open={index < OPEN_BY_DEFAULT || filtering}>
+                <Collapsible.Root
+                  open={filtering || (releaseOverrides[release.version] ?? index < OPEN_BY_DEFAULT)}
+                  onOpenChange={(next) => {
+                    releaseOverrides = { ...releaseOverrides, [release.version]: next };
+                  }}
+                >
                   <Collapsible.Trigger class="release-trigger">
                     <span class="release-version">v{release.version}</span>
                     {#if release.date}<time datetime={release.date}>{release.date}</time>{/if}

@@ -40,10 +40,16 @@ export function withoutCrossOriginRedirects(
     const first = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const origin = new URL(first).origin;
     let target = first;
-    let method = init.method ?? "GET";
-    let body = init.body;
+    let method = (init.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+    let body = init.body ?? (input instanceof Request ? input.body : undefined);
+    let headers = init.headers ?? (input instanceof Request ? input.headers : undefined);
     for (let hops = 0; ; hops++) {
-      const requestInit: RequestInit = { ...init, method, redirect: "manual" };
+      const requestInit: RequestInit = {
+        ...init,
+        method,
+        ...(headers !== undefined ? { headers } : {}),
+        redirect: "manual",
+      };
       if (body === undefined || body === null) {
         delete requestInit.body;
       } else {
@@ -67,6 +73,12 @@ export function withoutCrossOriginRedirects(
       ) {
         method = "GET";
         body = undefined;
+        if (headers !== undefined) {
+          const cleaned = new Headers(headers);
+          cleaned.delete("content-type");
+          cleaned.delete("content-length");
+          headers = cleaned;
+        }
       }
       target = next.href;
     }
