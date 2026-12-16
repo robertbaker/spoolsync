@@ -838,6 +838,15 @@ export const en = {
 
   // App settings
   "app.set.intro": "Appearance, preferences, saved browser data, backups, and sync history.",
+  "app.set.nav": "Jump to section",
+  "app.set.search": "Search settings",
+  "app.set.search.placeholder": "Search settings…",
+  "app.set.search.none": "No settings match “{query}”.",
+  "app.set.search.count": "{count, plural, one {# section matches} other {# sections match}}",
+  "app.set.group.personalize": "Personalize",
+  "app.set.group.data": "Your data",
+  "app.set.group.activity": "Activity",
+  "app.set.group.about": "About",
   "app.set.storage.title": "Where your data stays",
   "app.set.storage.hint":
     "This app works in your browser. Your inventory data is not sent to SpoolSync.",

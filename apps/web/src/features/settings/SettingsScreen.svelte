@@ -22,6 +22,8 @@
   import HistoryRollbackPreview from "../sync-history/HistoryRollbackPreview.svelte";
   import RollbackFileReview from "../sync-history/RollbackFileReview.svelte";
   import SyncHistoryTools from "../sync-history/SyncHistoryTools.svelte";
+  import SettingsNav from "./SettingsNav.svelte";
+  import { applySettingsSearch, type SettingsSearchResult } from "./settings-search";
   import SettingsTransfer from "./SettingsTransfer.svelte";
   import BackupPanel from "./BackupPanel.svelte";
   import AboutPanel from "./AboutPanel.svelte";
@@ -55,6 +57,18 @@
   let rollbackTrigger: HTMLButtonElement | undefined;
   /** Bumped when saved settings change underneath the panels, so they read storage again. */
   let storageRevision = $state(0);
+
+  let searchQuery = $state("");
+  let screen: HTMLElement | undefined;
+  let search = $state.raw<SettingsSearchResult>({ matches: null, count: 0 });
+
+  // Sections are hidden in the DOM, so look again when the query or the saved settings change.
+  $effect(() => {
+    const query = searchQuery;
+    void storageRevision;
+    void tr("app.set.nav");
+    void tick().then(() => { if (screen) search = applySettingsSearch(screen, query); });
+  });
 
   function afterStoredSettingsChanged(): void {
     applySavedAppearance();
@@ -145,7 +159,7 @@
   });
 </script>
 
-<section class="settings-screen" aria-labelledby="settings-title">
+<section class="settings-screen" aria-labelledby="settings-title" bind:this={screen}>
   <header class="settings-header">
     <div>
       <h1 class="page-heading" id="settings-title">{tr("app.nav.settings")}</h1>
@@ -153,12 +167,22 @@
     </div>
   </header>
 
+  <SettingsNav bind:query={searchQuery} matches={search.matches} count={search.count} />
+  {#if search.matches && search.count === 0}
+    <p class="status-message" role="status">{tr("app.set.search.none", { query: searchQuery.trim() })}</p>
+  {/if}
+
+  <div class="settings-group" role="group" aria-labelledby="settings-group-personalize">
+  <p class="group-label" id="settings-group-personalize">{tr("app.set.group.personalize")}</p>
   {#key storageRevision}
     <ThemeSettings />
     <SettingsPreferences />
     <AiSettings {storageRevision} />
   {/key}
+  </div>
 
+  <div class="settings-group" role="group" aria-labelledby="settings-group-data">
+  <p class="group-label" id="settings-group-data">{tr("app.set.group.data")}</p>
   <section class="settings-section" aria-labelledby="storage-title">
     <div class="section-intro">
       <h2 id="storage-title">{tr("app.set.storage.title")}</h2>
@@ -182,9 +206,6 @@
   </section>
 
   <SavedDataPanel revision={storageRevision} onForgotten={afterStoredSettingsChanged} />
-  <SettingsTransfer onImported={afterStoredSettingsChanged} />
-  <BackupPanel onRestored={afterStoredSettingsChanged} />
-
   <section class="settings-section inventory-settings" aria-labelledby="inventory-title">
     <div class="section-intro">
       <h2 id="inventory-title">{tr("app.set.inv.title")}</h2>
@@ -234,6 +255,13 @@
       </ul>
     {/if}
   </section>
+  <SettingsTransfer onImported={afterStoredSettingsChanged} />
+  <BackupPanel onRestored={afterStoredSettingsChanged} />
+
+  </div>
+
+  <div class="settings-group" role="group" aria-labelledby="settings-group-activity">
+  <p class="group-label" id="settings-group-activity">{tr("app.set.group.activity")}</p>
   <section class="settings-section" aria-labelledby="activity-title">
     <div class="section-intro">
       <h2 id="activity-title">{tr("app.set.hist.title")}</h2>
@@ -273,13 +301,20 @@
   </section>
 
   <ChangelogPanel />
+  </div>
 
+  <div class="settings-group" role="group" aria-labelledby="settings-group-about">
+  <p class="group-label" id="settings-group-about">{tr("app.set.group.about")}</p>
   <AboutPanel />
+  </div>
 </section>
 
 <style>
   .settings-screen { color: var(--ink); max-width: 900px; }
-  .settings-header { margin-block-end: 1.75rem; }
+  .settings-header { margin-block-end: 1rem; }
+  .settings-group { margin-block-end: 1.5rem; }
+  .group-label { border-block-end: 2px solid var(--primary); color: var(--ink); font-size: .74rem; font-weight: 700; letter-spacing: .08em; margin: 1.5rem 0 0; padding-block-end: .45rem; text-transform: uppercase; }
+  :global(.settings-section) { scroll-margin-block-start: 7.5rem; }
   h2, p { margin: 0; }
   .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
   .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }

@@ -827,6 +827,16 @@ export const nl: Catalogue = {
 
   "app.set.intro":
     "Weergave, voorkeuren, opgeslagen browsergegevens, back-ups en synchronisatiegeschiedenis.",
+  "app.set.nav": "Naar sectie springen",
+  "app.set.search": "Instellingen zoeken",
+  "app.set.search.placeholder": "Instellingen zoeken…",
+  "app.set.search.none": "Geen instellingen gevonden voor “{query}”.",
+  "app.set.search.count":
+    "{count, plural, one {# sectie komt overeen} other {# secties komen overeen}}",
+  "app.set.group.personalize": "Aanpassen",
+  "app.set.group.data": "Je gegevens",
+  "app.set.group.activity": "Activiteit",
+  "app.set.group.about": "Over",
   "app.set.storage.title": "Waar je gegevens blijven",
   "app.set.storage.hint":
     "Deze app werkt in je browser. Je voorraadgegevens worden niet naar SpoolSync gestuurd.",

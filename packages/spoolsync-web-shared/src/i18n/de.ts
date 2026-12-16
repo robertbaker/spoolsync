@@ -841,6 +841,15 @@ export const de: Catalogue = {
 
   "app.set.intro":
     "Darstellung, Einstellungen, gespeicherte Browserdaten, Sicherungen und Sync-Verlauf.",
+  "app.set.nav": "Zu Abschnitt springen",
+  "app.set.search": "Einstellungen durchsuchen",
+  "app.set.search.placeholder": "Einstellungen durchsuchen …",
+  "app.set.search.none": "Keine Einstellungen passen zu „{query}“.",
+  "app.set.search.count": "{count, plural, one {# Abschnitt passt} other {# Abschnitte passen}}",
+  "app.set.group.personalize": "Anpassen",
+  "app.set.group.data": "Ihre Daten",
+  "app.set.group.activity": "Aktivität",
+  "app.set.group.about": "Info",
   "app.set.storage.title": "Wo Ihre Daten bleiben",
   "app.set.storage.hint":
     "Diese App arbeitet in Ihrem Browser. Ihre Inventardaten werden nicht an SpoolSync gesendet.",
