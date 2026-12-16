@@ -5,13 +5,11 @@
   import { compareGroup } from "@spoolsync/core/core/compare";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
   import type { MatchSuggestion } from "@spoolsync/core/core/match";
-  import { acceptedRecordEdits } from "../cleanup/record-edits";
-  import { buildWorkspacePlan, reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
+  import { reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
   import PreviewPager from "../apply/PreviewPager.svelte";
   import PreviewSearch from "../apply/PreviewSearch.svelte";
   import ReviewBulkActions from "./ReviewBulkActions.svelte";
   import ReviewBulkEdit from "./ReviewBulkEdit.svelte";
-  import ReviewJumpBar from "./ReviewJumpBar.svelte";
   import ReviewMatches from "./ReviewMatches.svelte";
   import SyncSampleNotice from "./SyncSampleNotice.svelte";
   import SyncFieldComparison from "./SyncFieldComparison.svelte";
@@ -94,12 +92,6 @@
   const sourceSummary = $derived.by(() => {
     void revision;
     return session.loadedSources().map((source) => `${SOURCE_LABELS[source]} ${session.loaded.get(source)?.spools.length ?? 0}`).join(" · ");
-  });
-  /** Planned changes before any are left out on the Apply screen, for the jump bar. */
-  const planned = $derived.by(() => {
-    void revision;
-    const withChanges = [...buildWorkspacePlan(session, null, acceptedRecordEdits(session.loaded.values()).edits).values()].filter((changes) => changes.length);
-    return { changes: withChanges.reduce((sum, changes) => sum + changes.length, 0), services: withChanges.length };
   });
   const shownIds = $derived(groups.slice(0, visibleGroupCount).map((group) => group.id));
   const matchingIds = $derived(groups.map((group) => group.id));
@@ -253,7 +245,12 @@
         <p class="page-description">{tr("app.rev.desc")}</p>
       {/if}
     </div>
-    <div class="button-row">
+    <div class="button-row review-actions">
+      <div class="history-actions" bind:this={reviewHistory}>
+        <SelectionHistoryControls label={tr("app.rev.history")} undoText={tr("app.rev.undo")} redoText={tr("app.rev.redo")}
+          canUndo={Boolean(historyState.undo)} canRedo={Boolean(historyState.redo)} onRestore={restoreHistory} />
+        <ButtonRoot class="button secondary" aria-expanded={historyOpen} onclick={() => historyOpen = !historyOpen}>{tr("app.rev.viewHistory")}</ButtonRoot>
+      </div>
       {#if linkedGroup}
         <a class="button secondary" href="#/inventory">{tr("app.load.back")}</a>
       {:else}
@@ -262,12 +259,7 @@
       <ButtonRoot class="button" onclick={onContinue}>{tr("app.rev.preview")}</ButtonRoot>
     </div>
   </header>
-  <div class="review-history" bind:this={reviewHistory}>
-    <div class="history-actions">
-    <SelectionHistoryControls label={tr("app.rev.history")} undoText={tr("app.rev.undo")} redoText={tr("app.rev.redo")}
-      canUndo={Boolean(historyState.undo)} canRedo={Boolean(historyState.redo)} onRestore={restoreHistory} />
-    <ButtonRoot class="button secondary" aria-expanded={historyOpen} onclick={() => historyOpen = !historyOpen}>{tr("app.rev.viewHistory")}</ButtonRoot>
-    </div>
+  <div class="review-history">
     <p class="history-status" role="status">{historyMessage}</p>
     {#if historyState.saved === "limited"}
       <p role="status">{tr("app.rev.savedLimited")}</p>
@@ -295,6 +287,7 @@
   {/if}
 
   {#if !linkedGroup && session.loaded.size > 1}
+  <div class="review-bar">
     <nav class="review-steps" aria-label={tr("app.nav.review")}>
       <button
         type="button"
@@ -335,9 +328,8 @@
         </span>
       </button>
     </nav>
-  {/if}
 
-  {#if !linkedGroup && needsReview}
+  {#if needsReview}
     <section class="review-readiness" aria-label={tr("app.rev.remaining")}>
       <div class="review-progress-status" role="status">
         <strong>{tr("app.rev.needsReview")}</strong>
@@ -356,13 +348,25 @@
         {/if}
       </div>
     </section>
-  {:else if !linkedGroup && session.loaded.size > 1}
+  {:else}
     <div class="review-readiness ready" role="status"><strong>{tr("app.rev.complete")}</strong><span>{tr("app.rev.completeText")}</span></div>
+  {/if}
+  </div>
   {/if}
 
   {#if !linkedGroup && session.loaded.size < 2}
     {@const [before, after] = tr("app.rev.single", { link: "\u0000" }).split("\u0000")}
     <div class="notice" role="status">{before}<a href="#/load">{tr("app.rev.single.link")}</a>{after}</div>
+  {/if}
+
+  {#if !linkedGroup}
+    <ReviewMatches bind:this={matches} {suggestions} {groupsById} {answers} canUndo={Boolean(historyState.undo)}
+      onDecide={decide} onDecideAll={decideAll} onResetAnswers={resetAnswers} onUndo={() => restoreHistory("undo")} />
+    {#if session.match.groups.length}
+      <ReviewBulkActions {session} {revision} onChange={changed} />
+      <ReviewBulkEdit {session} revision={revision + selectionRevision} bind:open={bulkEditOpen} {shownIds} {matchingIds}
+        onSelection={() => selectionRevision++} onChange={editsChanged} />
+    {/if}
   {/if}
 
   {#if !linkedGroup}
@@ -380,16 +384,6 @@
       <PreviewSearch label={tr("app.rev.search")} value={search} onSearch={searchGroups} />
     </div>
   </div>
-  {/if}
-
-  {#if !linkedGroup}
-    <ReviewMatches bind:this={matches} {suggestions} {groupsById} {answers} canUndo={Boolean(historyState.undo)}
-      onDecide={decide} onDecideAll={decideAll} onResetAnswers={resetAnswers} onUndo={() => restoreHistory("undo")} />
-    {#if session.match.groups.length}
-      <ReviewBulkActions {session} {revision} onChange={changed} />
-      <ReviewBulkEdit {session} revision={revision + selectionRevision} bind:open={bulkEditOpen} {shownIds} {matchingIds}
-        onSelection={() => selectionRevision++} onChange={editsChanged} />
-    {/if}
   {/if}
 
   {#if groups.length}
@@ -457,30 +451,28 @@
     </div>
   {/if}
 
-  {#if !linkedGroup}
-    <ReviewJumpBar pending={suggestions.length} changes={planned.changes} services={planned.services}
-      onReviewMatches={() => void matches?.startReview()} onReviewPlan={onContinue} />
-  {/if}
-
   </div>
 {/if}
 
 <style>
-  .review-history { margin-block: 12px; }
+  .review-history { margin: 0; }
   .history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .history-actions :global(.button) { min-block-size: 34px; padding-inline: 12px; font-size: 13px; }
   .review-history p { color: var(--muted); font-size: 13px; }
   .history-status:empty { margin: 0; }
+  @media (min-width:901px) and (min-height:700px) { .review-layout:not(.focused) .review-detail { position:sticky; inset-block-start:9rem; align-self:start; max-block-size:calc(100dvh - 10rem); overflow-y:auto; } }
   .review-layout.focused { grid-template-columns:minmax(0, 820px); }
   .review-layout.focused .review-detail { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(16px, 3vw, 25px); }
   .review-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
-  .review-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .review-toolbar { margin-block-start:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; }
   .review-count { display:flex; gap:8px; align-items:baseline; color:var(--muted); font-size:13px; }
   .review-count strong { color:var(--ink); font-size:19px; }
   .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
   .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-block:0.45rem; padding-inline-start:12px; font-size:13px; }
   .notice a { text-decoration:underline; }
-  .review-steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-block:1rem; }
+  .review-bar { position:sticky; inset-block-start:var(--app-topbar-height, 0px); z-index:12; display:grid; gap:8px; margin-block:12px; padding-block:8px; background:var(--canvas); box-shadow:0 8px 12px -10px rgb(0 0 0 / .35); }
+  @media (max-height:640px) { .review-bar { position:static; box-shadow:none; } }
+  .review-steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
   .review-step { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); color:var(--ink); text-align:start; font:inherit; cursor:pointer; }
   .review-step:hover { border-color:var(--primary); }
   .review-step[aria-current="step"] { border-color:var(--primary); background:var(--orange-soft); }
@@ -489,10 +481,11 @@
   .step-copy { display:grid; gap:2px; min-inline-size:0; }
   .step-copy strong { font-size:13px; }
   .step-copy span { color:var(--muted); font-size:12px; }
-  .review-readiness { display:grid; gap:3px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); margin-block:1rem; padding:.85rem 1rem; }
+  .review-readiness { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:10px; background:var(--orange-soft); padding:.5rem .85rem; }
   .review-readiness strong { color:var(--orange-dark); font-size:13px; }
-  .review-progress-status { display:grid; gap:3px; }
-  .review-progress-actions { margin-block-start:8px; }
+  .review-progress-status { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+  .review-progress-actions { margin:0; }
+  .review-progress-actions :global(.button) { min-block-size:34px; padding-inline:12px; font-size:13px; }
   .review-readiness span { color:var(--muted); font-size:12px; line-height:1.45; }
   .review-readiness.ready { background:color-mix(in oklab, var(--green) 10%, var(--paper)); border-color:color-mix(in oklab, var(--green) 35%, var(--line)); }
   .review-readiness.ready strong { color:var(--green); }
@@ -527,9 +520,9 @@
   @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar { align-items:stretch; flex-direction:column; } }
   /* Printing gives a clean record of the review: no controls, and the whole spool list. */
   @media print {
-    .review-heading .button-row, .review-history, .review-steps, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
+    .review-heading .button-row, .review-history, .review-bar, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
     .review-list { max-block-size:none; overflow:visible; }
-    .review-readiness, .create-targets { break-inside:avoid; }
+    .create-targets { break-inside:avoid; }
     .create-targets input { print-color-adjust:exact; }
   }
 </style>

@@ -222,9 +222,10 @@
   }
 
   .fields {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
     gap: 14px 20px;
+    max-inline-size: 26rem;
     margin-block-start: 14px;
   }
 
@@ -236,7 +237,7 @@
   }
 
   .fields input {
-    inline-size: 9rem;
+    inline-size: 100%;
     min-block-size: 42px;
     border: 1px solid var(--line-strong);
     border-radius: 9px;
@@ -263,6 +264,27 @@
     min-block-size: 1.5em;
     margin: 14px 0 0;
     font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .result:not(:empty) {
+    border: 1px solid var(--line);
+    border-inline-start-width: 3px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    padding: 10px 12px;
+  }
+
+  .result.ok {
+    border-inline-start-color: var(--primary);
+  }
+
+  .result.warning {
+    border-inline-start-color: var(--warning);
+  }
+
+  .result.error {
+    border-inline-start-color: var(--danger);
   }
 
   .result.ok {

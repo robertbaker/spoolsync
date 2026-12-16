@@ -223,6 +223,12 @@
     margin-block-start: 14px;
   }
 
+  @media (max-width: 30rem) {
+    .scan-row > :global(.button) {
+      flex: 1 1 100%;
+    }
+  }
+
   .manual {
     display: grid;
     flex: 1 1 260px;

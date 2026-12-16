@@ -200,6 +200,16 @@
     gap: 6px;
   }
 
+  @media (max-width: 30rem) {
+    .row-actions {
+      flex: 1 1 100%;
+    }
+
+    .row-actions :global(.button) {
+      flex: 1 1 auto;
+    }
+  }
+
   .row-actions :global(.button) {
     min-block-size: 34px;
     padding-inline: 12px;

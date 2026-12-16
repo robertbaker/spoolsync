@@ -174,6 +174,10 @@
 
   .summary {
     margin-block-start: 14px;
+    border-inline-start: 3px solid var(--primary);
+    border-radius: 4px;
+    background: var(--accent-soft);
+    padding: 8px 12px;
     color: var(--ink);
   }
 
