@@ -223,7 +223,10 @@ least one spool count. Several matches are shown as choices and nothing is guess
 never merged without an explicit answer; match answers are saved in localStorage and can be reset.
 `combinedInventoryCsv` (core `workflow/export/combined.ts`) writes every loaded spool to one CSV tagged by
 service; cells that spreadsheets would read as formulas are prefixed with an apostrophe because
-inventory files are untrusted. `apps/web/src/features/sources/sample-data.ts` provides invented inventories that are
+inventory files are untrusted. Service CSVs are guarded the same way only where that service's own importer or
+exporter uses the leading apostrophe (Spoolman, Bambuddy, Filament DB); the loader then strips it again. The
+3DFilamentProfiles, Filameter and Filadex CSVs are written as the service expects, without a guard, because an
+apostrophe would be imported into the service as part of the stored text. `apps/web/src/features/sources/sample-data.ts` provides invented inventories that are
 offered only when nothing is loaded, so they can never replace a real inventory.
 
 ## Adapter modules
