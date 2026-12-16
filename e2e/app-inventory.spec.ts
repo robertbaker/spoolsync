@@ -273,9 +273,7 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
   expect(copied).toContain("Running low (2):");
 });
 
-test("the inventory tools and download notification fit a narrow phone screen", async ({
-  page,
-}) => {
+test("the inventory tools fit a narrow phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loadInventory(page);
   await expect(page.getByRole("button", { name: "Export", exact: true })).toBeVisible();
@@ -283,15 +281,6 @@ test("the inventory tools and download notification fit a narrow phone screen", 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
-  await page.getByRole("button", { name: "Export view (CSV)" }).click();
-  const notifications = page.getByRole("region", { name: "Notifications" });
-  const toast = notifications.getByRole("status").filter({ hasText: "Downloaded spoolsync-view" });
-  await expect(toast).toBeInViewport({ ratio: 0.99 });
-  await expect(notifications).toHaveCSS("position", "fixed");
-  await expect(notifications).toHaveCSS("bottom", "72px");
-  await toast.getByRole("button", { name: "Dismiss notification" }).click();
-  await expect(toast).toBeHidden();
   await page.getByRole("button", { name: /^Details for Blue/ }).click();
   await expect(page.getByRole("dialog", { name: "Example PLA Blue" })).toBeVisible();
 });
@@ -389,6 +378,7 @@ test("SpoolDrawer Print labels renders a label sheet cleanly in screen and print
 });
 
 test("the Health reorder list groups by brand and downloads a CSV", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await loadInventory(page);
   await page.goto(`${APP_URL}#/tools`);
   const reorder = page.getByRole("region", { name: "Running low", exact: true }).first();
@@ -405,6 +395,16 @@ test("the Health reorder list groups by brand and downloads a CSV", async ({ pag
   const download = page.waitForEvent("download");
   await reorder.getByRole("button", { name: "Download shopping list (CSV)" }).click();
   expect((await download).suggestedFilename()).toMatch(/^spoolsync-reorder-.+\.csv$/);
+
+  const notifications = page.getByRole("region", { name: "Notifications" });
+  const toast = notifications
+    .getByRole("status")
+    .filter({ hasText: "Downloaded spoolsync-reorder" });
+  await expect(toast).toBeInViewport({ ratio: 0.99 });
+  await expect(notifications).toHaveCSS("position", "fixed");
+  await expect(notifications).toHaveCSS("bottom", "72px");
+  await toast.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect(toast).toBeHidden();
 });
 
 test("Settings links to support, legal pages, and source", async ({ page }) => {
