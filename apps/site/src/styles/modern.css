@@ -377,7 +377,7 @@ button:disabled {
   }
 
   #toast-container {
-    top: 1.25rem;
+    top: calc(var(--header-offset, 4rem) + 1rem);
     bottom: auto;
   }
 }

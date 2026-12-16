@@ -7,6 +7,7 @@
  * package in node_modules.
  */
 @source "../components/starwind/**/*.{astro,ts}";
+@source "../../../../packages/spoolsync-web-shared/src/browser/notifications.ts";
 @plugin "tailwindcss-motion";
 @plugin "tailwindcss-intersect";
 @plugin "@tailwindcss/typography";

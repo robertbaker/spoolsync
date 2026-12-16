@@ -114,7 +114,15 @@ test("the first visit after an update says so once, but a first-ever visit does 
 
   await page.evaluate(() => localStorage.setItem("spoolsync:last-seen-version", "0.0.1"));
   await page.reload();
-  await expect(page.getByText(`SpoolSync updated to v${version}`)).toBeVisible();
+  const updateToast = page.getByText(`SpoolSync updated to v${version}`);
+  await expect(updateToast).toBeVisible();
+  const [headerBox, toastBox] = await Promise.all([
+    page.locator("#main-header").boundingBox(),
+    page.locator("#toast-container").boundingBox(),
+  ]);
+  expect(headerBox).not.toBeNull();
+  expect(toastBox).not.toBeNull();
+  expect(toastBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
   expect(await page.evaluate(() => localStorage.getItem("spoolsync:last-seen-version"))).toBe(
     version,
   );
