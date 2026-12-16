@@ -1,5 +1,6 @@
 import type { CommonSpool } from "../../core/model";
 import { toNonNegativeNumber, toPositiveNumber, toText, uniqueHexes } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 import { spoolPrice } from "./records";
 import type { FilamentDbAppFilament } from "./types";
 
@@ -131,7 +132,7 @@ export function mapFilamentSpools(
       upc: null,
       initialWeight: net,
       // Filament DB stores the weight on the scale, so the empty spool comes off to leave filament.
-      remainingWeight: gross === null ? null : Math.max(0, gross - (tare ?? 0)),
+      remainingWeight: gross === null ? null : roundWeight(Math.max(0, gross - (tare ?? 0))),
       emptySpoolWeight: tare,
       location: locationId ? (locations[locationId] ?? null) : null,
       price: cost !== null && net !== null ? spoolPrice(cost, net) : null,

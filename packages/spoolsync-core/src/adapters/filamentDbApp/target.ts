@@ -1,4 +1,5 @@
 import type { SpoolValues } from "../../core/compare";
+import { roundWeight } from "../../field-values/weights";
 import { filamentProfile, idOf } from "./map";
 import { withinTextLimit } from "./records";
 import type { FilamentDbAppFilament } from "./types";
@@ -66,7 +67,7 @@ export function newSpoolFields(
   const remaining = values.remainingWeight ?? values.initialWeight;
   // Filament DB stores the weight verbatim and adds the filament's own empty-spool weight back only
   // when reading, so a tare the filament lacks must not be added here or remaining would reload high.
-  if (remaining !== null) body["totalWeight"] = remaining + (tare ?? 0);
+  if (remaining !== null) body["totalWeight"] = roundWeight(remaining + (tare ?? 0));
   for (const note of newSpoolDrops(values, tare)) warn(note);
   if (values.purchasedOn) body["purchaseDate"] = values.purchasedOn;
   if (values.archived) body["retired"] = true;

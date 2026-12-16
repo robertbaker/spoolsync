@@ -50,8 +50,8 @@ export function referenceCsv(
               .join(" ") || reference.id
           : "",
       ),
-      provider: reference?.providerLabel ?? "",
-      source_link: reference?.sourceUrl ?? reference?.url ?? "",
+      provider: safe(reference?.providerLabel ?? ""),
+      source_link: safe(reference?.sourceUrl ?? reference?.url ?? ""),
     };
     const changes = item.diffs.filter((diff) => diff.status !== "same");
     if (!changes.length) {
@@ -63,7 +63,7 @@ export function referenceCsv(
         action: reference ? "in sync" : "none",
         confidence: "",
         can_apply: "",
-        reason: item.match.note ?? "",
+        reason: safe(item.match.note ?? ""),
       });
       continue;
     }

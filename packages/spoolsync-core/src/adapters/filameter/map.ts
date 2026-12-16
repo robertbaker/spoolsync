@@ -1,5 +1,6 @@
 import type { CommonSpool } from "../../core/model";
 import { toNonNegativeNumber, toNumber, toText, uniqueHexes } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 import { cssColorHex } from "./colors";
 import type { FilameterDoc } from "./types";
 
@@ -36,7 +37,7 @@ export function mapDoc(doc: FilameterDoc, index: number): CommonSpool {
     bedTempMax: null,
     upc: null,
     initialWeight: total,
-    remainingWeight: total == null ? null : Math.max(0, total - (used ?? 0)),
+    remainingWeight: total == null ? null : roundWeight(Math.max(0, total - (used ?? 0))),
     emptySpoolWeight: null,
     location: toText(doc.location),
     price: toNonNegativeNumber(doc.price),

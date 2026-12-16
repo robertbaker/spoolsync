@@ -703,3 +703,23 @@ test("clearing a variant's nozzle temperature warns that the template's value st
   const result = exportFilamentDbApp(loaded as never, [change]);
   expect(result.warnings.join(" ")).toContain("inherited from the template");
 });
+
+test("a new CSV row guards the filament and vendor borrowed from an unguarded spool CSV", async () => {
+  const loaded = await loadInventoryFile(
+    "filamentDbApp",
+    'filament,vendor,spoolId,totalWeight,spoolWeight\n"=SUM(1)",+Acme,s1,500,200\n',
+  );
+  const twin = loaded.spools[0]!;
+  const exported = await exportInventory("filamentDbApp", loaded, [
+    {
+      kind: "create",
+      source: "filamentDbApp",
+      groupId: "twin",
+      values: { ...twin, remainingWeight: 300, location: "Shelf" },
+      links: {},
+      groupIds: {},
+    },
+  ]);
+  const row = (await import("../../file-formats/tabular")).parseRows(exported.text)[0]!;
+  expect(row).toMatchObject({ filament: "'=SUM(1)", vendor: "'+Acme" });
+});

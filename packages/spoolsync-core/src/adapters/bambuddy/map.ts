@@ -1,5 +1,6 @@
 import type { CommonSpool, ComparableField } from "../../core/model";
 import { toNumber, toPositiveNumber, toText, uniqueHexes } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 import type { BambuddyLoadResult, BambuddySpool } from "./types";
 
 export const roundPrice = (value: number) => Math.round(value * 10000) / 10000;
@@ -53,7 +54,7 @@ export function mapSpool(
     remainingWeight:
       weightUsed === null || initialWeight === null
         ? null
-        : Math.min(initialWeight, Math.max(0, initialWeight - weightUsed)),
+        : roundWeight(Math.min(initialWeight, Math.max(0, initialWeight - weightUsed))),
     emptySpoolWeight: coreWeight !== null && coreWeight >= 0 ? coreWeight : null,
     location: toText(spool.storage_location),
     price:

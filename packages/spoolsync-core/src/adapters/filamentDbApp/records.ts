@@ -1,5 +1,6 @@
 import type { PlannedChange } from "../../core/compare";
 import { toNonNegativeNumber, toNumber, toText } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 
 /**
  * Filament DB keeps a product on the filament and each roll as a spool inside it, so a SpoolSync
@@ -278,7 +279,7 @@ function legacyPatches(
   if (remaining !== undefined) {
     const tare =
       filament.spoolWeight !== undefined ? filament.spoolWeight : change.spool.emptySpoolWeight;
-    filament.totalWeight = remaining === null ? null : remaining + (tare ?? 0);
+    filament.totalWeight = remaining === null ? null : roundWeight(remaining + (tare ?? 0));
   }
   return { filament, spool: {} };
 }
@@ -311,7 +312,9 @@ export function patchSnapshotSpool(
 ): void {
   if (patch.remainingWeight !== undefined)
     spool["totalWeight"] =
-      patch.remainingWeight === null ? null : patch.remainingWeight + (emptySpoolWeight ?? 0);
+      patch.remainingWeight === null
+        ? null
+        : roundWeight(patch.remainingWeight + (emptySpoolWeight ?? 0));
   if (patch.purchaseDate !== undefined) spool["purchaseDate"] = patch.purchaseDate;
   if (patch.retired !== undefined) spool["retired"] = patch.retired;
   if (patch.locationId !== undefined) spool["locationId"] = patch.locationId;

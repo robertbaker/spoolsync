@@ -1,4 +1,5 @@
 import type { PlannedChange } from "../../core/compare";
+import { roundWeight } from "../../field-values/weights";
 import { csvText } from "../../file-formats/tabular";
 import { sanitizeCsvCell, unsanitizeCsvCell } from "./csv";
 import { changePatches, withinTextLimit } from "./records";
@@ -79,11 +80,15 @@ export function exportFilamentDbAppCsv(loaded: FilamentDbAppLoadResult, changes:
         continue;
       }
       rows.push({
-        filament: twinRow ? (twinRow["filament"] ?? "") : sanitizeCsvCell(v.name ?? ""),
-        vendor: twinRow ? importVendor(twinRow) : sanitizeCsvCell(v.vendor ?? ""),
+        // A borrowed cell is guarded like every other text cell: a hand-made CSV may not carry
+        // the guard its importer would add.
+        filament: twinRow
+          ? safeCell(String(twinRow["filament"] ?? ""))
+          : sanitizeCsvCell(v.name ?? ""),
+        vendor: twinRow ? safeCell(String(importVendor(twinRow))) : sanitizeCsvCell(v.vendor ?? ""),
         label: sanitizeCsvCell(label ?? ""),
         lotNumber: sanitizeCsvCell(lot ?? ""),
-        totalWeight: remaining === null ? "" : remaining + (tare ?? 0),
+        totalWeight: remaining === null ? "" : roundWeight(remaining + (tare ?? 0)),
         purchaseDate: v.purchasedOn ?? "",
         location: sanitizeCsvCell(v.location ?? ""),
       });
@@ -115,7 +120,7 @@ export function exportFilamentDbAppCsv(loaded: FilamentDbAppLoadResult, changes:
       row["totalWeight"] =
         spool.remainingWeight === null
           ? ""
-          : spool.remainingWeight + (change.spool.emptySpoolWeight ?? 0);
+          : roundWeight(spool.remainingWeight + (change.spool.emptySpoolWeight ?? 0));
       wroteSpoolField = true;
     }
     if (spool.purchaseDate !== undefined) {
