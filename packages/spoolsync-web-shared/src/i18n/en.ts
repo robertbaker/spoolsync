@@ -1359,6 +1359,10 @@ export const en = {
   "app.rev.noMissing": "No missing writable inventory for this spool.",
   "app.rev.noMatch": "No spool groups match this search.",
   "app.rev.reset": "Reset filters",
+  "app.rev.jump": "Sync progress",
+  "app.rev.jump.plan": "Review plan",
+  "sync.jump.changes":
+    "{changes, plural, one {# change} other {# changes}} ready across {services, plural, one {# service} other {# services}}",
   "sync.queue.pair": "Match {position} of {total}: {description}. {pending} pending.",
   "sync.queue.same": "Marked as the same spool.",
   "sync.queue.different": "Marked as different spools.",

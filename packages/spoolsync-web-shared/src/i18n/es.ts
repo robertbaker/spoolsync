@@ -1371,6 +1371,10 @@ export const es: Catalogue = {
   "app.rev.noMissing": "No falta ningún inventario con escritura para esta bobina.",
   "app.rev.noMatch": "Ningún grupo de bobinas coincide con esta búsqueda.",
   "app.rev.reset": "Restablecer filtros",
+  "app.rev.jump": "Progreso de sincronización",
+  "app.rev.jump.plan": "Revisar plan",
+  "sync.jump.changes":
+    "{changes, plural, one {# cambio listo} other {# cambios listos}} en {services, plural, one {# servicio} other {# servicios}}",
   "sync.queue.pair": "Coincidencia {position} de {total}: {description}. {pending} pendientes.",
   "sync.queue.same": "Marcadas como la misma bobina.",
   "sync.queue.different": "Marcadas como bobinas distintas.",

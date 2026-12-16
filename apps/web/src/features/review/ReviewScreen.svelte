@@ -1,11 +1,12 @@
 <script lang="ts">
   import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
+  import { acceptedRecordEdits } from "../cleanup/record-edits";
   import { fieldLabel, tr } from "../../i18n";
   import { tick } from "svelte";
   import { compareGroup } from "@spoolsync/core/core/compare";
   import { SOURCE_IDS, SOURCE_LABELS, type ComparableField, type WritableSourceId } from "@spoolsync/core/core/model";
   import type { MatchSuggestion } from "@spoolsync/core/core/match";
-  import { reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
+  import { buildWorkspacePlan, reviewCounts, reviewGroups, syncGroupTitle as groupName, type SelectionDirection } from "@spoolsync/core/workflow";
   import PreviewPager from "../apply/PreviewPager.svelte";
   import PreviewSearch from "../apply/PreviewSearch.svelte";
   import ReviewBulkActions from "./ReviewBulkActions.svelte";
@@ -92,6 +93,12 @@
   const sourceSummary = $derived.by(() => {
     void revision;
     return session.loadedSources().map((source) => `${SOURCE_LABELS[source]} ${session.loaded.get(source)?.spools.length ?? 0}`).join(" · ");
+  });
+  /** Planned changes before any are left out on the Apply screen. */
+  const planned = $derived.by(() => {
+    void revision;
+    const withChanges = [...buildWorkspacePlan(session, null, acceptedRecordEdits(session.loaded.values()).edits).values()].filter((changes) => changes.length);
+    return { changes: withChanges.reduce((sum, changes) => sum + changes.length, 0), services: withChanges.length };
   });
   const shownIds = $derived(groups.slice(0, visibleGroupCount).map((group) => group.id));
   const matchingIds = $derived(groups.map((group) => group.id));
@@ -287,7 +294,7 @@
   {/if}
 
   {#if !linkedGroup && session.loaded.size > 1}
-  <div class="review-bar">
+  <div class="review-bar" role="region" aria-label={tr("app.rev.jump")}>
     <nav class="review-steps" aria-label={tr("app.nav.review")}>
       <button
         type="button"
@@ -351,6 +358,12 @@
   {:else}
     <div class="review-readiness ready" role="status"><strong>{tr("app.rev.complete")}</strong><span>{tr("app.rev.completeText")}</span></div>
   {/if}
+  {#if planned.changes}
+    <div class="review-plan">
+      <p aria-live="polite">{tr("sync.jump.changes", { changes: planned.changes, services: planned.services })}</p>
+      <ButtonRoot class="button" onclick={onContinue}>{tr("app.rev.jump.plan")}</ButtonRoot>
+    </div>
+  {/if}
   </div>
   {/if}
 
@@ -362,11 +375,6 @@
   {#if !linkedGroup}
     <ReviewMatches bind:this={matches} {suggestions} {groupsById} {answers} canUndo={Boolean(historyState.undo)}
       onDecide={decide} onDecideAll={decideAll} onResetAnswers={resetAnswers} onUndo={() => restoreHistory("undo")} />
-    {#if session.match.groups.length}
-      <ReviewBulkActions {session} {revision} onChange={changed} />
-      <ReviewBulkEdit {session} revision={revision + selectionRevision} bind:open={bulkEditOpen} {shownIds} {matchingIds}
-        onSelection={() => selectionRevision++} onChange={editsChanged} />
-    {/if}
   {/if}
 
   {#if !linkedGroup}
@@ -384,6 +392,14 @@
       <PreviewSearch label={tr("app.rev.search")} value={search} onSearch={searchGroups} />
     </div>
   </div>
+  {/if}
+
+  {#if !linkedGroup}
+    {#if session.match.groups.length}
+      <ReviewBulkActions {session} {revision} onChange={changed} />
+      <ReviewBulkEdit {session} revision={revision + selectionRevision} bind:open={bulkEditOpen} {shownIds} {matchingIds}
+        onSelection={() => selectionRevision++} onChange={editsChanged} />
+    {/if}
   {/if}
 
   {#if groups.length}
@@ -472,6 +488,9 @@
   .notice a { text-decoration:underline; }
   .review-bar { position:sticky; inset-block-start:var(--app-topbar-height, 0px); z-index:12; display:grid; gap:8px; margin-block:12px; padding-block:8px; background:var(--canvas); box-shadow:0 8px 12px -10px rgb(0 0 0 / .35); }
   @media (max-height:640px) { .review-bar { position:static; box-shadow:none; } }
+  .review-plan { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; }
+  .review-plan p { margin:0; color:var(--muted); font-size:13px; }
+  .review-plan :global(.button) { min-block-size:34px; padding-inline:12px; font-size:13px; }
   .review-steps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
   .review-step { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); color:var(--ink); text-align:start; font:inherit; cursor:pointer; }
   .review-step:hover { border-color:var(--primary); }

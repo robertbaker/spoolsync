@@ -1381,6 +1381,10 @@ export const de: Catalogue = {
   "app.rev.noMissing": "Kein fehlendes beschreibbares Inventar für diese Spule.",
   "app.rev.noMatch": "Keine Spulengruppen passen zu dieser Suche.",
   "app.rev.reset": "Filter zurücksetzen",
+  "app.rev.jump": "Sync-Fortschritt",
+  "app.rev.jump.plan": "Plan prüfen",
+  "sync.jump.changes":
+    "{changes, plural, one {# Änderung} other {# Änderungen}} bereit in {services, plural, one {# Dienst} other {# Diensten}}",
   "sync.queue.pair": "Zuordnung {position} von {total}: {description}. {pending} offen.",
   "sync.queue.same": "Als dieselbe Spule markiert.",
   "sync.queue.different": "Als verschiedene Spulen markiert.",
