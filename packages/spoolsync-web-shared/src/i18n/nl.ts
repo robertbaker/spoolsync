@@ -1357,12 +1357,6 @@ export const nl: Catalogue = {
   "app.rev.noMissing": "Geen ontbrekende beschrijfbare voorraad voor deze spoel.",
   "app.rev.noMatch": "Geen spoelgroepen passen bij deze zoekopdracht.",
   "app.rev.reset": "Filters wissen",
-  "app.rev.jump": "Sync-voortgang",
-  "app.rev.jump.matches": "Koppelingen bekijken",
-  "app.rev.jump.plan": "Plan bekijken",
-  "sync.jump.pending": "Openstaande koppelingen ({count})",
-  "sync.jump.changes":
-    "{changes, plural, one {# wijziging} other {# wijzigingen}} klaar in {services, plural, one {# dienst} other {# diensten}}",
   "sync.queue.pair": "Koppeling {position} van {total}: {description}. {pending} open.",
   "sync.queue.same": "Gemarkeerd als dezelfde spoel.",
   "sync.queue.different": "Gemarkeerd als verschillende spoelen.",

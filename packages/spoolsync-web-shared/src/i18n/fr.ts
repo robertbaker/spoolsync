@@ -1379,12 +1379,6 @@ export const fr: Catalogue = {
   "app.rev.noMissing": "Aucun inventaire modifiable manquant pour cette bobine.",
   "app.rev.noMatch": "Aucun groupe de bobines ne correspond à cette recherche.",
   "app.rev.reset": "Réinitialiser les filtres",
-  "app.rev.jump": "Progression de la synchronisation",
-  "app.rev.jump.matches": "Vérifier les correspondances",
-  "app.rev.jump.plan": "Vérifier le plan",
-  "sync.jump.pending": "Correspondances en attente ({count})",
-  "sync.jump.changes":
-    "{changes, plural, one {# modification prête} other {# modifications prêtes}} dans {services, plural, one {# service} other {# services}}",
   "sync.queue.pair": "Correspondance {position} sur {total} : {description}. {pending} en attente.",
   "sync.queue.same": "Marquées comme la même bobine.",
   "sync.queue.different": "Marquées comme bobines différentes.",
