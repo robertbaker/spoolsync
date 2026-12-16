@@ -193,6 +193,8 @@
   .card :global(.button) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
   :global(.candidates) { border: 1px solid var(--line); border-radius: 8px; }
   :global(.candidates-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 8px; background: transparent; color: inherit; padding: 8px 10px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 650; text-align: start; }
+  :global(.candidates-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.candidates-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.candidates-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   :global(.candidates-body) { display: grid; gap: 8px; padding: 0 10px 10px; }
   :global(.candidates) li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }

@@ -111,6 +111,8 @@
 <style>
   :global(.finder) { border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; font-size: 13px; }
   :global(.finder-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 10px; background: transparent; color: inherit; padding: 10px 12px; cursor: pointer; font: inherit; font-weight: 650; text-align: start; }
+  :global(.finder-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.finder-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.finder-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   :global(.finder-body) { display: grid; gap: 10px; padding: 0 12px 10px; }
   .help, .status, .muted { color: var(--muted); font-size: 12px; }

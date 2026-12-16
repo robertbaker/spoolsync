@@ -222,6 +222,8 @@
   .hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
   :global(.endpoint) { border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; }
   :global(.endpoint-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 10px; background: transparent; color: inherit; padding: 8px 12px; cursor: pointer; font: inherit; font-weight: 650; text-align: start; }
+  :global(.endpoint-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.endpoint-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.endpoint-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   :global(.endpoint-body) { display: grid; gap: 10px; padding: 0 12px 12px; }
   .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 10px; }

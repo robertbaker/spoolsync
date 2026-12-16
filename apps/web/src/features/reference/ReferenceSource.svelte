@@ -130,9 +130,12 @@
   select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.35rem; padding-inline-start: 10px; }
   .badge { border: 1px solid color-mix(in oklab, var(--warning) 45%, var(--line)); border-radius: 999px; padding: 1px 9px; font-size: 11.5px; }
   .file { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
-  .file input { max-inline-size: 100%; font-size: 12.5px; font-weight: 400; }
+  .file input { max-inline-size: 100%; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  .file input::file-selector-button { min-height: 36px; margin-inline-end: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--secondary); color: var(--ink); padding-inline: 12px; cursor: pointer; font: inherit; font-weight: 650; }
   :global(.format) { border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; color: var(--muted); }
   :global(.format-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 10px; background: transparent; padding: 8px 12px; color: var(--ink); cursor: pointer; font: inherit; font-weight: 650; text-align: start; }
+  :global(.format-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.format-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.format-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   :global(.format-body) { display: grid; gap: 8px; padding: 0 12px 10px; }
   :global(.format-body) p { margin: 0; }
