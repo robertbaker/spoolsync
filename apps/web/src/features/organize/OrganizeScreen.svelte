@@ -521,7 +521,7 @@
           event.currentTarget.select();
         }
       }} />
-    <div class="actions">
+    <div class="actions tools">
       <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>{tr("app.match.undo")}</ButtonRoot>
       {#if view !== "cards" && filteredPending.length > 0}
         <ButtonRoot class="button secondary" onclick={() => decideBatch(filteredPending, "placed")}>
@@ -546,7 +546,7 @@
       {/if}
     {#if card}
       <OrganizeCheckCard {card} total={pendingCards.length} locator={cardShelfLocator} onDecide={decide} />
-      <div class="actions">
+      <div class="actions decisions">
         <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← {tr("app.org.notAvailable")}</ButtonRoot>
         <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>{tr("app.org.skip")}</ButtonRoot>
         <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>{tr("app.org.inPlace")} →</ButtonRoot>
@@ -655,7 +655,7 @@
     <p class="page-description">
       {#each tr("app.org.filesText", { id: "\u0000", location: "\u0001", command: "\u0002" }).split(/([\u0000-\u0002])/) as part, index (index)}{#if part === "\u0000"}<code>ID</code>{:else if part === "\u0001"}<code>Location</code>{:else if part === "\u0002"}<code>spoolsync organize</code>{:else}{part}{/if}{/each}
     </p>
-    <div class="actions">
+    <div class="actions files">
       <label class="file">{tr("app.org.planFile")}<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
       <label class="file">{tr("app.org.progressFile")}<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
       <ButtonRoot class="button secondary" onclick={downloadProgress}>{tr("app.org.download")}</ButtonRoot>
@@ -721,5 +721,17 @@
   .grid li[data-status="missing"] { border-color: var(--danger); border-style: dashed; }
   .grid .swatch { width: 48px; height: 48px; }
   .grid .answers { justify-content: center; margin-top: auto; padding-top: 4px; }
-  .file { display: grid; gap: 4px; font-size: 13px; }
+  .file { display: grid; gap: 6px; flex: 1 1 14rem; max-width: 22rem; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .file input { max-width: 100%; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  .file input::file-selector-button { margin-inline-end: 8px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--secondary); color: var(--ink); cursor: pointer; font: inherit; font-weight: 600; }
+  .file:focus-within { border-style: solid; border-color: var(--primary); }
+  .actions.files { align-items: stretch; }
+  /* Housekeeping controls stay compact so the card being checked is not pushed off screen. */
+  .actions.tools { gap: 6px; margin-top: 10px; }
+  .actions.tools :global(.button) { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  /* Primary check-off buttons share one row on narrow screens; the location editor drops below. */
+  @media (max-width: 40rem) {
+    .actions.decisions { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; }
+    .actions.decisions :global(.button:nth-child(4)) { grid-column: 1 / -1; }
+  }
 </style>
