@@ -159,7 +159,8 @@
 <p class="sr-only" role="status" aria-live="polite">{tableStatus}</p>
 
 <style>
-  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; max-inline-size:100%; scrollbar-gutter:stable; }
+  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; max-inline-size:100%; scrollbar-gutter:stable;
+    background:linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .28), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .28), transparent) right / 10px 100% no-repeat scroll; }
   .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
   .spool-table table { width:100%; border-collapse:collapse; text-align:start; }
   th, td { padding:10px 7px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:break-word; hyphens:manual; font-size:14.5px; vertical-align:middle; }
@@ -183,7 +184,7 @@
   .spool-name small, .remaining-cell small { display:block; color:var(--muted); font-size:12.5px; }
   :global(.details-button) { display:inline-flex; margin-block-start:4px; padding:2px 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--canvas); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
   :global(.details-button:hover) { border-color:var(--primary); background:var(--accent-soft); }
-  .mono { font-family:ui-monospace, monospace; font-size:12.5px; max-inline-size:10rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mono { font-family:ui-monospace, monospace; font-size:12.5px; max-inline-size:7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .swatches { display:inline-flex; gap:4px; }
   .dot { inline-size:16px; block-size:16px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
   .linked { font-size:12.5px; color:var(--muted); }
