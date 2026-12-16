@@ -37,10 +37,13 @@
 {/if}
 
 <style>
-  .sample-notice { display:grid; gap:8px; margin-block:14px; border:1px solid color-mix(in oklab, var(--info) 35%, var(--line)); border-radius:12px; corner-shape:squircle; background:color-mix(in oklab, var(--info) 8%, var(--paper)); padding:12px 14px; }
-  h2 { margin:0; font-size:14px; }
+  .sample-notice { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 16px; margin-block:14px; border:1px solid color-mix(in oklab, var(--info) 35%, var(--line)); border-radius:12px; corner-shape:squircle; background:color-mix(in oklab, var(--info) 8%, var(--paper)); padding:12px 14px; }
+  h2 { margin:0; font-size:14px; grid-column:1; }
+  .button-row { grid-column:2; grid-row:1 / span 2; }
+  .button-row :global(.button) { min-block-size:34px; padding-inline:12px; font-size:13px; }
+  .sample-status { grid-column:1 / -1; }
   p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
   .sample-status:empty { display:none; }
-  @media (max-width: 600px) { .button-row :global(.button) { flex:1 1 140px; } }
+  @media (max-width: 700px) { .sample-notice { grid-template-columns:minmax(0,1fr); } .button-row { grid-column:1; grid-row:auto; } .button-row :global(.button) { flex:1 1 140px; } }
   @media print { .sample-notice { display:none; } }
 </style>

@@ -468,6 +468,7 @@
 <style>
   .review-history { margin-block: 12px; }
   .history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .history-actions :global(.button) { min-block-size: 34px; padding-inline: 12px; font-size: 13px; }
   .review-history p { color: var(--muted); font-size: 13px; }
   .history-status:empty { margin: 0; }
   .review-layout.focused { grid-template-columns:minmax(0, 820px); }
