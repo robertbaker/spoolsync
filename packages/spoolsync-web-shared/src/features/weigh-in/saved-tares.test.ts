@@ -35,3 +35,11 @@ test("damaged storage reads as nothing", () => {
   localStorage.setItem(WEIGH_IN_KEY, "{not json");
   expect(readTares()).toEqual({});
 });
+
+test("a brand named Tares does not discard existing saved weights", () => {
+  localStorage.setItem(WEIGH_IN_KEY, JSON.stringify({ tares: 150, sunlu: 160 }));
+  expect(readTares()).toEqual({ tares: 150, sunlu: 160 });
+
+  expect(saveTare("Tares", 170)).toBe(true);
+  expect(readTares()).toEqual({ tares: 170, sunlu: 160 });
+});

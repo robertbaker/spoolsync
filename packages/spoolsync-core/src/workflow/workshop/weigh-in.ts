@@ -70,11 +70,10 @@ export const isTareWeight = (value: unknown): value is number =>
 
 /** Saved tares by brand key; anything out of range or oddly keyed is dropped. */
 export function sanitizeTares(raw: unknown): Record<string, number> {
-  const source =
-    raw && typeof raw === "object" && !Array.isArray(raw)
-      ? ((raw as { tares?: unknown }).tares ?? raw)
-      : null;
-  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const wrapped = (raw as { tares?: unknown }).tares;
+  // A flat map can also contain a brand whose normalized name is "tares".
+  const source = wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? wrapped : raw;
   const tares: Record<string, number> = {};
   for (const [key, value] of Object.entries(source)) {
     if (Object.keys(tares).length >= MAX_STORED_TARES) break;
