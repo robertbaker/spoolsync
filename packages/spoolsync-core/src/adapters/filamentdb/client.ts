@@ -1,4 +1,8 @@
-import { fetchWithHeaderTimeout, type FetchLike } from "../../remote-access/fetch";
+import {
+  fetchWithHeaderTimeout,
+  withoutCrossOriginRedirects,
+  type FetchLike,
+} from "../../remote-access/fetch";
 import { localNetworkInit } from "../../remote-access/local-network";
 
 export interface FilamentDbConnection {
@@ -80,7 +84,10 @@ export class FilamentDbClient {
     this.baseUrl = normalizeFilamentDbUrl(connection.baseUrl);
     this.token = connection.token?.trim() || undefined;
     this.timeoutMs = connection.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    this.fetchImpl = connection.fetchImpl ?? ((input, init) => fetch(input, init));
+    // A redirect to another origin would carry the session token or request body there.
+    this.fetchImpl = withoutCrossOriginRedirects(
+      connection.fetchImpl ?? ((input, init) => fetch(input, init)),
+    );
     this.now = connection.now ?? Date.now;
     this.reverifyMs = connection.reverifyMs ?? DEFAULT_REVERIFY_MS;
   }

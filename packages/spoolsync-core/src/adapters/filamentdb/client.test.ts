@@ -185,3 +185,20 @@ test("a verified sign-in is checked again after the interval so an expired token
   await expect(client.listSpools()).rejects.toThrow(/refused the session token/);
   expect(paths.filter((path) => path === "/api/sync")).toHaveLength(3);
 });
+
+test("a redirect to another origin is refused, so the session token is not sent there", async () => {
+  const seen: string[] = [];
+  const client = new FilamentDbClient({
+    baseUrl: "http://filamentdb.test",
+    token: "secret",
+    fetchImpl: async (input) => {
+      seen.push(String(input));
+      return new Response(null, {
+        status: 307,
+        headers: { location: "http://evil.test/api/spools" },
+      });
+    },
+  });
+  await expect(client.listSpools()).rejects.toThrow(/different address/);
+  expect(seen).toEqual(["http://filamentdb.test/api/config/auth"]);
+});

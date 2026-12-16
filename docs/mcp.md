@@ -45,3 +45,7 @@ The MCP does not drive the web app. To work in <https://app.spoolsync.com>, use 
 Configure service credentials in the MCP process environment instead of passing them as CLI
 arguments. Remote CLI writes require the explicit `allowWrites: true` tool argument and `--apply`
 in the CLI arguments.
+
+While a service's credential is set in that environment, its `--*-url` flag must name this
+machine or a local-network host, so a model cannot send the credential to a server it picked. Set
+`SPOOLSYNC_MCP_ALLOW_REMOTE_URLS=1` in the MCP environment to allow other hosts.

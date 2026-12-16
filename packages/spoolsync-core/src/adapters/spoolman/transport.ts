@@ -1,3 +1,4 @@
+import { withoutCrossOriginRedirects } from "../../remote-access/fetch";
 import { z } from "../../zod";
 import {
   normalizeBaseUrl,
@@ -67,7 +68,8 @@ export class HttpSpoolmanTransport implements SpoolmanTransport {
 
   constructor(
     connection: SpoolmanConnection,
-    fetchImpl: FetchLike = (input, init) => fetch(input, init),
+    // A redirect to another origin would carry the request body (and token headers) there.
+    fetchImpl: FetchLike = withoutCrossOriginRedirects((input, init) => fetch(input, init)),
     pageProtocol: string | undefined = globalThis.location?.protocol,
   ) {
     this.baseUrl = normalizeBaseUrl(connection.baseUrl);

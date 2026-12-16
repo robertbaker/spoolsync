@@ -73,3 +73,25 @@ test("LimitedOutput is not truncated when output exactly fills the limit", () =>
   expect(out.truncated).toBe(true);
   expect(out.value.length).toBe(64 * 1024);
 });
+
+test("validateCliArgs keeps saved credentials away from hosts outside the local network", () => {
+  const env = { SPOOLMAN_TOKEN: "secret", FILAMENT_DB_API_KEY: "secret" };
+  expect(() => validateCliArgs(["--spoolman-url", "https://evil.example"], false, env)).toThrow(
+    /local network/,
+  );
+  expect(() => validateCliArgs(["--filament-db-url=http://8.8.8.8:3000"], false, env)).toThrow(
+    /local network/,
+  );
+  for (const url of ["http://192.168.1.20:7912", "http://localhost:7912", "http://[::1]:7912"])
+    expect(() => validateCliArgs(["--spoolman-url", url], false, env)).not.toThrow();
+  // No credential for that service is set, so there is nothing to leak.
+  expect(() =>
+    validateCliArgs(["--bambuddy-url", "https://evil.example"], false, env),
+  ).not.toThrow();
+  expect(() =>
+    validateCliArgs(["--spoolman-url", "https://spoolman.example"], false, {
+      ...env,
+      SPOOLSYNC_MCP_ALLOW_REMOTE_URLS: "1",
+    }),
+  ).not.toThrow();
+});

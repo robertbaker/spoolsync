@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 
+import { isLocalHostname } from "@spoolsync/core/adapters/spoolman/connection";
+
 const ALWAYS_BLOCKED_FLAGS = new Set([
   "--watch",
   "--interactive",
@@ -39,18 +41,27 @@ const ORGANIZE_WRITE_FLAGS = new Set([
   "--arrange",
 ]);
 
-const URL_FLAGS = new Set([
-  "--spoolman-url",
-  "--filamentdb-url",
-  "--filament-db-url",
-  "--bambuddy-url",
-  "--printstudio-url",
-  "--filadex-url",
-]);
+/** Each service address flag with the environment variables whose credentials it would receive. */
+const URL_FLAG_CREDENTIALS: Record<string, readonly string[]> = {
+  "--spoolman-url": ["SPOOLMAN_TOKEN"],
+  "--filamentdb-url": ["FILAMENTDB_TOKEN"],
+  "--filament-db-url": ["FILAMENT_DB_API_KEY", "FILAMENTDB_API_KEY"],
+  "--bambuddy-url": ["BAMBUDDY_API_KEY"],
+  "--printstudio-url": ["PRINTSTUDIO_OPERATOR_ID"],
+  "--filadex-url": ["FILADEX_PASSWORD"],
+};
+const URL_FLAGS = new Set(Object.keys(URL_FLAG_CREDENTIALS));
+
+/** Set to `1` in the MCP server's environment to let tools send saved credentials to any host. */
+export const ALLOW_REMOTE_URLS_VARIABLE = "SPOOLSYNC_MCP_ALLOW_REMOTE_URLS";
 
 const MAX_OUTPUT = 64 * 1024;
 
-export function validateCliArgs(args: readonly string[], allowWrites: boolean): void {
+export function validateCliArgs(
+  args: readonly string[],
+  allowWrites: boolean,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): void {
   if (args[0] === "mcp") throw new Error("The MCP server cannot start another MCP server.");
   const isOrganize = args[0] === "organize";
   for (let index = 0; index < args.length; index++) {
@@ -72,6 +83,16 @@ export function validateCliArgs(args: readonly string[], allowWrites: boolean): 
         throw new Error(`${flag} must be an absolute URL.`);
       }
       if (url.username || url.password) throw new Error(`${flag} cannot contain URL credentials.`);
+      // The CLI adds the credentials from this process's environment to its requests, so a model
+      // (or text it was shown) could otherwise name a server it controls and receive them.
+      if (
+        env[ALLOW_REMOTE_URLS_VARIABLE] !== "1" &&
+        !isLocalHostname(url.hostname) &&
+        URL_FLAG_CREDENTIALS[flag]!.some((name) => env[name])
+      )
+        throw new Error(
+          `${flag} must point at this machine or the local network while its credentials are set in the MCP environment. Set ${ALLOW_REMOTE_URLS_VARIABLE}=1 there to allow other hosts.`,
+        );
     }
   }
 }

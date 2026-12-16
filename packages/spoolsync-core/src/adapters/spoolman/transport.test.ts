@@ -40,3 +40,23 @@ test("Spoolman endpoint operations accept an injected transport without fetch or
     { method: "POST", path: "/field/spool/added", body: { name: "Added", field_type: "text" } },
   ]);
 });
+
+test("the default Spoolman transport refuses a redirect to another origin", async () => {
+  const { HttpSpoolmanTransport } = await import("./transport");
+  const { z } = await import("../../zod");
+  const original = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    seen.push(String(input));
+    return new Response(null, { status: 307, headers: { location: "http://evil.test/api/v1/x" } });
+  }) as typeof fetch;
+  try {
+    const transport = new HttpSpoolmanTransport({ baseUrl: "http://spoolman.test", token: "t" });
+    await expect(transport.request("GET", "/x", { schema: z.unknown() })).rejects.toThrow(
+      /different address/,
+    );
+    expect(seen).toEqual(["http://spoolman.test/api/v1/x"]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
