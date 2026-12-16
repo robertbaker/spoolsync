@@ -2,13 +2,38 @@ import { expect, test } from "bun:test";
 
 import { changeParts } from "../../core/comparison/exclusions";
 import type { PlannedUpdate } from "../../core/comparison/types";
+import type { SpoolGroup } from "../../core/match";
 import { makeSpool } from "../../core/testing";
 import {
   changeSelectionHistory,
   newSelectionHistory,
   restoreSelectionHistory,
 } from "./selection-history";
-import { previewPlanSelection, restrictApplySelection, summarizeApplyPlan } from "./sync-preview";
+import {
+  previewPlanSelection,
+  restrictApplySelection,
+  reviewGroups,
+  summarizeApplyPlan,
+} from "./sync-preview";
+
+test("Sync search finds a group by any linked record, including native ID and location", () => {
+  const group: SpoolGroup = {
+    id: "linked",
+    status: "linked",
+    members: {
+      spoolman: makeSpool("spoolman", "41", { name: "Blue" }),
+      bambuddy: makeSpool("bambuddy", "Tag-42", { name: "Ocean", location: "Shelf D" }),
+    },
+  };
+  const other: SpoolGroup = {
+    id: "other",
+    status: "single",
+    members: { spoolman: makeSpool("spoolman", "43") },
+  };
+  for (const query of ["blue", " OCEAN ", "tag-42", "shelf d"]) {
+    expect(reviewGroups([group, other], query, null).matching).toEqual([group]);
+  }
+});
 
 test("filtered Apply selection changes only matching parts and undoes the bulk action together", () => {
   const changes: PlannedUpdate[] = [

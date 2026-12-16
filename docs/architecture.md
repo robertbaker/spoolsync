@@ -62,6 +62,8 @@ The dedicated preview combines the selected changes into one update per source r
 the shared planner.
 Sync offers shortcuts to the match review queue and the spool groups with unresolved fields. Opening a spool there also lets
 you stage remaining-weight and location corrections where supported, including with a single source.
+The Sync group search can find a group by the name, brand, material, location or native ID of any
+linked record.
 Sync keeps a tab-local undo and redo history for match decisions and review choices while the same
 inventory snapshots are loaded. The history survives refresh and navigation to Apply.
 The Sync decision timeline previews the changes between the current and selected steps before
@@ -1251,3 +1253,5 @@ and nothing to store. `apps/web/src/features/share/card-svg.ts` draws each card 
 one stats layout) as a self-contained SVG with all text escaped; the screen shows it only through
 `<img>` with a text description, and `card-export.ts` turns it into a PNG to download, copy or pass
 to the system share sheet.
+Workshop links preselect the requested spool on the Share screen, even in inventories larger
+than the picker's 200-option display limit.

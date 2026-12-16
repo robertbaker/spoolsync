@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
+  import { localDay } from "@spoolsync/web-shared/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import {
     MAX_SHARE_LENGTH,
@@ -41,7 +42,7 @@
     sampleStatus = await tryLoadSampleInventories();
   }
   let pickedStyle = $state<CardStyle | null>(null);
-  let pickedSpool = $state<string | null>(null);
+  let pickedSpool = $state<{ key: string; requested: string | null }>();
   let search = $state("");
   let showPrice = $state(false);
   let showBrands = $state(true);
@@ -51,14 +52,21 @@
   const received = $derived(linked ? decodeShare(linked) : null);
   const style = $derived(pickedStyle ?? cardStyle(params.get("s")));
   const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
-  const matches = $derived.by(() => {
+  const requestedSpool = $derived(params.get("spool"));
+  const matchingSpools = $derived.by(() => {
     const query = search.trim().toLocaleLowerCase();
-    return (query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : spools).slice(0, OPTION_LIMIT);
+    return query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : spools;
   });
   const chosen = $derived.by(() => {
-    const key = pickedSpool ?? params.get("spool");
+    const key = pickedSpool?.requested === requestedSpool ? pickedSpool.key : requestedSpool;
     // A search that no longer lists the choice moves the preview to the first match.
-    return matches.find((spool) => spoolKey(spool) === key) ?? matches[0] ?? null;
+    const selected = key ? matchingSpools.find((spool) => spoolKey(spool) === key) : undefined;
+    return selected ?? matchingSpools[0] ?? null;
+  });
+  const matches = $derived.by(() => {
+    const options = matchingSpools.slice(0, OPTION_LIMIT);
+    if (chosen && !options.includes(chosen)) options[OPTION_LIMIT - 1] = chosen;
+    return options;
   });
 
   const data = $derived.by((): ShareData | null => {
@@ -76,7 +84,7 @@
       rule: loadLowStockPolicy(),
       // Sample data is never recorded, so the stored history is not about it.
       trend: isSampleInventory([...inventories]) ? [] : combinedTrend(readStockHistory()).map((point) => point.totalGrams),
-      date: new Date().toLocaleDateString("en-CA"),
+      date: localDay(),
     });
   });
   const card = $derived(data ? renderCard(data, style, (grams) => formatWeight(grams)) : null);
@@ -163,7 +171,12 @@
               onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} /></label>
             <label>
               {tr("app.share.spool")}
-              <select value={chosen ? spoolKey(chosen) : ""} disabled={!matches.length} aria-describedby={matches.length ? undefined : "share-no-match"} onchange={(event) => (pickedSpool = event.currentTarget.value)}>
+              <select
+                value={chosen ? spoolKey(chosen) : ""}
+                disabled={!matches.length}
+                aria-describedby={matches.length ? undefined : "share-no-match"}
+                onchange={(event) => (pickedSpool = { key: event.currentTarget.value, requested: requestedSpool })}
+              >
                 {#each matches as spool (spoolKey(spool))}
                   <option value={spoolKey(spool)}>{spoolLabel(spool)} ({spool.sourceId})</option>
                 {/each}

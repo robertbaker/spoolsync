@@ -38,7 +38,11 @@ export function reviewGroups(
 ) {
   const needle = search.trim().toLocaleLowerCase();
   const matching = needle
-    ? groups.filter((group) => syncGroupTitle(group).toLocaleLowerCase().includes(needle))
+    ? groups.filter(
+        (group) =>
+          syncGroupTitle(group).toLocaleLowerCase().includes(needle) ||
+          Object.values(group.members).some((spool) => matchesSpoolSearch(spool, needle)),
+      )
     : groups;
   const linked =
     spoolId && !needle

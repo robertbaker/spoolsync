@@ -35,3 +35,36 @@ test("Share draws cards, downloads a PNG under the site's CSP, and reopens from 
   await page.getByRole("radio", { name: "Detailed stats" }).check();
   await expect(preview).toHaveAttribute("alt", /8 spools.*By material/);
 });
+
+test("Share opens the requested spool beyond the picker limit", async ({ page }) => {
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: Array.from({ length: 202 }, (_, index) => ({
+          id: String(index + 1),
+          brand: "Example",
+          type: "PLA",
+          colorName: `Example spool ${index + 1}`,
+        })),
+      }),
+    ),
+  });
+  await expect(page.getByRole("link", { name: /202 spools/ })).toBeVisible();
+
+  await page.goto(`${APP_URL}#/share?spool=spoolio%3A202`);
+  const picker = page.getByRole("combobox", { name: "Spool", exact: true });
+  const preview = page.locator(".preview img");
+  await expect(picker).toHaveValue("spoolio:202");
+  await expect(picker.getByRole("option")).toHaveCount(200);
+  await expect(preview).toHaveAttribute("alt", /Example spool 202/);
+
+  await picker.selectOption("spoolio:1");
+  await expect(preview).toHaveAttribute("alt", /Example spool 1\b/);
+  await page.goto(`${APP_URL}#/share?spool=spoolio%3A201`);
+  await expect(picker).toHaveValue("spoolio:201");
+  await expect(preview).toHaveAttribute("alt", /Example spool 201/);
+});
