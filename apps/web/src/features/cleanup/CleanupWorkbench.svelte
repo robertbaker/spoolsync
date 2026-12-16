@@ -158,9 +158,9 @@
 
   <p class="summary" aria-live="polite">
     {#if view.counts.total}
-      {tr("app.clean.summary", { count: view.counts.total, safe: view.counts.safe, review: view.counts.review })}
-      {tr("app.clean.decisions", { accepted: view.counts.accepted, rejected: view.counts.rejected, pending: view.counts.pending })}
-      {#if view.counts.notApplicable}{tr("app.clean.notApplicable", { count: view.counts.notApplicable })}{/if}
+      <strong class="headline">{tr("app.clean.summary", { count: view.counts.total, safe: view.counts.safe, review: view.counts.review })}</strong>
+      <span class="detail">{tr("app.clean.decisions", { accepted: view.counts.accepted, rejected: view.counts.rejected, pending: view.counts.pending })}
+      {#if view.counts.notApplicable}{tr("app.clean.notApplicable", { count: view.counts.notApplicable })}{/if}</span>
     {:else}
       {tr("app.clean.none")}
     {/if}
@@ -183,6 +183,7 @@
       onclick={() => act(() => (controller.undo() ? 1 : 0), () => tr("app.clean.undone"))}>
       {tr("app.match.undo")}
     </ButtonRoot>
+    <div class="filters">
     <label class="filter" for={`${ruleFilterId}-rule`}>
       {tr("app.clean.rule")}
       <select id={`${ruleFilterId}-rule`} value={view.filter.rule}
@@ -202,6 +203,7 @@
         <option value="review">{tr("app.clean.review")}</option>
       </select>
     </label>
+    </div>
   </div>
 
   <CleanupNotes duplicates={view.duplicates} warnings={[]} {spools} />
@@ -210,7 +212,7 @@
     {#if view.total}
       {#each view.shown as group (group.rule)}
         <section class="rule-group" aria-labelledby={`cleanup-rule-${group.rule}`}>
-          <h3 id={`cleanup-rule-${group.rule}`}>{ruleById(group.rule).label} ({group.total})</h3>
+          <h3 id={`cleanup-rule-${group.rule}`}>{ruleById(group.rule).label} <span class="count">({group.total})</span></h3>
           <ul>
             {#each group.rows as row (row.proposal.id)}
               <CleanupProposalRow
@@ -256,6 +258,12 @@
   .lead, .note { color: var(--muted); }
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
   .toolbar :global(.compact), .cleanup :global(.compact) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
+  .summary { display: grid; gap: 2px; }
+  .headline { font-weight: 650; }
+  .detail { color: var(--muted); font-size: 12.5px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-inline-start: auto; }
+  .rule-group h3 { padding-block-end: 6px; border-block-end: 1px solid var(--line); }
+  .count { color: var(--muted); font-weight: 600; }
   .filter { display: grid; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
   .filter select { min-height: 36px; max-inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); padding-block: 0.35rem; padding-inline-start: 10px; }
   .rule-group + .rule-group { margin-block-start: 14px; }
@@ -265,5 +273,5 @@
   .empty-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .empty-row p { margin: 0; color: var(--muted); font-size: 13px; }
   .handoff a { color: var(--accent-text); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 440px) { .cleanup { padding-inline: 14px; } .filter { flex: 1 1 100%; } .filter select { inline-size: 100%; } }
+  @media (max-width: 440px) { .cleanup { padding-inline: 14px; } .toolbar .filters { flex: 1 1 100%; margin-inline-start: 0; } .filter { flex: 1 1 9rem; } .filter select { inline-size: 100%; } }
 </style>

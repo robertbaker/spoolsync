@@ -55,7 +55,8 @@
   .title { font-weight: 650; }
   .meta { color: var(--muted); font-size: 12px; }
   .warn { color: var(--warning); font-size: 12px; }
-  .change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-block: 3px; }
+  .change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-block: 4px; border-radius: 8px; background: color-mix(in oklab, var(--ink) 5%, var(--paper)); padding: 6px 10px; justify-self: start; max-inline-size: 100%; }
+  .proposal:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
   del { color: var(--muted); }
   ins { font-weight: 650; text-decoration: none; }
   .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
