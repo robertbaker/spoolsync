@@ -120,6 +120,11 @@
   .rule-form { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
   .rule-form label { display:grid; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; min-inline-size:0; }
   .rule-form .item { flex:1 1 200px; }
+  @media (max-width:540px) {
+    .rule-form > label:first-child { flex:1 1 100%; }
+    .rule-form > label:first-child select { inline-size:100%; }
+    .rule-form :global(.button) { flex:1 1 100%; justify-content:center; }
+  }
   select { min-block-size:38px; max-inline-size:100%; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding-block:0.4rem; padding-inline-start:10px; font-size:14px; }
   select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   .rule-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }

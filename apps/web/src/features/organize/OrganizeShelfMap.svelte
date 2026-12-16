@@ -432,6 +432,7 @@
       {#each unitMats as [mat, count] (mat)}
         <span class="unit-mat">{mat} {count}</span>
       {/each}
+      <div class="unit-actions">
       {#if unitPending.length}
         <ButtonRoot class="move" onclick={() => onDecideBatch(unitPending, "placed")}>{tr("app.org.markUnitPlaced", { count: unitPending.length })}</ButtonRoot>
       {/if}
@@ -454,6 +455,7 @@
       {:else}
         <ButtonRoot class="move" aria-label={tr("app.org.removeAria", { name: shelf.unit })} onclick={() => onRemoveStorage(shelf.unit)}>{tr("app.org.remove")}</ButtonRoot>
       {/if}
+      </div>
     </header>
     {#each shelf.tiers as tier (tier.tier)}
       {@const tierFilled = tier.slots.reduce((sum, s) => sum + (s.cards.length > 0 ? 1 : 0), 0)}
@@ -464,7 +466,7 @@
       <div class="tier">
         <div class="tier-head">
           <span class="tier-label">
-            {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tr("app.org.ofCapacity", { count: tier.slots[0]!.cards.length, capacity: tier.capacity })}{:else if tierUsable > 0} · {tierFilled} / {tierUsable}{/if}
+            {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tr("app.org.ofCapacity", { count: tier.slots[0]!.cards.length, capacity: tier.capacity })}{:else if tierUsable > 0}{" · "}{tierFilled} / {tierUsable}{/if}
           </span>
           {#if tierPending.length}
             <ButtonRoot class="move" onclick={() => onDecideBatch(tierPending, "placed")}>{tr("app.org.markTierPlaced", { count: tierPending.length })}</ButtonRoot>
@@ -640,6 +642,8 @@
   .shelf--full { flex: 1 0 100%; }
   .shelf header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .shelf h3 { margin: 0; font-size: 14px; }
+  .unit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; margin-block-start: 2px; }
+  @media (pointer: coarse) { :global(.move) { min-block-size: 28px; padding-inline: 8px; } }
   .unit-mat { padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); font-size: 10px; }
   .rename-form { display: inline-flex; align-items: center; gap: 4px; }
   .rename-form input { width: 12rem; padding: 2px 6px; border: 1px solid var(--primary); border-radius: 6px; font-size: 13px; }

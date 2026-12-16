@@ -183,7 +183,7 @@
       <input bind:this={nameInput} type="text" maxlength={MAX_VIEW_NAME} placeholder={tr("views.namePlaceholder")} bind:value={name} />
     </label>
   </div>
-  <div class="button-row">
+  <div class="view-actions">
     <ButtonRoot class="button secondary" onclick={() => finish(addView(fresh(), name, current), tr("views.saved", { name: name.trim() }))}>{tr("views.save")}</ButtonRoot>
     <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(fresh(), selected.id, current), tr("views.updated", { name: selected.name }))}>{tr("views.update")}</ButtonRoot>
     <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(fresh(), selected.id, name), tr("views.renamed", { name: name.trim() }))}>{tr("views.rename")}</ButtonRoot>
@@ -205,7 +205,7 @@
     </AlertDialog.Root>
   </div>
 
-  <fieldset class="views-row">
+  <fieldset class="views-row more-filters">
     <legend>{tr("views.more")}</legend>
     <label class="field">
       <span>{tr("views.atLeast")}</span>
@@ -247,7 +247,7 @@
     </label>
   </fieldset>
   <p id="view-range-error" class="error" role="alert">{rangeError}</p>
-  <div class="button-row">
+  <div class="view-actions">
     <ButtonRoot class="button secondary" disabled={isEmpty} onclick={clear}>{tr("app.inv.clearFilters")}</ButtonRoot>
     <ButtonRoot class="button secondary" onclick={share}>{tr("views.copyLink")}</ButtonRoot>
   </div>
@@ -259,6 +259,11 @@
 <style>
   .views { display:grid; gap:12px; }
   .views-row { display:flex; flex-wrap:wrap; align-items:end; gap:10px 12px; margin:0; padding:0; border:0; min-inline-size:0; }
+  .view-actions { display:grid; grid-template-columns:repeat(auto-fit, minmax(8.5rem, max-content)); gap:8px; }
+  .view-actions :global(.button) { justify-content:center; }
+  @media (max-width:540px) { .view-actions { grid-template-columns:1fr 1fr; } .view-actions :global(.button) { inline-size:100%; } }
+  .more-filters { margin-block-start:4px; }
+  @media (max-width:540px) { .grams { inline-size:100%; } .more-filters select { inline-size:100%; } .more-filters .field { flex:1 1 7rem; } }
   legend { padding:0; margin-block-end:6px; font-size:13px; font-weight:650; color:var(--ink); }
   .field { display:grid; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; min-inline-size:0; }
   .field.grow { flex:1 1 220px; }
