@@ -19,7 +19,7 @@ or later for the built CLI and its integration tests. Dependency versions are re
 `bun.lock`; use `bun install --frozen-lockfile` to reproduce the locked installation.
 
 The development site runs at `http://localhost:4321`. For the built site, run `bun run build`
-followed by `bun run preview`, which serves the built site through Wrangler at `http://127.0.0.1:4324`, and
+followed by `bun run preview`, which serves the built site with `astro preview` at `http://127.0.0.1:4324`, and
 `bun run preview:app` for the inventory app at `http://127.0.0.1:4325`. Set `PUBLIC_APP_URL` when
 building the site to point its app links somewhere other than `https://app.spoolsync.com/`.
 Deployment targets the maintainer's Cloudflare domain (`apps/site/cloudflare.config.ts` for the site,
@@ -54,7 +54,7 @@ bunx playwright install chromium
 bun run e2e
 ```
 
-The end-to-end suite builds the site and the app and starts both preview servers (Wrangler for the site, `cf dev` for the app)
+The end-to-end suite builds the site and the app and starts both preview servers (`astro preview` for the site, `cf dev` for the app)
 automatically (`e2e/app-url.ts` names the app's address).
 `bun run build` first fetches the reference-data snapshots (`bun run snapshot:reference`, about a
 minute, written to the git-ignored `apps/site/public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that

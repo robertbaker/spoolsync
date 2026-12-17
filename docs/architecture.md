@@ -541,7 +541,7 @@ Long cohesive static data/templates and vendored components are intentionally ke
 Shared package tests cover matching, planning, adapters, and workflow behavior. Browser-oriented
 tests live beside their code in `apps/site/`, `apps/web/`, and `packages/spoolsync-web-shared/`, with their environment configured by `tests/setup.ts` and `bunfig.toml`.
 CLI integration tests exercise the built JavaScript under Node. Playwright runs against the built
-site through Wrangler on port 4324. See [CONTRIBUTING.md](../CONTRIBUTING.md) for commands.
+site through `astro preview` on port 4324. See [CONTRIBUTING.md](../CONTRIBUTING.md) for commands.
 
 The Sync sticky bar (`apps/web/src/features/review/jump-bar.ts`) shows `Pending matches (N)` next to the ready-changes count, with
 "Review matches" and "Jump to apply" links that each hide while their target is on screen.
