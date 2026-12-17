@@ -1,4 +1,5 @@
 import { toNonNegativeNumber, toNumber, toText } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 import { field, parseTable } from "../../file-formats/tabular";
 import { isFilament, mapDoc } from "./map";
 import type { FilameterBackup, FilameterDoc, FilameterLoadResult } from "./types";
@@ -49,7 +50,8 @@ export function loadFilameterFile(text: string): FilameterLoadResult {
       color: field(row, "color"),
       used_weight: used,
       total_weight:
-        toNumber(field(row, "total_weight")) ?? (remaining !== null ? remaining + used : null),
+        toNumber(field(row, "total_weight")) ??
+        (remaining !== null ? roundWeight(remaining + used) : null),
       price: toNumber(field(row, "price")),
       location: field(row, "location"),
       comments: field(row, "comments"),

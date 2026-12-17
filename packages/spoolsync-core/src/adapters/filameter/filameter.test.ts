@@ -249,3 +249,8 @@ test("FilaMeter applies two updates to the same spool cumulatively", () => {
   expect("price" in doc).toBe(false);
   expect(out.updated).toBe(2);
 });
+
+test("FilaMeter CSV derives a total weight without binary noise", () => {
+  const loaded = loadFilameterFile("filament,material,used_weight,remaining\nRed,PLA,0.1,0.2\n");
+  expect(loaded.spools[0]?.initialWeight).toBe(0.3);
+});

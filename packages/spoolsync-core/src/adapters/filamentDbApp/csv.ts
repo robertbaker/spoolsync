@@ -6,6 +6,7 @@ import {
   toPositiveNumber,
   toText,
 } from "../../core/normalize";
+import { roundWeight } from "../../field-values/weights";
 import { field, parseTable } from "../../file-formats/tabular";
 import { spoolName } from "./map";
 import type { FilamentDbAppLoadResult } from "./types";
@@ -97,7 +98,7 @@ export function loadFilamentDbAppCsv(csv: string): FilamentDbAppLoadResult {
       bedTempMax: null,
       upc: null,
       initialWeight: toPositiveNumber(field(row, "netFilamentWeight")),
-      remainingWeight: gross === null ? null : Math.max(0, gross - (tare ?? 0)),
+      remainingWeight: gross === null ? null : roundWeight(Math.max(0, gross - (tare ?? 0))),
       emptySpoolWeight: tare,
       location: plain(row, "location"),
       price: null,

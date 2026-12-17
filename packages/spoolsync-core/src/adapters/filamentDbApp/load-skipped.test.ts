@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { loadFilamentDbAppCsv } from "./csv";
 import { loadFilamentDbAppFile } from "./load";
 
 test("a legacy single-roll filament does not hide spools skipped for lacking an id", () => {
@@ -21,4 +22,11 @@ test("a legacy single-roll filament does not hide spools skipped for lacking an 
   );
   expect(loaded.spools.map((spool) => spool.sourceId)).toEqual(["legacy:old", "s1"]);
   expect(loaded.warnings.some((warning) => warning.includes("1 spool has no id"))).toBe(true);
+});
+
+test("the spool CSV rounds a derived remaining weight like the JSON load", () => {
+  const loaded = loadFilamentDbAppCsv(
+    "spoolId,filament,totalWeight,spoolWeight\ns1,Red,1690.5,1305.8\n",
+  );
+  expect(loaded.spools[0]?.remainingWeight).toBe(384.7);
 });
