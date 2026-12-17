@@ -263,6 +263,12 @@
     color: var(--ink);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.palette-close:active) {
+      scale: 0.96;
+    }
+  }
+
   ul {
     max-block-size: min(60dvh, 26rem);
     margin: 0.5rem 0 0;

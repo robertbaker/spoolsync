@@ -476,7 +476,7 @@
   .history-actions :global(.button) { min-block-size: 34px; padding-inline: 12px; font-size: 13px; }
   .review-history p { color: var(--muted); font-size: 13px; }
   .history-status:empty { margin: 0; }
-  @media (min-width:901px) and (min-height:700px) { .review-layout:not(.focused) .review-detail { position:sticky; inset-block-start:9rem; align-self:start; max-block-size:calc(100dvh - 10rem); overflow-y:auto; } }
+  @media (min-width:901px) and (min-height:700px) { .review-layout:not(.focused) .review-detail { position:sticky; inset-block-start:9rem; align-self:start; max-block-size:calc(100dvh - 10rem); overflow-y:auto; overscroll-behavior:contain; } }
   .review-layout.focused { grid-template-columns:minmax(0, 820px); }
   .review-layout.focused .review-detail { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(16px, 3vw, 25px); }
   .review-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
@@ -531,7 +531,7 @@
   .detail-title { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; }
   .detail-title h2 { margin:0; font-size:20px; letter-spacing:-.03em; }
   .review-detail { min-width:0; }
-  .review-list { max-block-size:32rem; overflow-y:auto; scrollbar-gutter:stable; }
+  .review-list { max-block-size:32rem; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
   .create-targets { border-top:1px solid var(--line); margin-top:18px; padding-top:16px; }
   .create-targets h3 { margin:0; font-size:14px; }
   .target-list { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }

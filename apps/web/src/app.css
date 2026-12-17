@@ -696,15 +696,24 @@ dt {
   transition:
     background-color 120ms,
     border-color 120ms,
-    transform 120ms;
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background: var(--primary-hover);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--primary) 26%, transparent);
 }
 
-.button:active {
-  transform: translateY(1px);
+@media (prefers-reduced-motion: no-preference) {
+  .button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  .rail-nav a:not([aria-current="page"]):active,
+  .mobile-bottom-nav a:not([aria-current="page"]):active {
+    scale: 0.97;
+  }
 }
 
 .button.secondary {
@@ -713,10 +722,11 @@ dt {
   color: var(--ink);
 }
 
-.button.secondary:hover,
-.button.outline:hover {
+.button.secondary:hover:not(:disabled),
+.button.outline:hover:not(:disabled) {
   background: var(--accent-soft);
   border-color: var(--primary);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--ink) 10%, transparent);
 }
 
 .button.outline {
@@ -730,7 +740,8 @@ dt {
   border-color: var(--line);
   background: var(--secondary);
   color: var(--muted);
-  transform: none;
+  box-shadow: none;
+  scale: none;
 }
 
 .button-row {
@@ -1292,6 +1303,36 @@ dt {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rail {
+    view-transition-name: workspace-rail;
+  }
+
+  .app-topbar {
+    view-transition-name: workspace-topbar;
+  }
+
+  .mobile-bottom-nav {
+    view-transition-name: workspace-mobile-nav;
+  }
+
+  .screen {
+    view-transition-name: workspace-screen;
+  }
+
+  ::view-transition-old(workspace-screen),
+  ::view-transition-new(workspace-screen) {
+    animation-duration: 160ms;
+    animation-timing-function: var(--ease-out);
   }
 }
 

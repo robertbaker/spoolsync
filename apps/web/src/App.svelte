@@ -182,8 +182,23 @@
     const revision = ++navigationRevision;
     headingObserver?.disconnect();
     headingObserver = null;
-    readRoute();
-    await tick();
+
+    const updateDom = async () => {
+      readRoute();
+      await tick();
+    };
+
+    const canTransition =
+      typeof document.startViewTransition === "function"
+      && matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
+    if (canTransition) {
+      const transition = document.startViewTransition(updateDom);
+      await transition.updateCallbackDone;
+    } else {
+      await updateDom();
+    }
+
     if (revision !== navigationRevision) return;
     window.scrollTo(0, 0);
     if (focusRouteHeading() || !content) return;

@@ -155,7 +155,7 @@
 <style>
   .selection-panel { display: grid; gap: 8px; }
   .history-message:empty { margin-block: -4px; }
-  .restore-list { display: grid; gap: 8px; max-block-size: 22rem; overflow: auto; scrollbar-gutter: stable; }
+  .restore-list { display: grid; gap: 8px; max-block-size: 22rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   .restore-list > li { border-block-end: 1px solid var(--line); padding-block: 6px; }
   fieldset { min-inline-size: 0; }
   legend { font-weight: 650; overflow-wrap: anywhere; }

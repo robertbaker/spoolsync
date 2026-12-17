@@ -134,6 +134,21 @@
     padding: 1.25rem;
     color: var(--ink);
     box-shadow: 0 18px 50px color-mix(in oklab, var(--ink) 24%, transparent);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.2s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .tour[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .tour[open] {
+      opacity: 0;
+    }
   }
 
   .tour-position {
@@ -232,8 +247,32 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .tour {
+      transform: translateY(10px) scale(0.98);
+    }
+
+    .tour[open] {
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .tour[open] {
+        transform: translateY(10px) scale(0.98);
+      }
+    }
+
+    :global(.tour-skip:active) {
+      scale: 0.97;
+    }
+
     :global(.shell-tour-highlight) {
       transition: box-shadow 200ms ease-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tour {
+      transition-duration: 0.1s;
     }
   }
 </style>

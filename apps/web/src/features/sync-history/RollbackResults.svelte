@@ -44,7 +44,7 @@
   .outcome-group[data-status="restored"] h5 { color: var(--green); }
   .outcome-group[data-status="failed"] h5 { color: var(--danger); }
   .outcome-group[data-status="unverified"] h5 { color: var(--warning); }
-  section ul { border-block-start: 1px solid var(--line); max-block-size: 18rem; overflow: auto; scrollbar-gutter: stable; }
+  section ul { border-block-start: 1px solid var(--line); max-block-size: 18rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   section li { display: grid; gap: 2px; padding-block: 8px; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
   small { color: var(--muted); }
   :global(.messages-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }

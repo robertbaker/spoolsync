@@ -90,6 +90,7 @@ export async function requestAiCompletion(
     }
     throw new Error(
       `Network error reaching ${meta.label}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
 

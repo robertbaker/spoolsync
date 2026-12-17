@@ -117,11 +117,40 @@
   }
 
   .rail-group summary::-webkit-details-marker { display: none; }
-  .rail-group summary::after { content: "▾"; font-size: 10px; transition: rotate 0.15s; }
+  .rail-group summary::after { content: "▾"; font-size: 10px; }
   .rail-group[open] summary::after { rotate: 180deg; }
   .rail-group summary:hover { background: var(--secondary); color: var(--ink); }
   .rail-group summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .rail-group > :global(.rail-appearance), .rail-group > .rail-help { margin-block-start: 0.25rem; }
+
+  .rail-group::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .rail-group:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-group summary::after {
+      transition: rotate 0.2s var(--ease-out, ease-out);
+    }
+
+    .rail-group::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 0.24s;
+      transition-timing-function: var(--ease-out, ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    :global(.rail-search:active),
+    :global(.rail-action:active),
+    .rail-help a:active {
+      scale: 0.98;
+    }
+  }
 
   :global(.rail-action),
   .rail-help a {

@@ -103,6 +103,7 @@
     max-block-size: calc(100dvh - 6rem);
     margin: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--line-strong);
     border-radius: 1rem;
     corner-shape: squircle;
@@ -110,6 +111,50 @@
     padding: 0.375rem;
     color: var(--ink);
     box-shadow: 0 16px 40px color-mix(in oklab, var(--ink) 20%, transparent);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .more-menu:popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .more-menu:popover-open {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .more-menu {
+      transform-origin: bottom right;
+      transform: translateY(8px) scale(0.96);
+    }
+
+    .more-menu:popover-open {
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .more-menu:popover-open {
+        transform: translateY(8px) scale(0.96);
+      }
+    }
+
+    :global(.more-button:active),
+    .more-menu a:active,
+    .more-menu :global(button:active) {
+      scale: 0.97;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more-menu {
+      transition-duration: 0.1s;
+    }
   }
 
   .more-menu ul {

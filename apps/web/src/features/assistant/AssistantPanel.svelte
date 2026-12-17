@@ -238,6 +238,7 @@
       rows="1"
       placeholder={tr("app.ai.ask")}
       aria-label={tr("app.ai.message")}
+      enterkeyhint="send"
       onkeydown={onComposerKeydown}
     ></textarea>
     {#if assistantChat.busy}
@@ -363,6 +364,7 @@
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-gutter: stable;
     padding: 0.85rem;
     display: flex;
@@ -611,5 +613,14 @@
     background: var(--canvas);
     border: 1px solid var(--line-strong);
     color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .primary-btn:not(:disabled):active,
+    .secondary-btn:not(:disabled):active,
+    .icon-btn:not(:disabled):active,
+    .suggestion-btn:active,
+    .copy-btn:active {
+      scale: 0.97;
+    }
   }
 </style>
