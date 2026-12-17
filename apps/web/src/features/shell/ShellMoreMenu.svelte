@@ -122,6 +122,24 @@
     opacity: 1;
   }
 
+  .more-menu::backdrop {
+    background: color-mix(in oklab, var(--ink) 18%, transparent);
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 0.18s;
+    transition-behavior: allow-discrete;
+  }
+
+  .more-menu:popover-open::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .more-menu:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+
   @starting-style {
     .more-menu:popover-open {
       opacity: 0;

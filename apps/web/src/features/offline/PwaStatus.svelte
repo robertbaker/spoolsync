@@ -102,6 +102,19 @@
     pointer-events: auto;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .pwa-pill {
+      animation: pwa-pill-in 0.22s var(--ease-out, ease-out);
+    }
+  }
+
+  @keyframes pwa-pill-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
   .pwa-update {
     display: flex;
     flex-wrap: wrap;
