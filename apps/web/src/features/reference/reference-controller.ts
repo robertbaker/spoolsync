@@ -1,6 +1,7 @@
 import { strictValuesEqual } from "@spoolsync/core/core/compare";
 import { allSpools, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
 import {
+  DEFAULT_TTL_HOURS,
   NO_REFERENCE,
   ReferenceCatalog,
   acceptedReferences,
@@ -11,6 +12,7 @@ import {
   needsChoice,
   parseReferenceFile,
   passesReferenceFilter,
+  ttlMs,
   type AcceptedReference,
   type FetchProgress,
   type ProviderSettings,
@@ -315,11 +317,13 @@ export class ReferenceController {
 
   /** The fresh cached catalog for a provider's current settings, if there is one. */
   cached(providerId: ReferenceProviderId): ReferenceCacheMeta | null {
-    const built = buildFetchConfig(providerId, this.settings.providers[providerId]);
+    const settings = this.settings.providers[providerId];
+    const built = buildFetchConfig(providerId, settings);
     if (!built.ok) return null;
     const entry = this.store.loadCache()[providerId];
     if (!entry || entry.key !== keyFor(built.config)) return null;
-    return isFresh(entry, this.io.now()) ? entry : null;
+    const current = { ...entry, ttlMs: ttlMs(settings?.ttlHours ?? DEFAULT_TTL_HOURS) };
+    return isFresh(current, this.io.now()) ? current : null;
   }
 
   /**

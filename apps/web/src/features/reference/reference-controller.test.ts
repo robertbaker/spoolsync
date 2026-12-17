@@ -564,6 +564,43 @@ describe("ReferenceController fetching", () => {
     expect(calls).toHaveLength(2);
   });
 
+  test("changing the cache duration takes effect for a catalog that is already kept", async () => {
+    const { controller, calls, advance } = fetching(async () => ok(page));
+    await controller.fetchProvider("filamentcolors");
+    advance(3_600_001);
+    controller.saveProviderSettings("filamentcolors", { ...providerSettings, ttlHours: 2 });
+    expect(controller.cached("filamentcolors")?.ttlMs).toBe(7_200_000);
+    expect(await controller.fetchProvider("filamentcolors")).toMatchObject({
+      kind: "ok",
+      info: { origin: "cache" },
+    });
+    expect(calls).toHaveLength(1);
+
+    controller.saveProviderSettings("filamentcolors", { ...providerSettings, ttlHours: 0 });
+    expect(controller.cached("filamentcolors")).toBeNull();
+    expect(await controller.fetchProvider("filamentcolors")).toMatchObject({
+      kind: "ok",
+      info: { origin: "fetch" },
+    });
+    expect(calls).toHaveLength(2);
+  });
+
+  test("switching to a file while a remote catalog is being cached suppresses the old result", async () => {
+    const { controller, memory } = fetching(async () => ok(page));
+    const saving = Promise.withResolvers<void>();
+    const saved = Promise.withResolvers<boolean>();
+    memory.store.saveCache = () => {
+      saving.resolve();
+      return saved.promise;
+    };
+    const pending = controller.fetchProvider("filamentcolors");
+    await saving.promise;
+    controller.loadFile("ref.json", referenceFile);
+    saved.resolve(true);
+    expect(await pending).toEqual({ kind: "stale" });
+    expect(controller.info?.name).toBe("ref.json");
+  });
+
   test("errors are reported without touching the catalog", async () => {
     const { controller } = fetching(async () => {
       throw new TypeError("Failed to fetch");
@@ -721,7 +758,23 @@ describe("ReferenceController snapshot and update checks", () => {
     const { state, controller, memory } = world({
       snapshot: snapshotOf(5, 52 * HOUR, "5:5:d"),
     });
-    const outcome = await controller.fetchProvider("filamentcolors");
+    const save = memory.store.saveCache;
+    const saving = Promise.withResolvers<void>();
+    const continueSaving = Promise.withResolvers<void>();
+    const saved = Promise.withResolvers<boolean>();
+    memory.store.saveCache = async (entry) => {
+      saving.resolve();
+      await continueSaving.promise;
+      const stored = await save(entry);
+      saved.resolve(stored);
+      return stored;
+    };
+    const pending = controller.fetchProvider("filamentcolors");
+    await saving.promise;
+    await Bun.sleep(0);
+    continueSaving.resolve();
+    const outcome = await pending;
+    await saved.promise;
     expect(outcome.kind === "ok" && outcome.info.note).toContain("nothing has changed");
     expect(state).toMatchObject({ probes: 1, downloads: 0 });
     expect(memory.state.cache["filamentcolors"]!.fetchedAt).toBe(100 * HOUR);
@@ -774,6 +827,18 @@ describe("ReferenceController snapshot and update checks", () => {
     offline.state.offline = true;
     const failed = await offline.controller.fetchProvider("filamentcolors");
     expect(failed.kind).toBe("error");
+  });
+
+  test("fetch again reloads the site snapshot for a snapshot-only provider", async () => {
+    const { controller, state, snapshotCalls } = world({
+      snapshot: { ...snapshotOf(5, 99 * HOUR, null), providerId: "openprinttag" },
+    });
+    expect(await controller.fetchProvider("openprinttag", { force: true })).toMatchObject({
+      kind: "ok",
+      info: { origin: "snapshot", providerId: "openprinttag", usable: 5 },
+    });
+    expect(snapshotCalls.count).toBe(1);
+    expect(state.probes + state.downloads).toBe(0);
   });
 
   test("asking for updates checks the source even while the copy is fresh", async () => {

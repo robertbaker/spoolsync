@@ -193,14 +193,17 @@ export function buildFetchConfig(
   const current = settings ?? defaultProviderSettings(providerId);
   const defaults = provider.defaults;
   const errors: string[] = [];
-  const url = checkEndpointUrl(current.urlTemplate);
+  const enteredUrl = current.urlTemplate.trim();
+  const urlTemplate = enteredUrl || defaults?.urlTemplate || "";
+  const pagination = enteredUrl ? current.pagination : (defaults?.pagination ?? current.pagination);
+  const url = checkEndpointUrl(urlTemplate);
   if (!url.ok) errors.push(url.error);
   // The verified mapping belongs to the built-in address: with it and no mapping entered, it applies.
   // A mapping a person entered replaces it whole, and another address reads the generic names.
   const usesPreset =
     defaults !== undefined &&
     Object.keys(current.mapping).length === 0 &&
-    current.urlTemplate.trim() === defaults.urlTemplate;
+    urlTemplate === defaults.urlTemplate;
   const mapping = usesPreset
     ? { ok: true as const, mapping: defaults.mapping }
     : parseMapping(current.mapping);
@@ -209,17 +212,16 @@ export function buildFetchConfig(
   return {
     ok: true,
     config: {
-      urlTemplate: current.urlTemplate.trim(),
+      urlTemplate,
       mapping: mapping.mapping,
-      pagination: current.pagination,
+      pagination,
       minIntervalMs: current.minIntervalMs,
       maxRetries: FETCH_LIMITS.maxRetries.default,
       maxPages: usesPreset && defaults ? defaults.maxPages : FETCH_LIMITS.maxPages.default,
       attribution: current.attribution || provider.info.attribution,
       license: provider.info.license,
     },
-    builtIn:
-      usesPreset && JSON.stringify(current.pagination) === JSON.stringify(defaults?.pagination),
+    builtIn: usesPreset && JSON.stringify(pagination) === JSON.stringify(defaults?.pagination),
   };
 }
 

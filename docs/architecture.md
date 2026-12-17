@@ -942,11 +942,13 @@ visitor, so the catalog is kept in three layers, newest data first:
 3. _Update checks._ Each provider has a `freshness` request (Open Filament Database: `api/v1/index.json`,
    token `generated_at`; FilamentColors: `?page_size=1`, token `count:firstId:firstPublishDate`, so a
    swatch edited in place is only picked up by "Fetch again"). `ReferenceController.fetchProvider`
-   takes the newer of the kept copy and the snapshot; while it is under the TTL (default 24 hours)
-   nothing else happens. Once stale it makes the one small request: an equal token keeps the copy and
-   marks it current (`touchCache`), a changed token downloads the catalog and keeps it, and an
+   takes the newer of the kept copy and the snapshot; while it is under the provider's current TTL
+   (default 24 hours) nothing else happens. Once stale it makes the one small request: an equal token
+   keeps the copy and records the check time, a changed token downloads the catalog and keeps it, and an
    unreachable service keeps the copy and says so (`CatalogInfo.note`); a failed download falls back to
-   the older copy the same way. "Fetch again" downloads regardless. Snapshots and checks apply only
+   the older copy the same way. "Fetch again" downloads from the service or reloads the site snapshot
+   for a snapshot-only provider. Clearing the endpoint address restores the provider's built-in
+   address and paging when available. Snapshots and checks apply only
    to the provider's built-in address, paging and mapping (`buildFetchConfig(...).builtIn`); a custom
    address is fetched and cached as before.
 

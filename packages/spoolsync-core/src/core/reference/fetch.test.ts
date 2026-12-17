@@ -462,6 +462,21 @@ describe("settings", () => {
     expect(settings.providers).not.toHaveProperty("file");
   });
 
+  test("a cleared address restores the built-in endpoint and paging before and after saving", () => {
+    const draft = { ...DEFAULT_PROVIDER_SETTINGS, urlTemplate: "  " };
+    const saved = sanitizeReferenceSettings({ providers: { filamentcolors: draft } });
+    const before = buildFetchConfig("filamentcolors", draft);
+    expect(before).toMatchObject({
+      ok: true,
+      builtIn: true,
+      config: {
+        urlTemplate: "https://filamentcolors.xyz/api/swatch/?page_size=100",
+        pagination: { kind: "next-link", path: "next" },
+      },
+    });
+    expect(buildFetchConfig("filamentcolors", saved.providers.filamentcolors)).toEqual(before);
+  });
+
   test("pagination settings are validated", () => {
     expect(sanitizePagination({ kind: "next-link", path: "links.next" })).toEqual({
       kind: "next-link",

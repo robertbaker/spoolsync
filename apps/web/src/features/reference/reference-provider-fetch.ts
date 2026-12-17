@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TTL_HOURS,
   ReferenceFetchError,
   buildFetchConfig,
   cacheKey,
@@ -88,7 +89,7 @@ export async function fetchProviderCatalog(
     };
   const key = keyFor(built.config);
   const urlHost = new URL(built.config.urlTemplate.replace(/\{(offset|page|limit)\}/g, "0")).host;
-  const ttl = ttlMs(settings?.ttlHours ?? 24);
+  const ttl = ttlMs(settings?.ttlHours ?? DEFAULT_TTL_HOURS);
   const dateOf = (at: number) => new Date(at).toLocaleDateString("en-GB");
 
   const { revision, signal } = host.begin();
@@ -128,11 +129,13 @@ export async function fetchProviderCatalog(
         if (superseded()) return { kind: "stale" };
         if (filaments) base = { meta, filaments, from: "cache" };
       }
-      if (built.builtIn && snapshots) {
-        const snapshot = await snapshots.load(providerId, signal).catch(() => null);
-        if (superseded()) return { kind: "stale" };
-        if (snapshot && (!base || snapshot.generatedAt > base.meta.fetchedAt)) {
-          const snapshotMeta: ReferenceCacheMeta = {
+    }
+    if (built.builtIn && snapshots && (!options.force || provider.snapshotOnly)) {
+      const snapshot = await snapshots.load(providerId, signal).catch(() => null);
+      if (superseded()) return { kind: "stale" };
+      if (snapshot && (!base || snapshot.generatedAt > base.meta.fetchedAt)) {
+        base = {
+          meta: {
             providerId,
             key,
             fetchedAt: snapshot.generatedAt,
@@ -142,26 +145,28 @@ export async function fetchProviderCatalog(
             sourceToken: snapshot.sourceToken,
             via: "snapshot",
             count: snapshot.filaments.length,
-          };
-          base = {
-            meta: snapshotMeta,
-            filaments: snapshot.filaments,
-            from: "snapshot",
-          };
-          // Kept in this browser, so the next visit does not even download the snapshot.
-          void store.saveCache({
-            ...snapshotMeta,
-            filaments: snapshot.filaments,
-          });
-        }
+          },
+          filaments: snapshot.filaments,
+          from: "snapshot",
+        };
       }
     }
 
-    const use = (note: string | null, fetchedAt = base!.meta.fetchedAt): FetchOutcome => {
-      const info = infoFor(base!.from, { ...base!.meta, fetchedAt }, base!.filaments.length, {
-        note,
-      });
-      host.setCatalog(base!.filaments, info);
+    const use = async (
+      copy: NonNullable<typeof base>,
+      note: string | null,
+      confirmedAt?: number,
+    ): Promise<FetchOutcome> => {
+      const meta = { ...copy.meta, fetchedAt: confirmedAt ?? copy.meta.fetchedAt };
+      if (copy.from === "snapshot") {
+        // Store the snapshot once, with the time from any freshness check it passed.
+        await store.saveCache({ ...meta, filaments: copy.filaments });
+        if (superseded()) return { kind: "stale" };
+      } else if (confirmedAt !== undefined) {
+        store.touchCache(providerId, confirmedAt);
+      }
+      const info = infoFor(copy.from, meta, copy.filaments.length, { note });
+      host.setCatalog(copy.filaments, info);
       return { kind: "ok", info };
     };
 
@@ -169,22 +174,19 @@ export async function fetchProviderCatalog(
     const checkable = built.builtIn && provider.defaults?.freshness !== undefined;
     if (base) {
       const now = io.now();
-      if (
-        !options.check &&
-        isFresh({ fetchedAt: base.meta.fetchedAt, ttlMs: base.meta.ttlMs }, now)
-      )
-        return use(null);
+      if (!options.check && isFresh({ fetchedAt: base.meta.fetchedAt, ttlMs: ttl }, now))
+        return await use(base, null);
       if (checkable) {
         token = await probeFreshness(provider, io, signal);
         if (superseded()) return { kind: "stale" };
         if (token === null)
-          return use(
+          return await use(
+            base,
             `Could not check ${urlHost} for newer data, so the copy from ${dateOf(base.meta.fetchedAt)} is in use.`,
           );
         if (token === base.meta.sourceToken) {
           // The service says nothing changed: keep the copy and count it as current from now.
-          store.touchCache(providerId, now);
-          return use("Checked: nothing has changed at the source.", now);
+          return await use(base, "Checked: nothing has changed at the source.", now);
         }
       }
     } else if (checkable) {
@@ -195,7 +197,8 @@ export async function fetchProviderCatalog(
     // A snapshot-only catalog has no address a browser can fetch.
     if (provider.snapshotOnly) {
       if (base)
-        return use(
+        return await use(
+          base,
           `The copy from ${dateOf(base.meta.fetchedAt)} is the newest this site has; newer data may exist at the source.`,
         );
       return {
@@ -221,7 +224,8 @@ export async function fetchProviderCatalog(
       const message = error instanceof Error ? error.message : String(error);
       // A copy that is only out of date is better than nothing when the service is unreachable.
       if (base && !cancelled)
-        return use(
+        return await use(
+          base,
           `Could not reach ${urlHost} (${message}), so the copy from ${dateOf(base.meta.fetchedAt)} is in use.`,
         );
       return { kind: "error", message, cancelled };
@@ -241,7 +245,6 @@ export async function fetchProviderCatalog(
         warnings: fetched.warnings,
       },
     );
-    host.setCatalog(fetched.filaments, info);
     await store.saveCache({
       providerId,
       key,
@@ -253,6 +256,8 @@ export async function fetchProviderCatalog(
       via: "fetch",
       filaments: fetched.filaments,
     });
+    if (superseded()) return { kind: "stale" };
+    host.setCatalog(fetched.filaments, info);
     return { kind: "ok", info };
   } finally {
     host.finish(revision);
