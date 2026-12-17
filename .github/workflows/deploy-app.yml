@@ -3,8 +3,8 @@ name: Deploy app
 # Builds the Svelte inventory app (apps/web) and deploys it to its Cloudflare Worker on
 # app.spoolsync.com (static assets, see apps/web/cloudflare.config.ts) after the
 # Release CLI workflow finishes successfully on main. That workflow runs only after a green CI run, and
-# it exits successfully when there is nothing to release, so the app is deployed from every
-# validated main commit, in parallel with the site.
+# it exits successfully when there is nothing to release. The deploy step is skipped unless app files, packages it uses or
+# shared build config changed since the last successful run.
 # Required repository secrets:
 #   - CLOUDFLARE_API_TOKEN: API token with the "Edit Cloudflare Workers" permission for the account
 #     and the spoolsync.com zone (the custom domain route in the Worker config).
@@ -23,6 +23,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read # find the last successful deploy run
 
 jobs:
   deploy:
@@ -34,11 +35,45 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
+
+      # Deploy only when app-relevant files changed since the last successful run of this workflow
+      # (a skipped run counts as successful, so the baseline always moves forward). Manual runs always deploy.
+      - name: Decide whether to deploy
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=$(gh run list --workflow deploy-app.yml --branch main --status success --limit 1 \
+            --json headSha --jq '.[0].headSha // empty')
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable previous deploy; deploying."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base" HEAD -- \
+            apps/web packages/spoolsync-core packages/spoolsync-web-shared tools/pwa apps/site/public/fonts \
+            package.json bun.lock turbo.json tsconfig.base.json tsconfig.json bunfig.toml .github/actions/setup \
+            .github/workflows/deploy-app.yml)
+          if [ -z "$changed" ]; then
+            echo "No app changes since $base; skipping deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            printf 'Changed since %s:\n%s\n' "$base" "$changed"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: ./.github/actions/setup
+        if: steps.gate.outputs.deploy == 'true'
 
       # Turborepo builds the app with Vite, then `cf deploy` ships it (apps/web/cloudflare.config.ts).
       - name: Build and deploy the app to Cloudflare
+        if: steps.gate.outputs.deploy == 'true'
         run: bun run deploy:app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
