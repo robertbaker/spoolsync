@@ -6,6 +6,7 @@ import path from "node:path";
 import { createFakeSpoolman } from "@spoolsync/core/adapters/spoolman/fake-server";
 import { parseOrganizeState } from "@spoolsync/core/workflow";
 
+import { ExecutionError } from "./execution";
 import { parseOrganizeArgs, runOrganize, type OrganizeDependencies } from "./organize";
 import { defaultDependencies, type CliOutput } from "./runtime";
 import { writeTextAtomic as defaultTextWriter } from "./user-config";
@@ -651,6 +652,84 @@ test("refuses exports that would overwrite an input inventory", async () => {
       ).rejects.toThrow("Output would overwrite an input inventory");
     }
     expect(await Bun.file(inventory).text()).toBe(original);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("a failed second service still reports the first one's rollback file and writes", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const progress = path.join(directory, "p.json");
+    const inventory = path.join(directory, "inventory.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "A", "Red")]));
+    const loadedSpoolman = await defaultDependencies.loadInventoryFile(
+      "spoolman",
+      JSON.stringify([spool(1, "A", "Red")]),
+    );
+    const loadedOther = {
+      ...loadedSpoolman,
+      spools: loadedSpoolman.spools.map((item) => ({
+        ...item,
+        source: "filamentDbApp" as const,
+        sourceId: "2",
+      })),
+    };
+    await writeFile(
+      progress,
+      JSON.stringify({
+        version: 1,
+        plan: { "1": "Shelf", "2": "Shelf" },
+        decisions: {
+          "spoolman:1": { status: "placed", location: "Shelf", at: "2026-01-01" },
+          "filamentDbApp:2": { status: "placed", location: "Shelf", at: "2026-01-01" },
+        },
+      }),
+    );
+    let applies = 0;
+    let saves = 0;
+    const service = (source: "spoolman" | "filamentDbApp", result: typeof loadedSpoolman) => ({
+      source,
+      label: source,
+      load: async () => result,
+      apply: async () => {
+        if (++applies === 2) throw new Error("service down");
+        return [{ groupId: `${source}:done`, ok: true, message: "ok" }];
+      },
+    });
+    const error = await runOrganize(
+      [
+        "--spoolman-url",
+        "http://localhost:1",
+        "--no-user-config",
+        "--progress",
+        progress,
+        "--write-locations",
+        "--apply",
+      ],
+      { log() {}, warn() {}, error() {}, setExitCode() {}, isTTY: false },
+      {
+        cli: {
+          ...defaultDependencies,
+          remoteServices: () => [
+            service("spoolman", loadedSpoolman),
+            service("filamentDbApp", loadedOther),
+          ],
+          saveRollback: async () => `rollback-${++saves}.json`,
+        },
+        writeText: defaultTextWriter,
+        readKey: async () => "q",
+        interactive: false,
+      },
+    ).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(ExecutionError);
+    const failure = error as ExecutionError;
+    expect(failure.message).toBe("service down");
+    expect(failure.rollbackFiles).toEqual(["rollback-1.json", "rollback-2.json"]);
+    expect(failure.applied).toHaveLength(1);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

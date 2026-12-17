@@ -7,7 +7,7 @@ import path from "node:path";
 import { emitKeypressEvents } from "node:readline";
 
 import { ApplyReloadError } from "@spoolsync/core/apply";
-import { isWritableSource } from "@spoolsync/core/core/model";
+import { isWritableSource, type ApplyLogEntry } from "@spoolsync/core/core/model";
 import {
   addStorage,
   applyStorageTemplate,
@@ -280,6 +280,9 @@ async function writeLocations(
 ): Promise<void> {
   const plan = planOrganizeLocations([...loaded.values()], state);
   let total = 0;
+  // Kept across services so a later failure still names every file saved and write already made.
+  const rollbackFiles: string[] = [];
+  const log: ApplyLogEntry[] = [];
   for (const [source, changes] of plan) {
     if (!changes.length) continue;
     total += changes.length;
@@ -298,14 +301,22 @@ async function writeLocations(
       output.log(`  Not written: ${label} was loaded from a file. Load it by URL to write.`);
       continue;
     }
-    const file = await saveRollbackBeforeWrite(
-      source,
-      label,
-      changes,
-      { ...inputs, rollbackDir: options.rollbackDir, noRollback: false },
-      dependencies,
-    );
-    if (file) output.log(`Saved rollback file ${file}`);
+    let file: string | undefined;
+    try {
+      file = await saveRollbackBeforeWrite(
+        source,
+        label,
+        changes,
+        { ...inputs, rollbackDir: options.rollbackDir, noRollback: false },
+        dependencies,
+      );
+    } catch (error) {
+      throw new ExecutionError(error, log.length ? log : undefined, [], undefined, rollbackFiles);
+    }
+    if (file) {
+      rollbackFiles.push(file);
+      output.log(`Saved rollback file ${file}`);
+    }
     let applied;
     try {
       applied = await service.apply(changes, (done, count) =>
@@ -314,12 +325,13 @@ async function writeLocations(
     } catch (error) {
       throw new ExecutionError(
         error,
-        error instanceof ApplyReloadError ? error.log : [],
+        [...log, ...(error instanceof ApplyReloadError ? error.log : [])],
         [],
         undefined,
-        file ? [file] : [],
+        rollbackFiles,
       );
     }
+    log.push(...applied);
     output.log(applyResults(applied));
     if (applied.some((entry) => !entry.ok)) output.setExitCode(1);
   }
