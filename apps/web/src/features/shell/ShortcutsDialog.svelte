@@ -40,9 +40,16 @@
 
   dl div {
     display: grid;
-    grid-template-columns: minmax(6.5rem, auto) 1fr;
+    grid-template-columns: minmax(7.5rem, auto) 1fr;
     gap: 0.75rem;
     align-items: baseline;
+    border-block-end: 1px solid var(--line);
+    padding-block-end: 0.625rem;
+  }
+
+  dl div:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
   }
 
   dt,
@@ -61,9 +68,11 @@
     border: 1px solid var(--line-strong);
     border-radius: 6px;
     background: var(--secondary);
+    box-shadow: 0 1px 0 var(--line-strong);
     padding: 0.125rem 0.5rem;
     font-family: ui-monospace, monospace;
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -71,6 +80,8 @@
     margin: 1rem 0 0;
     color: var(--muted);
     font-size: 13px;
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .shortcuts-actions {
@@ -83,6 +94,10 @@
     dl div {
       grid-template-columns: 1fr;
       gap: 0.25rem;
+    }
+
+    .shortcuts-actions :global(.button) {
+      flex: 1;
     }
   }
 </style>

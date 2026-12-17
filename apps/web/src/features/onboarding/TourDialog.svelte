@@ -132,6 +132,9 @@
     corner-shape: squircle;
     background: var(--paper);
     padding: 1.25rem;
+    max-block-size: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     color: var(--ink);
     box-shadow: 0 18px 50px color-mix(in oklab, var(--ink) 24%, transparent);
     opacity: 0;
@@ -172,6 +175,7 @@
     color: var(--muted);
     font-size: 14px;
     line-height: 1.55;
+    text-wrap: pretty;
   }
 
   .tour-progress {
@@ -185,6 +189,7 @@
     block-size: 4px;
     border-radius: 999px;
     background: var(--secondary);
+    transition: background-color 0.2s ease-out;
   }
 
   .tour-progress span.done {
@@ -226,6 +231,11 @@
     cursor: pointer;
     font: inherit;
     font-size: 13.5px;
+  }
+
+  :global(.tour-skip:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   :global(.tour-skip:hover) {

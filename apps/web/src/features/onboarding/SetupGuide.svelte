@@ -155,6 +155,7 @@
     display: flex;
     gap: 0.25rem;
     max-inline-size: 12rem;
+    min-block-size: 4px;
   }
 
   .setup-dots span {
@@ -162,6 +163,7 @@
     block-size: 4px;
     border-radius: 999px;
     background: var(--secondary);
+    transition: background-color 0.2s ease-out;
   }
 
   .setup-dots span.done {
@@ -190,6 +192,12 @@
     cursor: pointer;
   }
 
+  :global(.setup-close:focus-visible),
+  :global(.setup-skip:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   :global(.setup-close:hover) {
     border-color: var(--line);
     background: var(--secondary);
@@ -209,6 +217,7 @@
     color: var(--muted);
     font-size: 13.5px;
     line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .setup-how {
@@ -242,6 +251,7 @@
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 14px;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
   }
 
   .setup-app:hover {
@@ -296,6 +306,8 @@
     justify-content: space-between;
     gap: 0.75rem;
     margin-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1rem;
   }
 
   :global(.setup-skip) {
