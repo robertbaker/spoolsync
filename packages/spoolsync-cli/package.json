@@ -85,7 +85,8 @@
         },
         "gitRawCommitsOpts": {
           "path": [
-            "../.."
+            ".",
+            "../spoolsync-core"
           ]
         }
       }
