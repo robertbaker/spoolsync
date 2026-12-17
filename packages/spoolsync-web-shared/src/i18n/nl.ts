@@ -1453,6 +1453,7 @@ export const nl: Catalogue = {
   "app.bulk.clearAll": "Alle bulkbewerkingen wissen",
   "app.bulk.count":
     "{count, plural, one {# spoel heeft} other {# spoelen hebben}} een bulkbewerking in het plan.",
+  "app.bulk.selectedCount": "{count} geselecteerd",
   "app.bulk.none": "Geen bulkbewerkingen in het plan.",
   "app.bulkAct.title": "In bulk oplossen",
   "app.bulkAct.hint":

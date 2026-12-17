@@ -98,7 +98,7 @@
       <ButtonRoot class="button secondary" disabled={!shownIds.length} onclick={() => select(shownIds, true)}>{tr("app.bulk.selectShown")}</ButtonRoot>
       <ButtonRoot class="button secondary" disabled={!matchingIds.length} onclick={() => select(matchingIds, true)}>{tr("app.bulk.selectAll")}</ButtonRoot>
       <ButtonRoot class="button secondary" disabled={!counts.selected} onclick={() => select([...session.selected()], false)}>{tr("app.bulk.clearSel")}</ButtonRoot>
-      <span class="count" aria-live="polite">{counts.selected} selected</span>
+      <span class="count" aria-live="polite">{tr("app.bulk.selectedCount", { count: counts.selected })}</span>
     </div>
     <form onsubmit={submit}>
       <div class="fields">
@@ -137,15 +137,19 @@
 <style>
   :global(.bulk-edit) { margin-block-start:14px; border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--paper); }
   :global(.bulk-edit-trigger) { width:100%; border:0; border-radius:12px; background:transparent; color:inherit; min-block-size:44px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; text-align:start; }
+  :global(.bulk-edit-trigger::after) { content:""; flex:none; inline-size:7px; block-size:7px; border-inline-end:2px solid var(--muted); border-block-end:2px solid var(--muted); rotate:45deg; translate:0 -2px; transition:rotate .16s ease; }
+  :global(.bulk-edit-trigger[data-state="open"]::after) { rotate:225deg; translate:0 2px; }
+  :global(.bulk-edit-trigger:hover) { background:color-mix(in srgb, var(--ink) 5%, transparent); }
   :global(.bulk-edit-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.bulk-body) { display:grid; gap:12px; border-block-start:1px solid var(--line); padding:14px; }
   p, small { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
   .selection-row { align-items:center; }
-  .count { color:var(--muted); font-size:13px; }
+  .count { margin-inline-start:auto; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
   form { display:grid; gap:12px; }
   .fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:14px; }
   .field { display:grid; align-content:start; gap:5px; }
   .field > label:first-child { font-size:13px; font-weight:650; }
+  input[type="checkbox"] { inline-size:16px; block-size:16px; accent-color:var(--primary); }
   input[type="text"], textarea { inline-size:100%; min-block-size:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding:8px 10px; font:inherit; font-size:13px; }
   textarea { field-sizing:content; min-block-size:3lh; max-block-size:10lh; resize:vertical; }
   .check { display:flex; align-items:center; gap:7px; min-block-size:36px; font-size:13px; cursor:pointer; }

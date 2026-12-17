@@ -1452,6 +1452,7 @@ export const en = {
   "app.bulk.clearAll": "Clear all bulk edits",
   "app.bulk.count":
     "{count, plural, one {# spool has} other {# spools have}} a bulk edit in the plan.",
+  "app.bulk.selectedCount": "{count} selected",
   "app.bulk.none": "No bulk edits in the plan.",
   "app.bulkAct.title": "Resolve in bulk",
   "app.bulkAct.hint": "Each action is one step you can undo with Undo Sync change.",

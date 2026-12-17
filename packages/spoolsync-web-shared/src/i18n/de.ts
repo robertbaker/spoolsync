@@ -1481,6 +1481,7 @@ export const de: Catalogue = {
   "app.bulk.clearAll": "Alle Massenänderungen löschen",
   "app.bulk.count":
     "{count, plural, one {# Spule hat} other {# Spulen haben}} eine Massenänderung im Plan.",
+  "app.bulk.selectedCount": "{count} ausgewählt",
   "app.bulk.none": "Keine Massenänderungen im Plan.",
   "app.bulkAct.title": "Gesammelt lösen",
   "app.bulkAct.hint":

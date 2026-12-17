@@ -1468,6 +1468,7 @@ export const es: Catalogue = {
   "app.bulk.clearAll": "Borrar todas las ediciones masivas",
   "app.bulk.count":
     "{count, plural, one {# bobina tiene} other {# bobinas tienen}} una edición masiva en el plan.",
+  "app.bulk.selectedCount": "{count} seleccionadas",
   "app.bulk.none": "No hay ediciones masivas en el plan.",
   "app.bulkAct.title": "Resolver en bloque",
   "app.bulkAct.hint":

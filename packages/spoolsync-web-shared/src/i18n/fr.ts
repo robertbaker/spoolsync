@@ -1481,6 +1481,7 @@ export const fr: Catalogue = {
   "app.bulk.clearAll": "Effacer toutes les modifications groupées",
   "app.bulk.count":
     "{count, plural, one {# bobine a} other {# bobines ont}} une modification groupée dans le plan.",
+  "app.bulk.selectedCount": "{count} sélectionnées",
   "app.bulk.none": "Aucune modification groupée dans le plan.",
   "app.bulkAct.title": "Résoudre en bloc",
   "app.bulkAct.hint":
