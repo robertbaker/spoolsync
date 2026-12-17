@@ -257,9 +257,47 @@
 </dialog>
 
 <style>
-  .mapper-dialog { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); inline-size: min(48rem, calc(100% - 2rem)); margin: auto; max-block-size: 88dvh; padding: 0; }
-  .mapper-dialog::backdrop { background: rgb(0 0 0 / .3); }
-  .mapper-body { display: grid; gap: .7rem; max-block-size: 88dvh; overflow-y: auto; padding: clamp(1rem, 3vw, 1.5rem); }
+  .mapper-dialog {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    corner-shape: squircle;
+    color: var(--ink);
+    inline-size: min(48rem, calc(100% - 2rem));
+    margin: auto;
+    max-block-size: 88dvh;
+    overflow: clip;
+    overscroll-behavior: contain;
+    padding: 0;
+    box-shadow: 0 24px 60px color-mix(in oklab, var(--ink) 22%, transparent);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .mapper-dialog[open] { opacity: 1; }
+  @starting-style { .mapper-dialog[open] { opacity: 0; } }
+  .mapper-dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(2px);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+  .mapper-dialog[open]::backdrop { background: rgb(0 0 0 / .3); }
+  @starting-style { .mapper-dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .mapper-dialog { transform: translateY(6px) scale(0.985); }
+    .mapper-dialog[open] { transform: translateY(0) scale(1); }
+    @starting-style { .mapper-dialog[open] { transform: translateY(6px) scale(0.985); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapper-dialog,
+    .mapper-dialog::backdrop { transition-duration: 0.1s; }
+  }
+  .mapper-body { display: grid; gap: .7rem; max-block-size: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: clamp(1rem, 3vw, 1.5rem); }
   h2 { font-size: 1.2rem; font-weight: 680; letter-spacing: -.02em; margin: 0; }
   h2:focus { outline: none; }
   p, ul { margin: 0; }

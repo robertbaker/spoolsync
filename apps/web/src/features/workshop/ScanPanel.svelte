@@ -287,16 +287,78 @@
 
   .camera-dialog {
     inline-size: min(36rem, calc(100% - 2rem));
+    max-block-size: calc(100dvh - 2rem);
     margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--line);
     border-radius: 16px;
+    corner-shape: squircle;
     background: var(--paper);
     padding: 0;
     color: var(--ink);
+    box-shadow: 0 24px 60px color-mix(in oklab, var(--ink) 22%, transparent);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .camera-dialog[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .camera-dialog[open] {
+      opacity: 0;
+    }
   }
 
   .camera-dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(2px);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .camera-dialog[open]::backdrop {
     background: rgb(0 0 0 / 0.4);
+  }
+
+  @starting-style {
+    .camera-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .camera-dialog {
+      transform: translateY(6px) scale(0.985);
+    }
+
+    .camera-dialog[open] {
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .camera-dialog[open] {
+        transform: translateY(6px) scale(0.985);
+      }
+    }
+
+    :global(.choice:active) {
+      scale: 0.98;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .camera-dialog,
+    .camera-dialog::backdrop {
+      transition-duration: 0.1s;
+    }
   }
 
   .camera-body {
