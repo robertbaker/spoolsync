@@ -216,7 +216,12 @@ export function normalizeAssistantFabDock(raw: unknown): AssistantFabDock | null
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<AssistantFabDock>;
   const edges = ["left", "right", "top", "bottom"] as const;
   if (!edges.includes(value.edge as AssistantFabDock["edge"])) return null;
-  const offset = Number(value.offset);
+  // `Number(null)` and `Number("")` are 0, which would pin a missing offset to the start edge.
+  const given: unknown = value.offset;
+  const offset =
+    typeof given === "number" || (typeof given === "string" && given.trim())
+      ? Number(given)
+      : Number.NaN;
   return {
     edge: value.edge as AssistantFabDock["edge"],
     offset: Number.isFinite(offset) ? Math.min(1, Math.max(0, offset)) : 1,

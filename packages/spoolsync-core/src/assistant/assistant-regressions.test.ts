@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { runAssistantTurn, trimAssistantHistory } from "./assistant-loop";
 import {
   assistantTableToCsv,
+  normalizeAssistantFabDock,
   normalizeAssistantVisual,
   type AssistantMessage,
 } from "./assistant-model";
@@ -101,5 +102,21 @@ describe("assistant argument handling", () => {
     }
     const trimmed = trimAssistantHistory(messages, 4);
     expect(trimmed[0]).toEqual({ role: "user", content: "question" });
+  });
+});
+
+describe("assistant button dock", () => {
+  test("a missing, null or blank offset falls back to the default, not the start edge", () => {
+    for (const offset of [undefined, null, "", "  "])
+      expect(normalizeAssistantFabDock({ edge: "left", offset })).toEqual({
+        edge: "left",
+        offset: 1,
+      });
+  });
+
+  test("a real offset is kept and clamped", () => {
+    expect(normalizeAssistantFabDock({ edge: "top", offset: 0 })?.offset).toBe(0);
+    expect(normalizeAssistantFabDock({ edge: "top", offset: "0.4" })?.offset).toBe(0.4);
+    expect(normalizeAssistantFabDock({ edge: "top", offset: 5 })?.offset).toBe(1);
   });
 });
