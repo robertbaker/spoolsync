@@ -212,3 +212,9 @@ describe("edit support and reconciliation", () => {
     expect(next.get(merged!.id)).toEqual({ tag: "t" });
   });
 });
+
+test("a blank or empty patch part leaves the staged edit alone; only null clears", () => {
+  const staged = { location: "Shelf A", note: "dry first", tag: "dry" };
+  expect(mergeBulkEdit(staged, { location: "  ", note: "", tag: "#" })).toEqual(staged);
+  expect(mergeBulkEdit(staged, { location: null })).toEqual({ ...staged, location: null });
+});

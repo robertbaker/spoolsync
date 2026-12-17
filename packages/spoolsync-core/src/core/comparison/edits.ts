@@ -56,6 +56,12 @@ export function isEmptyEdit(edit: BulkEdit | undefined): boolean {
  */
 export function sanitizeBulkEdit(raw: unknown): BulkEdit | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const edit = sanitizeBulkEditParts(raw);
+  return isEmptyEdit(edit) ? null : edit;
+}
+
+/** The parts of an edit that survive cleaning, possibly none. */
+function sanitizeBulkEditParts(raw: object): BulkEdit {
   const input = raw as Record<string, unknown>;
   const edit: BulkEdit = {};
   for (const key of ["location", "note"] as const) {
@@ -73,7 +79,7 @@ export function sanitizeBulkEdit(raw: unknown): BulkEdit | null {
   const grams = input["remainingWeight"];
   if (typeof grams === "number" && Number.isFinite(grams) && grams >= 0 && grams <= MAX_EDIT_GRAMS)
     edit.remainingWeight = Math.round(grams * 10) / 10;
-  return isEmptyEdit(edit) ? null : edit;
+  return edit;
 }
 
 /** Adds `#tag` to notes unless a `#tag` word (any case) is already there. */
@@ -119,9 +125,18 @@ export function applyEditToValues<T extends { location: FieldValue; comment: Fie
   return next;
 }
 
-/** Lays a patch over an existing edit; properties set in the patch win. `null` if nothing is left. */
+/**
+ * Lays a patch over an existing edit; properties set in the patch win. `null` if nothing is left. A
+ * patch part that would be dropped as unusable (a blank location or note, a tag with nothing in it)
+ * leaves the existing part alone instead of erasing it; only an explicit `null` clears.
+ */
 export function mergeBulkEdit(existing: BulkEdit | undefined, patch: BulkEdit): BulkEdit | null {
-  const defined = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+  const usablePatch = sanitizeBulkEditParts(patch);
+  const defined = Object.fromEntries(
+    Object.entries(patch).filter(
+      ([key, v]) => v !== undefined && (typeof v !== "string" || key in usablePatch),
+    ),
+  );
   return sanitizeBulkEdit({ ...existing, ...defined });
 }
 
