@@ -129,7 +129,9 @@
   .saved-total { color: var(--muted); font-size: .82rem; margin-block-start: 1rem; }
   .saved-list { border-block-start: 1px solid var(--line); list-style: none; margin: .6rem 0 0; padding: 0; }
   .saved-list li { align-items: flex-start; border-block-end: 1px solid var(--line); display: flex; gap: 1rem; justify-content: space-between; padding-block: .85rem; }
-  .saved-text { min-inline-size: 0; }
+  .saved-text { min-inline-size: 0; overflow-wrap: anywhere; }
+  .saved-list li { transition: background-color .15s; }
+  .saved-list li:hover { background: color-mix(in srgb, var(--secondary) 55%, transparent); }
   .saved-label { font-size: .88rem; font-weight: 650; }
   .saved-description, .saved-size { color: var(--muted); font-size: .8rem; line-height: 1.5; margin-block-start: .2rem; }
   .saved-empty { border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--muted); font-size: .85rem; margin-block-start: 1rem; padding: 1rem; text-align: center; }

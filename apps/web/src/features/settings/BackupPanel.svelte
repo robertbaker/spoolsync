@@ -154,6 +154,7 @@
   .review-title { font-size: .88rem; font-weight: 650; overflow-wrap: anywhere; }
   .review-groups { list-style: none; margin: .6rem 0 0; padding: 0; }
   .review-groups li { border-block-end: 1px solid var(--line); display: flex; font-size: .82rem; justify-content: space-between; gap: 1rem; padding-block: .4rem; }
+  .review-groups li span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
   .review-groups li span:last-child { color: var(--muted); white-space: nowrap; }
   :global(.review-skipped) { color: var(--muted); font-size: .8rem; margin-block-start: .75rem; }
   :global(.review-skipped-trigger) { display: inline-flex; align-items: center; border: 0; background: transparent; padding: 0; color: inherit; cursor: pointer; font: inherit; min-height: 32px; }
@@ -162,5 +163,7 @@
   .restore-mode { border: 0; display: grid; gap: .35rem; margin: 1rem 0 0; min-inline-size: 0; padding: 0; }
   .restore-mode legend { font-size: .84rem; font-weight: 650; margin-block-end: .35rem; padding: 0; }
   .restore-mode label { align-items: flex-start; cursor: pointer; display: flex; font-size: .84rem; gap: .5rem; line-height: 1.45; min-height: 32px; }
-  .restore-mode input { block-size: 1.05rem; flex: none; inline-size: 1.05rem; margin: .1rem 0 0; }
+  .restore-mode label:hover { color: var(--primary); }
+  :global(.review-skipped-trigger:focus-visible), .restore-mode input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .restore-mode input { accent-color: var(--primary); block-size: 1.05rem; flex: none; inline-size: 1.05rem; margin: .1rem 0 0; }
 </style>
