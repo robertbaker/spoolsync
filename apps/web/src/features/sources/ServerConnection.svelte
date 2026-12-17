@@ -155,7 +155,7 @@
       {/if}
     </div>
   </form>
-  <p class="status" class:error={failed} role="status" aria-live="polite">{status}</p>
+  <p class="status" class:error={failed} class:busy={fetching} role="status" aria-live="polite">{status}</p>
 </section>
 
 <style>
@@ -175,4 +175,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
   .status { color: var(--muted); font-size: .8rem; min-height: 1.25rem; overflow-wrap: anywhere; }
   .status.error { color: var(--danger); }
+  .status.busy::after { animation: slide 1.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, var(--primary), transparent); block-size: 2px; border-radius: 1px; content: ""; display: block; inline-size: 40%; margin-block-start: .35rem; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) { .status.busy::after { animation: none; inline-size: 100%; opacity: .5; } }
 </style>

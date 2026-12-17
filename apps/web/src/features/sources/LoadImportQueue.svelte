@@ -113,13 +113,17 @@
   .activity-copy { display: flex; flex: 1; flex-direction: column; gap: .18rem; min-width: 0; }
   .activity-copy strong { font-size: .9rem; font-weight: 620; overflow-wrap: anywhere; }
   .activity-copy > span { color: var(--muted); font-size: .8rem; }
-  .activity-copy p { color: var(--muted); font-size: .82rem; margin-block-start: .3rem; }
+  .activity-copy p { color: var(--muted); font-size: .82rem; margin-block-start: .3rem; overflow-wrap: anywhere; }
+  .error-row .activity-copy p { color: var(--danger); }
+  .error-row { background: color-mix(in oklab, var(--danger) 5%, transparent); border-radius: 8px; }
+  .error-row .activity-status { color: var(--danger); font-weight: 620; }
+  .activity-copy > span { overflow-wrap: anywhere; }
   .activity-status { color: var(--muted); font-size: .78rem; white-space: nowrap; }
   .activity-dot { background: #d8d4cd; border-radius: 50%; flex: 0 0 9px; height: 9px; }
   .activity-dot.active-dot { animation: pulse 1.1s ease-in-out infinite alternate; background: var(--accent); }
   .activity-dot.success-dot { background: #44845d; }
   .activity-dot.error-dot { background: #b23b32; }
-  .error-row .activity-copy > span { color: #a73931; }
+  .error-row .activity-copy > span { color: var(--danger); }
   .map-action { margin-block-start: .5rem; }
   .source-choice { border: 0; display: flex; flex-wrap: wrap; gap: .45rem; margin: .75rem 0 .2rem; padding: 0; }
   .source-choice legend { color: var(--ink); font-size: .82rem; font-weight: 620; margin-block-end: .45rem; }

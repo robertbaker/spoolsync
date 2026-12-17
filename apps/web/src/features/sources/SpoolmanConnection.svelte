@@ -33,6 +33,7 @@
   let savedConnection = $state<StoredSpoolmanConnection | null>(null);
   let diagnosis = $state<Diagnosis | null>(null);
   let status = $state("");
+  let failed = $state(false);
   let testing = $state(false);
   let fetching = $state(false);
   let confirmingForget = $state(false);
@@ -134,6 +135,7 @@
     const attempt = ++operation;
     fetching = true;
     diagnosis = null;
+    failed = false;
     status = tr("app.conn.fetchingFrom", { url: savedConnection.baseUrl });
 
     try {
@@ -147,6 +149,7 @@
       if (controller.signal.aborted) {
         status = tr("app.sm.cancelled");
       } else {
+        failed = true;
         status = error instanceof Error ? error.message : tr("app.sm.fetchFailed");
       }
     } finally {
@@ -331,7 +334,7 @@
     </section>
   {/if}
 
-  <p class="status-message" role="status" aria-live="polite">{status}</p>
+  <p class="status-message" class:error={failed} class:busy={fetching || testing} role="status" aria-live="polite">{status}</p>
 </section>
 
 <style>
@@ -380,7 +383,12 @@
   .fetch-section, .forget-section { border-block-start: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-block-start: 1rem; }
   .fetch-section > div:first-child, .forget-section > div:first-child { flex: 1; min-width: 220px; }
   .dirty-note { color: var(--warning) !important; flex-basis: 100%; }
-  .status-message { color: var(--muted); font-size: .8rem; min-height: 1.25rem; }
+  .status-message { color: var(--muted); font-size: .8rem; min-height: 1.25rem; overflow-wrap: anywhere; }
+  .status-message.error { color: var(--danger); }
+  .status-message.busy::after { animation: slide 1.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, var(--primary), transparent); block-size: 2px; border-radius: 1px; content: ""; display: block; inline-size: 40%; margin-block-start: .35rem; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) { .status-message.busy::after { animation: none; inline-size: 100%; opacity: .5; } }
+
   @media (max-width: 600px) {
     .fetch-section, .forget-section { align-items: stretch; flex-direction: column; }
     .fetch-actions :global(> button), .forget-section :global(> button) { flex: 1; }

@@ -501,7 +501,7 @@
   .start-empty label { display: grid; font-size: .82rem; font-weight: 640; gap: .35rem; }
   .start-empty select { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 42px; padding-block: .5rem; padding-inline-start: .75rem; }
   .start-hint { color: var(--muted); font-size: .79rem; line-height: 1.45; margin: 0; }
-  .start-status { color: var(--muted); font-size: .8rem; margin: 0; }
+  .start-status { color: var(--muted); font-size: .8rem; margin: 0; overflow-wrap: anywhere; }
   .start-status:empty { display: none; }
   .other-connections { display: flex; flex-wrap: wrap; gap: .5rem; }
   .other-connections h2 { flex: 0 0 100%; font-size: .98rem; margin: 0 0 .1rem; }
