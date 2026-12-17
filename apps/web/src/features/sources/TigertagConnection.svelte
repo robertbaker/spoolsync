@@ -94,6 +94,12 @@
     operation++;
     busy = false;
     clearTigertagSession();
+    // Storage failures are swallowed by the clear, so confirm the session is really gone.
+    if (loadTigertagSession()) {
+      failed = true;
+      status = tr("app.conn.noRemove");
+      return;
+    }
     announceConnectionChange("tigertag");
     announceChange();
     signedInAs = null;

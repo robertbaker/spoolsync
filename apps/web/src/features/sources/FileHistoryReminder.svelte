@@ -3,6 +3,7 @@
   import { SOURCE_IDS, SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
   import type { FileHistory } from "./file-history-storage";
   import { formatFileSize, formatLoadedDate } from "./load-sources";
+  import { focusHeading } from "./focus-heading";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
 
   /**
@@ -35,7 +36,7 @@
             <strong>{entry.name}</strong>
             <span class="meta">{trNumber(entry.spools)} {tr("app.ins.spoolsNoun", { count: entry.spools })}, {formatFileSize(entry.size)}, {formatLoadedDate(entry.loadedAt)}</span>
           </span>
-          <ButtonRoot class="forget" aria-label={tr("app.load.history.forgetLabel", { service: SOURCE_LABELS[entry.source] })} onclick={() => onForget(entry.source)}>{tr("app.load.history.forget")}</ButtonRoot>
+          <ButtonRoot class="forget" aria-label={tr("app.load.history.forgetLabel", { service: SOURCE_LABELS[entry.source] })} onclick={() => { onForget(entry.source); void focusHeading("file-history-title"); }}>{tr("app.load.history.forget")}</ButtonRoot>
         </li>
       {/each}
     </ul>

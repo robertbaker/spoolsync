@@ -200,15 +200,15 @@
     selectedId = "";
   }
 
-  function setFilter(next: SyncSession["filter"]): void {
+  function setFilter(next: SyncSession["filter"], persist = true): void {
     filter = next;
     visibleGroupCount = 80;
     selectedId = "";
-    updatePreferences({ syncFilter: next === "all" ? undefined : next });
+    if (persist) updatePreferences({ syncFilter: next === "all" ? undefined : next });
   }
 
   async function reviewUnresolvedFields(): Promise<void> {
-    setFilter(unresolvedConflictCount > 0 ? "open" : "all");
+    setFilter(unresolvedConflictCount > 0 ? "open" : "all", false);
     searchGroups("");
     await tick();
     groupsHeading?.focus();

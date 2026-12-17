@@ -3,6 +3,7 @@
   import { SOURCE_LABELS, type SourceId } from "@spoolsync/core/core/model";
   import { isPendingImport, type ImportNotice, type ImportTask } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { focusHeading } from "./focus-heading";
   import LoadFilePreview from "./LoadFilePreview.svelte";
 
   /** Files being read: what each one turned out to be, and what to do when it needs help. */
@@ -61,7 +62,7 @@
       <p role="status" aria-live="polite">{pendingCount ? tr("app.load.queue.pending", { count: pendingCount }) : tr("app.load.queue.done")}</p>
     </div>
     {#if pendingCount === 0}
-      <ButtonRoot class="text-action" onclick={() => onClear()}>{tr("app.load.queue.clear")}</ButtonRoot>
+      <ButtonRoot class="text-action" onclick={() => { onClear(); void focusHeading("queue-title"); }}>{tr("app.load.queue.clear")}</ButtonRoot>
     {/if}
   </div>
   <ul class="activity-list">

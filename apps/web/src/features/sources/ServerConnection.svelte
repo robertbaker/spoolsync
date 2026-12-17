@@ -65,8 +65,13 @@
       const changed = service.save(credentials);
       hasSaved = true;
       baseUrl = credentials.baseUrl;
-      const stored = onLoaded(result, revision);
-      if (changed) announceConnectionChange(service.source);
+      let stored: boolean;
+      try {
+        stored = onLoaded(result, revision);
+      } finally {
+        // Announce even when storing the result throws, so requests tied to the old address stop.
+        if (changed) announceConnectionChange(service.source);
+      }
       status = stored
         ? result.warnings.length
           ? tr("app.conn.server.loadedNotes", { count: result.spools.length, notes: result.warnings.length })
@@ -86,6 +91,8 @@
     fetching = false;
     try {
       service.clear();
+      // Storage failures are swallowed by clear(), so confirm the connection is really gone.
+      if (service.saved() !== null) throw new Error("connection still stored");
       announceConnectionChange(service.source);
       announceChange();
       hasSaved = false;

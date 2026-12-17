@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tr, trNumber } from "../../i18n";
   import { onMount } from "svelte";
+  import { focusHeading } from "./focus-heading";
   import {
     hasServiceCapability,
     SOURCE_IDS,
@@ -170,12 +171,14 @@
 
   function unload(source: SourceId): void {
     loads.unload(source);
+    void focusHeading("loaded-title");
   }
 
   function unloadAll(): void {
     for (const inventory of inventories) {
       loads.unload(inventory.source);
     }
+    void focusHeading("loaded-title");
   }
 
   async function copyDemoLink(): Promise<void> {

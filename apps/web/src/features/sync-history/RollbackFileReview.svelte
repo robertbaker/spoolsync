@@ -19,6 +19,7 @@
   let busy = $state(false);
   let logs = $state.raw<ApplyLogEntry[]>([]);
   let applyStatus = $state<HTMLDivElement>();
+  let readRevision = 0;
 
   const label = $derived(review ? SOURCE_LABELS[review.document.source] : "");
   const when = $derived(review?.document.createdAt
@@ -37,12 +38,16 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     input.value = "";
+    const revision = ++readRevision;
     reset();
     if (!file) return;
     let document: RollbackDocument;
     try {
-      document = parseRollback(await file.text());
+      const text = await file.text();
+      if (revision !== readRevision) return;
+      document = parseRollback(text);
     } catch (cause) {
+      if (revision !== readRevision) return;
       error = cause instanceof Error ? cause.message : String(cause);
       return;
     }
@@ -62,12 +67,26 @@
     if (!review || !session || !applyStatus || busy || !review.plan.fields) return;
     const { document, plan } = review;
     const applied = session;
+    const current = applied.loaded.get(document.source);
+    if (!current) {
+      reset();
+      missingSource = SOURCE_LABELS[document.source];
+      return;
+    }
+    // The inventory may have changed since the file was chosen; show the fresh plan instead of writing stale values.
+    const fresh = planRollback(document, current);
+    if (JSON.stringify(fresh.changes) !== JSON.stringify(plan.changes)) {
+      review = { document, plan: fresh, writable: review.writable };
+      return;
+    }
     busy = true;
     try {
       const controller = createWorkspaceApply(applied, () => onApplied(applied));
       await controller.run(document.source, plan.changes, applyStatus);
       const result = controller.logs.get(document.source);
       if (result) logs = result;
+      const reloaded = applied.loaded.get(document.source);
+      if (reloaded && review?.document === document) review = { ...review, plan: planRollback(document, reloaded) };
     } finally {
       busy = false;
     }

@@ -50,6 +50,15 @@
 
   onDestroy(() => clearTimeout(armTimer));
 
+  // Answers changed from outside the queue (history undo) can empty the list; leave review mode so
+  // it does not reappear already armed when suggestions come back.
+  $effect(() => {
+    if (reviewing && !suggestions.length) {
+      queue = null;
+      reviewing = false;
+    }
+  });
+
   function titles(suggestion: MatchSuggestion): [string, string] {
     const [left, right] = suggestion.groupIds.map((id) => groupsById.get(id));
     return [left ? groupName(left) : tr("app.match.spool"), right ? groupName(right) : tr("app.match.spool")];
@@ -70,8 +79,12 @@
     const kind = same ? "same" : "different";
     if (armed !== kind) {
       armed = kind;
+      live = bulkAnswerLabel(same, suggestions.length, true);
       clearTimeout(armTimer);
-      armTimer = setTimeout(() => armed = null, CONFIRM_WINDOW_MS);
+      armTimer = setTimeout(() => {
+        armed = null;
+        live = bulkAnswerLabel(same, suggestions.length, false);
+      }, CONFIRM_WINDOW_MS);
       return;
     }
     clearTimeout(armTimer);

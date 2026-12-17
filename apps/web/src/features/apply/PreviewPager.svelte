@@ -11,11 +11,26 @@
     onMore: () => void;
     onAll?: () => void;
   } = $props();
+
+  let statusLine = $state<HTMLParagraphElement>();
+  const hasMore = $derived(count < total);
+
+  // Activating the last "show more" removes the focused button; keep focus in the list's footer.
+  // Only a change from "more" to "all shown" counts, so a pager that mounts complete takes no focus.
+  // svelte-ignore state_referenced_locally
+  let hadMore = hasMore;
+  $effect(() => {
+    const had = hadMore;
+    hadMore = hasMore;
+    if (had && !hasMore && (document.activeElement === document.body || document.activeElement === null)) {
+      statusLine?.focus({ preventScroll: true });
+    }
+  });
 </script>
 
 <div class="pager">
-  <p role="status">{status}</p>
-  {#if count < total}
+  <p role="status" tabindex="-1" bind:this={statusLine}>{status}</p>
+  {#if hasMore}
     <div class="button-row">
       <ButtonRoot class="button secondary" onclick={onMore}>{more}</ButtonRoot>
       {#if onAll}<ButtonRoot class="button secondary" onclick={onAll}>{tr("app.pager.all", { total })}</ButtonRoot>{/if}

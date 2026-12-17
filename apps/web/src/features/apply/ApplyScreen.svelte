@@ -26,6 +26,7 @@
   import type { ApplyController } from "./apply-controller";
   import { readPreferences, updatePreferences } from "../settings/preferences";
   import { WRITABLE_API_SOURCES } from "../sources/server-connections";
+  import { healthDraftScope } from "../health/drafts";
   import { applySelectionId, readApplySelection, saveApplySelection } from "./apply-selection";
   import { extraDownloadActions, sourceActionNote } from "./source-actions";
   import { describeSelectionRestore } from "../selection/describe-restore";
@@ -135,8 +136,8 @@
     }
   }
 
-  function rememberSelection(state: SelectionHistory): void {
-    draft = { id: selectionId, state, saved: saveApplySelection(selectionId, state) };
+  function rememberSelection(state: SelectionHistory, id = selectionId): void {
+    draft = { id, state, saved: saveApplySelection(id, state) };
   }
 
   function selectChange(keys: readonly string[], include: boolean): void {
@@ -206,6 +207,9 @@
     rollbackBeforeWrite = readPreferences().rollbackBeforeApply !== false;
     controller = createWorkspaceApply(session, () => {
       revision++;
+      // A write reloads the applied source, which changes the inventory scope; carry the
+      // exclusions over so they still hold for the next source written.
+      rememberSelection(selection, applySelectionId(healthDraftScope(session.loaded.values()), Boolean(healthCorrections)));
       onInventoryRefresh(session);
     });
     revision++;
