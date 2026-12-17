@@ -91,7 +91,7 @@
                     <div>
                       <a href={`#/review?spool=${encodeURIComponent(key)}`}>{spoolLabel(spool)}</a>
                       {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
-                      {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{/if}
+                      {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{:else}<small class="narrow-only">{[spool.vendor || tr("app.inv.unknownBrand"), columns.includes("material") ? spool.material : ""].filter(Boolean).join(" · ")}</small>{/if}
                       <div class="row-actions">
                         <ButtonRoot
                           class="details-button"
@@ -111,13 +111,13 @@
                   </div>
                 </td>
               {:else if column === "source"}
-                <td>{SOURCE_LABELS[spool.source]}</td>
+                <td class="col-source">{SOURCE_LABELS[spool.source]}</td>
               {:else if column === "id"}
-                <td class="mono" title={spool.sourceId}>{spool.sourceId}</td>
+                <td class="mono col-id" title={spool.sourceId}>{spool.sourceId}</td>
               {:else if column === "vendor"}
-                <td>{spool.vendor || "—"}</td>
+                <td class="col-vendor">{spool.vendor || "—"}</td>
               {:else if column === "material"}
-                <td>{spool.material || "—"}</td>
+                <td class="col-material">{spool.material || "—"}</td>
               {:else if column === "color"}
                 <td>
                   {#if spool.colors.length}
@@ -130,15 +130,15 @@
                   {:else}—{/if}
                 </td>
               {:else if column === "remaining"}
-                <td class="remaining-cell">
+                <td class="remaining-cell col-remaining">
                   {formatWeight(spool.remainingWeight, unit)}
                   {#if spool.initialWeight !== null}<small>{tr("app.inv.of", { weight: formatWeight(spool.initialWeight, unit) })}</small>{/if}
                   {#if low}<span class="low-pill">{tr("app.inv.low")}</span>{/if}
                 </td>
               {:else if column === "location"}
-                <td>{spool.location || "—"}</td>
+                <td class="col-location">{spool.location || "—"}</td>
               {:else}
-                <td class="linked">{linkedSummary(spool)}</td>
+                <td class="linked col-linked">{linkedSummary(spool)}</td>
               {/if}
             {/each}
           </tr>
@@ -173,6 +173,7 @@
   tbody tr:hover { background:var(--secondary); }
   tbody tr:not(.group-row):focus-within { background:color-mix(in oklab, var(--secondary) 70%, transparent); }
   tbody tr:last-child td { border-block-end:0; }
+  .narrow-only { display:none !important; }
   .row-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
   :global(.details-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); color:var(--accent-text); }
   tr.archived td { color:var(--muted); }
@@ -203,6 +204,9 @@
     .swatch { width:28px; height:28px; }
     th, td { padding:9px 6px; font-size:14px; }
     th.col-name { min-inline-size:9.5rem; }
+    /* Phones show name, colour and remaining weight; the other columns return at wider widths and the vendor/material move under the name. */
+    :is(th, td):is(.col-source, .col-id, .col-vendor, .col-material, .col-location, .col-linked) { display:none; }
+    .narrow-only { display:block !important; }
     .mono { max-inline-size:5.5rem; }
     :global(.details-button) { min-block-size:30px; align-items:center; padding-inline:10px; }
     .spool-window { flex-direction:column; align-items:stretch; text-align:center; }

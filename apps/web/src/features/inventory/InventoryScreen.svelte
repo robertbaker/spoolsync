@@ -461,6 +461,8 @@
   .search .clear-search:hover { background:var(--secondary); color:var(--ink); }
   .tools-row a.tool-button { text-decoration:none; }
   .issue-filter { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:4px 12px; border:1px solid color-mix(in oklab, var(--primary) 38%, var(--line)); border-radius:999px; background:var(--accent-soft); color:var(--accent-text); font-size:13px; font-weight:640; text-decoration:none; }
+  .issue-filter { max-inline-size:100%; overflow-wrap:anywhere; transition:background-color .12s ease, border-color .12s ease; }
+  .issue-filter:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
   .inline-field select { min-height:36px; padding-block:0.35rem; padding-inline-start:10px; }
@@ -486,10 +488,12 @@
   :global(.views-panel[hidden]) { display:none; }
   .message { margin:0; color:var(--muted); font-size:13px; }
   .message:empty { display:none; }
-  .summary { margin:0; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
-  .spool-empty { display:grid; justify-items:start; gap:10px; padding:24px 18px; color:var(--muted); }
+  .summary { margin:0; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; text-wrap:pretty; overflow-wrap:anywhere; }
+  .spool-empty { display:grid; justify-items:center; gap:12px; padding:32px 18px; color:var(--muted); text-align:center; text-wrap:balance; }
+  .spool-content .spool-empty { border:1px dashed var(--line-strong); border-radius:12px; corner-shape:squircle; background:var(--canvas); }
   .spool-empty h2 { color:var(--ink); }
-  .spool-empty p { margin:0; }
+  .spool-empty p { margin:0; max-inline-size:44ch; line-height:1.5; }
+  .spool-empty .button-row { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
   @media(max-width:540px) {
     .inventory-heading :global(.button) { min-height:42px; padding-inline:16px; font-size:14px; }
     .tools-row :global(.tool-button) { min-block-size:40px; }
