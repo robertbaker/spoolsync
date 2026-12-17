@@ -6,6 +6,7 @@ import {
   BACKUP_LIMITS,
   backupFilename,
   createBackup,
+  createBackupReport,
   exportSettings,
   forgetEverything,
   forgetGroup,
@@ -570,4 +571,19 @@ test("a backup never carries the AI key", () => {
   localStorage.setItem("spoolsync:ai:config", "{}");
   expect(createBackup()).not.toContain("sk-test");
   expect(createBackup()).not.toContain("spoolsync:ai:");
+});
+
+test("a backup reports saved settings it had to leave out instead of dropping them silently", () => {
+  localStorage.setItem(
+    "spoolsync:match-decisions",
+    JSON.stringify({
+      confirmed: Array.from({ length: 2001 }, (_, index) => `pair-${index}`),
+      rejected: [],
+    }),
+  );
+  const { text, skipped } = createBackupReport();
+  expect(skipped.map((entry) => entry.key)).toEqual(["spoolsync:match-decisions"]);
+  expect(text).not.toContain("match-decisions");
+  localStorage.clear();
+  expect(createBackupReport().skipped).toEqual([]);
 });

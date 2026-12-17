@@ -59,4 +59,25 @@ describe("ai-settings", () => {
     clearAiApiKey(storage);
     expect(readAiApiKey(storage)).toBe("");
   });
+
+  it("keeps one API key per provider and reads an older single key for the current provider", () => {
+    const storage = memoryStorage();
+    saveAiConfig({ provider: "openai", baseUrl: "", model: "" }, storage);
+    saveAiApiKey("sk-openai", storage);
+    saveAiConfig({ provider: "custom", baseUrl: "https://example.test/v1", model: "" }, storage);
+    expect(readAiApiKey(storage)).toBe("");
+    saveAiApiKey("sk-custom", storage);
+    saveAiConfig({ provider: "openai", baseUrl: "", model: "" }, storage);
+    expect(readAiApiKey(storage)).toBe("sk-openai");
+    clearAiApiKey(storage);
+    saveAiConfig({ provider: "custom", baseUrl: "https://example.test/v1", model: "" }, storage);
+    expect(readAiApiKey(storage)).toBe("sk-custom");
+
+    const older = memoryStorage();
+    older.setItem("spoolsync:ai:key", "sk-legacy");
+    saveAiConfig({ provider: "openai", baseUrl: "", model: "" }, older);
+    expect(readAiApiKey(older)).toBe("sk-legacy");
+    saveAiConfig({ provider: "custom", baseUrl: "https://example.test/v1", model: "" }, older);
+    expect(readAiApiKey(older)).toBe("");
+  });
 });

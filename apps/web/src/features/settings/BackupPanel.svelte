@@ -2,7 +2,7 @@
   import { tr } from "../../i18n";
   import { tick } from "svelte";
 
-  import { backupFilename, createBackup, inspectBackup, restoreBackup, type BackupInspection } from "./saved-data";
+  import { backupFilename, createBackupReport, inspectBackup, restoreBackup, type BackupInspection } from "./saved-data";
   import { download } from "../../browser/file-download";
   import { acceptedGroups, describeInspection, describeRestore, skippedHeading } from "./settings-backup";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
@@ -34,8 +34,12 @@
   function save(): void {
     try {
       const now = new Date();
-      download(backupFilename(now), createBackup(now), "application/json");
-      say(tr("app.set.backup.downloaded"));
+      const { text, skipped } = createBackupReport(now);
+      download(backupFilename(now), text, "application/json");
+      if (skipped.length) {
+        const names = [...new Set(skipped.map((entry) => entry.group ?? entry.key))].join(", ");
+        say(tr("app.set.backup.downloadedSkipped", { names }), "error");
+      } else say(tr("app.set.backup.downloaded"));
     } catch {
       say(tr("app.set.backup.createFailed"), "error");
     }

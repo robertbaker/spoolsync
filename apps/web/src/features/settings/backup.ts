@@ -3,6 +3,7 @@ import {
   BACKUP_LIMITS,
   EXPORT_FORMAT,
   EXPORT_VERSION,
+  collectPortableEntries,
   isValidEntry,
   portableKeys,
   writePortableEntries,
@@ -38,17 +39,19 @@ export interface BackupInspection {
 const groupLabelOf = (key: string): string | null =>
   SAVED_GROUPS.find((group) => group.keys.includes(key))?.label ?? null;
 
-/** A backup of every portable setting that currently holds a valid value. */
-export function createBackup(now: Date = new Date()): string {
-  const entries: Record<string, string> = {};
-  const storage = store("local");
-  if (storage)
-    for (const key of portableKeys()) {
-      const value = storage.getItem(key);
-      if (value !== null && isValidEntry(key, value)) entries[key] = value;
-    }
-  return `${JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now.toISOString(), entries }, null, 2)}\n`;
+/** A backup of every portable setting that currently holds a valid value, and what was left out. */
+export function createBackupReport(now: Date = new Date()): {
+  text: string;
+  skipped: BackupEntryReport[];
+} {
+  const { entries, skipped } = collectPortableEntries(store("local"));
+  return {
+    text: `${JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now.toISOString(), entries }, null, 2)}\n`,
+    skipped: skipped.map((key) => ({ key, group: groupLabelOf(key) })),
+  };
 }
+
+export const createBackup = (now: Date = new Date()): string => createBackupReport(now).text;
 
 interface ParsedBackup {
   format: string;

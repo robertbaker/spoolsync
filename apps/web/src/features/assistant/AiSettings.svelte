@@ -61,6 +61,7 @@
       baseUrl: nextMeta.defaultBaseUrl,
       model: "",
     });
+    apiKey = readAiApiKey();
     models = [];
     modelsError = "";
     testStatus = null;

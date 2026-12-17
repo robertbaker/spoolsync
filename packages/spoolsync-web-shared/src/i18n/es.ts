@@ -905,6 +905,8 @@ export const es: Catalogue = {
   "app.set.reload": "Recargar la app",
   "app.set.backup.downloaded":
     "Copia descargada. Nunca incluye conexiones, tokens, inventarios cargados ni el historial de sincronización.",
+  "app.set.backup.downloadedSkipped":
+    "Copia descargada, pero algunos ajustes guardados no se pudieron incluir porque son demasiado grandes o no tienen la forma esperada: {names}. Al restaurar este archivo no se recuperarán.",
   "app.set.backup.createFailed": "No se pudo crear el archivo de copia.",
   "app.set.backup.readFailed": "No se pudo leer ese archivo.",
   "app.set.backup.nothing": "No hay nada en ese archivo que se pueda restaurar.",

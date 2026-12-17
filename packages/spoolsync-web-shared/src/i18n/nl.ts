@@ -901,6 +901,8 @@ export const nl: Catalogue = {
   "app.set.reload": "App herladen",
   "app.set.backup.downloaded":
     "Back-up gedownload. Die bevat nooit verbindingen, tokens, geladen voorraden of synchronisatiegeschiedenis.",
+  "app.set.backup.downloadedSkipped":
+    "Back-up gedownload, maar sommige opgeslagen instellingen konden niet worden opgenomen omdat ze te groot zijn of niet de verwachte vorm hebben: {names}. Herstellen van dit bestand brengt ze niet terug.",
   "app.set.backup.createFailed": "Het back-upbestand kon niet worden gemaakt.",
   "app.set.backup.readFailed": "Dat bestand kon niet worden gelezen.",
   "app.set.backup.nothing": "Niets in dat bestand kan worden hersteld.",

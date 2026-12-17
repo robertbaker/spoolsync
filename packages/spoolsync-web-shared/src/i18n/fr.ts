@@ -914,6 +914,8 @@ export const fr: Catalogue = {
   "app.set.reload": "Recharger l’application",
   "app.set.backup.downloaded":
     "Sauvegarde téléchargée. Elle n’inclut jamais les connexions, jetons, inventaires chargés ni l’historique de synchro.",
+  "app.set.backup.downloadedSkipped":
+    "Sauvegarde téléchargée, mais certains réglages enregistrés n’ont pas pu être inclus, car ils sont trop volumineux ou n’ont pas la forme attendue : {names}. La restauration de ce fichier ne les rétablira pas.",
   "app.set.backup.createFailed": "Impossible de créer le fichier de sauvegarde.",
   "app.set.backup.readFailed": "Impossible de lire ce fichier.",
   "app.set.backup.nothing": "Rien dans ce fichier ne peut être restauré.",

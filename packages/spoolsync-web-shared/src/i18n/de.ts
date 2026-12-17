@@ -914,6 +914,8 @@ export const de: Catalogue = {
   "app.set.reload": "App neu laden",
   "app.set.backup.downloaded":
     "Sicherung heruntergeladen. Sie enthält nie Verbindungen, Tokens, geladene Inventare oder den Sync-Verlauf.",
+  "app.set.backup.downloadedSkipped":
+    "Sicherung heruntergeladen, aber einige gespeicherte Einstellungen konnten nicht aufgenommen werden, weil sie zu groß sind oder nicht die erwartete Form haben: {names}. Beim Wiederherstellen kommen sie nicht zurück.",
   "app.set.backup.createFailed": "Die Sicherungsdatei konnte nicht erstellt werden.",
   "app.set.backup.readFailed": "Diese Datei konnte nicht gelesen werden.",
   "app.set.backup.nothing": "Nichts in dieser Datei kann wiederhergestellt werden.",

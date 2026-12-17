@@ -909,6 +909,8 @@ export const en = {
   "app.set.reload": "Reload the app",
   "app.set.backup.downloaded":
     "Backup downloaded. It never includes connections, tokens, loaded inventories, or sync history.",
+  "app.set.backup.downloadedSkipped":
+    "Backup downloaded, but some saved settings could not be included because they are too large or not in the expected form: {names}. Restoring this file will not bring it back.",
   "app.set.backup.createFailed": "Could not create the backup file.",
   "app.set.backup.readFailed": "Could not read that file.",
   "app.set.backup.nothing": "Nothing in that file can be restored.",

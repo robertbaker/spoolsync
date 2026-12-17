@@ -1,6 +1,7 @@
 import { store } from "./groups";
 import {
   BACKUP_LIMITS,
+  collectPortableEntries,
   EXPORT_FORMAT,
   EXPORT_VERSION,
   isValidEntry,
@@ -10,13 +11,7 @@ import {
 
 /** The portable settings as a JSON document. Credentials and loaded inventories are never included. */
 export function exportSettings(now: Date = new Date()): string {
-  const entries: Record<string, string> = {};
-  const storage = store("local");
-  if (storage)
-    for (const key of portableKeys()) {
-      const value = storage.getItem(key);
-      if (value !== null && isValidEntry(key, value)) entries[key] = value;
-    }
+  const { entries } = collectPortableEntries(store("local"));
   return `${JSON.stringify({ format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: now.toISOString(), entries }, null, 2)}\n`;
 }
 

@@ -14,6 +14,7 @@ export {
   BACKUP_VERSION,
   backupFilename,
   createBackup,
+  createBackupReport,
   inspectBackup,
   restoreBackup,
   type BackupEntryReport,

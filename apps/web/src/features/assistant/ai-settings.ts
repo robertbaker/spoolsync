@@ -51,9 +51,37 @@ export function saveAiConfig(
   return normalized;
 }
 
+/**
+ * API keys are saved per provider, so switching provider never sends one provider's key to another.
+ * An older install saved a single plain key; it is read as the current provider's key and rewritten
+ * in this form.
+ */
+function readKeyMap(storage: Storage | null, provider: string): Record<string, string> {
+  const raw = storage?.getItem(AI_KEY_STORAGE_KEY)?.trim();
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return Object.fromEntries(
+        Object.entries(parsed).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+    }
+  } catch {
+    // A plain key from an older install.
+  }
+  // Pin the older key to the provider it is read under now, so a later switch cannot carry it over.
+  const migrated = { [provider]: raw };
+  storage?.setItem(AI_KEY_STORAGE_KEY, JSON.stringify(migrated));
+  return migrated;
+}
+
+/** The saved API key of the provider chosen in the saved connection settings. */
 export function readAiApiKey(storage: Storage | null = getStorage()): string {
   try {
-    return (storage?.getItem(AI_KEY_STORAGE_KEY) ?? "").trim();
+    const provider = readAiConfig(storage).provider;
+    return (readKeyMap(storage, provider)[provider] ?? "").trim();
   } catch {
     return "";
   }
@@ -62,8 +90,12 @@ export function readAiApiKey(storage: Storage | null = getStorage()): string {
 export function saveAiApiKey(apiKey: string, storage: Storage | null = getStorage()): void {
   const clean = apiKey.trim();
   try {
-    if (!clean) storage?.removeItem(AI_KEY_STORAGE_KEY);
-    else storage?.setItem(AI_KEY_STORAGE_KEY, clean);
+    const provider = readAiConfig(storage).provider;
+    const keys = readKeyMap(storage, provider);
+    if (clean) keys[provider] = clean;
+    else delete keys[provider];
+    if (Object.keys(keys).length) storage?.setItem(AI_KEY_STORAGE_KEY, JSON.stringify(keys));
+    else storage?.removeItem(AI_KEY_STORAGE_KEY);
   } catch {
     // Ignore storage errors.
   }

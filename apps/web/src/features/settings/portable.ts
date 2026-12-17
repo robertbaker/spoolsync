@@ -122,6 +122,26 @@ export const portableKeys = () =>
     (group) => group.keys,
   );
 
+/**
+ * Every portable value currently saved and valid, plus the saved keys left out because they are
+ * not.
+ */
+export function collectPortableEntries(storage: Storage | null): {
+  entries: Record<string, string>;
+  skipped: string[];
+} {
+  const entries: Record<string, string> = {};
+  const skipped: string[] = [];
+  if (storage)
+    for (const key of portableKeys()) {
+      const value = storage.getItem(key);
+      if (value === null) continue;
+      if (isValidEntry(key, value)) entries[key] = value;
+      else skipped.push(key);
+    }
+  return { entries, skipped };
+}
+
 /** Applies validated portable values without leaving a half-restored settings set on failure. */
 export function writePortableEntries(
   storage: Storage,
