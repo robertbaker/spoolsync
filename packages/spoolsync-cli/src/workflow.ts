@@ -145,12 +145,16 @@ export async function runWorkflow(
                 rollbackFiles.push(rollbackFile);
                 if (!activeOptions.json) output.error(`Saved rollback file ${rollbackFile}`);
               }
-              log.push(
-                ...(await service.apply(changes, (done, total) => {
-                  applyTask.update(formatApplyProgress(service.label, done, total, stderrTTY));
-                })),
-              );
-              applyTask.stop(`Applied ${service.label} changes`);
+              const entries = await service.apply(changes, (done, total) => {
+                applyTask.update(formatApplyProgress(service.label, done, total, stderrTTY));
+              });
+              log.push(...entries);
+              const failed = entries.filter((entry) => !entry.ok).length;
+              if (failed)
+                applyTask.fail(
+                  `Applied ${service.label} changes, but ${failed} of ${entries.length} failed`,
+                );
+              else applyTask.stop(`Applied ${service.label} changes`);
             } catch (error) {
               applyTask.fail(`Failed applying ${service.label} changes`);
               if (error instanceof ApplyReloadError) log.push(...error.log);

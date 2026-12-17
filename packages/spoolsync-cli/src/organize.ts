@@ -419,6 +419,7 @@ export async function runOrganize(
   if (
     (setup || options.types) &&
     !options.map &&
+    !options.writeLocations &&
     !options.arrange &&
     !options.exportPlan &&
     !options.exportMoves &&
