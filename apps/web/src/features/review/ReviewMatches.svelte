@@ -253,6 +253,11 @@
 <style>
   .match-answers { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; margin-block:14px 0; border:1px solid var(--line); border-radius:10px; background:var(--muted-bg); padding:10px 14px; }
   .match-answers p { margin:0; flex:1 1 280px; color:var(--muted); font-size:13px; line-height:1.5; }
+  @media (max-width: 600px) {
+    .match-answers { gap:6px 8px; margin-block:8px 0; padding:8px 10px; }
+    .match-answers p { flex:1 1 100%; min-inline-size:0; font-size:12px; line-height:1.4; }
+    .match-answers :global(.button) { flex:none; min-block-size:32px; padding-inline:10px; font-size:12px; }
+  }
   .answers-status { margin:6px 0 0; color:var(--muted); font-size:13px; }
   .answers-status:empty { display:none; }
   .section-intro { margin-bottom:10px; }

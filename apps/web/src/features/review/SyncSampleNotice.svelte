@@ -44,6 +44,6 @@
   .sample-status { grid-column:1 / -1; }
   p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
   .sample-status:empty { display:none; }
-  @media (max-width: 700px) { .sample-notice { grid-template-columns:minmax(0,1fr); } .button-row { grid-column:1; grid-row:auto; } .button-row :global(.button) { flex:1 1 140px; } }
+  @media (max-width: 700px) { .sample-notice { grid-template-columns:minmax(0,1fr); margin-block:8px; padding:10px 12px; } .sample-notice p { font-size:12px; line-height:1.4; } .button-row { grid-column:1; grid-row:auto; margin-block-start:4px; } .button-row :global(.button) { flex:1 1 120px; min-block-size:32px; padding-inline:10px; font-size:12px; } }
   @media print { .sample-notice { display:none; } }
 </style>
