@@ -54,7 +54,7 @@ bunx playwright install chromium
 bun run e2e
 ```
 
-The end-to-end suite builds the site and the app and starts both preview servers (`astro preview` for the site, `cf dev` for the app)
+The end-to-end suite builds the site and the app and starts both preview servers (`astro preview` for the site, `vite preview` for the app)
 automatically (`e2e/app-url.ts` names the app's address).
 `bun run build` first fetches the reference-data snapshots (`bun run snapshot:reference`, about a
 minute, written to the git-ignored `apps/site/public/reference/`); set `SKIP_REFERENCE_SNAPSHOT=1` to skip that

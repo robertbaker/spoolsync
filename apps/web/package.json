@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "cf dev",
+    "preview": "vite preview",
     "deploy": "cf deploy"
   },
   "dependencies": {
@@ -15,7 +15,7 @@
     "spoolsync": "workspace:*"
   },
   "devDependencies": {
-    "cf": "^1.1.0",
-    "wrangler": "^4.175.0"
+    "@cloudflare/vite-plugin": "^2",
+    "cf": "^1.1.0"
   }
 }
