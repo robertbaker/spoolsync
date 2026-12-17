@@ -507,6 +507,7 @@
               skipped = next;
             }
             focusedKey = target.key;
+            editingCardLocation = false;
             message = tr("app.org.scannedJump", {
               name: title(target),
               location: target.target || tr("app.org.noLocation"),

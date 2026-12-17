@@ -136,6 +136,8 @@ export class CleanupController {
       dropped += 1;
     }
     this.accepted = active;
+    // Earlier checkpoints name ids that may now stand for a different proposal; undoing them would accept unseen values.
+    this.undoStack.length = 0;
     this.rejected = new Set(this.rejected.values().filter((id) => byId.has(id) && !active.has(id)));
     this.held = held;
     this.dropped = dropped;

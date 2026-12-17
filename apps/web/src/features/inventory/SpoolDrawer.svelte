@@ -205,8 +205,11 @@
     return trDate(iso) || iso;
   }
 
+  let pressedBackdrop = false;
+
   function closeOnBackdrop(event: MouseEvent): void {
-    if (event.target === dialog) dialog?.close();
+    // A text selection that starts inside the drawer and ends on the backdrop is not a dismissal.
+    if (event.target === dialog && pressedBackdrop) dialog?.close();
   }
 </script>
 
@@ -216,6 +219,7 @@
   class="spool-drawer"
   aria-labelledby="spool-drawer-title"
   onclose={onClose}
+  onpointerdown={(event) => { pressedBackdrop = event.target === dialog; }}
   onclick={closeOnBackdrop}
 >
   {#if detail}

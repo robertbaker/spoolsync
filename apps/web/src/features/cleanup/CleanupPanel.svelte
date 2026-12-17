@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tr } from "../../i18n";
+  import { untrack } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
 
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
@@ -9,17 +10,24 @@
   // The rules and their view are fetched the first time the panel opens, not with the screen.
   let workbench = $state<Promise<typeof import("./CleanupWorkbench.svelte")> | null>(null);
 
+  let failed = false;
+
   function load(): Promise<typeof import("./CleanupWorkbench.svelte")> {
     const loading = import("./CleanupWorkbench.svelte");
-    // A failed download (offline, say) is tried again the next time the panel opens.
+    // A failed download (offline, say) shows its error and is tried again the next time the panel opens.
     loading.catch(() => {
-      if (workbench === loading) workbench = null;
+      if (workbench === loading) failed = true;
     });
     return loading;
   }
 
   $effect(() => {
-    if (open && !workbench) workbench = load();
+    if (!open) return;
+    untrack(() => {
+      if (workbench && !failed) return;
+      failed = false;
+      workbench = load();
+    });
   });
 </script>
 
