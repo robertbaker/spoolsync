@@ -1,6 +1,6 @@
 {
   "name": "spoolsync",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "CLI for comparing filament inventories across supported tools and syncing updates",
   "homepage": "https://www.spoolsync.com",
   "bugs": {

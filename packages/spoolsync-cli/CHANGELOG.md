@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.2.0...spoolsync-cli-v1.3.0) (2026-12-17)
+
+### Features
+
+* **cli:** accept --completion ([8a18f49](https://github.com/robertbaker/spoolsync/commit/8a18f4952d3bc24fb5856f76282ae4e09886b388))
+
+### Bug Fixes
+
+* **cli:** keep rollback files and log across failed organize writes ([574c53b](https://github.com/robertbaker/spoolsync/commit/574c53b397878413ccbf466136dc45c6fc016121))
+* **cli:** save settings paths absolute relative to the config file ([491847a](https://github.com/robertbaker/spoolsync/commit/491847a19599372f4e141483f31aaa413073d769))
+* **cli:** stop watch on watcher failure and close watchers reliably ([e3f1776](https://github.com/robertbaker/spoolsync/commit/e3f1776c5350e713988a71fa25ea87dd41d5d5f2))
+* **core:** ignore zero diameter/weight when matching reference spools ([28c71dc](https://github.com/robertbaker/spoolsync/commit/28c71dcccb2a0f73f20602f5d43ce45dfa2f9a6d))
+* **core:** keep existing bulk-edit parts when a patch part is unusable ([d27bdb7](https://github.com/robertbaker/spoolsync/commit/d27bdb79a4e2c1741ef0d245ed9e345bfa6a8bdc))
+* **core:** round derived weights in FilamentDB and FilaMeter loads ([edb3214](https://github.com/robertbaker/spoolsync/commit/edb321406cefe81d84a5bba3566409cf77959f99))
+* **core:** treat a missing assistant offset as missing, not zero ([120c795](https://github.com/robertbaker/spoolsync/commit/120c795ac087bbfb917c571fc849fa8c595ceebf))
+* protect real inventories from sample cleanup and resolve spaced label IDs ([81c369a](https://github.com/robertbaker/spoolsync/commit/81c369aa52b9ed9bcca3eb21b9d657a60c52da0b))
+* reconcile stock history and protect loaded inventories from samples ([93305a2](https://github.com/robertbaker/spoolsync/commit/93305a2806fc949d8289f38d7b43d95d6c781556))
+* **spoolsync-cli:** report partial apply failures and run write-locations after storage setup ([b1b2b19](https://github.com/robertbaker/spoolsync/commit/b1b2b190827195c5ce6f256bddd90538214802dd))
+
 ## [1.2.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.1.0...spoolsync-cli-v1.2.0) (2026-12-17)
 
 ### Features
