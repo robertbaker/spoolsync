@@ -74,3 +74,18 @@ test("a damaged new point is ignored", () => {
   const history = appendStockPoint({}, "spoolman", { at: "x", totalGrams: 1, spoolCount: 1 });
   expect(history).toEqual({});
 });
+
+test("revisiting an older load keeps a single reading per source and timestamp", () => {
+  recordStockPoint("spoolman", point(0, 1000));
+  recordStockPoint("spoolman", point(24, 800));
+  recordStockPoint("spoolman", point(0, 1000));
+  expect(readStockHistory().spoolman).toEqual([point(0, 1000), point(24, 800)]);
+
+  recordStockPoint("spoolman", point(0, 950));
+  expect(readStockHistory().spoolman).toEqual([point(0, 950), point(24, 800)]);
+});
+
+test("an earlier reading is not suppressed by a newer point with unchanged totals", () => {
+  const history = appendStockPoint({}, "spoolman", point(24));
+  expect(appendStockPoint(history, "spoolman", point(0)).spoolman).toEqual([point(0), point(24)]);
+});

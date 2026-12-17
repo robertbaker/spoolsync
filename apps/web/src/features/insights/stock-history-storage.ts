@@ -16,25 +16,27 @@ const isCount = (value: unknown): value is number =>
 
 function sanitizePoints(raw: unknown): StockPoint[] {
   if (!Array.isArray(raw)) return [];
-  const points: StockPoint[] = [];
+  const points = new Map<number, StockPoint>();
   for (const item of raw) {
     const point = item as Partial<StockPoint> | null;
+    const time = typeof point?.at === "string" ? Date.parse(point.at) : NaN;
     if (
       point &&
       typeof point === "object" &&
-      typeof point.at === "string" &&
-      !Number.isNaN(Date.parse(point.at)) &&
+      Number.isFinite(time) &&
       isCount(point.totalGrams) &&
       isCount(point.spoolCount)
     )
-      points.push({
-        at: new Date(point.at).toISOString(),
+      points.set(time, {
+        at: new Date(time).toISOString(),
         totalGrams: Math.round(point.totalGrams),
         spoolCount: Math.round(point.spoolCount),
       });
   }
-  points.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  return points.slice(-MAX_HISTORY_POINTS);
+  return [...points]
+    .sort(([a], [b]) => a - b)
+    .slice(-MAX_HISTORY_POINTS)
+    .map(([, point]) => point);
 }
 
 /** Keeps only well-formed, time-ordered, size-capped points for known services. */
@@ -57,12 +59,13 @@ export function appendStockPoint(
   const [clean] = sanitizePoints([point]);
   if (!clean) return history;
   const points = history[source] ?? [];
-  const last = points.at(-1);
+  const time = Date.parse(clean.at);
+  const previous = points.findLast((point) => Date.parse(point.at) <= time);
   if (
-    last &&
-    last.totalGrams === clean.totalGrams &&
-    last.spoolCount === clean.spoolCount &&
-    Date.parse(clean.at) - Date.parse(last.at) < UNCHANGED_INTERVAL_MS
+    previous &&
+    previous.totalGrams === clean.totalGrams &&
+    previous.spoolCount === clean.spoolCount &&
+    time - Date.parse(previous.at) < UNCHANGED_INTERVAL_MS
   )
     return history;
   return { ...history, [source]: sanitizePoints([...points, clean]) };

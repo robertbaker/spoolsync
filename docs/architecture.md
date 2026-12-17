@@ -15,7 +15,8 @@ need attention and links directly to staged health fixes. Sync opens the compari
 two sources are loaded and points to Add Sources when a second one is needed.
 Add Sources handles file imports, direct
 Spoolman, Bambuddy, FilamentDB, and TigerTag cloud reads, empty target inventories, and the sample
-inventories (also opened by `#/load?sample=1`). The Bambuddy and FilamentDB forms share one component
+inventories (also opened by `#/load?sample=1`). Sample loading stops if an inventory has already
+finished loading in the tab. The Bambuddy and FilamentDB forms share one component
 driven by the `SERVER_CONNECTIONS` registry (`apps/web/src/features/sources/server-connections.ts`); the source
 lists there derive from the shared service registry. Health links findings to the affected spool records and includes the reorder list.
 Bulk health fixes queue remaining-weight and location corrections for selected eligible records.
@@ -619,7 +620,8 @@ from either theme. The last size and selection are remembered under `spoolsync:l
 **Trend.** Inventories live in session storage and clear with the tab, so the trend keeps only totals.
 Each file or API load records `(timestamp, totalGrams, spoolCount)` per service in
 `spoolsync:stock-history` (`apps/web/src/features/insights/stock-history-storage.ts`). Entries are validated on every
-read, capped at 120 points per service, and an unchanged total is not repeated within six hours.
+read and capped at 120 points per service. Revisiting an inventory keeps one reading per service
+and timestamp. The six-hour window for unchanged totals is measured from the preceding reading.
 Sample data is not recorded. `packages/spoolsync-core/src/workflow/insights/stock-trend.ts` sums each
 service's latest point at every moment, so a spool listed in several services counts in each, as in
 the by-service chart. `apps/web/src/features/insights/stock-history-storage.ts` owns persistence. The history is a
