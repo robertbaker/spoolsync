@@ -90,7 +90,7 @@ export async function saveReferenceCacheEntry(entry: ReferenceCacheEntry): Promi
     return false;
   }
   const { filaments, ...rest } = entry;
-  return writeMeta({
+  const stored = writeMeta({
     ...loadReferenceCache(),
     [entry.providerId]: {
       ...rest,
@@ -99,6 +99,15 @@ export async function saveReferenceCacheEntry(entry: ReferenceCacheEntry): Promi
       count: filaments.length,
     },
   });
+  if (!stored) {
+    // The new records must not stay under the old description.
+    try {
+      await bodies.remove(entry.providerId);
+    } catch {
+      // Nothing more can be done; without a matching description the records are never used.
+    }
+  }
+  return stored;
 }
 
 /** Records that the kept catalog was confirmed current at `fetchedAt`; its records are untouched. */

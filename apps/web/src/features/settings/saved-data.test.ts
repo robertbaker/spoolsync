@@ -587,3 +587,15 @@ test("a backup reports saved settings it had to leave out instead of dropping th
   localStorage.clear();
   expect(createBackupReport().skipped).toEqual([]);
 });
+
+test("a replace restore keeps device-only keys no backup carries, and a backup carries the theme", () => {
+  localStorage.setItem("color-theme", "dark");
+  localStorage.setItem("spoolsync:palette", "teal");
+  const backup = createBackup();
+  expect(backup).toContain('"color-theme": "dark"');
+  localStorage.setItem("spoolsync:last-seen-version", "1.0.0");
+  localStorage.setItem("color-theme", "light");
+  restoreBackup(backup, "replace");
+  expect(localStorage.getItem("spoolsync:last-seen-version")).toBe("1.0.0");
+  expect(localStorage.getItem("color-theme")).toBe("dark");
+});

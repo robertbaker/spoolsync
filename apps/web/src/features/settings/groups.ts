@@ -48,6 +48,7 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
     keys: [
       "spoolsync:prefs",
       "spoolsync:palette",
+      "color-theme",
       "spoolsync:low-stock-percent",
       "spoolsync:low-stock-rules",
       "spoolsync:open-panels",

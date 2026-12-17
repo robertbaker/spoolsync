@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onDestroy, tick } from "svelte";
 
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { formatReorderList, spoolKey, type ReorderItem } from "@spoolsync/core/workflow";
@@ -73,17 +73,23 @@
     return () => node.remove();
   }
 
+  let stopWaitingForPrint: (() => void) | null = null;
+  onDestroy(() => stopWaitingForPrint?.());
+
   async function printList(): Promise<void> {
     printing = true;
     await tick();
     const finish = () => {
+      stopWaitingForPrint = null;
       printing = false;
     };
+    const cancel = () => removeEventListener("afterprint", finish);
+    stopWaitingForPrint = cancel;
     addEventListener("afterprint", finish, { once: true });
     try {
       window.print();
     } catch {
-      removeEventListener("afterprint", finish);
+      cancel();
       finish();
       status = tr("app.reorder.printFailed");
     }

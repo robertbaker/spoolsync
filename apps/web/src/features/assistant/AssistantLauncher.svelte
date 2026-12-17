@@ -128,6 +128,13 @@
     }
   }
 
+  /** The browser took the pointer away (a touch gesture, say): end the drag without docking. */
+  function onPointerCancel(): void {
+    startPoint = null;
+    dragging = false;
+    dragPos = null;
+  }
+
   function onFabClick(): void {
     if (suppressNextClick) {
       suppressNextClick = false;
@@ -170,6 +177,7 @@
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
     onpointerup={onPointerUp}
+    onpointercancel={onPointerCancel}
     onclick={onFabClick}
   >
     <span aria-hidden="true">{assistantChat.open ? "✕" : "✦"}</span>

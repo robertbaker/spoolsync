@@ -6,6 +6,7 @@ import { makeSpool } from "@spoolsync/core/core/testing";
 
 import {
   LABEL_OPTIONS_KEY,
+  patchLabelOptions,
   readLabelOptions,
   sanitizeLabelOptions,
   saveLabelOptions,
@@ -57,4 +58,17 @@ test("the Workshop labels all spools, low ones, or only the chosen one", () => {
       { ...context, chosen: full },
     ),
   ).toEqual([full]);
+});
+
+test("changing one label option keeps a selection the Workshop cannot show", () => {
+  localStorage.setItem(
+    LABEL_OPTIONS_KEY,
+    JSON.stringify({ preset: "small", selection: "filtered" }),
+  );
+  patchLabelOptions({ oncePerSpool: false });
+  expect(JSON.parse(localStorage.getItem(LABEL_OPTIONS_KEY)!)).toEqual({
+    preset: "small",
+    selection: "filtered",
+    oncePerSpool: false,
+  });
 });

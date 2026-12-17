@@ -16,6 +16,7 @@ import { WORKSHOP_LABEL_SELECTIONS } from "../workshop/label-options";
 import { LABEL_PRESETS, LABEL_SELECTIONS } from "../workshop/labels";
 import { SAVED_GROUPS } from "./groups";
 import { sanitizePreferences } from "./preferences";
+import { THEME_STORAGE_KEY } from "./theme-settings";
 
 /** The rules for what may move between browsers, shared by settings export and backups. */
 
@@ -94,6 +95,8 @@ export function isValidEntry(key: string, text: string): boolean {
             WORKSHOP_LABEL_SELECTIONS.some((selection) => selection === value.selection))
         );
       }
+      case THEME_STORAGE_KEY:
+        return text === "light" || text === "dark";
       case "spoolsync:saved-views":
         return sanitizeViews(JSON.parse(text)).length > 0;
       case "spoolsync:cleanup-settings":
@@ -116,6 +119,13 @@ export function isValidEntry(key: string, text: string): boolean {
     return false;
   }
 }
+
+/** Kept on the device: no backup carries them, so a replace-restore must not remove them. */
+const DEVICE_ONLY_KEYS: ReadonlySet<string> = new Set([
+  "spoolsync:last-seen-version",
+  "spoolsync:changelog-cache",
+  "spoolsync:changelog-read",
+]);
 
 export const portableKeys = () =>
   SAVED_GROUPS.filter((group) => (PORTABLE_GROUPS as readonly string[]).includes(group.id)).flatMap(
@@ -149,7 +159,9 @@ export function writePortableEntries(
   replace: boolean,
   subject: "backup" | "settings export",
 ): string[] {
-  const keys = replace ? portableKeys() : [...entries.keys()];
+  const keys = replace
+    ? portableKeys().filter((key) => entries.has(key) || !DEVICE_ONLY_KEYS.has(key))
+    : [...entries.keys()];
   const previous = new Map(keys.map((key) => [key, storage.getItem(key)]));
   const removed: string[] = [];
   try {

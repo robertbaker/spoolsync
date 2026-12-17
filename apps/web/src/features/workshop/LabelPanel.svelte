@@ -11,7 +11,7 @@
   import {
     WORKSHOP_LABEL_SELECTIONS,
     readLabelOptions,
-    saveLabelOptions,
+    patchLabelOptions,
     workshopLabelSpools,
     type LabelOptions,
   } from "./label-options";
@@ -41,7 +41,7 @@
 
   function update(patch: Partial<LabelOptions>): void {
     options = { ...options, ...patch };
-    saveLabelOptions(options);
+    patchLabelOptions(patch);
   }
 
   /** Moves the sheet to the end of `<body>`, so the print stylesheet can hide everything else. */

@@ -53,6 +53,22 @@ export function readLabelOptions(): LabelOptions {
   }
 }
 
+/**
+ * Saves only the changed fields, so choices this page cannot show (the Load page's "filtered")
+ * survive.
+ */
+export function patchLabelOptions(patch: Partial<LabelOptions>): boolean {
+  let stored: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(read(local, LABEL_OPTIONS_KEY) ?? "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+      stored = parsed as Record<string, unknown>;
+  } catch {
+    // An unreadable value is replaced.
+  }
+  return write(local, LABEL_OPTIONS_KEY, JSON.stringify({ ...stored, ...patch }));
+}
+
 export function saveLabelOptions(options: LabelOptions): boolean {
   return write(local, LABEL_OPTIONS_KEY, JSON.stringify(sanitizeLabelOptions(options)));
 }
