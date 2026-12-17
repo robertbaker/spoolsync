@@ -333,7 +333,8 @@ export class ReferenceCatalog {
           }
         }
       }
-      if (spool.diameter != null && reference.diameter !== null) {
+      // Services store 0 for "unknown" (see `analyze`), so 0 is no evidence about the spool.
+      if (spool.diameter != null && spool.diameter > 0 && reference.diameter !== null) {
         if (Math.abs(spool.diameter - reference.diameter) <= 0.02 + 1e-9) {
           score += 4;
           reasons.push("same diameter");
@@ -342,7 +343,11 @@ export class ReferenceCatalog {
           reasons.push(`different diameter (${spool.diameter} against ${reference.diameter} mm)`);
         }
       }
-      if (spool.initialWeight != null && reference.initialWeight !== null) {
+      if (
+        spool.initialWeight != null &&
+        spool.initialWeight > 0 &&
+        reference.initialWeight !== null
+      ) {
         if (Math.abs(spool.initialWeight - reference.initialWeight) <= 5) {
           score += 3;
           reasons.push("same spool size");

@@ -310,6 +310,17 @@ describe("catalog matching", () => {
     expect(AMBIGUOUS_GAP).toBeGreaterThan(0);
   });
 
+  test("a diameter or size stored as 0 (unknown) neither rewards nor penalizes a candidate", () => {
+    const catalog = new ReferenceCatalog([ref({ id: "a" })]);
+    const unknown = catalog.match(makeSpool("spoolman", "1", { diameter: 0, initialWeight: 0 }))
+      .candidates[0]!;
+    const missing = catalog.match(
+      makeSpool("spoolman", "1", { diameter: null, initialWeight: null }),
+    ).candidates[0]!;
+    expect(unknown.score).toBe(missing.score);
+    expect(unknown.reasons.join(" ")).not.toContain("different");
+  });
+
   test("a weak single candidate is only suggested", () => {
     const sparse = new ReferenceCatalog([ref({ id: "a", colorName: "Galaxy Black Sparkle" })]);
     const spool = makeSpool("spoolman", "1", { material: null, name: "Black", colors: [] });
