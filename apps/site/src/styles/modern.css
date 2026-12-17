@@ -228,11 +228,9 @@ summary:focus-visible {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes section-enter {
       from {
-        opacity: 0.85;
         translate: 0 10px;
       }
       to {
-        opacity: 1;
         translate: 0 0;
       }
     }

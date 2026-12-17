@@ -1,21 +1,27 @@
-/**
- * Opens a screen and scrolls to one of its headings. Screens load lazily, so the heading is waited
- * for briefly; a section that never appears leaves the screen at its top.
- */
+/** Opens a screen and scrolls to its target after lazy loading. */
 export function revealSection(route: string, targetId: string): void {
-  location.hash = `/${route}`;
+  const hash = `#/${route}`;
+  location.hash = hash;
   const deadline = performance.now() + 3000;
   const seek = (): void => {
-    const heading = document.getElementById(targetId);
-    if (!heading) {
+    if (location.hash !== hash) return;
+    const target = document.getElementById(targetId);
+    if (!target) {
       if (performance.now() < deadline) requestAnimationFrame(seek);
       return;
     }
-    // A collapsed panel is opened, as if its heading had been clicked.
-    heading.querySelector<HTMLElement>('[aria-expanded="false"]')?.click();
-    heading.scrollIntoView({ block: "start" });
-    if (heading.tabIndex < 0) heading.setAttribute("tabindex", "-1");
-    heading.focus({ preventScroll: true });
+    const changelog = targetId === "changelog-title" ? target.closest("section") : null;
+    // The release notes toggle is beside its heading. Other disclosures use heading controls.
+    if (changelog) {
+      changelog
+        .querySelector<HTMLButtonElement>('[aria-controls="changelog-body"][aria-expanded="false"]')
+        ?.click();
+    } else {
+      target.querySelector<HTMLElement>('[aria-expanded="false"]')?.click();
+    }
+    (changelog ?? target).scrollIntoView({ block: "start" });
+    if (target.tabIndex < 0) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
   };
   // Two frames: the route's own scroll-to-top and heading focus run first.
   requestAnimationFrame(() => requestAnimationFrame(seek));

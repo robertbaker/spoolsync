@@ -79,6 +79,40 @@ describe("ImportQueue", () => {
     expect(stored).toHaveLength(1);
   });
 
+  it("keeps later drops queued while a format choice is pending and while it loads", async () => {
+    const firstLoad = Promise.withResolvers<LoadResult>();
+    const { queue, stored, settle, tasks } = setup({
+      detect: async (name) =>
+        name === "ambiguous.csv"
+          ? [
+              { source: "spoolman", spoolCount: 1 },
+              { source: "spoolstock", spoolCount: 1 },
+            ]
+          : [{ source: "spoolman", spoolCount: 1 }],
+      load: (_source, input) => (input.length === 3 ? firstLoad.promise : Promise.resolve(result)),
+    });
+    queue.add([file("ambiguous.csv")]);
+    await settle();
+    const choice = tasks()[0]!;
+    queue.add([file("second.csv", 4)]);
+    await settle();
+    expect(tasks().map(({ status }) => status)).toEqual(["choice", "queued"]);
+
+    const chosen = queue.choose(choice, "spoolman");
+    queue.add([file("third.csv", 5)]);
+    await settle();
+    expect(tasks().map(({ status }) => status)).toEqual(["reading", "queued", "queued"]);
+    expect(stored).toEqual([]);
+
+    firstLoad.resolve(result);
+    await chosen;
+    await settle();
+    expect(tasks().map(({ status }) => status)).toEqual(["loaded", "loaded", "loaded"]);
+    await queue.choose(choice, "spoolman");
+    expect(tasks()[0]?.status).toBe("loaded");
+    expect(stored).toHaveLength(3);
+  });
+
   it("stores nothing when the source changed during the read", async () => {
     const { queue, stored, settle, tasks } = setup({
       revisions: {

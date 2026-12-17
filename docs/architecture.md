@@ -100,7 +100,8 @@ and attempt IDs. Svelte handles the dialog, input state, and focus.
 The shared Sync session owns match decisions, field choices, creation targets, and plan exclusions
 and accepts injected persistence. Core also supplies the Sync review and Apply preview models.
 Its `ImportQueue` reads dropped files one at a time with injected detection, parsing, persistence,
-and request revisions, and reports notices as codes that `LoadScreen` words. `organize-view` holds
+and request revisions. Later drops wait when a file needs a format choice and while the selected
+format loads. The queue reports notices as codes that `LoadScreen` words. `organize-view` holds
 the Organize screens' filters, shelf lookups, highlights, and arrange presets (`suggestOrganizeSpot` in `arrange.ts` finds one spool a spot while keeping every other spool's assigned space reserved, and the assistant tools use it); the app reads and
 writes saved Organize progress through one injected `OrganizeStore`
 (`apps/web/src/features/organize/organize-store.ts`).
@@ -519,6 +520,7 @@ browsers, and `settings-transfer.ts` and `backup.ts` are the two file formats bu
 Settings search stays fixed alongside its shortcuts. On narrow screens the shortcut row scrolls
 horizontally while the search field and match count stay visible. Jumping to a section moves
 keyboard focus to its heading and scrolls it into view below the sticky bar.
+The shell’s What’s new shortcut opens the release notes panel and moves focus to its heading.
 
 ## Website content and styles
 

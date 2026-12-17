@@ -18,8 +18,13 @@ test.describe("Top navigation", () => {
 
   test("the accent picker changes the accent color", async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-accent-picker] summary:visible").click();
-    await page.locator("[data-accent-picker] [data-palette-id=ocean]:visible").click();
+    const trigger = page.getByRole("button", { name: "Accent color", exact: true });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await page
+      .getByRole("radiogroup", { name: "Accent color" })
+      .getByRole("radio", { name: "Ocean" })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("data-palette", "ocean");
   });
 

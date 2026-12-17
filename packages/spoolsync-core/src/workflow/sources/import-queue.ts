@@ -102,8 +102,15 @@ export class ImportQueue<F extends QueuedFile> {
 
   /** Loads a task as the source the user picked, then carries on with the queue. */
   async choose(task: ImportTask<F>, source: SourceId): Promise<void> {
-    await this.loadAs(task, source);
-    void this.process();
+    const pending = this.tasks.find(({ id }) => id === task.id);
+    if (this.disposed || this.processing || pending?.status !== "choice") return;
+    this.processing = true;
+    try {
+      await this.loadAs(pending, source);
+    } finally {
+      this.processing = false;
+      void this.process();
+    }
   }
 
   /** Loads replacement text for a task, such as the column mapper's CSV, as one source. */
@@ -181,7 +188,8 @@ export class ImportQueue<F extends QueuedFile> {
   }
 
   private async process(): Promise<void> {
-    if (this.disposed || this.processing) return;
+    if (this.disposed || this.processing || this.tasks.some(({ status }) => status === "choice"))
+      return;
     this.processing = true;
     this.publish();
     try {

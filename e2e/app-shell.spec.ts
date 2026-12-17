@@ -66,6 +66,25 @@ test("keyboard shortcuts open help and jump between screens", async ({ page }) =
   await expect(page).toHaveURL(/#\/settings$/);
 });
 
+test("the shell’s What’s new shortcut opens release notes and focuses their heading", async ({
+  page,
+}) => {
+  await page.route("https://raw.githubusercontent.com/**", (route) =>
+    route.fulfill({
+      body: "## 1.0.0 (2026-12-01)\n### Features\n* Example release",
+      contentType: "text/plain",
+    }),
+  );
+  await page.goto(APP_URL);
+  await page.getByText("Help", { exact: true }).click();
+  await page.getByRole("button", { name: "What’s new", exact: true }).click();
+
+  const changelog = page.getByRole("region", { name: "What’s new", exact: true });
+  await expect(changelog.getByRole("heading", { name: "What’s new" })).toBeFocused();
+  await expect(changelog.getByRole("button", { name: "Hide release notes" })).toBeVisible();
+  await expect(changelog.getByRole("searchbox", { name: "Search release notes" })).toBeVisible();
+});
+
 test("the guided tour walks the screens and ends with Escape", async ({ page }) => {
   await page.goto(APP_URL);
   await page.getByText("Help", { exact: true }).click();
