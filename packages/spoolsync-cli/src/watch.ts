@@ -13,7 +13,12 @@ export interface FileWatcher {
 
 export interface WatchDependencies {
   /** Calls `onEvent` with the changed file name (or null when the platform omits it). */
-  watchDirectory(directory: string, onEvent: (filename: string | null) => void): FileWatcher;
+  watchDirectory(
+    directory: string,
+    onEvent: (filename: string | null) => void,
+    /** Called once when the watcher fails and will deliver no more events. */
+    onError?: (error: Error) => void,
+  ): FileWatcher;
   /** Quiet time after the last change before running again, so one save is one run. */
   debounceMs: number;
   now(): Date;
@@ -25,12 +30,13 @@ const DEFAULT_ABORT_GRACE_MS = 5000;
 
 export const defaultWatchDependencies: WatchDependencies = {
   // Watching the directory, not the file, survives editors that save by replacing the file.
-  watchDirectory: (directory, onEvent) => {
+  watchDirectory: (directory, onEvent, onError) => {
     const watcher = fsWatch(directory, { persistent: true }, (_event, filename) =>
       onEvent(filename === null ? null : String(filename)),
     );
-    watcher.on("error", () => {
+    watcher.on("error", (error) => {
       watcher.close();
+      onError?.(error);
     });
     return watcher;
   },
@@ -166,7 +172,7 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
         if (exitCode !== 0) failureCode = exitCode;
       }
       flush(header);
-    } while (again && !signal.aborted);
+    } while (again && !stop.aborted);
   }
 
   function flush(header: string): void {
@@ -182,7 +188,7 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
   function schedule(): void {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (signal.aborted) return;
+      if (stop.aborted) return;
       if (running) again = true;
       else {
         // A failed run is reported, never an unhandled rejection or a throw from `await running`.
@@ -200,7 +206,7 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
             // Changes that arrived while the run was failing still get their run.
             if (again || changed.size) {
               again = false;
-              if (!signal.aborted) schedule();
+              if (!stop.aborted) schedule();
             }
           });
       }
@@ -235,15 +241,69 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
     return { abandoned: true };
   }
 
+  // Watching starts before the first run so a save made during it is not lost.
+  const stopWatching = new AbortController();
+  const stop = AbortSignal.any([signal, stopWatching.signal]);
+  const watchers: FileWatcher[] = [];
+  const closeWatchers = () => {
+    for (const watcher of watchers) {
+      try {
+        watcher.close();
+      } catch {
+        // Keep releasing the rest.
+      }
+    }
+  };
+  try {
+    for (const [directory, names] of targets) {
+      watchers.push(
+        dependencies.watchDirectory(
+          directory,
+          (filename) => {
+            const matched =
+              filename === null
+                ? [...names.values()]
+                : [names.get(normalizeName(filename))].filter(Boolean);
+            if (!matched.length) return;
+            for (const file of matched) changed.add(file as string);
+            schedule();
+          },
+          (error) => {
+            failureCode = 1;
+            output.error(
+              palette.red(`Stopped watching ${directory}: ${error.message}. Restart the watch.`),
+            );
+            stopWatching.abort();
+          },
+        ),
+      );
+    }
+  } catch (error) {
+    closeWatchers();
+    throw error;
+  }
+
   // The first run obeys the stop signal like any other: a hang before watching starts must not trap
   // Ctrl+C. A failure of the first run still rejects, as it did when it was awaited directly.
   const first = execute();
   first.catch(() => {});
+  running = first
+    .then(
+      () => {},
+      () => {},
+    )
+    .finally(() => {
+      running = undefined;
+      if (again || changed.size) {
+        again = false;
+        if (!stop.aborted) schedule();
+      }
+    });
   const cleanup = new AbortController();
   const stoppedFirst = new Promise<"stopped">((resolve) => {
-    if (signal.aborted) resolve("stopped");
+    if (stop.aborted) resolve("stopped");
     else
-      signal.addEventListener("abort", () => resolve("stopped"), {
+      stop.addEventListener("abort", () => resolve("stopped"), {
         once: true,
         signal: cleanup.signal,
       });
@@ -251,11 +311,17 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
   try {
     const outcome = await Promise.race([first.then(() => "done" as const), stoppedFirst]);
     if (outcome === "stopped") {
+      clearTimeout(timer);
+      closeWatchers();
       if (await outlasts(first)) return abandon();
       await first;
       output.setExitCode(failureCode);
       return { abandoned: false };
     }
+  } catch (error) {
+    clearTimeout(timer);
+    closeWatchers();
+    throw error;
   } finally {
     cleanup.abort();
   }
@@ -266,35 +332,9 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
     ),
   );
 
-  const watchers: FileWatcher[] = [];
-  try {
-    for (const [directory, names] of targets) {
-      watchers.push(
-        dependencies.watchDirectory(directory, (filename) => {
-          const matched =
-            filename === null
-              ? [...names.values()]
-              : [names.get(normalizeName(filename))].filter(Boolean);
-          if (!matched.length) return;
-          for (const file of matched) changed.add(file as string);
-          schedule();
-        }),
-      );
-    }
-  } catch (error) {
-    for (const watcher of watchers) {
-      try {
-        watcher.close();
-      } catch {
-        // Preserve the watcher-creation error and continue releasing the rest.
-      }
-    }
-    throw error;
-  }
-
-  if (!signal.aborted) await once(signal, "abort");
+  if (!stop.aborted) await once(stop, "abort");
   clearTimeout(timer);
-  for (const watcher of watchers) watcher.close();
+  closeWatchers();
   if (running && (await outlasts(running))) return abandon();
   output.setExitCode(failureCode);
   return { abandoned: false };

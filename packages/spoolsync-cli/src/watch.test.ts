@@ -290,8 +290,8 @@ test("a hung first run is abandoned after the grace period when stopped", async 
   expect(result.abandoned).toBe(true);
   expect(h.exitCode()).toBe(1);
   expect(h.lines.some((line) => line.includes("did not finish"))).toBe(true);
-  // Watching never started, so there is nothing to close and no "Watching" line.
-  expect(h.handlers.size).toBe(0);
+  // Watching began before the first run, so the watcher was closed on stop; no "Watching" line.
+  expect(h.closed.length).toBe(1);
   expect(h.lines.some((line) => line.includes("Watching"))).toBe(false);
 });
 
@@ -315,7 +315,7 @@ test("a first run that finishes within the grace period keeps its own exit code"
   const result = await done;
   expect(result.abandoned).toBe(false);
   expect(h.exitCode()).toBe(4);
-  expect(h.handlers.size).toBe(0);
+  expect(h.closed.length).toBe(1);
 });
 
 test("a signal already aborted before the first run hangs is still honoured", async () => {
@@ -601,6 +601,55 @@ test("styles watch re-run headers and failure messages when stderr is a TTY", as
     ),
   ).toBe(true);
   expect(h.lines.some((line) => line.includes("\x1b[31mWatch run failed: boom\x1b[39m"))).toBe(
+    true,
+  );
+});
+
+test("a change saved during the first run causes a second run", async () => {
+  const h = harness();
+  let runs = 0;
+  let release: (() => void) | undefined;
+  const done = runWatch({
+    files: ["/d/a.json"],
+    run: async () => {
+      runs++;
+      if (runs === 1) await new Promise<void>((resolve) => (release = resolve));
+    },
+    output: h.output,
+    signal: h.stop.signal,
+    dependencies: h.dependencies,
+  });
+  await wait(20);
+  h.handlers.get(abs("/d"))!("a.json");
+  await wait(30);
+  release!();
+  await wait(60);
+  expect(runs).toBe(2);
+  h.stop.abort();
+  await done;
+});
+
+test("a watcher that fails is reported and ends the watch with a failing code", async () => {
+  const h = harness();
+  let fail: ((error: Error) => void) | undefined;
+  const result = runWatch({
+    files: ["/d/a.json"],
+    run: async () => {},
+    output: h.output,
+    signal: h.stop.signal,
+    dependencies: {
+      ...h.dependencies,
+      watchDirectory(directory, onEvent, onError) {
+        fail = onError;
+        return h.dependencies.watchDirectory(directory, onEvent, onError);
+      },
+    },
+  });
+  await wait(30);
+  fail!(new Error("gone"));
+  expect((await result).abandoned).toBe(false);
+  expect(h.exitCode()).toBe(1);
+  expect(h.lines.some((line) => line.includes("Stopped watching") && line.includes("gone"))).toBe(
     true,
   );
 });
