@@ -57,7 +57,18 @@ const SAVABLE_KEYS = new Set([
 export function buildExportDocument(
   settings: Record<string, unknown> | null,
   now: Date = new Date(),
+  /** Where the settings file lives: its relative paths mean something only beside it. */
+  base?: string,
 ): string {
+  if (settings && base !== undefined) {
+    // An imported file resolves relative paths against itself, so write them out in full.
+    settings = { ...settings };
+    for (const key of SAVABLE_PATH_KEYS) {
+      const value = settings[key];
+      if (typeof value === "string" && value && !path.isAbsolute(value))
+        settings[key] = path.join(base, value);
+    }
+  }
   const entries: Record<string, string> = {};
   const threshold = settings?.["low-threshold"];
   if (isLowStockPercent(threshold)) entries[LOW_STOCK_KEY] = String(threshold);

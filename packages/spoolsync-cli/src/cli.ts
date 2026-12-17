@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 import { version } from "../package.json";
 import { parseArgs } from "./args";
@@ -152,7 +153,10 @@ try {
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
         }
-        await writeTextAtomic(target, buildExportDocument(saved));
+        await writeTextAtomic(
+          target,
+          buildExportDocument(saved, new Date(), path.dirname(path.resolve(configFile))),
+        );
         const palette = createPalette(Boolean(output.isTTY));
         output.log(
           palette.green(`Exported ${saved ? Object.keys(saved).length : 0} settings to ${target}`),

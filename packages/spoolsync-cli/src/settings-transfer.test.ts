@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import path from "node:path";
 
 import { buildExportDocument, parseImportDocument } from "./settings-transfer";
 
@@ -98,4 +99,17 @@ test("a planted secret or unknown key in the CLI section is refused like in a co
   expect(() => parseImportDocument(withKey("apply", true), "x.json")).toThrow(
     "cannot be saved as a default setting",
   );
+});
+
+test("a CLI export writes relative paths in full, since the settings file's folder is not the export's", () => {
+  const text = buildExportDocument(
+    { spoolio: "data/spoolio.json", "output-dir": "./updated", "low-threshold": 25 },
+    new Date("2026-11-03T12:00:00Z"),
+    path.resolve("/config/spoolsync"),
+  );
+  expect(JSON.parse(text).cli).toEqual({
+    spoolio: path.join(path.resolve("/config/spoolsync"), "data/spoolio.json"),
+    "output-dir": path.join(path.resolve("/config/spoolsync"), "updated"),
+    "low-threshold": 25,
+  });
 });
