@@ -125,8 +125,8 @@ export function resolveTare(input: {
 export function parseScaleInput(text: string, unit: WeightUnit): number | null | "invalid" {
   const trimmed = text.trim();
   if (!trimmed) return null;
+  if (!/^\+?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(trimmed)) return "invalid";
   const value = Number(trimmed.replace(",", "."));
-  if (!Number.isFinite(value) || value < 0) return "invalid";
   const grams = unitToGrams(value, unit);
   return grams <= MAX_SCALE_GRAMS ? Math.round(grams * 10) / 10 : "invalid";
 }

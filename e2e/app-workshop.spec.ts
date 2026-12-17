@@ -64,8 +64,10 @@ test("a typed label code finds a spool that opens in Sync and can be weighed in"
     "#/review?spool=spoolio%3Asample-spoolio-2",
   );
 
-  await page.getByLabel("Scale reading").fill("1000");
   await page.getByLabel("Empty spool").fill("200");
+  await page.getByLabel("Scale reading").fill("0x400");
+  await expect(page.getByRole("button", { name: "Stage as edit for Sync" })).toBeDisabled();
+  await page.getByLabel("Scale reading").fill("1000");
   await expect(page.locator("#weigh-in-result")).toContainText("800 g of filament left");
   await page.getByRole("button", { name: "Stage as edit for Sync" }).click();
   await expect(page.getByText("Staged 800 g as the remaining weight.")).toBeVisible();
@@ -95,6 +97,41 @@ test("searching chooses a spool, and the drying guide remembers a drying day", a
   await expect(
     page.getByRole("region", { name: "PETG", exact: true }).getByText(/left · Dried today/),
   ).toHaveCount(1);
+});
+
+test("every spool in a large drying group can be marked as dried", async ({ page }) => {
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: ["PETG", "TPU"].flatMap((type) =>
+          Array.from({ length: 31 }, (_, index) => ({
+            id: `${type}-${index}`,
+            brand: "Example",
+            type,
+            colorName: `Color ${String(index).padStart(2, "0")}`,
+            weightRemaining: 500,
+          })),
+        ),
+      }),
+    ),
+  });
+  await expect(page.getByRole("link", { name: /62 spools\b/ })).toBeVisible();
+  await page.goto(`${APP_URL}#/workshop`);
+
+  const petg = page.getByRole("region", { name: "PETG", exact: true });
+  const tpu = page.getByRole("region", { name: "TPU", exact: true });
+  const last = petg.locator('[data-spool="spoolio:PETG-30"]');
+  await expect(last).toHaveCount(0);
+  await petg.getByRole("button", { name: "Show all 31" }).click();
+  await last.getByRole("button", { name: /^Mark .* as dried today$/ }).click();
+  await expect(last).toContainText("left · Dried today");
+  await expect(tpu.locator('[data-spool="spoolio:TPU-30"]')).toHaveCount(0);
+  await petg.getByRole("button", { name: "Show fewer" }).click();
+  await expect(last).toHaveCount(0);
 });
 
 test("labels print as a sheet on their own", async ({ page }) => {

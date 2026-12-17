@@ -1042,7 +1042,8 @@ common materials (matched on the material name with punctuation removed, so `PET
 `dryingTemp` and `dryingHours` take precedence, filling the other from the typical row. `spoolsToDry`
 lists spools of moisture-prone materials (archived and empty ones, and materials that rarely need
 drying, only on request) and `groupDrying` groups them for a dryer run. The figures are marked "typical" or "from the
-catalog" and are advice, not a manufacturer's word.
+catalog" and are advice, not a manufacturer's word. Workshop previews the first 30 spools in each
+group and lets you expand it to reach every spool. The local drying log accepts real calendar dates.
 
 **Scan lookup.** `packages/spoolsync-core/src/workflow/workshop/spool-scan.ts` (`readScan`) reads what a barcode scanner that types, or a
 paste, puts in the filter box. `spoolman:12` opens that spool's drawer. The service name is
@@ -1051,8 +1052,8 @@ normalising UPC-A and EAN-13 to the same 13 digits, and several spools sharing o
 instead of guessed; anything else stays ordinary filter text. Enter in the filter box (`load.ts`)
 acts on it.
 
-The visitor types the scale reading and the
-empty-spool weight (both in the display unit, converted with `core/weight-units.ts`); the result is the remaining grams, the percentage of the
+The visitor types the scale reading and the empty-spool weight as decimal numbers in the display unit
+(converted with `core/weight-units.ts`); the result is the remaining grams, the percentage of the
 full weight, and the difference from the recorded weight, with a warning above the full weight. The
 empty weight starts from the visitor's saved value for the brand, then the empty weight the
 inventory records for the spool, then a typical value from a small brand table (`KNOWN_TARES`,

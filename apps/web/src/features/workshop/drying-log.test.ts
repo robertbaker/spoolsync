@@ -22,6 +22,8 @@ test("drying days are local calendar days", () => {
   expect(daysSince("2026-12-01", now)).toBe(10);
   expect(daysSince("2027-01-01", now)).toBe(0);
   expect(daysSince("yesterday", now)).toBeNull();
+  expect(daysSince("2026-02-29", now)).toBeNull();
+  expect(daysSince("2024-02-29", new Date(2024, 2, 1))).toBe(1);
 });
 
 test("drying text reads naturally", () => {
@@ -38,6 +40,7 @@ test("damaged storage keeps only well-formed entries, within the limit", () => {
     ["spoolman:2", "not a day"],
     ["", "2026-12-01"],
     ["spoolman:3", "2026-13-45"],
+    ["spoolman:1", "2026-04-31"],
     "junk",
   ]);
   expect([...log]).toEqual([["spoolman:1", "2026-12-01"]]);
@@ -55,6 +58,7 @@ test("marking and forgetting a drying day persist in local storage", () => {
   expect(markDried("spoolman:1", "2026-12-01")?.get("spoolman:1")).toBe("2026-12-01");
   expect(markDried("spoolman:1", "2026-12-11")?.get("spoolman:1")).toBe("2026-12-11");
   expect(markDried("spoolman:2", "bad")).toBeNull();
+  expect(markDried("spoolman:1", "2026-02-30")).toBeNull();
   expect(readDryingLog().get("spoolman:1")).toBe("2026-12-11");
   expect(forgetDried("spoolman:1")?.size).toBe(0);
   expect(localStorage.getItem(DRYING_LOG_KEY)).toBeNull();

@@ -59,6 +59,11 @@ test("reads typed weights in the display unit and refuses nonsense", () => {
   expect(parseScaleInput("-5", "g")).toBe("invalid");
   expect(parseScaleInput("999999", "g")).toBe("invalid");
   expect(parseScaleInput("10", "oz")).toBe(283.5);
+  expect(parseScaleInput(".5", "g")).toBe(0.5);
+  expect(parseScaleInput("+10,", "g")).toBe(10);
+  for (const text of ["0x100", "0b100", "0o100", "1e3"]) {
+    expect(parseScaleInput(text, "g")).toBe("invalid");
+  }
 });
 
 test("subtracts the tare and reports remaining grams, percent and the change from the record", () => {

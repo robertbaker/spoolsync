@@ -16,6 +16,7 @@
   const LIMIT = 30;
   let includeLow = $state(false);
   let log = $state.raw(readDryingLog());
+  let expandedGroups = $state.raw(new Set<string>());
   let status = $state("");
   const now = new Date();
 
@@ -62,10 +63,11 @@
   {#if groups.length}
     <div class="groups">
       {#each groups as group (group.key)}
+        {@const expanded = expandedGroups.has(group.key)}
         <section class="group" aria-label={group.material}>
           <h3>{group.material}: {settings(group.advice)}</h3>
           <ul>
-            {#each group.entries.slice(0, LIMIT) as { spool, advice } (spoolKey(spool))}
+            {#each (expanded ? group.entries : group.entries.slice(0, LIMIT)) as { spool, advice } (spoolKey(spool))}
               {@const key = spoolKey(spool)}
               {@const day = log.get(key)}
               <li data-spool={key}>
@@ -84,10 +86,16 @@
                 </div>
               </li>
             {/each}
-            {#if group.entries.length > LIMIT}
-              <li class="meta">{tr("app.labels.more", { count: group.entries.length - LIMIT })}</li>
-            {/if}
           </ul>
+          {#if group.entries.length > LIMIT}
+            <ButtonRoot
+              class="button secondary group-toggle"
+              aria-expanded={expanded}
+              onclick={() => (expandedGroups = expandedGroups.symmetricDifference(new Set([group.key])))}
+            >
+              {expanded ? tr("app.tools.showFewer") : tr("app.pager.all", { total: group.entries.length })}
+            </ButtonRoot>
+          {/if}
         </section>
       {/each}
     </div>
@@ -144,6 +152,10 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
+  }
+
+  .group :global(.group-toggle) {
+    margin-block-start: 10px;
   }
 
   h3 {

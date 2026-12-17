@@ -10,6 +10,13 @@ export const MAX_DRYING_LOG = 2000;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
 
+function dayTimestamp(day: string): number | null {
+  if (!DAY.test(day)) return null;
+  const date = new Date(`${day}T00:00:00Z`);
+  const time = date.getTime();
+  return Number.isFinite(time) && date.toISOString().slice(0, 10) === day ? time : null;
+}
+
 /** Keeps only `[spoolKey, "YYYY-MM-DD"]` entries with a real date, newest entries last. */
 export function sanitizeDryingLog(raw: unknown): Map<string, string> {
   const log = new Map<string, string>();
@@ -17,8 +24,8 @@ export function sanitizeDryingLog(raw: unknown): Map<string, string> {
   for (const entry of raw) {
     if (!Array.isArray(entry)) continue;
     const [key, day] = entry as unknown[];
-    if (typeof key !== "string" || !key || typeof day !== "string" || !DAY.test(day)) continue;
-    if (Number.isNaN(Date.parse(`${day}T00:00:00Z`))) continue;
+    if (typeof key !== "string" || !key || typeof day !== "string" || dayTimestamp(day) === null)
+      continue;
     log.delete(key);
     log.set(key, day);
   }
@@ -40,7 +47,7 @@ function saveDryingLog(log: ReadonlyMap<string, string>): boolean {
 
 /** Records a drying day for a spool. Returns the new log, or `null` when storage refuses it. */
 export function markDried(key: string, day: string): Map<string, string> | null {
-  if (!key || !DAY.test(day)) return null;
+  if (!key || dayTimestamp(day) === null) return null;
   const log = readDryingLog();
   log.delete(key);
   log.set(key, day);
@@ -64,10 +71,9 @@ export function isoDay(now: Date): string {
 
 /** Whole days between a recorded day and today (local), never negative. */
 export function daysSince(day: string, now: Date): number | null {
-  if (!DAY.test(day)) return null;
-  const then = Date.parse(`${day}T00:00:00Z`);
-  const today = Date.parse(`${isoDay(now)}T00:00:00Z`);
-  if (Number.isNaN(then)) return null;
+  const then = dayTimestamp(day);
+  const today = dayTimestamp(isoDay(now));
+  if (then === null || today === null) return null;
   return Math.max(0, Math.round((today - then) / MS_PER_DAY));
 }
 
