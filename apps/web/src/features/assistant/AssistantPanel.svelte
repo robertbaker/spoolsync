@@ -373,7 +373,16 @@
   }
   .empty-state {
     display: grid;
+    justify-items: stretch;
     gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .empty-state p {
+    max-inline-size: none;
   }
   .empty-intro {
     margin: 0;
@@ -412,6 +421,7 @@
   }
   .suggestion-btn:hover {
     border-color: var(--primary);
+    background: var(--accent-soft);
   }
   .suggestion-btn strong {
     font-size: 0.82rem;
@@ -435,6 +445,7 @@
     overflow-wrap: anywhere;
   }
   .msg-user {
+    white-space: pre-wrap;
     align-self: flex-end;
     background: var(--primary);
     color: #fff;
@@ -444,6 +455,7 @@
     background: var(--paper);
     border: 1px solid var(--line);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
   }
   .msg-body {
@@ -472,7 +484,8 @@
   }
   .msg-assistant :global(ul),
   .msg-assistant :global(ol) {
-    margin: 0.25rem 0 0.45rem 1.2rem;
+    margin: 0.25rem 0 0.45rem;
+    margin-inline-start: 1.2rem;
     padding: 0;
   }
   .msg-assistant :global(code) {
@@ -488,6 +501,7 @@
     border-radius: 8px;
     padding: 0.5rem 0.65rem;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     margin: 0.35rem 0;
     font-size: 0.78rem;
   }
@@ -522,8 +536,11 @@
     border-radius: 999px;
     padding: 0.22rem 0.6rem;
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.1rem 0.35rem;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
   }
   .tool-chip[data-status="error"] {
     color: var(--danger, #b91c1c);
@@ -543,6 +560,7 @@
   }
   .confirm-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   .confirm-state {
@@ -558,6 +576,7 @@
     display: grid;
     gap: 0.45rem;
     justify-items: start;
+    overflow-wrap: anywhere;
   }
   .error-banner p {
     margin: 0;
@@ -566,6 +585,31 @@
     font-size: 0.78rem;
     color: var(--muted);
     font-style: italic;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .thinking-row::after {
+      content: "";
+      display: inline-block;
+      inline-size: 1.1em;
+      margin-inline-start: 0.2em;
+      text-align: start;
+      animation: thinking-dots 1.2s steps(4, end) infinite;
+    }
+    @keyframes thinking-dots {
+      0% {
+        content: "";
+      }
+      25% {
+        content: ".";
+      }
+      50% {
+        content: "..";
+      }
+      75%,
+      100% {
+        content: "...";
+      }
+    }
   }
   .composer {
     display: flex;

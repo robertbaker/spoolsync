@@ -173,6 +173,6 @@
   .tool-card :global(.button) { margin-top: 12px; }
   .inventory-breakdown { margin-top: 20px; }
   @media (max-width: 900px) { .tool-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools-grid { grid-template-columns: 1fr; } .tool-description { min-height: 0; } }
-  @media (max-width: 440px) { .tool-summary { grid-template-columns: 1fr; } .tool-card { padding: 16px; } }
+  @media (max-width: 440px) { .tool-summary { gap: 8px; } .tool-summary article, .tool-summary .stat { padding: 12px 14px; } .tool-summary strong { font-size: 22px; } .tool-card { padding: 16px; } }
   @media print { .tools-page-heading .button-row { display: none; } }
 </style>

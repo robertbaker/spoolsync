@@ -79,7 +79,8 @@
 <style>
   .history { border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 3vw, 20px); margin-block-start: 12px; }
   .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 12px; }
-  h2, h3 { margin: 0; font-size: 16px; }
+  h2, h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  h2:focus-visible, h3:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
   ol { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
   ol { max-block-size: 27rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
@@ -93,6 +94,7 @@
   .preview :global(.button) { inline-size: fit-content; }
   :global(.step strong) { text-transform: capitalize; }
   small, p { color: var(--muted); }
+  .preview > p { margin: 8px 0 0; border: 1px dashed var(--line-strong); border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5; }
   .preview { min-inline-size: 0; }
   .preview :global(ul) { max-block-size: 23rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   @media (max-width: 650px) {
