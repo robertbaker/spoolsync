@@ -5,6 +5,7 @@ import {
   buyLinks as buyRedirects,
   languagesFromHeader,
   programsOf,
+  redirectPath,
   resolveRedirect,
 } from ".";
 import { AMAZON_STORES, detectAmazonStore } from "./amazon";
@@ -65,6 +66,7 @@ describe("Amazon", () => {
     expect(detectAmazonStore(["fr-CH"])).toBe("fr");
     expect(detectAmazonStore(["ja-JP"])).toBe("com");
     expect(detectAmazonStore([])).toBe("com");
+    expect(detectAmazonStore(["constructor", "toString-ZZ", "__proto__"])).toBe("com");
   });
 
   test("every store builds a tagged search on its own host", () => {
@@ -274,4 +276,20 @@ test("parts round-trip through the path, including slashes, underscores and non-
     resolveRedirect(new URL(link!.url, "https://site.test"), AFFILIATE_PROGRAMS)!,
   );
   expect(target.searchParams.get("k")).toBe("A/B_C PLA+ 黒 #1?");
+});
+
+describe("redirect path parts", () => {
+  test("dot-only parts survive URL normalization", () => {
+    const path = redirectPath("amazon", {
+      brand: "..",
+      material: ".",
+      color: "Red",
+      languages: [],
+    });
+    const url = new URL(path, "https://example.com");
+    expect(url.pathname).toBe(path);
+    expect(new URL(resolveRedirect(url, AFFILIATE_PROGRAMS)!).searchParams.get("k")).toBe(
+      ".. . Red",
+    );
+  });
 });

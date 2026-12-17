@@ -9,7 +9,12 @@ const MAX_LANGUAGES = 8;
 /** Stands in for an empty brand, material or color in a path; a real `_` is escaped as `%5F`. */
 const EMPTY = "_";
 const encodePart = (text: string) =>
-  text ? encodeURIComponent(text).replaceAll("_", "%5F") : EMPTY;
+  !text
+    ? EMPTY
+    : /^\.+$/.test(text)
+      ? // URL parsing collapses "." and ".." segments, even as "%2E", so dots get a "_" marker.
+        `${EMPTY}${text}`
+      : encodeURIComponent(text).replaceAll("_", "%5F");
 
 /**
  * The on-site path for a program's link: `/go/<program>/<brand>/<material>/<color>`, with no query
@@ -58,7 +63,11 @@ export function resolveRedirect(
   let id: string, brand: string, material: string, color: string;
   try {
     [id = "", brand = "", material = "", color = ""] = segments.map((segment) =>
-      segment === EMPTY ? "" : decodeURIComponent(segment).slice(0, MAX_PART),
+      segment === EMPTY
+        ? ""
+        : /^_\.+$/.test(segment)
+          ? segment.slice(1, MAX_PART + 1)
+          : decodeURIComponent(segment).slice(0, MAX_PART),
     );
   } catch {
     return null;

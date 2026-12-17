@@ -53,7 +53,11 @@ export function detectAmazonStore(languages: readonly string[]): AmazonStoreId {
   for (const tag of languages) {
     const [language = "", ...rest] = tag.split(/[-_]/);
     const region = rest.find((part) => /^[A-Za-z]{2}$/.test(part))?.toUpperCase();
-    const found = (region && BY_REGION[region]) || BY_LANGUAGE[language.toLowerCase()];
+    const lowerLanguage = language.toLowerCase();
+    // Own keys only: a tag such as "constructor" must not resolve to an Object.prototype member.
+    const found =
+      (region && Object.hasOwn(BY_REGION, region) ? BY_REGION[region] : undefined) ??
+      (Object.hasOwn(BY_LANGUAGE, lowerLanguage) ? BY_LANGUAGE[lowerLanguage] : undefined);
     if (found) return found;
   }
   return "com";
