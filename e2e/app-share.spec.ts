@@ -29,11 +29,26 @@ test("Share draws cards, downloads a PNG under the site's CSP, and reopens from 
   await expect(visitor.getByRole("heading", { name: "Shared card" })).toBeVisible();
   await expect(visitor.locator(".preview img")).toHaveAttribute("alt", /Galaxy Black/);
 
+  // Receiving a link in a tab with a locally chosen style should still use the link's style.
+  await page.goto(link.replace(/&s=spool$/, "&s=spec"));
+  await expect(page.getByRole("heading", { name: "Shared card" })).toBeVisible();
+  const receivedDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download SVG" }).click();
+  expect((await receivedDownload).suggestedFilename()).toBe("spoolsync-spec-card.svg");
+
+  await page.goto(`${APP_URL}#/share`);
+
   await visitor.goto(`${APP_URL}#/share?c=broken`);
   await expect(visitor.getByText("This link could not be read")).toBeVisible();
 
   await page.getByRole("radio", { name: "Detailed stats" }).check();
   await expect(preview).toHaveAttribute("alt", /8 spools.*By material/);
+});
+
+test("a share link with an empty payload reports the incomplete link", async ({ page }) => {
+  await page.goto(`${APP_URL}#/share?c=`);
+  await expect(page.getByRole("heading", { name: "Shared card" })).toBeVisible();
+  await expect(page.getByText("This link could not be read")).toBeVisible();
 });
 
 test("Share opens the requested spool beyond the picker limit", async ({ page }) => {

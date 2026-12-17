@@ -69,6 +69,36 @@ describe("share data", () => {
     expect(JSON.stringify(stats)).not.toContain("SECRET");
   });
 
+  test("stats include every distinct color in a linked spool's palette", () => {
+    const first = spool({ colors: ["invalid"] });
+    const second = spool({
+      source: "bambuddy",
+      sourceId: "b",
+      colors: ["ff0000", "0000ff", "FF0000"],
+    });
+    const stats = inventoryShare(
+      [load([first]), { ...load([second]), source: "bambuddy" }],
+      { confirmed: [pairKey("spoolman:1", "bambuddy:b")], rejected: [] },
+      options,
+    );
+    expect(stats.spools).toBe(1);
+    expect(stats.colors).toBe(2);
+    expect(stats.detail?.swatches).toEqual([
+      { hex: "0000FF", spools: 1 },
+      { hex: "FF0000", spools: 1 },
+    ]);
+  });
+
+  test("clips names and labels without splitting a Unicode character", () => {
+    const prefix = "x".repeat(59);
+    const name = `${prefix}🧵 Blue`;
+    const card = filamentShare(spool({ name }));
+    expect(card.name).toBe(prefix);
+    expect(decodeShare(encodeShare(card))).toEqual(card);
+    const stats = inventoryShare([load([spool({ vendor: name })])], decisions, options);
+    expect(stats.detail?.brands[0]?.label).toBe(prefix);
+  });
+
   test("an over-used spool counts as empty, not as negative grams", () => {
     const stats = inventoryShare(
       [load([spool(), spool({ sourceId: "2", remainingWeight: -40 })])],

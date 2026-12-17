@@ -1260,9 +1260,11 @@ apply controller (rollback file always saved), and the CLI with `--write-locatio
 card, or inventory totals with optional detail (materials, brands, colors, fill levels and the stock
 trend). It lists its fields explicitly, so ids, locations, notes, lot numbers and raw records never
 leave; price and total spend are opt-in and formatted in the sharer's currency. Archived spools are
-left out and linked spools count once. A link is the same data as base64url JSON in the URL fragment
+left out and linked spools count once. The color wall counts each distinct color in a spool's first
+available palette across its linked records. A link is the same data as base64url JSON in the URL fragment
 (`#/share?c=…&s=…`), validated with a zod schema and length limit when read, so there is no server
-and nothing to store. `apps/web/src/features/share/card-svg.ts` draws each card (three filament styles,
+and nothing to store. The preview and downloads use the style named in a received link.
+`apps/web/src/features/share/card-svg.ts` draws each card (three filament styles,
 one stats layout) as a self-contained SVG with all text escaped; the screen shows it only through
 `<img>` with a text description, and `card-export.ts` turns it into a PNG to download, copy or pass
 to the system share sheet.

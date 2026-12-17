@@ -48,9 +48,10 @@
   let showBrands = $state(true);
   let status = $state("");
 
-  const linked = $derived(params.get("c"));
-  const received = $derived(linked ? decodeShare(linked) : null);
-  const style = $derived(pickedStyle ?? cardStyle(params.get("s")));
+  const encodedCard = $derived(params.get("c"));
+  const linked = $derived(encodedCard !== null);
+  const received = $derived(encodedCard === null ? null : decodeShare(encodedCard));
+  const style = $derived((linked ? null : pickedStyle) ?? cardStyle(params.get("s")));
   const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
   const requestedSpool = $derived(params.get("spool"));
   const matchingSpools = $derived.by(() => {

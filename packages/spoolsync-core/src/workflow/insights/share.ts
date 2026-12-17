@@ -78,7 +78,11 @@ export type InventoryShare = z.infer<typeof statsSchema>;
 export type ShareData = FilamentShare | InventoryShare;
 
 const clip = (value: string | null | undefined): string | null =>
-  value?.trim().slice(0, MAX_TEXT) || null;
+  value
+    ?.trim()
+    .slice(0, MAX_TEXT)
+    .replace(/[\uD800-\uDBFF]$/u, "")
+    .toWellFormed() || null;
 const positive = (value: number | null, max: number): number | null =>
   value !== null && Number.isFinite(value) && value >= 0 ? Math.min(value, max) : null;
 const validColors = (colors: readonly string[]): string[] =>
@@ -142,11 +146,14 @@ export function inventoryShare(
       undefined;
     const brand = first((member) => member.vendor?.trim() || null);
     const material = first((member) => member.material?.trim() || null);
-    const color = first((member) => validColors(member.colors)[0]);
+    const colors = first((member) => {
+      const palette = validColors(member.colors);
+      return palette.length ? palette : null;
+    });
     const price = first((member) => positive(member.price, 1e9));
     if (brand) brands.add(brand.toLowerCase());
     if (material) materials.add(material.toLowerCase());
-    if (color) {
+    for (const color of new Set(colors)) {
       families.add(colorFamily(color));
       swatches.set(color, (swatches.get(color) ?? 0) + 1);
     }
@@ -171,7 +178,7 @@ export function inventoryShare(
   }
   const rows = (field: "material" | "vendor") =>
     remainingBy(field, active, decisions, MAX_ROWS - 1).rows.map((row) => ({
-      label: row.material.slice(0, MAX_TEXT),
+      label: clip(row.material) ?? "",
       grams: Math.max(0, row.grams),
       spools: row.spools,
     }));
