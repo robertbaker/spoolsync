@@ -568,7 +568,7 @@
           <datalist id="organize-card-locations">
             {#each knownLocations as loc (loc)}<option value={loc}></option>{/each}
           </datalist>
-          <ButtonRoot type="submit" class="button secondary">{tr("app.org.setLocation")}</ButtonRoot>
+          <ButtonRoot type="submit" class="button">{tr("app.org.setLocation")}</ButtonRoot>
           <ButtonRoot type="button" class="button secondary" onclick={() => (editingCardLocation = false)}>{tr("app.org.close")}</ButtonRoot>
         </form>
       {/if}
@@ -685,7 +685,9 @@
   progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
   .card-location-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 30rem; margin-top: 10px; }
   .card-location-form input { flex: 1 1 12rem; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
-  .card-help { max-width: 30rem; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .card-help { max-width: 30rem; margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .card-location-form input:hover:not(:focus) { border-color: color-mix(in oklab, var(--ink) 40%, var(--line-strong)); }
+  .name { overflow-wrap: anywhere; }
   :global(.org-guide) { margin-top: 8px; }
   :global(.org-guide-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
   :global(.org-guide-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
@@ -706,13 +708,15 @@
     color: var(--ink);
   }
   .list { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  .list li:hover { background: color-mix(in oklab, var(--accent-soft) 45%, transparent); }
   .name { min-width: 0; font-weight: 650; font-size: 14px; }
   .where { margin-inline-start: auto; font-size: 13px; }
   .views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   .views :global([aria-pressed="true"]) { border-color: var(--primary); background: var(--accent-soft); }
+  .views :global(.button:hover) { border-color: var(--primary); }
   :global(.preview-changes) { margin-top: 8px; }
-  :global(.preview-changes-trigger) { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
+  :global(.preview-changes-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
   :global(.preview-changes-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .answers { display: flex; flex-wrap: wrap; gap: 6px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }

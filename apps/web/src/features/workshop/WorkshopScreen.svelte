@@ -245,6 +245,10 @@
     color: var(--ink);
   }
 
+  .picker input:hover:not(:focus) {
+    border-color: color-mix(in oklab, var(--ink) 40%, var(--line-strong));
+  }
+
   .results {
     display: grid;
     gap: 6px;
@@ -269,9 +273,14 @@
     text-align: start;
   }
 
-  :global(.result:hover) {
+  :global(.result:hover),
+  :global(.result:focus-visible) {
     border-color: var(--primary);
     background: var(--accent-soft);
+  }
+
+  :global(.result span) {
+    overflow-wrap: anywhere;
   }
 
   :global(.result small),
@@ -300,10 +309,25 @@
     padding: 12px 14px;
   }
 
+  .chosen > div:first-child {
+    min-inline-size: 0;
+  }
+
   .chosen-name {
     margin: 0;
     font-size: 15px;
     font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 40rem) {
+    .workshop-card {
+      padding: 16px;
+    }
+
+    .chosen .button-row {
+      inline-size: 100%;
+    }
   }
 
   .chosen .hint {
