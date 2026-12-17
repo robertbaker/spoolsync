@@ -676,8 +676,10 @@ and keeps the chosen sort inside each group. If storage is blocked the panel kee
 visit and says so.
 
 Built from core's
-`reorderItems`, so it uses the same low-stock rule and linked-spool matching as "Copy reorder list",
-then grouped by brand (case-insensitive, no-brand last). Shop links come from `packages/spoolsync-web-shared/src/features/affiliates/`, the
+`reorderItems`, so it uses the same low-stock rule and linked-spool matching as "Copy reorder list".
+Only finite remaining weights count toward low stock. The browser reports a save failure when an
+override would exceed the stored rule limits. The reorder list groups brands case-insensitively
+and keeps unbranded spools in a separate group at the end. Shop links come from `packages/spoolsync-web-shared/src/features/affiliates/`, the
 site's affiliate programs; they exist so the site earns, so there is no visitor setting for them (the
 older custom shop address was removed, and the panel forgets its `spoolsync:shop-template` key).
 `buyLinks({ brand, material, color })` asks every program in `AFFILIATE_PROGRAMS` (`index.ts`) for a

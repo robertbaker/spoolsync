@@ -58,3 +58,17 @@ test("saves only sanitized low-stock overrides and removes an empty set", () => 
   expect(saveLowStockOverrides({ brands: {}, materials: {}, spools: {} })).toBe(true);
   expect(localStorage.getItem("spoolsync:low-stock-rules")).toBeNull();
 });
+
+test("reports a rejected rule without overwriting the saved set", () => {
+  const full = {
+    brands: {},
+    materials: {},
+    spools: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`spoolio:${i}`, 30])),
+  };
+  expect(saveLowStockOverrides(full)).toBe(true);
+  expect(saveLowStockOverrides({ ...full, spools: { ...full.spools, "spoolio:new": 50 } })).toBe(
+    false,
+  );
+  expect(saveLowStockOverrides({ ...full, brands: { ["a".repeat(201)]: 50 } })).toBe(false);
+  expect(loadLowStockPolicy().overrides).toEqual(full);
+});

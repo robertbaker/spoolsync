@@ -9,11 +9,9 @@ import { buyLinks, type BuyLink } from "@spoolsync/web-shared/features/affiliate
  * programs live in `src/features/affiliates`.
  */
 
-export const NO_BRAND = "No brand";
-
 export interface BrandGroup {
-  /** Display name, in the casing of the first spool seen; `No brand` for spools without one. */
-  brand: string;
+  /** Brand in the casing of the first spool seen, or `null` for unbranded spools. */
+  brand: string | null;
   items: ReorderItem[];
   /** Shop links for the brand's filament in general; empty for the no-brand group. */
   links: BuyLink[];
@@ -37,8 +35,8 @@ export function groupByBrand(
   items: readonly ReorderItem[],
   languages?: readonly string[],
 ): BrandGroup[] {
-  const groups = new Map<string, BrandGroup>();
-  const blank: BrandGroup = { brand: NO_BRAND, items: [], links: [] };
+  const groups = new Map<string, BrandGroup & { brand: string }>();
+  const blank: BrandGroup = { brand: null, items: [], links: [] };
   for (const item of items) {
     const brand = clean(item.spool.vendor);
     if (!brand) {

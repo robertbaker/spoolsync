@@ -3,6 +3,37 @@ import { encodeSnapshot } from "@spoolsync/core/core/reference/snapshot";
 
 import { APP_URL } from "./app-url";
 
+test("the reorder list shows a literal No brand vendor alongside unbranded spools", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: [
+          {
+            id: "named",
+            brand: "No brand",
+            type: "PLA",
+            colorName: "Named Red",
+            weightRemaining: 25,
+          },
+          { id: "blank", type: "PLA", colorName: "Blank Blue", weightRemaining: 25 },
+        ],
+      }),
+    ),
+  });
+  await expect(page.getByRole("link", { name: /2 spools\b/ })).toBeVisible();
+  await page.goto(`${APP_URL}#/tools`);
+  const reorder = page.locator(".reorder");
+  await expect(reorder.getByRole("heading", { name: "No brand (1)" })).toHaveCount(2);
+  await expect(reorder.getByRole("link", { name: "PLA Named Red", exact: true })).toBeVisible();
+  await expect(reorder.getByRole("link", { name: "PLA Blank Blue", exact: true })).toBeVisible();
+});
+
 const referenceCsv = {
   name: "reference.csv",
   mimeType: "text/csv",

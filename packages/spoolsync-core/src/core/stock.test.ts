@@ -33,6 +33,11 @@ test("without a full weight the fallback grams apply", () => {
 test("finished and unweighed spools are never reported as low", () => {
   expect(isRunningLow(spool(10, 1000, true))).toBe(false);
   expect(isRunningLow(spool(null, 1000))).toBe(false);
+  for (const weight of [NaN, Infinity, -Infinity]) {
+    expect(isRunningLow(spool(weight, 1000))).toBe(false);
+    expect(isRunningLow(spool(weight, null))).toBe(false);
+  }
+  expect(isRunningLow(spool(-50, 1000))).toBe(true);
 });
 
 test("a custom threshold moves both the share and the fallback grams", () => {

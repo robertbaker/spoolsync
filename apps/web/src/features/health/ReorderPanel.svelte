@@ -6,7 +6,7 @@
 
   import { SITE_URL } from "@spoolsync/web-shared/config/site";
   import { programsOf, type BuyLink } from "@spoolsync/web-shared/features/affiliates";
-  import { groupByBrand, itemLabel, NO_BRAND, reorderCsv, reorderFilename, spoolBuyLinks } from "./reorder-list";
+  import { groupByBrand, itemLabel, reorderCsv, reorderFilename, spoolBuyLinks } from "./reorder-list";
   import { formatWeight } from "@spoolsync/web-shared/features/units/units";
   import { download } from "../../browser/file-download";
 
@@ -41,7 +41,7 @@
 
   /** Shop links are `/go/…` paths served by the website's Worker, not by this app's origin. */
   const shopUrl = (link: BuyLink): string => new URL(link.url, SITE_URL).href;
-  const brandName = (brand: string): string => (brand === NO_BRAND ? tr("app.reorder.noBrand") : brand);
+  const brandName = (brand: string | null): string => brand ?? tr("app.reorder.noBrand");
   const weightLeft = (spool: CommonSpool, fraction: number | null): string =>
     spool.remainingWeight === null
       ? tr("app.tools.weightUnknown")
@@ -126,7 +126,7 @@
         <div class="brand-heading">
           <h3>{brandName(group.brand)} ({group.items.length})</h3>
           {#each group.links as link (link.programId)}
-            {@render shop(link, tr("app.reorder.searchBrand", { shop: link.shop }), tr("app.reorder.searchBrandLabel", { shop: link.shop, brand: group.brand }))}
+            {@render shop(link, tr("app.reorder.searchBrand", { shop: link.shop }), tr("app.reorder.searchBrandLabel", { shop: link.shop, brand: brandName(group.brand) }))}
           {/each}
         </div>
         <ul class="low-list">

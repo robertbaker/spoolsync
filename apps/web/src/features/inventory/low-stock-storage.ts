@@ -45,6 +45,13 @@ export function loadLowStockPolicy(): LowStockPolicy {
 
 export function saveLowStockOverrides(overrides: LowStockOverrides): boolean {
   const clean = sanitizeLowStockOverrides(overrides);
+  const scopes = ["brands", "materials", "spools"] as const;
+  if (
+    scopes.some(
+      (scope) => Object.keys(clean[scope]).length !== Object.keys(overrides[scope]).length,
+    )
+  )
+    return false;
   const empty = !Object.values(clean).some((scope) => Object.keys(scope).length > 0);
   return write(local, OVERRIDES_KEY, empty ? null : JSON.stringify(clean));
 }

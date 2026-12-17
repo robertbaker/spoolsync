@@ -45,11 +45,21 @@ test("brands are grouped ignoring case, sorted, with spools lacking a brand last
   expect(groups.map((g) => [g.brand, g.items.map((i) => i.spool.sourceId)])).toEqual([
     ["esun", ["3", "4"]],
     ["Prusament", ["1", "5"]],
-    ["No brand", ["2", "6"]],
+    [null, ["2", "6"]],
   ]);
   expect(groups[0]!.links[0]!.url).toBe("/go/amazon/esun/filament/_");
   expect(groups[2]!.links).toEqual([]);
   expect(groupByBrand([])).toEqual([]);
+});
+
+test("a literal No brand vendor is distinct from an unnamed vendor", () => {
+  const groups = groupByBrand(
+    [item("named", { vendor: "No brand" }), item("blank", { vendor: null })],
+    EN,
+  );
+  expect(groups.map((group) => group.brand)).toEqual(["No brand", null]);
+  expect(groups[0]!.links).toHaveLength(1);
+  expect(groups[1]!.links).toEqual([]);
 });
 
 test("labels fall back to the id", () => {

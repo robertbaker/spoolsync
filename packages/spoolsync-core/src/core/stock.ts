@@ -148,8 +148,9 @@ export function isRunningLow(
     Partial<Pick<CommonSpool, "source" | "sourceId" | "vendor" | "material">>,
   rule: LowStockThreshold = DEFAULT_LOW_STOCK,
 ): boolean {
+  if (spool.archived || spool.remainingWeight === null || !Number.isFinite(spool.remainingWeight))
+    return false;
   const resolved = "defaultPercent" in rule ? lowStockRuleFor(spool, rule) : rule;
-  if (spool.archived || spool.remainingWeight === null) return false;
   if (
     spool.initialWeight !== null &&
     Number.isFinite(spool.initialWeight) &&

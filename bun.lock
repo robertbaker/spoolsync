@@ -76,7 +76,7 @@
     },
     "packages/spoolsync-cli": {
       "name": "spoolsync",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "bin": {
         "spoolsync": "./dist/cli.js",
       },
