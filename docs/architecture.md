@@ -16,7 +16,9 @@ two sources are loaded and points to Add Sources when a second one is needed.
 Add Sources handles file imports, direct
 Spoolman, Bambuddy, FilamentDB, and TigerTag cloud reads, empty target inventories, and the sample
 inventories (also opened by `#/load?sample=1`). Sample loading stops if an inventory has already
-finished loading in the tab. The Bambuddy and FilamentDB forms share one component
+finished loading in the tab. Clearing samples checks each stored inventory against the built-in set
+of sample records and removes only workspace choices that refer to those records.
+The Bambuddy and FilamentDB forms share one component
 driven by the `SERVER_CONNECTIONS` registry (`apps/web/src/features/sources/server-connections.ts`); the source
 lists there derive from the shared service registry. Health links findings to the affected spool records and includes the reorder list.
 Bulk health fixes queue remaining-weight and location corrections for selected eligible records.
@@ -1039,8 +1041,8 @@ drying, only on request) and `groupDrying` groups them for a dryer run. The figu
 catalog" and are advice, not a manufacturer's word.
 
 **Scan lookup.** `packages/spoolsync-core/src/workflow/workshop/spool-scan.ts` (`readScan`) reads what a barcode scanner that types, or a
-paste, puts in the filter box. `spoolman:12` (our label payload, for any known service,
-case-insensitive, no whitespace) opens that spool's drawer; a product barcode matches `upc` after
+paste, puts in the filter box. `spoolman:12` opens that spool's drawer. The service name is
+case-insensitive and a loaded spool's ID can contain spaces. A product barcode matches `upc` after
 normalising UPC-A and EAN-13 to the same 13 digits, and several spools sharing one is reported
 instead of guessed; anything else stays ordinary filter text. Enter in the filter box (`load.ts`)
 acts on it.

@@ -18,6 +18,33 @@ test("the Workshop points to loading sources when nothing is loaded", async ({ p
   );
 });
 
+test("Workshop opens a real spool with spaces and a sample-like prefix in its ID", async ({
+  page,
+}) => {
+  const id = "sample-production rack 7";
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: [{ id, brand: "Example", type: "PLA", colorName: "Workshop Blue" }],
+      }),
+    ),
+  });
+  await expect(page.getByRole("link", { name: /1 spool\b/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear sample data" })).toHaveCount(0);
+
+  await page.goto(`${APP_URL}#/workshop`);
+  await page.getByLabel("Label code or barcode").fill(`spoolio:${id}`);
+  await page.getByRole("button", { name: "Find spool" }).click();
+  await expect(page.getByRole("link", { name: "Open in Sync" })).toHaveAttribute(
+    "href",
+    `#/review?spool=${encodeURIComponent(`spoolio:${id}`)}`,
+  );
+});
+
 test("a typed label code finds a spool that opens in Sync and can be weighed in", async ({
   page,
 }) => {

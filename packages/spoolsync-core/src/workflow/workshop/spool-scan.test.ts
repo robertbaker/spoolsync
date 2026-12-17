@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { makeSpool } from "../../core/testing";
+import { qrPayload } from "./spool-label";
 import { readScan } from "./spool-scan";
 
 const spools = [
@@ -20,6 +21,16 @@ describe("readScan", () => {
   test("says when a label names a spool that is not loaded", () => {
     expect(readScan("spoolman:99", spools)).toEqual({ kind: "not-loaded", code: "spoolman:99" });
     expect(readScan("spoolman:12", [])).toMatchObject({ kind: "not-loaded" });
+  });
+
+  test("a printed label opens a spool whose native ID contains spaces", () => {
+    const exact = makeSpool("spoolio", "Rack A: spool 7 ");
+    const trimmed = makeSpool("spoolio", "Rack A: spool 7");
+    expect(readScan(qrPayload(exact), [trimmed, exact])).toEqual({ kind: "spool", spool: exact });
+    expect(readScan(qrPayload(trimmed), [trimmed, exact])).toEqual({
+      kind: "spool",
+      spool: trimmed,
+    });
   });
 
   test("treats text that only looks like a label as filter text", () => {

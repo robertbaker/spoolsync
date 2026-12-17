@@ -22,19 +22,21 @@ const gtin = (digits: string): string => digits.replace(/^0+/, "").padStart(13, 
 export function readScan(text: string, spools: readonly CommonSpool[]): ScanResult {
   const code = text.trim();
   if (!code) return { kind: "text" };
-  const label = parseQrPayload(code);
+  const label = parseQrPayload(text.trimStart());
   // Only our own services' names count; "pla:black" is filter text, not a label.
-  if (
-    label &&
-    !/\s/.test(code) &&
-    SOURCE_IDS.some((id) => id.toLowerCase() === label.source.toLowerCase())
-  ) {
-    const spool = spools.find(
-      (candidate) =>
-        candidate.source.toLowerCase() === label.source.toLowerCase() &&
-        candidate.sourceId === label.sourceId,
-    );
-    return spool ? { kind: "spool", spool } : { kind: "not-loaded", code };
+  if (label && SOURCE_IDS.some((id) => id.toLowerCase() === label.source.toLowerCase())) {
+    const find = (sourceId: string) =>
+      spools.find(
+        (candidate) =>
+          candidate.source.toLowerCase() === label.source.toLowerCase() &&
+          candidate.sourceId === sourceId,
+      );
+    const trimmedId = label.sourceId.trimEnd();
+    const spool =
+      find(label.sourceId) ??
+      (trimmedId !== label.sourceId && trimmedId ? find(trimmedId) : undefined);
+    if (spool) return { kind: "spool", spool };
+    if (trimmedId && !/\s/.test(code)) return { kind: "not-loaded", code };
   }
   const barcode = normalizeBarcode(code);
   if (!barcode) return { kind: "text" };

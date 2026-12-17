@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
 
+import { groupKey, pairKey } from "@spoolsync/core/core/match";
+import type { LoadResult } from "@spoolsync/core/core/model";
+import { makeSpool } from "@spoolsync/core/core/testing";
 import { findMatches } from "@spoolsync/core/planner";
 
 import { loadAcceptedCleanups, saveAcceptedCleanups } from "../cleanup/cleanup-storage";
@@ -12,11 +15,41 @@ import {
   saveReferenceRuledOut,
 } from "../reference/reference-storage";
 import { loadBulkEdits, saveBulkEdits } from "../review/bulk-edit-storage";
-import { readLoadResult } from "./inventory-storage";
-import { clearSampleData, sampleInventories, saveSampleInventories } from "./sample-data";
+import {
+  loadMatchDecisions,
+  loadResolutions,
+  saveMatchDecisions,
+  saveResolutions,
+} from "../review/match-decision-storage";
+import { readLoadResult, saveLoadResult } from "./inventory-storage";
+import {
+  clearSampleData,
+  isSampleInventory,
+  sampleInventories,
+  saveSampleInventories,
+} from "./sample-data";
+
+function realInventory(): LoadResult {
+  return {
+    source: "spoolio",
+    origin: "file",
+    spools: [makeSpool("spoolio", "sample-production-1")],
+    warnings: [],
+    loadedAt: "2026-12-16T12:00:00.000Z",
+  };
+}
 
 test("sample inventories load cleanly and exercise matching", async () => {
   const results = await sampleInventories();
+  expect(isSampleInventory(results)).toBe(true);
+  const altered = {
+    ...results[0]!,
+    spools: results[0]!.spools.map((spool) => ({
+      ...spool,
+      raw: { ...(spool.raw as object), brand: "Another inventory" },
+    })),
+  };
+  expect(isSampleInventory([altered])).toBe(false);
   expect(results.map((result) => result.source)).toEqual(["spoolio", "filameter"]);
   expect(results.every((result) => result.warnings.length === 0)).toBe(true);
   expect(results.map((result) => result.spools.length)).toEqual([4, 4]);
@@ -65,23 +98,54 @@ test("a partial sample save is rolled back when session storage fails", async ()
   }
 });
 
-test("clearSampleData removes sample entries across all workspace state maps and sets", () => {
+test("saving samples refuses to replace a real inventory, even if its ID starts with sample-", async () => {
+  sessionStorage.clear();
+  try {
+    const samples = await sampleInventories();
+    const real = realInventory();
+    expect(saveLoadResult(real)).toBe(true);
+    expect(isSampleInventory([real])).toBe(false);
+    expect(saveSampleInventories(samples)).toBe(false);
+    expect(readLoadResult("spoolio")).toEqual(real);
+    expect(readLoadResult("filameter")).toBeNull();
+  } finally {
+    sessionStorage.clear();
+  }
+});
+
+test("clearing demo data keeps real inventories and workspace choices", async () => {
   localStorage.clear();
   sessionStorage.clear();
   try {
+    const demo = "filameter:sample-filameter-1";
+    const real = "spoolio:sample-production-1";
+    const realPair = pairKey(real, "filameter:real-2");
+    const demoPair = pairKey(demo, real);
+    const demoGroup = groupKey([demo, real]);
+    const realGroup = groupKey([real, "filameter:real-2"]);
+    expect(saveSampleInventories(await sampleInventories())).toBe(true);
+    expect(saveLoadResult(realInventory())).toBe(true);
+    saveMatchDecisions({ confirmed: [demoPair, realPair], rejected: [] });
+    const resolution = { values: { remainingWeight: 250 }, createIn: [] };
+    saveResolutions(
+      new Map([
+        [demoGroup, resolution],
+        [realGroup, resolution],
+      ]),
+    );
     saveBulkEdits(
       new Map([
-        ["spoolio:sample-1", { location: "Shelf A" }],
-        ["spoolio:real-1", { location: "Shelf B" }],
+        [demoGroup, { location: "Shelf A" }],
+        [realGroup, { location: "Shelf B" }],
       ]),
     );
     saveAcceptedCleanups([
-      { spoolKey: "spoolio:sample-1", field: "vendor", before: "prusament", after: "Prusament" },
-      { spoolKey: "spoolio:real-1", field: "vendor", before: "bambu", after: "Bambu" },
+      { spoolKey: demo, field: "vendor", before: "prusament", after: "Prusament" },
+      { spoolKey: real, field: "vendor", before: "bambu", after: "Bambu" },
     ]);
     saveAcceptedReferences([
       {
-        spoolKey: "spoolio:sample-1",
+        spoolKey: demo,
         field: "colors",
         before: [],
         after: ["000000"],
@@ -89,7 +153,7 @@ test("clearSampleData removes sample entries across all workspace state maps and
         referenceId: "ref-1",
       },
       {
-        spoolKey: "spoolio:real-1",
+        spoolKey: real,
         field: "colors",
         before: [],
         after: ["FFFFFF"],
@@ -99,19 +163,23 @@ test("clearSampleData removes sample entries across all workspace state maps and
     ]);
     saveReferenceChoices(
       new Map([
-        ["spoolio:sample-1", "ref-1"],
-        ["spoolio:real-1", "ref-2"],
+        [demo, "ref-1"],
+        [real, "ref-2"],
       ]),
     );
-    saveReferenceRuledOut(["spoolio:sample-1", "spoolio:real-1"]);
+    saveReferenceRuledOut([demo, real]);
 
     clearSampleData(["spoolio", "filameter"]);
 
-    expect([...loadBulkEdits().keys()]).toEqual(["spoolio:real-1"]);
-    expect(loadAcceptedCleanups().map((item) => item.spoolKey)).toEqual(["spoolio:real-1"]);
-    expect(loadAcceptedReferences().map((item) => item.spoolKey)).toEqual(["spoolio:real-1"]);
-    expect([...loadReferenceChoices().keys()]).toEqual(["spoolio:real-1"]);
-    expect(loadReferenceRuledOut()).toEqual(["spoolio:real-1"]);
+    expect(readLoadResult("spoolio")).toEqual(realInventory());
+    expect(readLoadResult("filameter")).toBeNull();
+    expect(loadMatchDecisions()).toEqual({ confirmed: [realPair], rejected: [] });
+    expect([...loadResolutions().keys()]).toEqual([realGroup]);
+    expect([...loadBulkEdits().keys()]).toEqual([realGroup]);
+    expect(loadAcceptedCleanups().map((item) => item.spoolKey)).toEqual([real]);
+    expect(loadAcceptedReferences().map((item) => item.spoolKey)).toEqual([real]);
+    expect([...loadReferenceChoices().keys()]).toEqual([real]);
+    expect(loadReferenceRuledOut()).toEqual([real]);
   } finally {
     localStorage.clear();
     sessionStorage.clear();

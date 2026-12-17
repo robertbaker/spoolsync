@@ -1,5 +1,6 @@
-import { allSpools, type LoadResult } from "@spoolsync/core/core/model";
-import { loadInventoryFile } from "@spoolsync/core/workflow";
+import { groupKey, splitPairKey } from "@spoolsync/core/core/match";
+import { SOURCE_IDS, type LoadResult, type SourceId } from "@spoolsync/core/core/model";
+import { loadInventoryFile, spoolKey } from "@spoolsync/core/workflow";
 
 import { loadAcceptedCleanups, saveAcceptedCleanups } from "../cleanup/cleanup-storage";
 import {
@@ -12,11 +13,17 @@ import {
 } from "../reference/reference-storage";
 import { loadBulkEdits, saveBulkEdits } from "../review/bulk-edit-storage";
 import {
-  clearResolutions,
   loadMatchDecisions,
+  loadResolutions,
   saveMatchDecisions,
+  saveResolutions,
 } from "../review/match-decision-storage";
-import { clearLoadResult, saveLoadResult } from "./inventory-storage";
+import {
+  clearLoadResult,
+  hasLoadResult,
+  readLoadResult,
+  saveLoadResult,
+} from "./inventory-storage";
 
 /**
  * A small invented inventory in two writable services, so a first-time visitor can see matching,
@@ -120,6 +127,7 @@ export async function sampleInventories(): Promise<LoadResult[]> {
 
 /** Saves every sample inventory, clearing any earlier samples if a later save fails. */
 export function saveSampleInventories(results: readonly LoadResult[]): boolean {
+  if (SOURCE_IDS.some(hasLoadResult)) return false;
   const saved: LoadResult["source"][] = [];
   for (const result of results) {
     if (!saveLoadResult(result)) {
@@ -131,33 +139,71 @@ export function saveSampleInventories(results: readonly LoadResult[]): boolean {
   return true;
 }
 
+const SAMPLE_RECORDS: Partial<Record<SourceId, ReadonlyMap<string, object>>> = {
+  spoolio: new Map(spoolio.filaments.map((row) => [row.id, row])),
+  filameter: new Map(filameter.regular.map((row) => [row._id, row])),
+};
+
+function isSampleResult(result: LoadResult): boolean {
+  const expected = SAMPLE_RECORDS[result.source];
+  if (!expected || result.origin === "api" || result.spools.length !== expected.size) return false;
+  const ids = new Set(result.spools.map(({ sourceId }) => sourceId));
+  return (
+    ids.size === expected.size &&
+    result.spools.every(({ sourceId, raw }) => {
+      const row = expected.get(sourceId);
+      if (!row || !raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+      const fields = Object.entries(row);
+      return (
+        Object.keys(raw).length === fields.length &&
+        fields.every(
+          ([key, value]) =>
+            Object.hasOwn(raw, key) && (raw as Record<string, unknown>)[key] === value,
+        )
+      );
+    })
+  );
+}
+
 /** Whether every loaded spool came from the sample data, so the page can say so. */
 export function isSampleInventory(results: Iterable<LoadResult>): boolean {
-  const spools = allSpools(results);
-  return spools.length > 0 && spools.every((spool) => spool.sourceId.startsWith("sample-"));
+  const inventories = [...results];
+  return inventories.length > 0 && inventories.every(isSampleResult);
 }
 
 /** Removes the sample inventories and any match answers given about them; real data is untouched. */
-export function clearSampleData(sources: readonly Parameters<typeof clearLoadResult>[0][]): void {
-  for (const source of sources) clearLoadResult(source);
-  clearResolutions();
-  const isSample = (key: string) => key.includes("sample-");
+export function clearSampleData(sources: readonly SourceId[]): void {
+  const sampleKeys = new Set<string>();
+  for (const source of sources) {
+    const current = readLoadResult(source);
+    if (!current || !isSampleResult(current)) continue;
+    for (const spool of current.spools) sampleKeys.add(spoolKey(spool));
+    clearLoadResult(source);
+  }
+  if (!sampleKeys.size) return;
+
+  const groupParts = new Set([...sampleKeys].map((key) => groupKey([key])));
+  const sampleGroup = (key: string) => key.split("+").some((part) => groupParts.has(part));
+  const samplePair = (key: string) => splitPairKey(key)?.some((part) => sampleKeys.has(part));
+  saveResolutions(new Map([...loadResolutions()].filter(([key]) => !sampleGroup(key))));
   const decisions = loadMatchDecisions();
   saveMatchDecisions({
-    confirmed: decisions.confirmed.filter((pair) => !isSample(pair)),
-    rejected: decisions.rejected.filter((pair) => !isSample(pair)),
+    confirmed: decisions.confirmed.filter((pair) => !samplePair(pair)),
+    rejected: decisions.rejected.filter((pair) => !samplePair(pair)),
   });
   const bulkEdits = loadBulkEdits();
   for (const key of bulkEdits.keys()) {
-    if (isSample(key)) bulkEdits.delete(key);
+    if (sampleGroup(key)) bulkEdits.delete(key);
   }
   saveBulkEdits(bulkEdits);
-  saveAcceptedCleanups(loadAcceptedCleanups().filter((entry) => !isSample(entry.spoolKey)));
-  saveAcceptedReferences(loadAcceptedReferences().filter((entry) => !isSample(entry.spoolKey)));
+  saveAcceptedCleanups(loadAcceptedCleanups().filter((entry) => !sampleKeys.has(entry.spoolKey)));
+  saveAcceptedReferences(
+    loadAcceptedReferences().filter((entry) => !sampleKeys.has(entry.spoolKey)),
+  );
   const refChoices = loadReferenceChoices();
   for (const key of refChoices.keys()) {
-    if (isSample(key)) refChoices.delete(key);
+    if (sampleKeys.has(key)) refChoices.delete(key);
   }
   saveReferenceChoices(refChoices);
-  saveReferenceRuledOut(loadReferenceRuledOut().filter((key) => !isSample(key)));
+  saveReferenceRuledOut(loadReferenceRuledOut().filter((key) => !sampleKeys.has(key)));
 }

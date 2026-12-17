@@ -4,10 +4,9 @@ import { makeSpool } from "@spoolsync/core/core/testing";
 
 import { tr } from "../../i18n";
 import { readLoadResult, saveLoadResult } from "./inventory-storage";
-import { clearSampleData } from "./sample-data";
 import { tryLoadSampleInventories } from "./sample-loader";
 
-afterEach(() => clearSampleData(["spoolio", "filameter"]));
+afterEach(() => sessionStorage.clear());
 
 test("sample data loads into empty storage but never over loaded inventories", async () => {
   localStorage.clear();
