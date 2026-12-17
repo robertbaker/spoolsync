@@ -93,7 +93,9 @@
   :global(.chart-table-trigger:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .table-scroll { overflow-x: auto; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; }
-  th, td { padding: 5px 12px 5px 0; text-align: start; }
+  th, td { padding: 5px 0; padding-inline-end: 12px; text-align: start; }
+  th:not(:first-child), td { text-align: end; }
+  th:last-child, td:last-child { padding-inline-end: 0; }
   thead th { color: var(--muted); font-weight: 600; }
   tbody tr { border-block-start: 1px solid var(--line); }
   tbody th { font-weight: 600; }
