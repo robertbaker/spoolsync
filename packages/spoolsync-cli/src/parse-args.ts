@@ -185,6 +185,7 @@ export function parseArgs(argv: string[], settings?: ConfigSettings): Options {
         "--reject",
         "--create-in",
         "--empty",
+        "--completion",
         ...SINGLETON_FLAGS,
       ].includes(arg)
     )
