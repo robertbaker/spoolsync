@@ -10,10 +10,20 @@ const select = (id: string, focus = false) => {
   }
   for (const panel of document.querySelectorAll<HTMLElement>("[data-install-panel]")) {
     const isCurrent = panel.dataset["installPanel"] === id;
-    panel.hidden = !isCurrent;
+    if (isCurrent) {
+      panel.removeAttribute("hidden");
+    } else {
+      panel.setAttribute("hidden", "until-found");
+    }
     panel.tabIndex = isCurrent ? 0 : -1;
   }
 };
+for (const panel of document.querySelectorAll<HTMLElement>("[data-install-panel]")) {
+  panel.addEventListener("beforematch", () => {
+    const id = panel.dataset["installPanel"];
+    if (id) select(id);
+  });
+}
 for (const [index, tab] of tabs.entries()) {
   tab.addEventListener("click", () => select(tab.dataset["installTab"]!));
   tab.addEventListener("keydown", (event) => {

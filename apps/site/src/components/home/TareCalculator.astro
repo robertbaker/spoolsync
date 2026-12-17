@@ -95,7 +95,8 @@ import { Icon } from "astro-icon/components";
             max="1250"
             step="10"
             value="740"
-            class="accent-primary bg-muted mt-3 h-2 w-full cursor-pointer rounded-lg"
+            aria-valuetext="740 grams"
+            class="workshop-slider mt-1.5"
           />
 
           <div class="text-muted-foreground mt-2 flex justify-between font-mono text-[0.68rem]">
@@ -211,6 +212,10 @@ import { Icon } from "astro-icon/components";
         return;
 
       const gross = Number(slider.value);
+      slider.style.setProperty("--attr-min", slider.min || "0");
+      slider.style.setProperty("--attr-max", slider.max || "100");
+      slider.style.setProperty("--control-value", slider.value);
+      slider.setAttribute("aria-valuetext", `${gross} grams`);
       grossDisplay.textContent = `${gross} g`;
 
       const net = Math.max(0, gross - currentTare);
@@ -268,6 +273,7 @@ import { Icon } from "astro-icon/components";
     });
 
     slider?.addEventListener("input", updateCalculations);
+    updateCalculations();
   }
 
   initTareCalculator();

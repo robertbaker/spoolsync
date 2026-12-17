@@ -7,11 +7,24 @@
 import { PALETTES } from "@spoolsync/web-shared/features/theme/accent-palettes";
 ---
 
-<details class="accent-picker" data-accent-picker data-print="hide">
-  <summary class="accent-picker__button" aria-label="Accent color" title="Choose an accent color">
+<div class="accent-picker" data-accent-picker data-print="hide">
+  <button
+    type="button"
+    class="accent-picker__button"
+    data-accent-trigger
+    aria-expanded="false"
+    aria-label="Accent color"
+    title="Choose an accent color"
+  >
     <span class="accent-swatch" aria-hidden="true"></span>
-  </summary>
-  <div class="accent-picker__grid" role="radiogroup" aria-label="Accent color">
+  </button>
+  <div
+    class="accent-picker__grid"
+    popover="auto"
+    data-accent-panel
+    role="radiogroup"
+    aria-label="Accent color"
+  >
     {PALETTES.map((palette) => (
       <button
         type="button"
@@ -25,4 +38,4 @@ import { PALETTES } from "@spoolsync/web-shared/features/theme/accent-palettes";
       </button>
     ))}
   </div>
-</details>
+</div>

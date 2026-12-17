@@ -9,7 +9,8 @@ dialog::backdrop {
 }
 
 /* Modern Web Guidance: Forced Colors Mode & Essential Swatches */
-.filament-swatch {
+.filament-swatch,
+.accent-swatch {
   forced-color-adjust: none;
 }
 
@@ -19,8 +20,42 @@ dialog::backdrop {
     color: CanvasText;
   }
 
-  .filament-swatch {
+  .filament-swatch,
+  .accent-swatch {
     outline: 1px solid ButtonBorder;
+  }
+
+  .accent-picker__grid button[aria-checked="true"] {
+    border-color: Highlight;
+  }
+
+  .step-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+
+  :is(.moisture-filter-btn, [data-matrix-filter])[aria-pressed="true"] {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  input[type="range"].workshop-slider::-webkit-slider-runnable-track {
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+  }
+
+  input[type="range"].workshop-slider::-webkit-slider-thumb {
+    border-color: Canvas;
+    background: Highlight;
+  }
+
+  input[type="range"].workshop-slider::-moz-range-track {
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+  }
+
+  input[type="range"].workshop-slider::-moz-range-progress,
+  input[type="range"].workshop-slider::-moz-range-thumb {
+    background: Highlight;
   }
 
   .spoolsync-tour-highlight {

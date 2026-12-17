@@ -43,6 +43,30 @@
   }
 }
 
+/* Scroll-driven header elevation: blends at top of page, gains crisp shadow on scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes header-elevate {
+      from {
+        box-shadow: none;
+        border-color: transparent;
+      }
+      to {
+        box-shadow:
+          0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+          0 8px 24px -8px color-mix(in oklab, var(--foreground) 14%, transparent);
+        border-color: var(--border);
+      }
+    }
+
+    #main-header {
+      animation: header-elevate auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 48px;
+    }
+  }
+}
+
 .service-matrix {
   container-type: inline-size;
   container-name: matrix;

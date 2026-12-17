@@ -29,6 +29,7 @@
   }
 
   details::details-content {
+    block-size: auto !important;
     content-visibility: visible;
   }
 

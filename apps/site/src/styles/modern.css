@@ -176,6 +176,14 @@ summary:focus-visible {
   cursor: pointer;
 }
 
+:is(#matrix-search, #options-search):is(:focus, :not(:placeholder-shown)) ~ kbd {
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
 /* A control that is a button in the page's dense toolbars shares one height and alignment. */
 :where(main, dialog) button:where([class*="rounded-md"]):where([class*="border"]) {
   display: inline-flex;
@@ -188,6 +196,53 @@ summary:focus-visible {
 
 :where(button, [role="button"], summary) {
   touch-action: manipulation;
+}
+
+.step-tab {
+  position: relative;
+}
+
+.step-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0;
+  border-block-end: 3px solid var(--primary);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(main, header) button:not(:disabled) {
+    transition:
+      transform 150ms ease-out,
+      scale 150ms ease-out,
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+
+  :where(main, header) button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes section-enter {
+      from {
+        opacity: 0.85;
+        translate: 0 10px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    main > div > div > section {
+      animation: section-enter auto linear backwards;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 25%;
+    }
+  }
 }
 
 /* Anything clickable gets the hand, including cards and badges built from buttons or links. */

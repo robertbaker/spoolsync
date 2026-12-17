@@ -19,7 +19,7 @@ const ARROW_STEP: Record<string, number> = {
  * `--primary`.
  */
 export function wirePalettePicker(): void {
-  const pickers = [...document.querySelectorAll<HTMLDetailsElement>("[data-accent-picker]")];
+  const pickers = [...document.querySelectorAll<HTMLElement>("[data-accent-picker]")];
   if (pickers.length === 0) return;
 
   const reflect = (id: PaletteId) => {
@@ -30,8 +30,8 @@ export function wirePalettePicker(): void {
         swatch.setAttribute("aria-checked", String(on));
         swatch.tabIndex = on ? 0 : -1;
       }
-      const summary = picker.querySelector("summary");
-      if (summary) summary.title = `Accent color: ${label}`;
+      const trigger = picker.querySelector<HTMLButtonElement>("[data-accent-trigger]");
+      if (trigger) trigger.title = `Accent color: ${label}`;
     }
   };
 
@@ -41,27 +41,46 @@ export function wirePalettePicker(): void {
   };
 
   reflect(readPalette());
-  for (const picker of pickers) {
-    const swatches = [...picker.querySelectorAll<HTMLButtonElement>("[data-palette-id]")];
-    picker.addEventListener("toggle", () => {
-      if (picker.open) picker.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  pickers.forEach((picker, index) => {
+    const trigger = picker.querySelector<HTMLButtonElement>("[data-accent-trigger]");
+    const panel = picker.querySelector<HTMLElement>("[data-accent-panel]");
+    if (!trigger || !panel) return;
+
+    const panelId = panel.id || `accent-picker-panel-${index + 1}`;
+    panel.id = panelId;
+    trigger.setAttribute("popovertarget", panelId);
+
+    const swatches = [...panel.querySelectorAll<HTMLButtonElement>("[data-palette-id]")];
+
+    // Fallback placement when CSS anchor positioning (`position-area`) is unavailable.
+    panel.addEventListener("beforetoggle", (event) => {
+      const toggleEvent = event as ToggleEvent;
+      if (toggleEvent.newState !== "open" || CSS.supports("position-area: block-end")) return;
+      const rect = trigger.getBoundingClientRect();
+      const panelWidth = 176;
+      const margin = 8;
+      const left = Math.min(
+        Math.max(margin, rect.right - panelWidth),
+        window.innerWidth - panelWidth - margin,
+      );
+      panel.style.inset = "auto";
+      panel.style.margin = "0";
+      panel.style.top = `${Math.round(rect.bottom + 8)}px`;
+      panel.style.left = `${Math.round(left)}px`;
     });
-    // A click outside, or Escape, closes the open picker.
-    document.addEventListener("click", (event) => {
-      if (picker.open && event.target instanceof Node && !picker.contains(event.target))
-        picker.open = false;
+
+    panel.addEventListener("toggle", (event) => {
+      const open = (event as ToggleEvent).newState === "open";
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) panel.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
     });
+
     for (const swatch of swatches) {
       swatch.addEventListener("click", () => {
         const id = swatch.dataset["paletteId"];
         if (isPaletteId(id)) choose(id);
       });
       swatch.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          picker.open = false;
-          picker.querySelector("summary")?.focus();
-          return;
-        }
         const step = ARROW_STEP[event.key];
         if (!step) return;
         event.preventDefault();
@@ -74,5 +93,5 @@ export function wirePalettePicker(): void {
         }
       });
     }
-  }
+  });
 }

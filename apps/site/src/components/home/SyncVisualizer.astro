@@ -193,7 +193,8 @@ import ServiceMark from "~/components/ServiceMark.astro";
       role="tabpanel"
       id="panel-step-2"
       aria-labelledby="tab-step-2"
-      class="step-panel hidden space-y-6"
+      hidden="until-found"
+      class="step-panel space-y-6"
     >
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -272,7 +273,8 @@ import ServiceMark from "~/components/ServiceMark.astro";
       role="tabpanel"
       id="panel-step-3"
       aria-labelledby="tab-step-3"
-      class="step-panel hidden space-y-6"
+      hidden="until-found"
+      class="step-panel space-y-6"
     >
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -375,7 +377,8 @@ import ServiceMark from "~/components/ServiceMark.astro";
       role="tabpanel"
       id="panel-step-4"
       aria-labelledby="tab-step-4"
-      class="step-panel hidden space-y-6"
+      hidden="until-found"
+      class="step-panel space-y-6"
     >
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -467,12 +470,19 @@ import ServiceMark from "~/components/ServiceMark.astro";
       panels.forEach((panel) => {
         const isMatch = panel.id === `panel-step-${stepNum}`;
         if (isMatch) {
-          panel.classList.remove("hidden");
+          panel.removeAttribute("hidden");
         } else {
-          panel.classList.add("hidden");
+          panel.setAttribute("hidden", "until-found");
         }
       });
     }
+
+    panels.forEach((panel) => {
+      panel.addEventListener("beforematch", () => {
+        const step = panel.id.replace("panel-step-", "");
+        if (step) selectStep(step);
+      });
+    });
 
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {

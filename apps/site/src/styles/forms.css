@@ -42,9 +42,126 @@
 
   input[type="checkbox"],
   input[type="radio"],
-  input[type="range"],
   progress {
     accent-color: var(--primary);
+  }
+
+  /* Brand-consistent range sliders with generous hit target and active fill track. */
+  input[type="range"].workshop-slider {
+    --slider-track-size: 0.5rem;
+    --slider-thumb-size: 1.25rem;
+    --slider-track-radius: 999px;
+    --slider-thumb-radius: 50%;
+    --slider-track-color: var(--muted);
+    --slider-fill-color: var(--primary);
+    --slider-thumb-color: var(--primary);
+    --slider-direction: to right;
+    --attr-min: 0;
+    --attr-max: 100;
+    --control-value: 50;
+    --slider-progress: calc(
+      progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+    );
+
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"].workshop-slider:dir(rtl) {
+    --slider-direction: to left;
+  }
+
+  @supports not (opacity: progress(1, 0, 100)) {
+    input[type="range"].workshop-slider {
+      --slider-progress: calc(
+        (var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%
+      );
+    }
+  }
+
+  input[type="range"].workshop-slider:focus-visible {
+    outline: 2px solid var(--slider-fill-color);
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+  }
+
+  /* WebKit / Blink track and thumb (kept separate from Firefox pseudo-elements). */
+  input[type="range"].workshop-slider::-webkit-slider-runnable-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: linear-gradient(
+      var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress)
+    );
+  }
+
+  input[type="range"].workshop-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border: 2px solid var(--background);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+    box-shadow: 0 1px 4px color-mix(in oklab, var(--foreground) 24%, transparent);
+    transition: scale 150ms ease-out;
+  }
+
+  input[type="range"].workshop-slider:hover::-webkit-slider-thumb {
+    scale: 1.1;
+  }
+
+  input[type="range"].workshop-slider:active::-webkit-slider-thumb {
+    scale: 0.96;
+  }
+
+  /* Firefox track, fill, and thumb. */
+  input[type="range"].workshop-slider::-moz-range-track {
+    block-size: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-track-color);
+  }
+
+  input[type="range"].workshop-slider::-moz-range-progress {
+    block-size: var(--slider-track-size);
+    border-radius: var(--slider-track-radius);
+    background: var(--slider-fill-color);
+  }
+
+  input[type="range"].workshop-slider::-moz-range-thumb {
+    inline-size: var(--slider-thumb-size);
+    block-size: var(--slider-thumb-size);
+    border: 2px solid var(--background);
+    border-radius: var(--slider-thumb-radius);
+    background: var(--slider-thumb-color);
+    box-shadow: 0 1px 4px color-mix(in oklab, var(--foreground) 24%, transparent);
+    transition: scale 150ms ease-out;
+  }
+
+  input[type="range"].workshop-slider:hover::-moz-range-thumb {
+    scale: 1.1;
+  }
+
+  input[type="range"].workshop-slider:active::-moz-range-thumb {
+    scale: 0.96;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type="range"].workshop-slider::-webkit-slider-thumb,
+    input[type="range"].workshop-slider::-moz-range-thumb {
+      transition: none;
+    }
   }
 }
 
@@ -148,10 +265,6 @@ select.field-input {
   border-radius: 9999px;
   background: color-mix(in oklab, var(--foreground) 4%, var(--background));
   cursor: pointer;
-  list-style: none;
-}
-.accent-picker__button::-webkit-details-marker {
-  display: none;
 }
 .accent-picker__button:hover {
   background: var(--muted);
@@ -164,26 +277,51 @@ select.field-input {
   background: var(--primary);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
 }
-/* The swatch grid is a popover, so the shared details animation (modern.css) must not clip it. */
-.accent-picker::details-content {
-  contain: none;
-  block-size: auto;
-  overflow: visible;
-  transition: none;
-}
-.accent-picker__grid {
-  position: absolute;
-  inset-block-start: calc(100% + 0.5rem);
-  inset-inline-end: 0;
-  z-index: 80;
-  display: grid;
-  grid-template-columns: repeat(4, 2.25rem);
-  gap: 0.25rem;
+.accent-picker__grid[popover] {
+  display: none;
   padding: 0.5rem;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
+  corner-shape: squircle;
   background: var(--background);
+  color: var(--foreground);
   box-shadow: 0 8px 24px color-mix(in oklab, var(--foreground) 16%, transparent);
+  transform-origin: top right;
+}
+.accent-picker__grid[popover]:popover-open {
+  display: grid;
+  grid-template-columns: repeat(4, 2.25rem);
+  gap: 0.25rem;
+  animation: accent-fade-in 150ms ease-out both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accent-picker__grid[popover]:popover-open {
+    animation:
+      accent-grow 260ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both,
+      accent-fade-in 150ms ease-out both;
+  }
+}
+@keyframes accent-grow {
+  from {
+    scale: 0.9;
+  }
+}
+@keyframes accent-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@supports (position-area: block-end) {
+  .accent-picker__grid[popover] {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
 }
 .accent-picker__grid button {
   display: inline-flex;

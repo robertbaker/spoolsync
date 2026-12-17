@@ -111,7 +111,8 @@ const polymers: readonly PolymerDensity[] = [
               max="500"
               step="5"
               value="95"
-              class="bg-muted accent-primary mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-lg"
+              aria-valuetext="95 grams"
+              class="workshop-slider mt-1"
             />
             <div class="text-muted-foreground mt-1 flex justify-between font-mono text-[0.68rem]">
               <span>5 g (sample / clip)</span>
@@ -136,7 +137,8 @@ const polymers: readonly PolymerDensity[] = [
               max="1000"
               step="10"
               value="240"
-              class="bg-muted accent-primary mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-lg"
+              aria-valuetext="240 grams"
+              class="workshop-slider mt-1"
             />
             <div class="text-muted-foreground mt-1 flex justify-between font-mono text-[0.68rem]">
               <span>10 g</span>
@@ -296,9 +298,20 @@ const polymers: readonly PolymerDensity[] = [
     const outRemainingPercent = root.querySelector("#out-remaining-percent");
     const outProgressBar = root.querySelector<HTMLElement>("#out-progress-bar");
 
+    function syncSlider(slider: HTMLInputElement | null, grams: number) {
+      if (!slider) return;
+      slider.style.setProperty("--attr-min", slider.min || "0");
+      slider.style.setProperty("--attr-max", slider.max || "100");
+      slider.style.setProperty("--control-value", slider.value);
+      slider.setAttribute("aria-valuetext", `${grams} grams`);
+    }
+
     function calculate() {
       const printGrams = Number(weightSlider?.value) || 95;
       const spoolGrams = Number(spoolSlider?.value) || 240;
+
+      syncSlider(weightSlider, printGrams);
+      syncSlider(spoolSlider, spoolGrams);
 
       if (valPrintWeight) valPrintWeight.textContent = String(printGrams);
       if (valSpoolRemaining) valSpoolRemaining.textContent = String(spoolGrams);

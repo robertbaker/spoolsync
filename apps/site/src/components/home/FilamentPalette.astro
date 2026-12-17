@@ -210,10 +210,8 @@ const filaments = [
           role="tabpanel"
           id={`panel-spool-${f.id}`}
           aria-labelledby={`tab-spool-${f.id}`}
-          class:list={[
-            "spool-detail-panel flex h-full flex-col justify-between space-y-5",
-            index !== 0 && "hidden",
-          ]}
+          hidden={index !== 0 ? ("until-found" as unknown as boolean) : undefined}
+          class="spool-detail-panel flex h-full flex-col justify-between space-y-5"
         >
           <div>
             <div class="border-border/70 flex items-start justify-between gap-3 border-b pb-4">
@@ -318,12 +316,19 @@ const filaments = [
       panels.forEach((panel) => {
         const isMatch = panel.id === `panel-spool-${spoolId}`;
         if (isMatch) {
-          panel.classList.remove("hidden");
+          panel.removeAttribute("hidden");
         } else {
-          panel.classList.add("hidden");
+          panel.setAttribute("hidden", "until-found");
         }
       });
     }
+
+    panels.forEach((panel) => {
+      panel.addEventListener("beforematch", () => {
+        const id = panel.id.replace("panel-spool-", "");
+        if (id) selectSpool(id);
+      });
+    });
 
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {

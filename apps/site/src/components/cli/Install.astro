@@ -8,7 +8,7 @@ import { installTabs, sampleOutput } from "./data";
   <div
     role="tablist"
     aria-label="Package manager"
-    class="bg-muted flex gap-1 rounded-xl border p-1"
+    class="bg-muted flex gap-1 overflow-x-auto rounded-xl border p-1"
   >
     {installTabs.map((tab, index) => (
       <button
@@ -32,7 +32,7 @@ import { installTabs, sampleOutput } from "./data";
       aria-labelledby={`install-tab-${tab.id}`}
       data-install-panel={tab.id}
       tabindex={index === 0 ? 0 : -1}
-      hidden={index !== 0}
+      hidden={index !== 0 ? ("until-found" as unknown as boolean) : undefined}
     >
       <CommandBlock code={tab.code} title="Install" />
     </div>
