@@ -12,6 +12,7 @@
     type StagedHealthFix,
   } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
 
   let { spool, correctionOptions, fixes, onStage }: {
     spool: CommonSpool;
@@ -80,6 +81,7 @@
               maxlength={weight ? undefined : BULK_EDIT_LIMITS.location}
               aria-describedby={"record-issue-" + field}
               required
+              {@attach syncUserInvalidAria}
             />
           </label>
           <ButtonRoot class="button secondary" type="submit">{tr(weight ? "app.recordFix.stageWeight" : "app.recordFix.stageLocation")}</ButtonRoot>

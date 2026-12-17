@@ -12,6 +12,7 @@
   import { spoolEditSources } from "@spoolsync/core/workflow";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
 
   let { group, session, onChange }: {
     group: SpoolGroup;
@@ -72,9 +73,9 @@
           <label>
             {label(field)}
             {#if field === "remainingWeight"}
-              <input type="number" bind:value={grams} min="0" max={MAX_EDIT_GRAMS} step="0.1" required aria-describedby={`edit-${field}-sources`} />
+              <input type="number" bind:value={grams} min="0" max={MAX_EDIT_GRAMS} step="0.1" required aria-describedby={`edit-${field}-sources`} {@attach syncUserInvalidAria} />
             {:else}
-              <input type="text" bind:value={location} maxlength={BULK_EDIT_LIMITS.location} required aria-describedby={`edit-${field}-sources`} />
+              <input type="text" bind:value={location} maxlength={BULK_EDIT_LIMITS.location} required aria-describedby={`edit-${field}-sources`} {@attach syncUserInvalidAria} />
             {/if}
           </label>
           <div class="edit-actions">
