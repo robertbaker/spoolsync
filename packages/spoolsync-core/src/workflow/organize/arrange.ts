@@ -76,7 +76,9 @@ function splitMaterialTokens(material: string | null | undefined): string[] {
 }
 
 const basePolymer = (material: string | null | undefined): string =>
-  /^[A-Z]+/.exec(material?.trim().toUpperCase() ?? "")?.[0] ?? "";
+  splitMaterialTokens(material).find((token) => BASE_POLYMERS.has(token)) ??
+  /^[A-Z]+/.exec(material?.trim().toUpperCase() ?? "")?.[0] ??
+  "";
 
 /**
  * Normalizes a material into its shelf family: `PLA`, `PLA+`, `PLA Plus`, and `PLA Pro` all group

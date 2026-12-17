@@ -38,6 +38,32 @@ function arrangeKeys(
 }
 
 describe("arrangeOrganizeSpools strategies", () => {
+  test("base-material grouping keeps PA6 and PA12 on separate tiers", () => {
+    const state: OrganizeState = {
+      ...rackState({ "Tier 1": 4, "Tier 2": 4 }),
+      arrangeConfig: {
+        grouping: "base-material",
+        sortBy: ["material-az"],
+        neutralsBack: false,
+        smallSpoolsToBins: false,
+      },
+    };
+    const cards = organizeCards(
+      [
+        spool("pa6", { material: "PA6" }),
+        spool("pa6-cf", { material: "PA6-CF" }),
+        spool("pa12", { material: "PA12" }),
+      ],
+      state,
+    );
+    const { plan } = arrangeOrganizeSpools(state, cards).state;
+    const tier = (id: string) => plan[`spoolman:${id}`]?.split(",")[0];
+    expect(tier("pa6")).toBeDefined();
+    expect(tier("pa12")).toBeDefined();
+    expect(tier("pa6-cf")).toBe(tier("pa6"));
+    expect(tier("pa12")).not.toBe(tier("pa6"));
+  });
+
   test("a one-spool suggestion reserves other unconfirmed assignments", () => {
     const state = rackState({ "Tier 1": 2 });
     const cards = organizeCards(

@@ -9,9 +9,12 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/site/public/fonts/inter-latin-variable-wghtOnly-normal.woff2",
-        "$TURBO_ROOT$/packages/spoolsync-web-shared/src/browser/notifications.ts"
+        "$TURBO_ROOT$/packages/spoolsync-core/src/**",
+        "$TURBO_ROOT$/packages/spoolsync-web-shared/src/**",
+        "$TURBO_ROOT$/packages/spoolsync-cli/package.json",
+        "$TURBO_ROOT$/tools/pwa/service-worker.ts"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [".cloudflare/output/**"]
     },
     "deploy": {
       "dependsOn": ["build"],

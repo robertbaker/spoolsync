@@ -1,8 +1,10 @@
 # Architecture
 
 SpoolSync has a static Astro marketing site, a dedicated Svelte browser app, and a Node.js CLI. The Svelte app and CLI use the private `@spoolsync/core`
-TypeScript workspace package. Astro builds the marketing site into `apps/site/dist/` and Vite builds the Svelte
-app into `apps/web/dist/`. Each is a separate Cloudflare Worker serving static assets: the site
+TypeScript workspace package. Astro and Vite write the respective Cloudflare build outputs under
+`apps/site/.cloudflare/output/` and `apps/web/.cloudflare/output/`. The app build cache includes
+its output and the shared source files that go into the bundle. Each is a separate Cloudflare Worker
+serving static assets: the site
 (`apps/site/cloudflare.config.ts`) at `www.spoolsync.com` and the app (`apps/web/cloudflare.config.ts`) at
 `app.spoolsync.com`. The site links to the app through `APP_URL` (`packages/spoolsync-web-shared/src/config/site.ts`,
 overridable with `PUBLIC_APP_URL`), and its on-demand routes (`apps/site/src/pages/`, served by the Astro Cloudflare adapter's Worker) redirect the old `/app/`, `/load`, `/sync`,
@@ -1240,6 +1242,8 @@ empty slots stay (a move never changes them; an old location outside that storag
 spool is there), along with the user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
 `arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
+Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade
+such as PA6-CF stays with PA6 in this mode.
 Rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`).
 The back-row option prefers the deepest compatible shelf rows for regular neutral spools.
 The small-spool option assigns tote space to those spools before other spools can use it.
