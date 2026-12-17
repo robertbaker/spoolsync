@@ -271,5 +271,11 @@
   .preview img { display: block; inline-size: 100%; max-inline-size: 44rem; block-size: auto; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; }
   .share-output .button-row { gap: 6px; }
   .share-output .button-row :global(.button) { padding-inline: 14px; font-size: 13px; }
+  .share-output .button-row :global(.button):focus-visible, .choices input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .hint { overflow-wrap: anywhere; }
+  .hint code { overflow-wrap: anywhere; }
+  @media (max-width: 600px) {
+    .share-output .button-row :global(.button) { flex: 1 1 calc(50% - 6px); justify-content: center; }
+  }
   .hint { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 </style>

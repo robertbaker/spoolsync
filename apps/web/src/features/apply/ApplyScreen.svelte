@@ -356,8 +356,10 @@
   .apply-results { border-block-start:1px solid var(--line); margin-block-start:1.4rem; padding-block-start:1rem; }
   .apply-results h2 { font-size:15px; margin:0; }
   .apply-results ul { display:grid; gap:.45rem; list-style:none; margin:.8rem 0 0; padding:0; }
-  .apply-results li { align-items:start; color:var(--green); display:flex; font-size:13px; gap:.55rem; }
-  .apply-results li.failed { color:var(--danger); }
+  .apply-results li { align-items:start; color:var(--green); display:flex; font-size:13px; gap:.55rem; line-height:1.5; min-inline-size:0; overflow-wrap:anywhere; }
+  .apply-results li > span:first-child { flex:none; font-weight:700; inline-size:1.1em; text-align:center; }
+  .apply-results li.failed { background:color-mix(in oklab, var(--danger) 8%, transparent); border-inline-start:3px solid var(--danger); border-radius:8px; color:var(--danger); font-weight:600; padding:.5rem .7rem; }
+  .bottom-actions :global(.button):focus-visible, .rollback-option input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   /* Printing gives the plan on paper: the changes stay, the controls and write options go. */
   @media print {
     .remote-apply, .bottom-actions, .selection-status, .apply-selection-history { display:none !important; }
