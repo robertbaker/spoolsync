@@ -160,7 +160,9 @@
   fieldset { min-inline-size: 0; }
   legend { font-weight: 650; overflow-wrap: anywhere; }
   .restore-list label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; min-block-size: 44px; border-radius: 6px; overflow-wrap: anywhere; cursor: pointer; }
-  .restore-list label:hover { background: var(--accent-soft); }
+  .restore-list label:hover, .restore-list label:has(:focus-visible) { background: var(--accent-soft); }
+  input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .filters :is(input, select):focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   li li { margin-inline-start: 16px; }
   input[type="checkbox"] { flex: none; inline-size: 16px; block-size: 16px; margin-block-start: 2px; accent-color: var(--accent); }
   .spool-choice { font-weight: 600; }

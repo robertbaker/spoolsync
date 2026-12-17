@@ -363,7 +363,7 @@
   <div class="button-row">
     {#if retryReview}
       {#if reviewableCount}
-        <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>{tr("app.rb.confirmRetry")}</ButtonRoot>
+        <ButtonRoot class="button rollback-confirm" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>{tr("app.rb.confirmRetry")}</ButtonRoot>
       {/if}
       <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>{tr("app.rb.backResults")}</ButtonRoot>
     {:else}
@@ -375,7 +375,7 @@
       {/if}
     {/if}
     {#if !finished && preview?.plan.fields}
-      <ButtonRoot class="button" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>{tr("app.rb.confirmRestore")}</ButtonRoot>
+      <ButtonRoot class="button rollback-confirm" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>{tr("app.rb.confirmRestore")}</ButtonRoot>
     {:else if !finished && !preview && !busy}
       <ButtonRoot class="button secondary" onclick={refresh}>{tr("app.rb.retryPreview")}</ButtonRoot>
     {/if}
@@ -391,5 +391,11 @@
   .report-time { color: var(--muted); font-size: 13px; }
   .attempt-picker { display: grid; gap: 4px; max-inline-size: 26rem; font-size: 13px; font-weight: 650; }
   .attempt-picker select { min-block-size: 42px; min-inline-size: 0; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
+  .attempt-picker select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .rollback-preview .button-row { flex-wrap: wrap; }
+  :global(.rollback-confirm:not(:disabled)) { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+  :global(.rollback-confirm:not(:disabled):hover) { background: color-mix(in srgb, var(--danger) 85%, black); }
+  :global(.rollback-confirm:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }
+  :global(.rollback-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   :global(.rollback-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }
 </style>
