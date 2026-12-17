@@ -59,14 +59,14 @@
   :global(.column-panel) { position:absolute; z-index:20; inset-block-start:calc(100% + 6px); inset-inline-start:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(8.5rem, 1fr)); gap:4px 8px; inline-size:min(22rem, calc(100vi - 2rem)); max-block-size:min(70dvb, 30rem); overflow-y:auto; overscroll-behavior:contain; padding:12px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); box-shadow:0 10px 30px rgb(0 0 0 / .12); }
   :global(.column-panel[hidden]) { display:none; }
   :global(.column-panel) p { grid-column:1 / -1; margin:0 0 4px; color:var(--muted); font-size:12.5px; line-height:1.4; }
-  .column-option { display:flex; align-items:center; gap:8px; min-block-size:30px; font-size:14px; color:var(--ink); }
+  .column-option { display:flex; align-items:center; gap:8px; min-block-size:34px; padding-inline:6px; border-radius:6px; cursor:pointer; font-size:14px; color:var(--ink); }
+  .column-option:hover:not(:has(:disabled)) { background:var(--secondary); }
+  .column-option:has(:disabled) { color:var(--muted); cursor:default; }
   .column-option input { inline-size:16px; block-size:16px; accent-color:var(--primary); }
   .column-option input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.column-panel .tool-button) { grid-column:1 / -1; justify-content:center; margin-block-start:4px; }
-  :global(.tool-button) { display:inline-flex; align-items:center; min-block-size:36px; padding:0 12px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
-  :global(.tool-button:hover:not(:disabled)) { background:var(--secondary); }
-  :global(.tool-button:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
-  :global(.tool-button:disabled) { opacity:.55; cursor:not-allowed; }
+    :global(.tool-button:hover:not(:disabled)) { background:var(--secondary); }
+    :global(.tool-button:disabled) { opacity:.55; cursor:not-allowed; }
   @media (max-width:1100px) { :global(.column-panel) { inset-inline-start:auto; inset-inline-end:0; } }
   @media (max-width:540px) { :global(.column-panel) { inline-size:min(14rem, calc(100vi - 2rem)); } }
 </style>
