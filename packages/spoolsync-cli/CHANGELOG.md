@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.0...spoolsync-cli-v1.3.1) (2026-12-17)
+
+### Bug Fixes
+
+* **reference:** honor cache settings and keep catalog results current ([f43d51e](https://github.com/robertbaker/spoolsync/commit/f43d51eac99f604055cab6de37cb4011bd64d929))
+* restore cached app builds and keep nylon grades separate ([75c664e](https://github.com/robertbaker/spoolsync/commit/75c664ef3cc87b6c05fd56d38cfedccea34533fb))
+* **workshop:** validate readings and make every drying entry reachable ([138b60f](https://github.com/robertbaker/spoolsync/commit/138b60f078b14a0db2be61bc933353db7164d679))
+
 ## [1.3.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.2.0...spoolsync-cli-v1.3.0) (2026-12-17)
 
 ### Features
