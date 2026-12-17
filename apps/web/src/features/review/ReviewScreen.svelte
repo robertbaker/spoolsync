@@ -483,8 +483,8 @@
   .review-toolbar { margin-block-start:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; }
   .review-count { display:flex; gap:8px; align-items:baseline; color:var(--muted); font-size:13px; }
   .review-count strong { color:var(--ink); font-size:19px; }
-  .review-filters { display:flex; flex-wrap:wrap; gap:8px; }
-  .review-filters select { min-height:40px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-block:0.45rem; padding-inline-start:12px; font-size:13px; }
+  .review-filters { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
+  .review-filters select { min-block-size:44px; box-sizing:border-box; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-block:0.45rem; padding-inline-start:12px; font-size:13px; }
   .notice a { text-decoration:underline; }
   .review-bar { position:sticky; inset-block-start:var(--app-topbar-height, 0px); z-index:12; display:grid; gap:8px; margin-block:12px; padding-block:8px; background:var(--canvas); box-shadow:0 8px 12px -10px rgb(0 0 0 / .35); }
   @media (max-height:640px) { .review-bar { position:static; box-shadow:none; } }
@@ -552,7 +552,7 @@
   .create-targets h3 { margin:0; font-size:14px; }
   .target-list { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .target-list label { display:flex; min-height:36px; align-items:center; gap:7px; font-size:13px; }
-  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > * { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar { align-items:stretch; flex-direction:column; } }
+  @media(max-width:600px) { .review-list { max-block-size:14rem; } .review-filters > :global(*) { flex:1 1 130px; } .review-filters select { width:100%; } .review-toolbar { align-items:stretch; flex-direction:column; } }
   /* Printing gives a clean record of the review: no controls, and the whole spool list. */
   @media print {
     .review-heading .button-row, .review-history, .review-bar, .review-filters, .bulk-select, :global(.back-to-groups) { display:none !important; }
