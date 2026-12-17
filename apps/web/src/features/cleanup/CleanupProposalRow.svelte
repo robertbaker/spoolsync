@@ -62,7 +62,7 @@
   .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .actions { display: flex; gap: 6px; }
   .actions :global(.button) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
-  .badge { border: 1px solid color-mix(in oklab, var(--warning) 45%, var(--line)); border-radius: 999px; background: color-mix(in oklab, var(--warning) 10%, var(--paper)); padding: 1px 9px; font-size: 11.5px; font-weight: 650; }
+  .badge { border: 1px solid color-mix(in oklab, var(--warning) 45%, var(--line)); border-radius: 999px; background: color-mix(in oklab, var(--warning) 10%, var(--paper)); padding: 1px 9px; font-size: 11.5px; font-weight: 650; white-space: nowrap; }
   .badge.safe { border-color: color-mix(in oklab, var(--green) 45%, var(--line)); background: color-mix(in oklab, var(--green) 10%, var(--paper)); color: var(--green); }
   @media (max-width: 440px) { .side { flex-direction: row-reverse; inline-size: 100%; align-items: center; justify-content: space-between; } }
 </style>

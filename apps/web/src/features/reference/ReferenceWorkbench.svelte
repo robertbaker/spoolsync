@@ -271,7 +271,7 @@
           onclick={() => act(() => controller.fillAllMissing(), (count) => t("reference.toast.acceptedMissing", { count }))}>
           {t("reference.action.fillAll")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact" disabled={!view.canOverwrite} title={t("reference.action.overwrite.title")}
+        <ButtonRoot class="button secondary compact overwrite" disabled={!view.canOverwrite} title={t("reference.action.overwrite.title")}
           onclick={() => act(() => controller.overwriteSelected(), (count) => t("reference.toast.acceptedOverwrites", { count }))}>
           {t("reference.action.overwrite")}
         </ButtonRoot>
@@ -353,6 +353,7 @@
   .results { display: grid; gap: 12px; }
   .chips, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .reference :global(.compact), .chips :global(.button) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
+  .toolbar :global(.overwrite:not(:disabled)) { border-color: color-mix(in oklab, var(--warning) 55%, var(--line-strong)); }
   .cards { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .empty-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .empty-row p { margin: 0; color: var(--muted); font-size: 13px; }

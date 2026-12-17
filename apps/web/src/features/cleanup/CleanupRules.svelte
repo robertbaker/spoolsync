@@ -28,6 +28,8 @@
 <style>
   :global(.rules) { border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; }
   :global(.rules-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 10px; background: transparent; color: inherit; padding: 10px 12px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; text-align: start; }
+  :global(.rules-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.rules-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.rules-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 8px; margin: 0; border: 0; padding: 0 12px 12px; }
   .rule { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; }

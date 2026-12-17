@@ -58,7 +58,10 @@
   .duplicates p { margin: 0 0 4px; }
   .duplicates ul, :global(.warnings) ul { display: grid; gap: 4px; margin: 6px 0 0; padding-inline-start: 1.2em; }
   :global(.warnings) { border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; font-size: 13px; }
-  :global(.warnings-trigger) { display: flex; width: 100%; text-align: start; border: 0; background: transparent; padding: 10px 12px; color: var(--ink); cursor: pointer; font: inherit; font-weight: 650; }
+  :global(.warnings-trigger)::after { content: "+"; color: var(--accent-text); font-size: 16px; font-weight: 600; }
+  :global(.warnings-trigger[aria-expanded="true"])::after { content: "\2212"; }
+  :global(.warnings-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+  :global(.warnings-trigger) { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: start; border: 0; background: transparent; padding: 10px 12px; color: var(--ink); cursor: pointer; font: inherit; font-weight: 650; }
   :global(.warnings) :global([data-sw-collapsible-panel]) { padding: 0 12px 12px; }
   :global(.warnings) :global([data-sw-collapsible-panel]) > p { margin-block: 0 6px; color: var(--muted); font-size: 12px; }
   :global(.warnings) ul { overflow-wrap: anywhere; }

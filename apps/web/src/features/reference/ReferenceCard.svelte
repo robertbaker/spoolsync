@@ -184,7 +184,8 @@
   .badge.review { border-color: color-mix(in oklab, var(--warning) 45%, var(--line)); background: color-mix(in oklab, var(--warning) 10%, var(--paper)); color: var(--ink); }
   .proposals, :global(.candidates) ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .proposals li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-  .proposals li[data-status="accepted"] { border-color: color-mix(in oklab, var(--green) 50%, var(--line)); }
+  .proposals li[data-status="accepted"] { border-color: color-mix(in oklab, var(--green) 50%, var(--line)); background: color-mix(in oklab, var(--green) 5%, var(--paper)); }
+  .card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
   .proposals li[data-status="rejected"] { opacity: 0.75; }
   .proposal-body { display: grid; flex: 1 1 16rem; gap: 4px; min-inline-size: 0; }
   .field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 650; }
