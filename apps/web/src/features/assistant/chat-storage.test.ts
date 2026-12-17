@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { parseStoredChat } from "./chat-storage";
+import { parseStoredChat, trimTranscript } from "./chat-storage";
 
 test("a stored chat keeps valid entries and messages and declines pending approvals", () => {
   const { entries, transcript } = parseStoredChat(
@@ -60,4 +60,16 @@ test("saved assistant markup is redrawn from the text, never restored as stored"
   expect(html).not.toContain("onerror");
   expect(html).not.toContain("<script>");
   expect(html).toContain("<strong>PLA</strong>");
+});
+
+test("a trimmed transcript never starts on a tool result or an unanswered tool call", () => {
+  const user = (content: string) => ({ role: "user" as const, content });
+  const tool = { role: "tool" as const, content: "r", toolCallId: "c" };
+  const reply = { role: "assistant" as const, content: "ok" };
+  expect(trimTranscript([user("a"), reply, tool, reply, user("b"), reply], 4)).toEqual([
+    user("b"),
+    reply,
+  ]);
+  expect(trimTranscript([tool, reply], 5)).toEqual([]);
+  expect(trimTranscript([user("a"), reply], 5)).toEqual([user("a"), reply]);
 });

@@ -19,6 +19,7 @@ import { t, type MessageKey } from "@spoolsync/web-shared/i18n";
 
 import { loadLowStockPercent } from "../inventory/low-stock-storage";
 import {
+  AI_CHAT_FORGOTTEN_EVENT,
   AI_SETTINGS_CHANGED_EVENT,
   aiReadinessError,
   readAiApiKey,
@@ -28,7 +29,7 @@ import {
   saveAssistantPrefs,
 } from "./ai-settings";
 import { requestAiCompletion, fetchAiModels, type AiModelOption } from "./ai-transport";
-import { parseStoredChat } from "./chat-storage";
+import { parseStoredChat, trimTranscript } from "./chat-storage";
 import { runSpoolSyncAssistantTool, type AssistantRuntimeContext } from "./tools-runtime";
 
 export type AssistantChatEntry =
@@ -128,6 +129,8 @@ export class AssistantChatStore {
     this.restoreChat();
     if (typeof document !== "undefined") {
       document.addEventListener(AI_SETTINGS_CHANGED_EVENT, () => this.refreshSettings());
+      // Saved chat data was forgotten: drop the open conversation too, or the next send would restore it.
+      document.addEventListener(AI_CHAT_FORGOTTEN_EVENT, () => this.discardChat());
     }
   }
 
@@ -210,6 +213,14 @@ export class AssistantChatStore {
     for (const callId of this.confirmations.keys()) {
       this.resolveConfirmation(callId, false);
     }
+  }
+
+  /** Drops the open conversation without saving, because its saved copy was just forgotten. */
+  discardChat(): void {
+    this.chatGeneration += 1;
+    this.stop();
+    this.entries = [];
+    this.transcript = [];
   }
 
   clear(): void {
@@ -357,7 +368,7 @@ export class AssistantChatStore {
         },
       });
       if (generation === this.chatGeneration) {
-        this.transcript = [...this.transcript, ...added].slice(-MAX_STORED_TRANSCRIPT);
+        this.transcript = trimTranscript([...this.transcript, ...added], MAX_STORED_TRANSCRIPT);
       }
     } catch (error) {
       if (generation === this.chatGeneration && !(error instanceof AssistantAbortedError)) {

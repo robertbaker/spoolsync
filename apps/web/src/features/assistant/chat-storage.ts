@@ -85,6 +85,19 @@ function isMessage(value: unknown): value is AssistantMessage {
 }
 
 /**
+ * Keeps the newest `limit` messages, starting at a user message. A cut that begins on a tool result
+ * (or a reply whose tool results were cut off) is rejected by the providers, so it is dropped.
+ */
+export function trimTranscript(
+  messages: readonly AssistantMessage[],
+  limit: number,
+): AssistantMessage[] {
+  const kept = messages.slice(-limit);
+  const start = kept.findIndex((message) => message.role === "user");
+  return start === -1 ? [] : kept.slice(start);
+}
+
+/**
  * Reads a saved assistant chat back. Anything of the wrong shape is dropped rather than trusted,
  * and an approval that was still pending when the page went away is treated as declined.
  */
@@ -101,7 +114,7 @@ export function parseStoredChat(raw: string): {
   if (!isRecord(parsed)) return { entries: [], transcript: [] };
   const entries = Array.isArray(parsed["entries"]) ? parsed["entries"].filter(isEntry) : [];
   const transcript = Array.isArray(parsed["transcript"])
-    ? parsed["transcript"].filter(isMessage)
+    ? trimTranscript(parsed["transcript"].filter(isMessage), Number.POSITIVE_INFINITY)
     : [];
   return {
     entries: entries.map((entry) => {

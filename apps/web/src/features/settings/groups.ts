@@ -1,4 +1,4 @@
-import { AI_SETTINGS_CHANGED_EVENT } from "../assistant/ai-settings";
+import { AI_CHAT_FORGOTTEN_EVENT, AI_SETTINGS_CHANGED_EVENT } from "../assistant/ai-settings";
 import { browserCatalogBodies } from "../reference/catalog-db";
 import { invalidateApiInventory } from "../sources/invalidate-inventory";
 
@@ -270,7 +270,8 @@ export function forgetGroup(id: string): number {
       invalidateApiInventory(source);
   }
   if (id === "reference-cache") void forgetCatalogRecords();
-  if (id === "assistant" || id === "assistant-chat") announceAiSettingsChanged();
+  if (id === "assistant" || id === "assistant-chat")
+    announceAiSettingsChanged(id === "assistant-chat");
   return removed;
 }
 
@@ -298,13 +299,15 @@ export function forgetEverything(): number {
     removed += keys.length;
   }
   void forgetCatalogRecords();
-  announceAiSettingsChanged();
+  announceAiSettingsChanged(true);
   return removed;
 }
 
 /** The open assistant keeps its key in memory, so it must re-read what is saved. */
-function announceAiSettingsChanged(): void {
-  if (typeof document !== "undefined") document.dispatchEvent(new Event(AI_SETTINGS_CHANGED_EVENT));
+function announceAiSettingsChanged(chatForgotten = false): void {
+  if (typeof document === "undefined") return;
+  document.dispatchEvent(new Event(AI_SETTINGS_CHANGED_EVENT));
+  if (chatForgotten) document.dispatchEvent(new Event(AI_CHAT_FORGOTTEN_EVENT));
 }
 
 export function formatBytes(bytes: number): string {

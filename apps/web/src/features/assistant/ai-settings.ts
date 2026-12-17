@@ -10,6 +10,7 @@ export const AI_CONFIG_STORAGE_KEY = "spoolsync:ai:config";
 export const AI_KEY_STORAGE_KEY = "spoolsync:ai:key";
 export const ASSISTANT_PREFS_STORAGE_KEY = "spoolsync:ai:prefs";
 export const AI_SETTINGS_CHANGED_EVENT = "spoolsync:ai-settings-changed";
+export const AI_CHAT_FORGOTTEN_EVENT = "spoolsync:ai-chat-forgotten";
 
 function getStorage(): Storage | null {
   try {
