@@ -26,6 +26,10 @@ const spoolio = {
           type: "PETG",
           brand: "Example",
           colorName: "Orange",
+          finish: "Matte",
+          nozzleTempMin: 210,
+          nozzleTempMax: 230,
+          bedTempMin: 60,
           colorHex: "#FF8800",
           weightTotal: 1000,
           weightRemaining: 50,
@@ -216,6 +220,23 @@ test("the current view and every spool download as CSV with a byte-order mark", 
   const viewText = await readFile((await view.path())!, "utf8");
   expect(viewText.startsWith("\uFEFF")).toBe(true);
   expect(viewText.trim().split(/\r\n/)).toHaveLength(2);
+  const [header, orange] = viewText.trim().split(/\r\n/);
+  expect(orange!.split(",")[header!.split(",").indexOf("finish")]).toBe("Matte");
+
+  const jsonDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("button", { name: "Export view (JSON)" }).click();
+  const jsonFile = await jsonDownload;
+  const json = JSON.parse(await readFile((await jsonFile.path())!, "utf8"));
+  expect(json.spools).toEqual([
+    expect.objectContaining({
+      name: "Orange",
+      nozzleTempMin: 210,
+      nozzleTempMax: 230,
+      bedTempMin: 60,
+      bedTempMax: null,
+    }),
+  ]);
 
   const allDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export", exact: true }).click();

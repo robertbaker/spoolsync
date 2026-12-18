@@ -6,7 +6,15 @@ import { makeSpool } from "../../core/testing";
 import { asLoadResult, viewFilename, viewJson } from "./view-export";
 
 const spools = [
-  makeSpool("spoolio", "b", { name: "=cmd()", remainingWeight: 100, colors: ["FF0000", "00FF00"] }),
+  makeSpool("spoolio", "b", {
+    name: "=cmd()",
+    remainingWeight: 100,
+    colors: ["FF0000", "00FF00"],
+    nozzleTempMin: 210,
+    nozzleTempMax: 235,
+    bedTempMin: 60,
+    bedTempMax: 65,
+  }),
   makeSpool("spoolman", "a", { name: "Second", remainingWeight: null, price: Number.NaN }),
 ];
 
@@ -40,6 +48,10 @@ test("the JSON has the common model in grams, in order, without raw records", ()
     colors: ["#FF0000", "#00FF00"],
     remainingWeightG: 100,
     initialWeightG: 1000,
+    nozzleTempMin: 210,
+    nozzleTempMax: 235,
+    bedTempMin: 60,
+    bedTempMax: 65,
   });
   expect(json.spools[0]).not.toHaveProperty("raw");
   // Unknown and non-finite numbers become null rather than invalid JSON.

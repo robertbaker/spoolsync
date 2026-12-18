@@ -230,7 +230,9 @@ Spoolio's `version` + `filaments`), then each plausible parser is tried and only
 least one spool count. Several matches are shown as choices and nothing is guessed. Suggestions are
 never merged without an explicit answer; match answers are saved in localStorage and can be reset.
 `combinedInventoryCsv` (core `workflow/export/combined.ts`) writes every loaded spool to one CSV tagged by
-service; cells that spreadsheets would read as formulas are prefixed with an apostrophe because
+service. The last two columns carry the filament finish and transmission distance (`td`). Unknown
+or non-finite measurements have blank cells, and measured zeroes are preserved. Cells that
+spreadsheets would read as formulas are prefixed with an apostrophe because
 inventory files are untrusted. Service CSVs are guarded the same way only where that service's own importer or
 exporter uses the leading apostrophe (Spoolman, Bambuddy, Filament DB); the loader then strips it again. The
 3DFilamentProfiles, Filameter and Filadex CSVs are written as the service expects, without a guard, because an
@@ -1226,6 +1228,9 @@ The loaded-spools table gained three things, all in the browser and none changin
   name column because it opens the spool drawer, and is portable in backups. The chooser is a
   `details` menu with real checkboxes (Escape and an outside click close it).
   A palette action runs the CSV export.
+- **View exports.** The CSV and JSON contain the full filtered, sorted view regardless of how many
+  rows are on screen. Both carry nozzle and bed temperature bounds in Celsius. The JSON keeps missing
+  measurements as `null` and retains its version 1 format.
 - **Row windowing.** Rows are built 200 at a time (`apps/web/src/features/inventory/table-window.ts`): sorting, filtering and
   grouping still use the whole list, and only the DOM is windowed, so a 5,000-spool inventory no
   longer builds thousands of rows with listeners at once. "Show 200 more" and "Show all" add rows,

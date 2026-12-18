@@ -25,6 +25,11 @@ export interface ViewJsonSpool {
   colors: string[];
   diameterMm: number | null;
   density: number | null;
+  /** Temperature bounds in Celsius. Older version 1 exports omit these fields. */
+  nozzleTempMin?: number | null;
+  nozzleTempMax?: number | null;
+  bedTempMin?: number | null;
+  bedTempMax?: number | null;
   initialWeightG: number | null;
   remainingWeightG: number | null;
   emptySpoolWeightG: number | null;
@@ -66,6 +71,10 @@ export function viewJson(spools: readonly CommonSpool[], exportedAt: string): st
       colors: spool.colors.map((color) => `#${color}`),
       diameterMm: finite(spool.diameter),
       density: finite(spool.density),
+      nozzleTempMin: finite(spool.nozzleTempMin),
+      nozzleTempMax: finite(spool.nozzleTempMax),
+      bedTempMin: finite(spool.bedTempMin),
+      bedTempMax: finite(spool.bedTempMax),
       initialWeightG: finite(spool.initialWeight),
       remainingWeightG: finite(spool.remainingWeight),
       emptySpoolWeightG: finite(spool.emptySpoolWeight),

@@ -22,6 +22,8 @@ test("combines every loaded service into one tagged, spreadsheet-safe CSV", () =
         comment: "line one\nline two, with comma",
         archived: true,
         price: 12.5,
+        finish: "Matte",
+        td: 2.4,
       }),
     ]),
     result("spoolio", [makeSpool("spoolio", "a", { vendor: "-cmd", location: null })]),
@@ -38,9 +40,34 @@ test("combines every loaded service into one tagged, spreadsheet-safe CSV", () =
     comment: "line one\nline two, with comma",
     archived: "true",
     price: "12.5",
+    finish: "Matte",
+    td: "2.4",
   });
   expect(parsed.data[1]).toMatchObject({ service: "Spoolio", vendor: "'-cmd", location: "" });
   expect(csv.endsWith("\r\n")).toBe(true);
+});
+
+test("unavailable numeric values are blank and measured zeroes are kept", () => {
+  const { csv } = combinedInventoryCsv([
+    result("spoolman", [
+      makeSpool("spoolman", "1", {
+        remainingWeight: 0,
+        price: Number.NaN,
+        initialWeight: Number.POSITIVE_INFINITY,
+        emptySpoolWeight: Number.NEGATIVE_INFINITY,
+      }),
+    ]),
+  ]);
+  const [row] = Papa.parse<Record<string, string>>(csv, {
+    header: true,
+    skipEmptyLines: true,
+  }).data;
+  expect(row).toMatchObject({
+    remaining_weight_g: "0",
+    price: "",
+    initial_weight_g: "",
+    empty_spool_weight_g: "",
+  });
 });
 
 test("an empty inventory still yields a header row", () => {
