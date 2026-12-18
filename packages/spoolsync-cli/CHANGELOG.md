@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.1...spoolsync-cli-v1.3.2) (2026-12-18)
+
+### Bug Fixes
+
+* keep low-stock rules and reorder groups accurate ([7502be5](https://github.com/robertbaker/spoolsync/commit/7502be5d127d27b3d6bcbf830b83836083b5b18e))
+
 ## [1.3.1](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.0...spoolsync-cli-v1.3.1) (2026-12-17)
 
 ### Bug Fixes
