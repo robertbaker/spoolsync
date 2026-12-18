@@ -75,6 +75,7 @@ export function remainingBy(
   const { groups } = findMatches(spools, decisions);
   const totals = new Map<string, MaterialShare>();
   let duplicatesRemoved = 0;
+  let totalGrams = 0;
   for (const group of groups) {
     const { members, representative: spool } = groupMembersAndRepresentative(group.members);
     duplicatesRemoved += members.length - 1;
@@ -92,12 +93,14 @@ export function remainingBy(
         ? Math.max(0, spool.remainingWeight)
         : 0;
     entry.grams += rem;
+    totalGrams += rem;
     entry.spools += 1;
     totals.set(key, entry);
   }
-  const ranked = [...totals.values()]
-    .map((entry) => ({ ...entry, grams: Math.round(entry.grams) }))
-    .sort((a, b) => b.grams - a.grams || LABEL_COLLATOR.compare(a.material, b.material));
+  // Keep fractional measurements through aggregation. Presentation can round the displayed values.
+  const ranked = [...totals.values()].sort(
+    (a, b) => b.grams - a.grams || LABEL_COLLATOR.compare(a.material, b.material),
+  );
   const rows = ranked.slice(0, limit);
   const tail = ranked.slice(limit);
   if (tail.length)
@@ -109,7 +112,7 @@ export function remainingBy(
   return {
     rows,
     duplicatesRemoved,
-    totalGrams: ranked.reduce((sum, entry) => sum + entry.grams, 0),
+    totalGrams,
   };
 }
 

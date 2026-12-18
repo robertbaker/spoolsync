@@ -10,6 +10,7 @@ import {
 } from "../workflow/health/health";
 import { remainingBy } from "../workflow/insights/breakdown";
 import { reorderItems } from "../workflow/insights/reorder";
+import type { OrganizeState } from "../workflow/organize/organize";
 import type { Shelf } from "../workflow/organize/shelves";
 import { spoolKey } from "../workflow/spool-key";
 
@@ -217,7 +218,12 @@ export function duplicatesAnswer(
   };
 }
 
-export function openShelfSlots(shelves: readonly Shelf[], limit: number) {
+/** Lists free destinations within the saved layout, including bins without a capacity limit. */
+export function openShelfSlots(
+  shelves: readonly Shelf[],
+  storage: Pick<OrganizeState, "layout" | "unitTypes">,
+  limit: number,
+) {
   const open: Array<{
     location: string;
     unit: string;
@@ -226,7 +232,12 @@ export function openShelfSlots(shelves: readonly Shelf[], limit: number) {
     tierMaterials: string[];
   }> = [];
   for (const shelf of shelves) {
+    if (!Object.hasOwn(storage.unitTypes, shelf.unit)) continue;
+    const saved = storage.layout[shelf.unit];
+    if (!saved) continue;
     for (const tier of shelf.tiers) {
+      const count = saved[tier.tier];
+      if (count === undefined) continue;
       const tierMaterials = [
         ...new Set(
           tier.slots
@@ -234,9 +245,9 @@ export function openShelfSlots(shelves: readonly Shelf[], limit: number) {
             .filter(Boolean),
         ),
       ];
-      if (tier.capacity > 0) {
+      if (!tier.tier) {
         const used = tier.slots[0]?.cards.length ?? 0;
-        if (used < tier.capacity) {
+        if (!count || used < count) {
           open.push({
             location: tier.slots[0]?.location || shelf.unit,
             unit: shelf.unit,
@@ -249,7 +260,7 @@ export function openShelfSlots(shelves: readonly Shelf[], limit: number) {
         continue;
       }
       for (const slot of tier.slots) {
-        if (slot.slot <= 0 || slot.locked || slot.cards.length > 0) continue;
+        if (slot.slot <= 0 || slot.slot > count || slot.locked || slot.cards.length > 0) continue;
         open.push({
           location: slot.location,
           unit: shelf.unit,

@@ -259,7 +259,7 @@ export async function runSpoolSyncAssistantTool(
       const { state, cards, shelves } = loadOrganizeContext(ctx.inventories);
       const limit = clampLimit(args.limit, 10, 30);
       const key = typeof args.spoolKey === "string" ? args.spoolKey.trim() : "";
-      const openSlots = openShelfSlots(shelves, limit);
+      const openSlots = openShelfSlots(shelves, state, limit);
 
       if (!key) {
         return {

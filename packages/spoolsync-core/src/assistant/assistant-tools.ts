@@ -142,7 +142,7 @@ export const ASSISTANT_TOOLS: readonly AssistantToolSpec[] = Object.freeze([
   {
     name: "suggest_organize_spot",
     description:
-      "Suggest an ideal shelf/bin spot for a specific spool using SpoolSync's placement rules, or list open shelf slots without modifying saved state.",
+      "Suggest a shelf or bin for a spool, or list open spaces in configured storage. Existing assignments are reserved. This tool reads the layout and saved assignments.",
     parameters: object({
       spoolKey: str("Optional spool key in 'source:id' format to suggest a specific spot for."),
       limit: int("Maximum open slots to return when listing open spots (default 10, max 30)."),
