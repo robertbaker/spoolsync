@@ -60,6 +60,7 @@ export type SharedView =
  */
 export function sharedViewFromHash(hash: string): SharedView {
   const [route = "", query = ""] = hash.replace(/^#/, "").split(/\?(.*)/s);
+  if (route !== "/inventory") return { kind: "none" };
   const params = new URLSearchParams(query);
   if (!params.has(VIEW_PARAM)) return { kind: "none" };
   const settings = decodeViewParam(params.get(VIEW_PARAM));

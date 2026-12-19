@@ -10,7 +10,7 @@
   import { tryLoadSampleInventories } from "../sources/sample-loader";
   import { LOW_STOCK_CHOICES, loadLowStockPercent, loadLowStockPolicy, saveLowStockPercent } from "./low-stock-storage";
   import { readPreferences, updatePreferences, type SortKey } from "../settings/preferences";
-  import { sanitizeSettings, type ViewSettings } from "./saved-views";
+  import { sanitizeSettings, VIEW_PARAM, type ViewSettings } from "./saved-views";
   import { readColumns, saveColumns, type TableColumn } from "./table-columns";
   import { WINDOW_STEP, nextLimit, windowSections } from "./table-window";
   import { DISPLAY_CHANGED, readDisplaySettings, updateDisplaySettings, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
@@ -34,10 +34,11 @@
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";
   import WorkspaceIcon from "../shell/WorkspaceIcon.svelte";
 
-  let { inventories, session = null, issue, stagedFixCount, recordFixes }: {
+  let { inventories, session = null, issue, params, stagedFixCount, recordFixes }: {
     inventories: readonly LoadResult[];
     session?: SyncSession | null;
     issue: HealthIssue | undefined;
+    params: URLSearchParams;
     stagedFixCount: number;
     recordFixes: Snippet<[CommonSpool]>;
   } = $props();
@@ -75,7 +76,6 @@
   let tableRegion = $state<HTMLElement>();
   let searchInput = $state<HTMLInputElement>();
   let viewsPanel = $state<ReturnType<typeof InventoryViews>>();
-  let pendingShared = $state<ViewSettings | null>(null);
 
   const rows = $derived(inventories.flatMap((inventory) => inventory.spools));
   // A source filter outlives its inventory when a connection changes; drop it so the table is not empty.
@@ -111,12 +111,6 @@
   const thresholdChoices = $derived(percentChoices(LOW_STOCK_CHOICES, lowPercent));
 
   onMount(() => {
-    const shared = sharedViewFromHash(location.hash);
-    if (shared.kind !== "none") {
-      history.replaceState(null, "", `${location.pathname}${location.search}${shared.hash}`);
-      if (shared.kind === "view") pendingShared = shared.settings;
-      else message = tr("app.inv.badLink");
-    }
     const syncUnit = (): void => {
       unit = readDisplaySettings().weightUnit;
     };
@@ -124,12 +118,19 @@
     return () => document.removeEventListener(DISPLAY_CHANGED, syncUnit);
   });
 
-  // A shared link is applied once spools are on screen, so its filters act on real data.
+  // Consume the link when its filters can be applied, including after a hash-only navigation.
   $effect(() => {
-    if (!pendingShared || !rows.length || !viewsPanel) return;
-    const next = pendingShared;
-    pendingShared = null;
-    viewsPanel.announceShared(next);
+    if (!params.has(VIEW_PARAM)) return;
+    const shared = sharedViewFromHash(location.hash);
+    if (shared.kind === "none") return;
+    if (shared.kind === "view" && (!rows.length || !viewsPanel)) return;
+    history.replaceState(history.state, "", `${location.pathname}${location.search}${shared.hash}`);
+    if (shared.kind === "damaged") {
+      message = tr("app.inv.badLink");
+      return;
+    }
+    source = "";
+    viewsPanel?.announceShared(shared.settings);
   });
 
   function applySettings(next: ViewSettings): void {

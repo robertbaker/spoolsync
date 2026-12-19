@@ -356,7 +356,7 @@
       {/if}
       {#key settingsRevision}
       {#if route === "inventory"}
-        <InventoryScreen {inventories} {session} {issue} stagedFixCount={healthBatch.fixes.length}>
+        <InventoryScreen {inventories} {session} {issue} {params} stagedFixCount={healthBatch.fixes.length}>
           {#snippet recordFixes(spool: CommonSpool)}
             <SpoolHealthFixes
               {spool}

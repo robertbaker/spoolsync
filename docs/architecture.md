@@ -679,6 +679,8 @@ no weight fail any weight bound). Views live under `spoolsync:saved-views`
 the Preferences group in Saved settings and settings export. Grouping inserts a header row per group
 and keeps the chosen sort inside each group. If storage is blocked the panel keeps the views for the
 visit and says so.
+Shared views apply when opened in the current Inventory tab and clear any previous source filter,
+since source filters are not part of the link. The app consumes a valid link once spools are loaded.
 
 Built from core's
 `reorderItems`, so it uses the same low-stock rule and linked-spool matching as "Copy reorder list".

@@ -58,6 +58,26 @@ async function loadInventory(page: Page): Promise<void> {
 
 const bodyRows = (page: Page) => page.getByRole("table").locator("tbody tr");
 
+test("a shared view replaces the current filters while Inventory is already open", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  const source = page.getByRole("combobox", { name: "Filter by source" });
+  await source.selectOption("spoolio");
+  await page.getByRole("searchbox", { name: "Search spools" }).fill("blue");
+  await expect(bodyRows(page)).toHaveCount(1);
+
+  const params = new URLSearchParams({
+    view: Buffer.from(JSON.stringify({ v: 1, s: "orange" })).toString("base64url"),
+  });
+  await page.goto(`${APP_URL}#/inventory?${params}`);
+  await expect(page.getByRole("searchbox", { name: "Search spools" })).toHaveValue("orange");
+  await expect(source).toHaveValue("");
+  await expect(bodyRows(page)).toHaveCount(1);
+  await expect(bodyRows(page).first()).toContainText("Orange");
+  await expect(page).toHaveURL(/#\/inventory$/);
+});
+
 test("the inventory table sorts, filters low stock, switches units and chooses columns", async ({
   page,
 }) => {

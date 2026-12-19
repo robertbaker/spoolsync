@@ -23,6 +23,7 @@ test("a share link opens the inventory route with the encoded view", () => {
 });
 
 test("the view parameter is removed while other parameters stay", () => {
+  expect(sharedViewFromHash("#/share?view=%%%")).toEqual({ kind: "none" });
   expect(sharedViewFromHash("#/inventory?issue=missing-weight")).toEqual({
     kind: "none",
   });
