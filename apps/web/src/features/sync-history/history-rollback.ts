@@ -14,7 +14,7 @@ import type { SyncSession } from "@spoolsync/core/workflow";
 import { tr } from "../../i18n";
 import type { WriteDetails } from "../apply/apply-controller";
 import { createWorkspaceApply } from "../apply/workspace-apply";
-import { createSyncSession } from "../review/create-sync-session";
+import { createIsolatedSyncSession } from "../review/create-sync-session";
 import { loadSpoolmanConnection } from "../sources/spoolman-connection-storage";
 
 export interface HistoryRollback {
@@ -76,7 +76,7 @@ async function applyHistoryRollback(
   { session, status, confirm, onApplied }: HistoryRestore,
 ) {
   const before = request.inventory;
-  const restoreSession = createSyncSession(new Map([["spoolman", before]]));
+  const restoreSession = createIsolatedSyncSession(new Map([["spoolman", before]]));
   const controller = createWorkspaceApply(
     restoreSession,
     () => {

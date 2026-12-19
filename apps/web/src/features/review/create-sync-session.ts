@@ -36,3 +36,13 @@ export function createSyncSession(loaded?: Map<SourceId, LoadResult>): SyncSessi
   session.recompute();
   return session;
 }
+
+/** A temporary workspace for applying changes against a subset of the loaded inventory. */
+export function createIsolatedSyncSession(loaded: Map<SourceId, LoadResult>): SyncSession {
+  const session = new SyncSession(loaded, { confirmed: [], rejected: [] }, new Map(), {
+    saveMatchDecisions() {},
+    saveResolutions() {},
+  });
+  session.recompute();
+  return session;
+}

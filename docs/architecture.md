@@ -63,6 +63,9 @@ The attempt comparison aligns two saved reports by spool ID and field. It distin
 absent from an attempt and can filter to earlier failures that were restored, still failed, or
 need review after being skipped, unverified, or left out. Each filter shows its current result count.
 Earlier writes can still use the shared rollback-file review.
+The single-server rollback workspace keeps the tab's Sync field choices and staged bulk edits intact
+while it prepares and refreshes a restore. The full workspace reconciles its draft with the
+refreshed inventory after the write.
 The dedicated preview combines the selected changes into one update per source record and uses
 the shared planner.
 Sync offers shortcuts to the match review queue and the spool groups with unresolved fields. Opening a spool there also lets
