@@ -702,7 +702,7 @@ test("settings can be exported to a file, imported back, and shared with the bro
   const selfExportBeforeSave = await run("--export-settings", settingsFile);
   expect(selfExportBeforeSave.code).not.toBe(0);
   expect(selfExportBeforeSave.stderr).toContain("cannot overwrite the settings file");
-  expect(readFile(settingsFile, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+  await expect(readFile(settingsFile, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
 
   // Defaults can be saved without any inventory at all.
   const saved = await run("--output-dir", "out", "--low-threshold", "30", "--save-config");

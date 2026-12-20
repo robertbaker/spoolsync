@@ -99,13 +99,13 @@ describe("403 responses", () => {
       () => new Response(JSON.stringify({ message }), { status: 403 }),
       "secret",
     ).info();
-    expect(result).rejects.toMatchObject({ kind: "auth", status: 403 });
-    expect(result).rejects.toThrow(message);
+    await expect(result).rejects.toMatchObject({ kind: "auth", status: 403 });
+    await expect(result).rejects.toThrow(message);
   });
   test("401 keeps the token wording", async () => {
-    expect(client(() => new Response("{}", { status: 401 }), "secret").info()).rejects.toThrow(
-      "Spoolman rejected the token",
-    );
+    await expect(
+      client(() => new Response("{}", { status: 401 }), "secret").info(),
+    ).rejects.toThrow("Spoolman rejected the token");
   });
 });
 

@@ -79,10 +79,10 @@ test("Bambuddy inventory workflow accepts a client without HTTP or credentials",
 });
 
 test("Bambuddy injected transport preserves HTTP errors and duplicate record validation", async () => {
-  expect(
+  await expect(
     loadBambuddyApi(connection, async () => new Response(null, { status: 403 })),
   ).rejects.toThrow("Bambuddy returned HTTP 403");
-  expect(
+  await expect(
     loadBambuddyApi(connection, async (url) =>
       isSpoolmanProbe(url)
         ? new Response(null, { status: 400 })

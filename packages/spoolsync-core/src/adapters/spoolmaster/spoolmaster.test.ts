@@ -207,10 +207,10 @@ describe("loadSpoolmasterXlsx", () => {
   });
 
   test("rejects workbooks without a stock table and non-workbooks", async () => {
-    expect(
+    await expect(
       loadSpoolmasterXlsx(buildXlsx([{ name: "Sheet1", rows: [["a", "b"]] }])),
     ).rejects.toThrow("SpoolMaster");
-    expect(loadSpoolmasterXlsx(new TextEncoder().encode("Brand,Material"))).rejects.toThrow(
+    await expect(loadSpoolmasterXlsx(new TextEncoder().encode("Brand,Material"))).rejects.toThrow(
       "Export your stock from SpoolMaster",
     );
   });
@@ -239,8 +239,8 @@ describe("loadSpoolmasterXlsx", () => {
       ],
     ]);
     expect((await loadInventoryFile("spoolmaster", bytes)).spools).toHaveLength(1);
-    expect(loadInventoryFile("spoolmaster", "Brand,Material")).rejects.toThrow("empty");
-    expect(loadInventoryFile("spoolmaster", new Uint8Array())).rejects.toThrow("empty");
+    await expect(loadInventoryFile("spoolmaster", "Brand,Material")).rejects.toThrow("empty");
+    await expect(loadInventoryFile("spoolmaster", new Uint8Array())).rejects.toThrow("empty");
   });
 });
 

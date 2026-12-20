@@ -44,7 +44,7 @@ afterEach(async () => {
 test.skipIf(!hardLinks)("rejects a hard link to an input", async () => {
   const output = path.join(directory, "output.json");
   await link(input, output);
-  expect(validateOutputPaths([input], [output])).rejects.toThrow("would overwrite an input");
+  await expect(validateOutputPaths([input], [output])).rejects.toThrow("would overwrite an input");
 });
 
 test.skipIf(!directoryLinks)("rejects inputs reached through a directory junction", async () => {
@@ -53,7 +53,7 @@ test.skipIf(!directoryLinks)("rejects inputs reached through a directory junctio
   await mkdir(actual);
   await writeFile(path.join(actual, "inventory.json"), "original");
   await symlink(actual, alias, process.platform === "win32" ? "junction" : "dir");
-  expect(
+  await expect(
     validateOutputPaths(
       [path.join(actual, "inventory.json")],
       [path.join(alias, "inventory.json")],
@@ -104,7 +104,7 @@ test("invalid destinations fail before any export is replaced", async () => {
   const blocked = path.join(directory, "blocked.json");
   await writeFile(output, "previous export");
   await mkdir(blocked);
-  expect(
+  await expect(
     stageOutputFiles(directory, [
       { filename: output, text: "new export" },
       { filename: blocked, text: "new export" },
@@ -122,7 +122,7 @@ test("abandoning staged exports preserves existing files", async () => {
 
 test("staging write failures preserve destinations and remove temporary files", async () => {
   const files = [{ filename: input, text: undefined as unknown as string }];
-  expect(stageOutputFiles(directory, files)).rejects.toBeInstanceOf(TypeError);
+  await expect(stageOutputFiles(directory, files)).rejects.toBeInstanceOf(TypeError);
   expect(await readFile(input, "utf8")).toBe("original");
   expect((await readdir(directory)).some((name) => name.startsWith(".spoolsync-"))).toBe(false);
 });
@@ -151,7 +151,7 @@ test("commit failures identify exports already replaced", async () => {
   ]);
   try {
     await mkdir(second);
-    expect(staged.commit()).rejects.toMatchObject({
+    await expect(staged.commit()).rejects.toMatchObject({
       name: "ExportCommitError",
       written: [first],
     });
@@ -162,9 +162,9 @@ test("commit failures identify exports already replaced", async () => {
 });
 
 test("Windows rules treat differently cased spellings as the same file", async () => {
-  expect(validateOutputPaths(["Inventory.JSON"], ["inventory.json"], "win32")).rejects.toThrow(
-    "would overwrite an input inventory",
-  );
+  await expect(
+    validateOutputPaths(["Inventory.JSON"], ["inventory.json"], "win32"),
+  ).rejects.toThrow("would overwrite an input inventory");
   // On case-sensitive platforms these are different files.
   await validateOutputPaths(["Inventory.JSON"], ["inventory.json"], "linux");
 });
@@ -184,7 +184,7 @@ test("Windows device names, streams, and trailing dots are refused as output nam
 });
 
 test("a reserved Windows output name is rejected before any file is written", async () => {
-  expect(validateOutputPaths([], ["exports/NUL.csv"], "win32")).rejects.toThrow(
+  await expect(validateOutputPaths([], ["exports/NUL.csv"], "win32")).rejects.toThrow(
     "reserved Windows device name",
   );
 });

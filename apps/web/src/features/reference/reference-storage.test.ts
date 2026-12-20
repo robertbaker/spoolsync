@@ -330,8 +330,8 @@ describe("browser sleep", () => {
     const controller = new AbortController();
     const waiting = sleep(10_000, controller.signal);
     controller.abort();
-    expect(waiting).rejects.toMatchObject({ name: "AbortError" });
-    expect(sleep(1, controller.signal)).rejects.toMatchObject({
+    await expect(waiting).rejects.toMatchObject({ name: "AbortError" });
+    await expect(sleep(1, controller.signal)).rejects.toMatchObject({
       name: "AbortError",
     });
   });

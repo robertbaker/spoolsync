@@ -131,7 +131,9 @@ test("serialization failures stop CLI workflow before staging or remote writes",
   f.dependencies.exportInventory = async () => {
     throw new Error("Cannot serialize");
   };
-  expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toThrow("Cannot serialize");
+  await expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toThrow(
+    "Cannot serialize",
+  );
   expect(f.events).toEqual(["load-empty", "load-remote"]);
   expect(f.stdout).toEqual([]);
 });
@@ -142,7 +144,7 @@ test("remote refresh failures retain completed writes, skip file commits, and cl
     f.events.push("apply");
     throw new ApplyReloadError("Spoolman", f.log, new Error("Refresh failed"));
   };
-  expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toMatchObject({
+  await expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toMatchObject({
     applied: f.log,
     written: [],
   });
@@ -190,7 +192,7 @@ for (const refreshFailure of [false, true]) {
         },
       },
     ];
-    expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toMatchObject({
+    await expect(runWorkflow(f.options, f.dependencies, f.output)).rejects.toMatchObject({
       applied: [...f.log, ...(refreshFailure ? laterLog : [])],
       written: [],
       message: failure.message,

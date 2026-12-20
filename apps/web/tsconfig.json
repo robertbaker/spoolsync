@@ -4,5 +4,6 @@
     "tsBuildInfoFile": "../../node_modules/.cache/spoolsync-app.tsbuildinfo",
     "types": ["svelte", "bun-types", "node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "node_modules/@spoolsync/web-shared/src/env.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "node_modules/@spoolsync/web-shared/src/env.d.ts"],
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "extensions": [".svelte"] }]
 }

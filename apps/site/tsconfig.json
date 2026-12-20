@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
+      "astro-icon/components": ["./src/types/astro-icon.d.ts"],
       "~/*": ["./src/*"],
       "@layouts/*": ["./src/layouts/*"],
       "@/types": ["./src/types/index.ts"],
@@ -21,5 +22,11 @@
     "src/components/starwind/blocks/site/SiteHeader/HeaderLogo.astro",
     "src/components/starwind/controls/SEO/SEO.astro",
     "src/components/starwind/layouts/SiteBaseLayout.astro"
+  ],
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
   ]
 }

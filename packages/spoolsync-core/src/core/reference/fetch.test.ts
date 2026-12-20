@@ -163,7 +163,7 @@ describe("fetching a catalog", () => {
 
   test("refuses a next link to another host and a link loop", async () => {
     const other = fakeIO([response({ items: [record(1)], next: "https://evil.example.net/x" })]);
-    expect(
+    await expect(
       fetchReferenceCatalog(
         provider,
         config({ pagination: { kind: "next-link", path: "next" } }),
@@ -281,17 +281,19 @@ describe("failures", () => {
     expect(sleeps).toEqual([7000, 2000, 4000]);
   });
 
-  test("gives up after the retry limit", () => {
+  test("gives up after the retry limit", async () => {
     const { io } = fakeIO(Array.from({ length: 5 }, () => response({}, { status: 500 })));
-    expect(fetchReferenceCatalog(provider, config({ maxRetries: 2 }), io)).rejects.toMatchObject({
+    await expect(
+      fetchReferenceCatalog(provider, config({ maxRetries: 2 }), io),
+    ).rejects.toMatchObject({
       kind: "http",
       status: 500,
     });
   });
 
-  test("does not retry a client error", () => {
+  test("does not retry a client error", async () => {
     const { io, urls } = fakeIO([response({}, { status: 404 })]);
-    expect(fetchReferenceCatalog(provider, config(), io)).rejects.toMatchObject({
+    await expect(fetchReferenceCatalog(provider, config(), io)).rejects.toMatchObject({
       kind: "http",
       status: 404,
     });
@@ -311,19 +313,19 @@ describe("failures", () => {
     expect(urls).toHaveLength(2);
   });
 
-  test("rejects non-JSON, missing record lists, and unreadable records", () => {
-    expect(
+  test("rejects non-JSON, missing record lists, and unreadable records", async () => {
+    await expect(
       fetchReferenceCatalog(provider, config(), fakeIO([response(undefined)]).io),
     ).rejects.toMatchObject({
       kind: "not-json",
     });
-    expect(
+    await expect(
       fetchReferenceCatalog(provider, config(), fakeIO([response({ message: "hi" })]).io),
     ).rejects.toMatchObject({ kind: "no-records" });
-    expect(
+    await expect(
       fetchReferenceCatalog(provider, config(), fakeIO([response([{ nothing: "useful" }])]).io),
     ).rejects.toMatchObject({ kind: "no-records" });
-    expect(
+    await expect(
       fetchReferenceCatalog(
         provider,
         config({ mapping: { ...GENERIC_MAPPING, records: "data.rows" } }),
@@ -332,18 +334,18 @@ describe("failures", () => {
     ).rejects.toThrow('at "data.rows"');
   });
 
-  test("rejects an invalid endpoint before any request", () => {
+  test("rejects an invalid endpoint before any request", async () => {
     const { io, urls } = fakeIO([]);
-    expect(
+    await expect(
       fetchReferenceCatalog(provider, config({ urlTemplate: "http://data.example.org" }), io),
     ).rejects.toMatchObject({ kind: "invalid-url" });
     expect(urls).toEqual([]);
   });
 
-  test("cancelling stops before, during, and between requests", () => {
+  test("cancelling stops before, during, and between requests", async () => {
     const before = new AbortController();
     before.abort();
-    expect(
+    await expect(
       fetchReferenceCatalog(provider, config(), fakeIO([response({ items: [record(1)] })]).io, {
         signal: before.signal,
       }),
@@ -355,7 +357,7 @@ describe("failures", () => {
       during.abort();
       throw new DOMException("aborted", "AbortError");
     };
-    expect(
+    await expect(
       fetchReferenceCatalog(provider, config(), fake.io, { signal: during.signal }),
     ).rejects.toMatchObject({ kind: "aborted" });
 
@@ -364,7 +366,7 @@ describe("failures", () => {
       response({ items: [record(1)], next: "?page=2" }),
       response({ items: [record(2)] }),
     ]);
-    expect(
+    await expect(
       fetchReferenceCatalog(
         provider,
         config({ pagination: { kind: "next-link", path: "next" } }),

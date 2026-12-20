@@ -55,7 +55,7 @@ test("a dismissed prompt is reported, and an installed app never shows the butto
   later.controller.beforeInstallPrompt(promptEvent("accepted").event);
   later.controller.installed();
   expect(later.log).toEqual(["install:true", "install:false"]);
-  expect(later.controller.install()).resolves.toBe("unavailable");
+  await expect(later.controller.install()).resolves.toBe("unavailable");
 });
 
 test("going offline and back updates the indicator", () => {

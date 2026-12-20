@@ -229,11 +229,11 @@ describe("CLI arguments", () => {
     expect(() => parseArgs([...files, "--json=false"])).toThrow("Unknown option");
   });
 
-  test("rejects conflicting resolution sources and deduplicates identical choices", () => {
+  test("rejects conflicting resolution sources and deduplicates identical choices", async () => {
     expect(() =>
       parseArgs([...files, "--resolve", "material=spoolman", "--resolve", "material=spoolio"]),
     ).toThrow("Conflicting resolutions for material");
-    expect(
+    await expect(
       parseArgs([...files, "--resolve", "material=spoolman", "--resolve", "material=spoolman"])
         .resolves,
     ).toEqual([["material", "spoolman"]]);

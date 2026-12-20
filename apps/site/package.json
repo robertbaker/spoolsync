@@ -9,7 +9,7 @@
     "build": "bun run --cwd ../.. snapshot:reference && astro build",
     "preview": "astro preview --port 4324 --host 127.0.0.1",
     "deploy": "cf deploy",
-    "check": "astro check"
+    "check": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -24,6 +24,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "cf": "^1.2.0"
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "cf": "^1.2.0",
+    "typescript": "7.1.2"
   }
 }

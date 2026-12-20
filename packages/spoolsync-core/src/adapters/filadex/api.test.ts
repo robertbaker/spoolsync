@@ -186,7 +186,7 @@ test("Filadex logs in, patches only moved fields, and creates unique names", asy
 
 test("Filadex reports a rejected password", async () => {
   const { baseUrl, fetchImpl } = serve(() => Response.json({ message: "no" }, { status: 401 }));
-  expect(loadFiladex({ baseUrl, username: "me", password: "x", fetchImpl })).rejects.toThrow(
+  await expect(loadFiladex({ baseUrl, username: "me", password: "x", fetchImpl })).rejects.toThrow(
     /username or password/,
   );
 });
@@ -195,7 +195,7 @@ test("Filadex login surfaces the server's reason for a 403", async () => {
   const { baseUrl, fetchImpl } = serve(() =>
     Response.json({ message: "PASSWORD_CHANGE_REQUIRED" }, { status: 403 }),
   );
-  expect(loadFiladex({ baseUrl, username: "me", password: "x", fetchImpl })).rejects.toThrow(
+  await expect(loadFiladex({ baseUrl, username: "me", password: "x", fetchImpl })).rejects.toThrow(
     "Filadex login answered 403: PASSWORD_CHANGE_REQUIRED.",
   );
 });

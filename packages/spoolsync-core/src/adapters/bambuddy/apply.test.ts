@@ -385,13 +385,15 @@ test("Bambuddy client explains a key without the inventory scope and shows valid
     new BambuddyClient({ baseUrl: "https://bambuddy.test", apiKey: "k" }, async () =>
       Response.json(body, { status }),
     );
-  expect(respond(403, { detail: "API key lacks permission" }).createSpool({})).rejects.toThrow(
+  await expect(
+    respond(403, { detail: "API key lacks permission" }).createSpool({}),
+  ).rejects.toThrow(
     /answered 403: API key lacks permission\. The API key may not change the inventory\..*can_manage_inventory/,
   );
-  expect(respond(401, { detail: "Invalid API key" }).archiveSpool(1)).rejects.toThrow(
+  await expect(respond(401, { detail: "Invalid API key" }).archiveSpool(1)).rejects.toThrow(
     /rejected the API key/,
   );
-  expect(
+  await expect(
     respond(422, {
       detail: [{ loc: ["body", "rgba"], msg: "String should match pattern" }],
     }).updateSpool(1, {}),

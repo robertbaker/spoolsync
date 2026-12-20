@@ -121,12 +121,14 @@ test("saving creates the folder, writes atomically, and keeps the file private",
   await saveUserConfig(file, { spoolio: "/a.json" });
   expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ spoolio: "/a.json" });
 
-  expect(clearUserConfig(file)).resolves.toBe(true);
-  expect(clearUserConfig(file)).resolves.toBe(false);
+  await expect(clearUserConfig(file)).resolves.toBe(true);
+  await expect(clearUserConfig(file)).resolves.toBe(false);
 });
 
 test("saving nothing is an error that says what to do", async () => {
-  expect(saveUserConfig(path.join(directory, "c.json"), {})).rejects.toThrow("nothing to save");
+  await expect(saveUserConfig(path.join(directory, "c.json"), {})).rejects.toThrow(
+    "nothing to save",
+  );
   await writeFile(path.join(directory, "keep.txt"), "x");
   expect(await readdir(directory)).toEqual(["keep.txt"]);
 });

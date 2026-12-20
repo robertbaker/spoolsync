@@ -17,13 +17,15 @@ test("exports reject foreign, missing, and duplicate update targets", async () =
     changes: [],
     links: {},
   };
-  expect(exportInventory("spoolio", loaded, [{ ...update, source: "spoolman" }])).rejects.toThrow(
-    "Cannot apply spoolman changes",
-  );
-  expect(
+  await expect(
+    exportInventory("spoolio", loaded, [{ ...update, source: "spoolman" }]),
+  ).rejects.toThrow("Cannot apply spoolman changes");
+  await expect(
     exportInventory("spoolio", loaded, [{ ...update, spool: makeSpool("spoolio", "missing") }]),
   ).rejects.toThrow("missing");
-  expect(exportInventory("spoolio", loaded, [update, update])).rejects.toThrow("Duplicate update");
+  await expect(exportInventory("spoolio", loaded, [update, update])).rejects.toThrow(
+    "Duplicate update",
+  );
 });
 
 test("exports reject duplicate creations before generating duplicate spools", async () => {
@@ -33,7 +35,7 @@ test("exports reject duplicate creations before generating duplicate spools", as
     [group],
     new Map([[group.id, { values: {}, createIn: ["spoolio"] }]]),
   ).get("spoolio")!;
-  expect(exportInventory("spoolio", loaded, [...changes, ...changes])).rejects.toThrow(
+  await expect(exportInventory("spoolio", loaded, [...changes, ...changes])).rejects.toThrow(
     "Duplicate creation",
   );
 });
@@ -62,11 +64,11 @@ for (const source of WRITABLE_SOURCE_IDS.filter(
 }
 
 test("read-only sources cannot become empty targets", async () => {
-  expect(createEmptyInventory("spoolstock")).rejects.toThrow("read-only");
+  await expect(createEmptyInventory("spoolstock")).rejects.toThrow("read-only");
 });
 
 test("rejects duplicate native IDs before matching can merge records", async () => {
-  expect(
+  await expect(
     loadInventoryFile(
       "spoolio",
       JSON.stringify({

@@ -17,13 +17,13 @@ test("JSON inventories accept a UTF-8 BOM and preserve unrelated backup data", a
 
 test("empty imports have an actionable error", async () => {
   for (const text of ["", " \r\n\t", "\uFEFF  "]) {
-    expect(loadInventoryFile("spoolio", text)).rejects.toThrow("inventory file is empty");
+    await expect(loadInventoryFile("spoolio", text)).rejects.toThrow("inventory file is empty");
   }
 });
 
 test("export rejects inventory belonging to another service", async () => {
   const loaded = await loadInventoryFile("spoolman", "[]");
-  expect(exportInventory("spoolio", loaded, [])).rejects.toThrow(
+  await expect(exportInventory("spoolio", loaded, [])).rejects.toThrow(
     "Cannot export spoolman inventory as spoolio",
   );
 });

@@ -108,10 +108,10 @@ test("locationIds skips soft-deleted locations and normalizes ObjectId _id objec
   expect(await client.locationIds()).toEqual(new Map([["drybox a", "loc1"]]));
 });
 
-test("rejects files that are not Filament DB exports", () => {
-  expect(loadInventoryFile("filamentDbApp", "{}")).rejects.toThrow(/Filament DB export/);
-  expect(loadInventoryFile("filamentDbApp", "nope")).rejects.toThrow(/spool export/);
-  expect(loadInventoryFile("filamentDbApp", "[nope")).rejects.toThrow(/valid JSON/);
+test("rejects files that are not Filament DB exports", async () => {
+  await expect(loadInventoryFile("filamentDbApp", "{}")).rejects.toThrow(/Filament DB export/);
+  await expect(loadInventoryFile("filamentDbApp", "nope")).rejects.toThrow(/spool export/);
+  await expect(loadInventoryFile("filamentDbApp", "[nope")).rejects.toThrow(/valid JSON/);
 });
 
 test("reads the snapshot over the API with an optional bearer key", async () => {
@@ -133,12 +133,12 @@ test("reads the snapshot over the API with an optional bearer key", async () => 
   expect(loaded.spools).toHaveLength(2);
 });
 
-test("explains refused and unreachable servers", () => {
+test("explains refused and unreachable servers", async () => {
   const refuse = (status: number) => async () => new Response("", { status });
-  expect(
+  await expect(
     new FilamentDbAppClient({ baseUrl: "http://x", fetchImpl: refuse(401) }).snapshot(),
   ).rejects.toThrow(/API key/);
-  expect(
+  await expect(
     new FilamentDbAppClient({
       baseUrl: "http://x",
       fetchImpl: async () => {
@@ -351,7 +351,7 @@ test("reads the spool CSV export, keying a legacy roll by its filament", async (
   expect((await detectInventorySources("spools.csv", spoolCsv)).map((m) => m.source)).toEqual([
     "filamentDbApp",
   ]);
-  expect(loadInventoryFile("filamentDbApp", "a,b\n1,2")).rejects.toThrow(/spool export/);
+  await expect(loadInventoryFile("filamentDbApp", "a,b\n1,2")).rejects.toThrow(/spool export/);
 });
 
 test("a CSV-loaded inventory is written back as an import CSV of the changed spools", async () => {

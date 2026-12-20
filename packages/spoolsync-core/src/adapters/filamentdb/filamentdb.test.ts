@@ -83,11 +83,11 @@ test("reads FilamentDB's ZIP export and keeps JSON support", async () => {
   expect(fromBytes.spools).toEqual(fromText.spools);
 });
 
-test("rejects a ZIP without spool files", () => {
-  expect(
+test("rejects a ZIP without spool files", async () => {
+  await expect(
     loadInventoryFile("filamentdb", buildZip([{ name: "readme.txt", content: "x" }])),
   ).rejects.toThrow("no spool files");
-  expect(
+  await expect(
     loadInventoryFile("filamentdb", buildZip([{ name: "a-b-c-d.json", content: '{"x":1}' }])),
   ).rejects.toThrow("no spool file has a serial");
 });
@@ -306,7 +306,7 @@ test("rejects a ZIP whose files add up to far more than any spool export", async
     { name: "a-b-c-d.json", content: filler },
     { name: "a-b-c-e.json", content: filler },
   ]);
-  expect(loadInventoryFile("filamentdb", zip)).rejects.toThrow("too large");
+  await expect(loadInventoryFile("filamentdb", zip)).rejects.toThrow("too large");
 });
 
 test("reads spool JSON saved as UTF-16 by PowerShell redirection", async () => {

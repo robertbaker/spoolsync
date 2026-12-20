@@ -1009,7 +1009,7 @@ describe("applyToSpoolman convergence and guards", () => {
     });
     const failed = await applyToSpoolman(failing, [update]);
     expect(failed[0]!.ok).toBe(false);
-    expect(failed[0]!.message).toContain("boom (location was shortened");
+    await expect(failed[0]!.message).toContain("boom (location was shortened");
   });
 
   test("an auth /info failure is not swallowed, a missing /info is", async () => {

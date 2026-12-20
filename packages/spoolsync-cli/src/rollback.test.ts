@@ -80,7 +80,7 @@ test("restore accepts a UTF-8 BOM before the rollback JSON", async () => {
   const reports: string[] = [];
   f.output.log = (...values) => reports.push(values.join(" "));
 
-  expect(runRestore(f.options, f.dependencies, f.output)).resolves.toHaveLength(1);
+  await expect(runRestore(f.options, f.dependencies, f.output)).resolves.toHaveLength(1);
   expect(JSON.parse(reports[0]!).report).toBe("rollback");
 });
 

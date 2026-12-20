@@ -112,7 +112,7 @@ test("closes already opened directories if a later watcher cannot be created", a
     dependencies,
   });
 
-  expect(done).rejects.toThrow("directory unavailable");
+  await expect(done).rejects.toThrow("directory unavailable");
   expect(h.closed).toEqual([abs("/a")]);
 });
 
