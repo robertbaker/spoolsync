@@ -266,6 +266,7 @@
   padding: 0.5rem var(--cl-gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: inline proximity;
   scrollbar-width: none;
   border-block-end: 1px solid var(--border);
   background: color-mix(in oklch, var(--background) 94%, transparent);
@@ -282,6 +283,7 @@
 
 .cl-nav-chip {
   flex: none;
+  scroll-snap-align: start;
   min-block-size: 2rem;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
@@ -745,11 +747,14 @@ a.cl-hash:hover {
     flex-wrap: nowrap;
     inline-size: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: inline proximity;
     scrollbar-width: none;
   }
 
   .cl-chip {
     flex: none;
+    scroll-snap-align: start;
   }
 
   @media (prefers-reduced-motion: no-preference) {

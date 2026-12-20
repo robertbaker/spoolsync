@@ -10,7 +10,10 @@ const select = (id: string, focus = false) => {
     const on = tab.dataset["installTab"] === id;
     tab.setAttribute("aria-selected", String(on));
     tab.tabIndex = on ? 0 : -1;
-    if (on && focus) tab.focus();
+    if (on) {
+      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (focus) tab.focus();
+    }
   }
   for (const panel of document.querySelectorAll<HTMLElement>("[data-install-panel]")) {
     const isCurrent = panel.dataset["installPanel"] === id;

@@ -348,10 +348,12 @@ summary:focus-visible {
 /* CLI package manager tabs: anchored sliding underline with static fallback. */
 .install-tablist {
   position: relative;
+  scroll-snap-type: inline proximity;
 }
 
 .install-tab {
   position: relative;
+  scroll-snap-align: start;
 }
 
 .install-tab[aria-selected="true"]::after {
