@@ -86,7 +86,7 @@
   .segmented { border: 1px solid var(--line-strong); border-radius: 10px; corner-shape: squircle; display: inline-flex; flex-wrap: wrap; overflow: clip; }
   .segment { cursor: pointer; display: inline-flex; position: relative; }
   .segment + .segment { border-inline-start: 1px solid var(--line); }
-  .segment input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; }
+  .segment input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; z-index: 1; }
   .segment span { align-items: center; display: inline-flex; font-size: .84rem; font-weight: 600; min-height: 40px; padding-inline: .95rem; }
   .segment:not(:has(input:checked)):hover span { background: var(--secondary); }
   .segment:has(input:checked) span { background: var(--accent-soft); color: var(--accent-text); }
