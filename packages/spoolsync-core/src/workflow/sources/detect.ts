@@ -1,3 +1,5 @@
+import Papa from "papaparse";
+
 import {
   SOURCE_IDS,
   hasServiceCapability,
@@ -5,6 +7,7 @@ import {
   readsTextFile,
   type SourceId,
 } from "../../core/model";
+import { csvInput } from "../../file-formats/tabular";
 import { loadInventoryFile } from "./load";
 
 export interface DetectedInventory {
@@ -46,15 +49,19 @@ const stripBom = (text: string): string => (text.charCodeAt(0) === 0xfeff ? text
 
 /** Header names that identify Spool Hoarder's two CSV layouts among otherwise generic columns. */
 function csvSignatureSource(text: string): SourceId | null {
-  const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
-  const header = stripBom(firstLine)
-    .split(/[,;\t]/)
-    .map((name) =>
-      name
-        .trim()
-        .toLowerCase()
-        .replace(/[\s-]+/g, "_"),
-    );
+  const input = csvInput(text);
+  const { data, errors } = Papa.parse<string[]>(input.text, {
+    delimiter: input.delimiter,
+    preview: 1,
+    skipEmptyLines: "greedy",
+  });
+  if (errors.some((error) => error.code !== "UndetectableDelimiter")) return null;
+  const header = (data[0] ?? []).map((name) =>
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_"),
+  );
   const has = (...names: string[]) => names.every((name) => header.includes(name));
   if (has("filament", "totalweight", "spoolid")) return "filamentDbApp";
   if (has("spoolid", "brand") || has("colorhexcodes") || has("secondary_type", "td", "uuid"))

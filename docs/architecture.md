@@ -228,7 +228,8 @@ the app's hash route.
 ## Inventory detection and match answers
 
 `detectInventorySources` (core `workflow/sources/detect.ts`) picks the service for each dropped file: unique
-header or field signatures decide first (Spool Hoarder CSV columns, Spool and SpoolKeep JSON,
+header or field signatures decide first (Spool Hoarder CSV columns, including quoted headers and
+spreadsheet separator directives, Spool and SpoolKeep JSON,
 Spoolio's `version` + `filaments`), then each plausible parser is tried and only parsers that read at
 least one spool count. Several matches are shown as choices and nothing is guessed. Suggestions are
 never merged without an explicit answer; match answers are saved in localStorage and can be reset.

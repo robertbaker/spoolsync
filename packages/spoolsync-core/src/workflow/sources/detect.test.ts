@@ -60,3 +60,8 @@ test("detects existing formats and never guesses empty or foreign files", async 
   expect(await detect("junk.json", "{nope")).toEqual([]);
   expect(await detect("junk.xlsx", new TextEncoder().encode("not a zip"))).toEqual([]);
 });
+
+test("recognizes a quoted Hoarder header after a spreadsheet separator directive", async () => {
+  const csv = '\uFEFFsep=|\r\n"spoolId"|"brand"|"material"\r\nh1|Hatchbox|PLA\r\n';
+  expect(await detect("inventory.csv", csv)).toEqual(["spoolhoarder"]);
+});
