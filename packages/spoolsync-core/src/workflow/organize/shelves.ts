@@ -110,10 +110,11 @@ export function shelfSizes(
   cards: readonly OrganizeCard[],
   layout: OrganizeState["layout"],
 ): OrganizeState["layout"] {
-  const sizes: OrganizeState["layout"] = {};
+  const sizes = new Map<string, Map<string, number>>();
   const grow = (unit: string, tier: string, slots: number) => {
-    const tiers = (sizes[unit] ??= {});
-    tiers[tier] = Math.max(tiers[tier] ?? 0, slots);
+    const tiers = sizes.get(unit) ?? new Map<string, number>();
+    tiers.set(tier, Math.max(tiers.get(tier) ?? 0, slots));
+    sizes.set(unit, tiers);
   };
   for (const [unit, tiers] of Object.entries(layout))
     for (const [tier, slots] of Object.entries(tiers)) grow(unit, tier, slots);
@@ -122,7 +123,9 @@ export function shelfSizes(
     const { unit, tier, slot } = parseShelfPosition(target);
     grow(unit, tier, slot);
   }
-  return sizes;
+  return Object.fromEntries(
+    sizes.entries().map(([unit, tiers]) => [unit, Object.fromEntries(tiers)]),
+  );
 }
 
 /** Every shelf with its slots, empty ones included. Cards without a location are not placed. */

@@ -37,10 +37,17 @@ import {
   renameStorage,
   saveStorageType,
   shelfStats,
+  shelfSizes,
   storageTypes,
   swapOrganizeSpools,
   toggleLockedSlot,
 } from "./shelves";
+
+test("shelf sizes preserve literal unit and tier names", () => {
+  const sizes = shelfSizes([], { constructor: { toString: 3 } });
+  expect(Object.keys(sizes)).toEqual(["constructor"]);
+  expect(Object.entries(sizes["constructor"]!)).toEqual([["toString", 3]]);
+});
 
 function spool(sourceId: string, over: Partial<CommonSpool> = {}): CommonSpool {
   return {
