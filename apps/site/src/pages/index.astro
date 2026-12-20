@@ -217,52 +217,8 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
-  function initWorkshopScrollspy() {
-    const nav = document.querySelector<HTMLElement>("[data-workshop-nav]");
-    if (!nav) return;
+  import { wireScrollspy } from "~/features/page-tools/wire-scrollspy";
 
-    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
-    if (links.length === 0) return;
-
-    if (CSS.supports("scroll-target-group: auto")) {
-      const syncAriaCurrent = () => {
-        const currentLink = nav.querySelector<HTMLAnchorElement>("a:target-current");
-        links.forEach((link) => {
-          link.setAttribute("aria-current", link === currentLink ? "true" : "false");
-        });
-      };
-      syncAriaCurrent();
-      document.addEventListener("scrollend", syncAriaCurrent);
-      return;
-    }
-
-    const targets = links
-      .map((link) => {
-        const id = link.getAttribute("href")?.slice(1);
-        return id ? document.getElementById(id) : null;
-      })
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (targets.length === 0 || !("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = entry.target.getAttribute("id");
-          links.forEach((link) => {
-            const isActive = link.getAttribute("href") === `#${id}`;
-            link.classList.toggle("target-current", isActive);
-            link.setAttribute("aria-current", String(isActive));
-          });
-        }
-      },
-      { rootMargin: "-40% 0px -45% 0px", threshold: 0 },
-    );
-
-    targets.forEach((target) => observer.observe(target));
-  }
-
-  initWorkshopScrollspy();
-  document.addEventListener("astro:page-load", initWorkshopScrollspy);
+  wireScrollspy("[data-workshop-nav]");
+  document.addEventListener("astro:page-load", () => wireScrollspy("[data-workshop-nav]"));
 </script>

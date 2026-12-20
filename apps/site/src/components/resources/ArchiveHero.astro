@@ -49,7 +49,9 @@ const { meta: BLOG_META, page, allTags, heroTags, currentPageLabel } = Astro.pro
               <Icon name="material-symbols:article-outline" class="size-4" />
             </span>
             <span>
-              <span class="text-foreground mr-1.5 text-xl font-black">{page.total}</span>
+              <span class="text-foreground mr-1.5 text-xl font-black tabular-nums">
+                {page.total}
+              </span>
               {page.total === 1 ? "article" : "articles"}
             </span>
           </dd>
@@ -64,7 +66,9 @@ const { meta: BLOG_META, page, allTags, heroTags, currentPageLabel } = Astro.pro
               <Icon name="material-symbols:label-outline" class="size-4" />
             </span>
             <span>
-              <span class="text-foreground mr-1.5 text-xl font-black">{allTags.length}</span>
+              <span class="text-foreground mr-1.5 text-xl font-black tabular-nums">
+                {allTags.length}
+              </span>
               {allTags.length === 1 ? "topic" : "topics"}
             </span>
           </dd>
@@ -101,7 +105,7 @@ const { meta: BLOG_META, page, allTags, heroTags, currentPageLabel } = Astro.pro
               href={`/resources/tag/${slugify(tag)}`}
               ariaLabel={`Browse articles tagged ${tag}`}
               style="outline"
-              class="border-border bg-background/80 text-foreground hover:border-primary hover:text-primary-text hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+              class="border-border bg-background/80 text-foreground hover:border-primary hover:text-primary-text hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
             >
               {tag}
             </Badge>

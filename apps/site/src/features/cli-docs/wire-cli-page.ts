@@ -1,5 +1,9 @@
 import { wireSlashFocus } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
 
+import { wireScrollspy } from "~/features/page-tools/wire-scrollspy";
+
+wireScrollspy("[data-cli-nav]");
+
 const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-install-tab]")];
 const select = (id: string, focus = false) => {
   for (const tab of tabs) {

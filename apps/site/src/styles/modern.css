@@ -345,6 +345,71 @@ summary:focus-visible {
   border-radius: 999px;
 }
 
+/* CLI package manager tabs: anchored sliding underline with static fallback. */
+.install-tablist {
+  position: relative;
+}
+
+.install-tab {
+  position: relative;
+}
+
+.install-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0;
+  border-block-end: 2px solid var(--primary);
+  border-radius: 999px;
+}
+
+@supports (position-anchor: --active-install-tab) {
+  .install-tablist::before {
+    content: "";
+    position: absolute;
+    position-anchor: --active-install-tab;
+    inset-block-start: calc(anchor(self-end) - 2px);
+    inset-inline-start: calc(anchor(self-start) + 0.5rem);
+    inset-inline-end: calc(anchor(self-end) + 0.5rem);
+    block-size: 2px;
+    border-radius: 999px;
+    background: var(--primary);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .install-tab[aria-selected="true"] {
+    anchor-name: --active-install-tab;
+  }
+
+  .install-tab[aria-selected="true"]::after {
+    content: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .install-tablist::before {
+      transition: inset 200ms var(--ease-out);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .install-tablist::before {
+      background: Highlight;
+    }
+  }
+}
+
+/* CLI page section jump pills: native CSS scrollspy with progressive fallback. */
+.cli-nav {
+  scroll-target-group: auto;
+}
+
+.cli-nav a:is(:target-current, .target-current) {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :where(main, header) button:not(:disabled) {
     transition:

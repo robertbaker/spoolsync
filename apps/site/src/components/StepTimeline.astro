@@ -30,7 +30,7 @@ const { steps, class: className } = Astro.props;
       >
         {index + 1}
       </span>
-      <div class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 ml-4 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:shadow-lg lg:mt-2 lg:ml-0 lg:h-full lg:text-center">
+      <div class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 ml-4 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5 lg:mt-2 lg:ml-0 lg:h-full lg:text-center">
         <h3 class="text-lg font-bold">
           {step.href ? (
             <a

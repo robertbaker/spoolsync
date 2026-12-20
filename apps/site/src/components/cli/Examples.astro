@@ -7,7 +7,7 @@ import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionH
 import { examples } from "./data";
 ---
 
-<section class="mt-20 scroll-mt-24" id="examples">
+<section class="mt-20 scroll-mt-24" id="examples" tabindex="-1">
   <SectionHeader
     align="left"
     eyebrow="Recipes"
@@ -16,7 +16,7 @@ import { examples } from "./data";
   />
   <div class="mt-8 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
     {examples.map((example) => (
-      <article class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 flex min-w-0 flex-col gap-4 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:shadow-lg">
+      <article class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 flex min-w-0 flex-col gap-4 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5">
         <header class="flex items-start gap-3">
           <IconAvatar icon={example.icon} color="primary" />
           <div class="min-w-0 flex-1">

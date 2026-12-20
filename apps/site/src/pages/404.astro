@@ -49,19 +49,19 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
             size="lg"
             icon="material-symbols:home-outline"
             iconPosition="left"
-            class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+            class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5"
           >Return home</Button>
           <Button
             href={APP_URL}
             variant="outline"
             size="lg"
-            class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+            class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
           >Inventory</Button>
           <Button
             href="/cli"
             variant="outline"
             size="lg"
-            class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+            class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
           >CLI</Button>
         </div>
       </div>

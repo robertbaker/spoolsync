@@ -54,6 +54,15 @@ dialog::backdrop {
     border-block-end-color: Highlight;
   }
 
+  .install-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+
+  .cli-nav a:is(:target-current, .target-current) {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
   input[type="range"].workshop-slider::-webkit-slider-runnable-track {
     border: 1px solid ButtonBorder;
     background: Canvas;

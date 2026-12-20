@@ -44,7 +44,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               color="primary"
               icon="simple-icons:npm"
               iconPosition="left"
-              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5"
             >
               View on npm
             </Button>
@@ -55,7 +55,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               variant="outline"
               icon="simple-icons:github"
               iconPosition="left"
-              class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+              class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
             >
               Source
             </Button>
@@ -68,7 +68,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 
       <ul role="list" class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {safety.map((item) => (
-          <li class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 flex gap-3.5 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:shadow-lg">
+          <li class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 flex gap-3.5 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5">
             <IconAvatar icon={item.icon} color="primary" class="shrink-0" />
             <div>
               <h2 class="text-base leading-snug font-semibold">{item.title}</h2>
@@ -78,7 +78,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
         ))}
       </ul>
 
-      <nav aria-label="On this page" class="mt-12 flex flex-wrap gap-2">
+      <nav aria-label="On this page" class="cli-nav mt-12 flex flex-wrap gap-2" data-cli-nav>
         {sections.map((section) => (
           <a
             href={section.href}
@@ -89,7 +89,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
         ))}
       </nav>
 
-      <section class="mt-16 scroll-mt-24" id="quick-start">
+      <section class="mt-16 scroll-mt-24" id="quick-start" tabindex="-1">
         <SectionHeader
           align="left"
           eyebrow="Quick start"

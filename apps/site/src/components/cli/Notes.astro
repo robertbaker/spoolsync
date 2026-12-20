@@ -8,7 +8,7 @@ import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionH
 import { noteGroups, sourceNames, resolvableFields } from "./data";
 ---
 
-<section class="mt-20 scroll-mt-24" id="notes">
+<section class="mt-20 scroll-mt-24" id="notes" tabindex="-1">
   <SectionHeader
     align="left"
     eyebrow="Good to know"
@@ -17,7 +17,7 @@ import { noteGroups, sourceNames, resolvableFields } from "./data";
   />
   <div class="mt-8 grid gap-5 lg:grid-cols-2">
     {noteGroups.map((group) => (
-      <article class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 min-w-0 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:shadow-lg">
+      <article class="modern-card bg-card/90 hover:border-primary/50 hover:shadow-primary/5 min-w-0 rounded-2xl border p-5 shadow-xs backdrop-blur-xs transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5">
         <header class="flex items-center gap-3">
           <IconAvatar icon={group.icon} color="primary" />
           <h3 class="text-lg">{group.title}</h3>

@@ -117,8 +117,11 @@ const link = "underline hover:text-foreground";
             only the brand, material and color being searched for (and your browser's language, to
             pick an Amazon store), never your inventory, and nothing is sent until you click.
             SpoolSync does not log them separately beyond the ordinary server logs above. The shop
-            then handles your visit under its own privacy notice. The links are
-            marked&nbsp;<code>rel="sponsored"</code>.
+            then handles your visit under its own privacy notice. The links are marked&nbsp;
+            <code class="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-xs">
+              rel="sponsored"
+            </code>
+            .
           </p>
           <ul role="list" class="mt-3 space-y-3">
             {AFFILIATE_PROGRAMS.map((program) => (
