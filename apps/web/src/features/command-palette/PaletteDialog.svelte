@@ -275,6 +275,8 @@
     padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
     list-style: none;
   }
 
@@ -297,6 +299,7 @@
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 14px;
+    transition: background-color 100ms ease, box-shadow 100ms ease;
   }
 
   [role="option"][aria-selected="true"] {

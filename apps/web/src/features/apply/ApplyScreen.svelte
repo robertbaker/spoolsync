@@ -351,8 +351,8 @@
   .selection-status:not(:empty) { color: var(--muted); font-size: 13px; }
   .remote-apply { align-items:center; background:var(--orange-soft); border:1px solid color-mix(in oklab, var(--primary) 30%, var(--line)); border-radius:12px; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; margin-block-start:1rem; padding:1rem; }
   .remote-apply h3 { font-size:14px; margin:0; }
-  .rollback-option { align-items:flex-start; display:flex; gap:.6rem; max-width:420px; }
-  .rollback-option input { accent-color:var(--orange); margin-block-start:.15rem; }
+  .rollback-option { align-items:flex-start; cursor:pointer; display:flex; gap:.6rem; max-width:420px; }
+  .rollback-option input { accent-color:var(--primary); margin-block-start:.15rem; }
   .rollback-option span { display:grid; gap:.2rem; }
   .rollback-option strong { font-size:12px; }
   .rollback-option small { color:var(--muted); font-size:11px; line-height:1.4; }
@@ -364,6 +364,9 @@
   .apply-results li > span:first-child { flex:none; font-weight:700; inline-size:1.1em; text-align:center; }
   .apply-results li.failed { background:color-mix(in oklab, var(--danger) 8%, transparent); border-inline-start:3px solid var(--danger); border-radius:8px; color:var(--danger); font-weight:600; padding:.5rem .7rem; }
   .bottom-actions :global(.button):focus-visible, .rollback-option input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  @media (pointer: coarse) {
+    .rollback-option { min-block-size:44px; }
+  }
   /* Printing gives the plan on paper: the changes stay, the controls and write options go. */
   @media print {
     .remote-apply, .bottom-actions, .selection-status, .apply-selection-history { display:none !important; }

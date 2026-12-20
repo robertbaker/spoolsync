@@ -136,6 +136,7 @@
     gap: 8px;
     margin-block-start: 12px;
     font-size: 13.5px;
+    cursor: pointer;
   }
 
   .toggle input {
@@ -201,6 +202,10 @@
     text-underline-offset: 3px;
   }
 
+  :global(.link:hover) {
+    text-decoration-thickness: 2px;
+  }
+
   .meta {
     color: var(--muted);
     font-size: 12.5px;
@@ -230,5 +235,13 @@
 
   .empty-state {
     margin-block-start: 12px;
+  }
+
+  @media (pointer: coarse) {
+    .toggle,
+    .row-actions :global(.button),
+    :global(.link) {
+      min-block-size: 44px;
+    }
   }
 </style>
