@@ -626,7 +626,7 @@
   :global(.arrange-custom-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .arrange-custom-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
   .arrange-select:focus-visible, .arrange-opt input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .arrange-select { max-inline-size: 100%; padding-block: 4px; padding-inline-start: 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--text); font-size: 12px; }
+  .arrange-select { max-inline-size: 100%; padding-block: 4px; padding-inline-start: 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 12px; }
   .rack-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 12px; color: var(--muted); }
   .rack-stat { display: inline-flex; align-items: center; gap: 6px; }
   .rack-stat--warn { color: var(--danger); font-weight: 600; }
@@ -637,7 +637,7 @@
   .rack-chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
   .rack-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-strong); flex-shrink: 0; }
   .spool-wrap { display: grid; justify-items: center; gap: 2px; }
-  .spool-caption { font-size: 9px; line-height: 1.1; color: var(--muted); white-space: nowrap; }
+  .spool-caption { font-size: 11px; line-height: 1.15; color: var(--muted); white-space: nowrap; }
   .shelves-board { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; margin-top: 14px; }
   .shelf { flex: 0 1 auto; min-width: min(260px, 100%); max-width: 100%; padding: 12px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--paper); }
   .shelf--full { flex: 1 0 100%; }
@@ -645,7 +645,7 @@
   .shelf h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; min-inline-size: 0; }
   .unit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 100%; margin-block-start: 2px; }
   @media (pointer: coarse) { :global(.move) { min-block-size: 28px; padding-inline: 8px; } }
-  .unit-mat { padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); font-size: 10px; }
+  .unit-mat { padding: 1px 6px; border-radius: 99px; background: color-mix(in oklab, var(--muted) 12%, transparent); color: var(--muted); font-size: 11px; }
   .rename-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-inline-size: 100%; }
   .rename-form input { inline-size: 12rem; max-inline-size: 100%; padding: 2px 6px; border: 1px solid var(--primary); border-radius: 6px; font-size: 13px; }
   .rename-form input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
@@ -658,8 +658,8 @@
   .slot:focus-within { border-color: var(--primary); }
   .slot[data-crowded="true"] { border-color: var(--danger); border-style: solid; }
   .slot[data-locked="true"] { background: color-mix(in srgb, var(--muted) 12%, transparent); border-style: solid; opacity: 0.72; }
-  .slot-label { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; }
-  .slot-lock { border: 0; padding: 0; background: none; font-size: 10px; line-height: 1; cursor: pointer; opacity: 0.65; }
+  .slot-label { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
+  .slot-lock { border: 0; padding: 2px; background: none; font-size: 11px; line-height: 1; cursor: pointer; opacity: 0.72; }
   .slot-lock:hover, .slot-lock:focus-visible { opacity: 1; }
   .slot-lock:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .spools { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
@@ -667,13 +667,13 @@
   :global(.spool:hover) { transform: translateY(-1px); }
   .spool-fill { position: absolute; inset-inline: 0; bottom: 0; pointer-events: none; transition: height 0.2s ease; }
   .spool-fill--depleted { height: 4px; }
-  .spool-empty-tag { position: absolute; inset: 0; display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--muted); pointer-events: none; }
+  .spool-empty-tag { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); pointer-events: none; }
   :global(.spool[data-status="placed"]) { border-color: var(--success); border-width: 4px; }
   :global(.spool[data-status="missing"]) { border-color: var(--danger); border-width: 4px; border-style: dashed; }
   :global(.spool[aria-pressed="true"]) { outline: 3px solid var(--primary); outline-offset: 2px; }
   :global(.spool:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-  :global(.move) { padding: 2px 4px; border: 1px solid var(--primary); border-radius: 6px; background: var(--paper); color: var(--accent-text); font-size: 10px; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
-  :global(.move:hover) { background: color-mix(in srgb, var(--primary) 10%, var(--paper)); }
+  :global(.move) { padding: 2px 6px; border: 1px solid var(--primary); border-radius: 6px; background: var(--paper); color: var(--accent-text); font-size: 11px; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  :global(.move:hover) { background: color-mix(in oklab, var(--primary) 10%, var(--paper)); }
   :global(.move:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .selected strong { overflow-wrap: anywhere; min-inline-size: 0; }
   .selected { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--primary); border-radius: 10px; background: var(--paper); font-size: 13px; }

@@ -120,10 +120,13 @@
   .error-row .activity-status { color: var(--danger); font-weight: 620; }
   .activity-copy > span { overflow-wrap: anywhere; }
   .activity-status { color: var(--muted); font-size: .78rem; white-space: nowrap; }
-  .activity-dot { background: #d8d4cd; border-radius: 50%; flex: 0 0 9px; height: 9px; }
-  .activity-dot.active-dot { animation: pulse 1.1s ease-in-out infinite alternate; background: var(--accent); }
-  .activity-dot.success-dot { background: #44845d; }
-  .activity-dot.error-dot { background: #b23b32; }
+  .activity-dot { background: var(--line-strong); border-radius: 50%; flex: 0 0 9px; height: 9px; }
+  .activity-dot.active-dot { background: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .activity-dot.active-dot { animation: pulse 1.1s ease-in-out infinite alternate; }
+  }
+  .activity-dot.success-dot { background: var(--success); }
+  .activity-dot.error-dot { background: var(--danger); }
   .error-row .activity-copy > span { color: var(--danger); }
   .map-action { margin-block-start: .5rem; }
   .source-choice { border: 0; display: flex; flex-wrap: wrap; gap: .45rem; margin: .75rem 0 .2rem; padding: 0; }

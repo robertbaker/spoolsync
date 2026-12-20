@@ -333,8 +333,8 @@
   :global(.clear-button) { background: var(--danger); color: var(--paper); }
   :global(.clear-button:hover:not(:disabled)) { opacity: .9; }
   /* Quiet variant for the buttons that open a confirmation; the confirm button inside the dialog stays solid. */
-  :global(.clear-button.quiet-clear) { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
-  :global(.clear-button.quiet-clear:hover:not(:disabled)) { background: color-mix(in srgb, var(--danger) 12%, transparent); opacity: 1; }
+  :global(.clear-button.quiet-clear) { background: transparent; border-color: color-mix(in oklab, var(--danger) 55%, transparent); color: var(--danger); }
+  :global(.clear-button.quiet-clear:hover:not(:disabled)) { background: color-mix(in oklab, var(--danger) 12%, transparent); opacity: 1; }
   :global(.clear-button.quiet-clear:disabled) { background: transparent; border-color: var(--line); color: var(--muted); }
   :global(.clear-button:disabled) { background: var(--secondary); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
   :global(.secondary-button) { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }

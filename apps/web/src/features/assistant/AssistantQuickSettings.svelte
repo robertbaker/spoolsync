@@ -81,7 +81,7 @@
     gap: 0.5rem;
   }
   .qs-err {
-    color: var(--danger, #b91c1c);
+    color: var(--danger);
   }
   .qs-field input {
     background: var(--canvas);

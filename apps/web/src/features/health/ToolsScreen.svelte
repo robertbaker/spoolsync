@@ -152,8 +152,11 @@
   .tools-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
   .tool-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 18px; }
   .tool-summary article, .tool-summary .stat { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; corner-shape: squircle; background: var(--paper); padding: 15px 17px; }
-  .tool-summary .stat { font: inherit; color: inherit; text-align: start; cursor: pointer; }
+  .tool-summary .stat { font: inherit; color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, scale 140ms ease-out; }
   .tool-summary .stat:hover { border-color: var(--primary); background: var(--accent-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tool-summary .stat:active { scale: 0.98; }
+  }
   .tool-summary .stat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .tool-summary span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
   .tool-summary strong { font-size: 25px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
@@ -167,8 +170,10 @@
   .metric-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
   .metric-list li { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); font-size: 13px; }
   .metric-list a { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
+  .metric-list a:hover { text-decoration-thickness: 2px; }
   .metric-list strong { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
   :global(.text-action) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+  :global(.text-action:hover) { text-decoration-thickness: 2px; }
   .tool-empty-note { border-radius: 9px; background: var(--secondary); padding: 16px; color: var(--muted); font-size: 13px; }
   .tool-card :global(.button) { margin-top: 12px; }
   .inventory-breakdown { margin-top: 20px; }

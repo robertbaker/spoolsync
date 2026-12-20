@@ -199,6 +199,11 @@
     border-color: var(--primary);
     background: var(--accent-soft);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .jump button:active {
+      scale: 0.97;
+    }
+  }
 
   .jump button:focus-visible {
     outline: 2px solid var(--primary);
@@ -332,10 +337,6 @@
 
   .chosen .hint {
     margin-block-start: 2px;
-  }
-
-  #chosen-title:focus {
-    outline: none;
   }
 
   @media (min-width: 1100px) {
