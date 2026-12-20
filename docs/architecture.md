@@ -1263,7 +1263,8 @@ spool is there), along with the user's own storage types (tiered shelves, number
 Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade
 such as PA6-CF stays with PA6 in this mode.
 Rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`).
-Shelf sizes treat saved unit and tier names as literal keys.
+Shelf sizes treat saved unit and tier names as literal keys. An overfilled bin still shows every
+assigned spool. Its occupancy counts up to its saved capacity, so free space in other units stays visible.
 The back-row option prefers the deepest compatible shelf rows for regular neutral spools.
 The small-spool option assigns tote space to those spools before other spools can use it.
 Swiping never writes. `planOrganizeLocations` plans only the

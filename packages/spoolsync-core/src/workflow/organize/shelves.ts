@@ -72,7 +72,7 @@ export function shelfStats(shelves: readonly Shelf[], cards: readonly OrganizeCa
     for (const tier of shelf.tiers) {
       if (tier.capacity > 0) {
         totalSlots += tier.capacity;
-        filledSlots += tier.slots[0]?.cards.length ?? 0;
+        filledSlots += Math.min(tier.capacity, tier.slots[0]?.cards.length ?? 0);
         continue;
       }
       for (const slot of tier.slots) {

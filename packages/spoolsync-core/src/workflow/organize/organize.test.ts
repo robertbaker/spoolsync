@@ -426,6 +426,22 @@ test("locks slots against arrange, imports TigerTag racks, and estimates filamen
   });
 });
 
+test("an overfilled bin does not consume free slots elsewhere", () => {
+  const layout = { Tote: { "": 1 }, Rack: { "Tier 1": 1 } };
+  const state = { ...emptyOrganizeState(), layout };
+  const cards = organizeCards(
+    [spool("1", { location: "Tote" }), spool("2", { location: "Tote" })],
+    state,
+  );
+  const shelves = organizeShelves(cards, layout);
+  expect(shelfStats(shelves, cards)).toMatchObject({
+    filledSlots: 1,
+    freeSlots: 1,
+    fillPercent: 50,
+  });
+  expect(shelves.find(({ unit }) => unit === "Tote")?.tiers[0]?.slots[0]?.cards).toHaveLength(2);
+});
+
 test("orders shelves by unitOrder, moves units, and preserves order on rename and remove", () => {
   const shelf = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 2 } as const;
   let state = addStorage(emptyOrganizeState(), "Alpha", shelf);
