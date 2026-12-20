@@ -88,13 +88,23 @@
   .segment + .segment { border-inline-start: 1px solid var(--line); }
   .segment input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; }
   .segment span { align-items: center; display: inline-flex; font-size: .84rem; font-weight: 600; min-height: 40px; padding-inline: .95rem; }
+  .segment:not(:has(input:checked)):hover span { background: var(--secondary); }
   .segment:has(input:checked) span { background: var(--accent-soft); color: var(--accent-text); }
   .segment:has(input:focus-visible), .swatch:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; z-index: 1; }
   .swatches { display: flex; flex-wrap: wrap; flex-wrap: balance; gap: .5rem; }
-  .swatch { align-items: center; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; display: inline-flex; gap: .45rem; min-height: 40px; padding: .3rem .8rem .3rem .4rem; position: relative; }
+  .swatch { align-items: center; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; display: inline-flex; gap: .45rem; min-height: 40px; padding: .3rem .8rem .3rem .4rem; position: relative; transition: background-color 120ms, border-color 120ms, scale 150ms ease-out; }
+  .swatch:not(:has(input:checked)):hover { background: var(--secondary); border-color: var(--line-strong); }
   .swatch:has(input:checked) { background: var(--accent-soft); border-color: var(--primary); }
   .dot { block-size: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 15%); inline-size: 1.5rem; }
   .swatch:has(input:checked) .dot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--primary); }
   .swatch-label { font-size: .82rem; font-weight: 600; }
   .settings-status { color: var(--danger); font-size: .8rem; margin-block-start: .75rem; min-height: 1.2em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .segment:active span,
+    .swatch:active { scale: 0.97; }
+  }
+  @media (forced-colors: active) {
+    .segment:has(input:checked),
+    .swatch:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
 </style>

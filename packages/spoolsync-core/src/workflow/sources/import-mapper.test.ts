@@ -178,6 +178,19 @@ test("JSON lists and wrapped lists are flattened to dotted columns", () => {
   expect(odd.rows[0]!["constructor"]).toBe("c");
 });
 
+test("JSON mapping skips wrapper arrays without records", () => {
+  const table = parseSourceTable(
+    '{"spools":[],"items":["metadata"],"filaments":[{"brand":"Example"}]}',
+  );
+  expect(table.headers).toEqual(["brand"]);
+  expect(table.rows[0]?.["brand"]).toBe("Example");
+});
+
+test("JSON mapping rejects colliding literal and nested column names", () => {
+  const text = '[{"filament.brand":"First","filament":{"brand":"Second"}}]';
+  expect(() => parseSourceTable(text)).toThrow("duplicate column");
+});
+
 test("JSON headers include late optional fields and reject files beyond the column limit", () => {
   const records: Array<{ name: string; brand?: string }> = Array.from({ length: 501 }, () => ({
     name: "PLA",

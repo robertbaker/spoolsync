@@ -74,13 +74,23 @@
   .rail-appearance { display: grid; gap: 0.5rem; padding: 0.25rem 0.5rem 0.5rem; }
   .modes { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-strong); border-radius: 10px; corner-shape: squircle; overflow: clip; }
   .mode, .swatch { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; }
-  .mode { min-block-size: 32px; color: var(--muted); }
+  .mode { min-block-size: 32px; color: var(--muted); transition: background-color 120ms, color 120ms, scale 150ms ease-out; }
   .mode + .mode { border-inline-start: 1px solid var(--line); }
+  .mode:not(:has(input:checked)):hover { background: var(--secondary); color: var(--ink); }
   .mode:has(input:checked) { background: var(--accent-soft); color: var(--accent-text); }
   .mode input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; }
   .mode:has(input:focus-visible), .swatch:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-  .swatch { inline-size: 24px; block-size: 24px; border-radius: 9999px; }
+  .swatch { inline-size: 24px; block-size: 24px; border-radius: 9999px; transition: scale 150ms ease-out; }
+  .swatch:not(:has(input:checked)):hover { background: var(--secondary); }
   .dot { inline-size: 16px; block-size: 16px; border-radius: 9999px; }
   .swatch:has(input:checked) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--primary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mode:active,
+    .swatch:active { scale: 0.95; }
+  }
+  @media (forced-colors: active) {
+    .mode:has(input:checked),
+    .swatch:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
 </style>

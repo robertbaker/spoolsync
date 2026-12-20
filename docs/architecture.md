@@ -1152,6 +1152,8 @@ portable in settings exports and backups.
 
 A CSV or JSON file that smart-drop cannot assign to a service shows a "Map columns..." button next
 to the "was not recognised" line (`isMappableFile`: csv, tsv, txt, json).
+For wrapped JSON, the mapper skips empty and metadata arrays when looking for records. It reports
+an error if a literal key and a nested field produce the same dotted column within a record.
 
 **Decision: converter, not a source.** The mapper does not add a `SourceId`, does not touch
 `core/services.ts` or `packages/spoolsync-web-shared/src/features/services/services.ts`, and never loads the mapped file as an inventory. A

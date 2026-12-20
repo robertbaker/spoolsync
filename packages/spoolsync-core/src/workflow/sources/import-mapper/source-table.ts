@@ -77,21 +77,34 @@ function parseCsvTable(text: string): SourceTable {
   };
 }
 
+function putColumn(row: SourceRow, name: string, value: string): void {
+  if (!name) return;
+  if (Object.hasOwn(row, name))
+    throw new Error(
+      `The JSON has a duplicate column after flattening: ${name}. Rename one of the fields and try again.`,
+    );
+  row[name] = value;
+}
+
 function flatten(value: unknown, prefix: string, depth: number, into: SourceRow): void {
   if (value === null || value === undefined) {
-    if (prefix) into[prefix] = "";
+    putColumn(into, prefix, "");
     return;
   }
   if (typeof value !== "object") {
-    if (prefix) into[prefix] = String(value).trim();
+    putColumn(into, prefix, String(value).trim());
     return;
   }
   if (Array.isArray(value)) {
     if (value.every((item) => item === null || typeof item !== "object")) {
-      into[prefix] = value
-        .filter((item) => item !== null && item !== undefined)
-        .map((item) => String(item).trim())
-        .join("; ");
+      putColumn(
+        into,
+        prefix,
+        value
+          .filter((item) => item !== null && item !== undefined)
+          .map((item) => String(item).trim())
+          .join("; "),
+      );
       return;
     }
     if (depth >= MAX_FLATTEN_DEPTH) return;
@@ -105,20 +118,25 @@ function flatten(value: unknown, prefix: string, depth: number, into: SourceRow)
     flatten(item, prefix ? `${prefix}.${key}` : key, depth + 1, into);
 }
 
+const isRecord = (item: unknown): item is Record<string, unknown> =>
+  !!item && typeof item === "object" && !Array.isArray(item);
+
 function recordList(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   if (value && typeof value === "object") {
     const container = value as Record<string, unknown>;
+    let empty: unknown[] | undefined;
     for (const key of RECORD_KEYS) {
       const candidate = Object.hasOwn(container, key) ? container[key] : undefined;
-      if (Array.isArray(candidate)) return candidate;
+      if (!Array.isArray(candidate)) continue;
+      if (candidate.some(isRecord)) return candidate;
+      empty ??= candidate;
     }
     const first = Object.values(container).find(
-      (candidate) =>
-        Array.isArray(candidate) &&
-        candidate.some((item) => item && typeof item === "object" && !Array.isArray(item)),
+      (candidate) => Array.isArray(candidate) && candidate.some(isRecord),
     );
     if (Array.isArray(first)) return first;
+    if (empty) return empty;
   }
   throw new Error(
     "The JSON has no list of records. Expect an array of objects, or an object holding one.",
@@ -132,10 +150,7 @@ function parseJsonTable(text: string): SourceTable {
   } catch {
     throw new Error("The file is not valid JSON.");
   }
-  const records = recordList(value).filter(
-    (item): item is Record<string, unknown> =>
-      !!item && typeof item === "object" && !Array.isArray(item),
-  );
+  const records = recordList(value).filter(isRecord);
   if (!records.length) throw new Error("The JSON list has no records.");
   if (records.length > MAX_MAPPER_ROWS)
     throw new Error(`The file has more than ${MAX_MAPPER_ROWS.toLocaleString("en")} records.`);
