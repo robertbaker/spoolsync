@@ -100,7 +100,7 @@ const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
       {SERVICE_VIEWS.map((service) => (
         <li class="service-matrix__row modern-card group" data-matrix-row={service.id}>
           <div class="service-matrix__tool">
-            <span class="border-border/80 bg-background/80 grid size-10 shrink-0 place-items-center rounded-xl border shadow-xs transition-transform group-hover:scale-105">
+            <span class="border-border/80 bg-background/80 grid size-10 shrink-0 place-items-center rounded-xl border shadow-xs transition-transform motion-safe:group-hover:scale-105">
               <ServiceMark id={service.id} class="size-6" />
             </span>
             <div class="min-w-0">
@@ -168,7 +168,7 @@ const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
             Load {service.name}
             <Icon
               name="material-symbols:arrow-forward-rounded"
-              class="size-4 transition-transform group-hover/link:translate-x-0.5"
+              class="size-4 transition-transform motion-safe:group-hover/link:translate-x-0.5"
               aria-hidden="true"
             />
           </a>
