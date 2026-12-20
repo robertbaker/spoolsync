@@ -288,7 +288,7 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
           size="lg"
           class={cls(
             "button",
-            "gap-2 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl bg-linear-to-r from-primary to-primary-accent text-primary-foreground",
+            "gap-2 shadow-xl transition-all duration-300 hover:shadow-2xl motion-safe:hover:-translate-y-1 bg-linear-to-r from-primary to-primary-accent text-primary-foreground",
           )}
         >
           <span>{labels.readMore}</span>

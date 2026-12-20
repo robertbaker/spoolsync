@@ -133,7 +133,7 @@ export const variantClasses: Record<ButtonVariant, string> = {
   soft: "border-transparent shadow-none",
   dash: "border-dashed shadow-none",
   gradient:
-    "border-transparent bg-linear-to-r from-primary via-primary-accent to-secondary text-primary-foreground shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 hover:opacity-95 transition-all duration-300",
+    "border-transparent bg-linear-to-r from-primary via-primary-accent to-secondary text-primary-foreground shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 hover:opacity-95 motion-safe:hover:-translate-y-0.5 transition-all duration-300",
   text: "border-transparent bg-transparent px-0 shadow-none hover:opacity-75",
 };
 

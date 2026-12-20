@@ -53,7 +53,7 @@ const cls = partClasses<Part>(classes);
                       href={link.href}
                       class={cls(
                         "link",
-                        "flex items-center justify-center rounded-full border border-foreground/15 bg-background/50 px-3 py-1.5 text-sm text-foreground/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary-text hover:shadow-md hover:shadow-primary/10 dark:bg-border/40 dark:hover:shadow-primary/20",
+                        "flex items-center justify-center rounded-full border border-foreground/15 bg-background/50 px-3 py-1.5 text-sm text-foreground/80 transition-all duration-200 hover:border-primary/40 hover:text-primary-text hover:shadow-md hover:shadow-primary/10 motion-safe:hover:-translate-y-0.5 dark:bg-border/40 dark:hover:shadow-primary/20",
                       )}
                       aria-label={link.ariaLabel ?? link.label}
                       target={link.external ? "_blank" : undefined}

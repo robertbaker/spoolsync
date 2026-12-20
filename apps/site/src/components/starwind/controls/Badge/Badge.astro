@@ -168,8 +168,8 @@ const dotClasses = "size-2 rounded-full bg-current";
 const RootTag = isLink && !dismissible ? "a" : "span";
 const ContentTag = isLink && dismissible ? "a" : "span";
 const animationClasses: Record<Exclude<BadgeAnimation, false>, string> = {
-  pulse: "animate-pulse",
-  spin: "animate-spin",
+  pulse: "motion-safe:animate-pulse",
+  spin: "motion-safe:animate-spin",
 };
 const contentValue =
   typeof count === "number"

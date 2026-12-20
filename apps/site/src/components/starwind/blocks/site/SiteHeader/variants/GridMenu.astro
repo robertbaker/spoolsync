@@ -105,7 +105,7 @@ const getIconCoverClass = (color: ColorVariant = "primary") =>
                   <a
                     href={item.href}
                     class:list={[
-                      `card group relative isolate min-h-[6.5rem] touch-manipulation overflow-hidden border border-transparent transition-all duration-200 select-none hover:scale-[1.02] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${menuColors.hoverBorder}`,
+                      `card group relative isolate min-h-[6.5rem] touch-manipulation overflow-hidden border border-transparent transition-all duration-200 select-none hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] ${menuColors.hoverBorder}`,
                       getNavHoverColors(itemColor),
                       mobileColors.focusOutline,
                       glass
@@ -121,7 +121,7 @@ const getIconCoverClass = (color: ColorVariant = "primary") =>
                       aria-hidden="true"
                     ></div>
                     <div
-                      class={`absolute inset-0 flex items-center justify-center ${menuColors.groupHoverText} opacity-5 transition-all duration-300 group-hover:scale-105 group-hover:opacity-10`}
+                      class={`absolute inset-0 flex items-center justify-center ${menuColors.groupHoverText} opacity-5 transition-all duration-300 group-hover:opacity-10 motion-safe:group-hover:scale-105`}
                       aria-hidden="true"
                     >
                       {iconName ? (

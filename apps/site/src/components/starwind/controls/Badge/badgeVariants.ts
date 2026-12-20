@@ -115,7 +115,7 @@ export function getBadgeClasses(
       sizeClasses[size].size,
       sizeClasses[size].text,
       shapeClass,
-      isLink ? "hover:scale-105 transition-transform duration-300 cursor-pointer" : "",
+      isLink ? "motion-safe:hover:scale-105 transition-transform duration-300 cursor-pointer" : "",
       "gap-1.5",
       "shadow-xs",
       className,
