@@ -33,9 +33,25 @@ dialog::backdrop {
     border-block-end-color: Highlight;
   }
 
-  :is(.moisture-filter-btn, [data-matrix-filter])[aria-pressed="true"] {
+  :is(.moisture-filter-btn, [data-matrix-filter], .field-resolve-btn)[aria-pressed="true"] {
     border-color: Highlight;
     outline: 1px solid Highlight;
+  }
+
+  :is(.tare-brand-btn, .estimator-poly-btn)[aria-checked="true"],
+  .spool-rack-btn[aria-selected="true"] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+
+  .field-resolve-btn[aria-pressed="true"] .status-indicator {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .workshop-nav a:is(:target-current, .target-current)::after {
+    border-block-end-color: Highlight;
   }
 
   input[type="range"].workshop-slider::-webkit-slider-runnable-track {

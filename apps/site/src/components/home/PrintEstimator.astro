@@ -23,7 +23,7 @@ const polymers: readonly PolymerDensity[] = [
 ];
 ---
 
-<section class="mt-12 scroll-mt-20" id="print-estimator-section">
+<section class="mt-12 scroll-mt-20" id="print-estimator-section" tabindex="-1">
   <div class="glass-surface border-primary/25 bg-card/95 shadow-layered relative overflow-hidden rounded-3xl border p-6 sm:p-10">
     <!-- Ambient glow behind estimator -->
     <div
@@ -100,7 +100,7 @@ const polymers: readonly PolymerDensity[] = [
               <label for="input-print-weight" class="text-foreground">
                 Slicer weight estimate
               </label>
-              <span class="text-foreground font-mono text-base font-bold">
+              <span class="text-foreground font-mono text-base font-bold tabular-nums">
                 <span id="val-print-weight">95</span> g
               </span>
             </div>
@@ -126,7 +126,7 @@ const polymers: readonly PolymerDensity[] = [
               <label for="input-spool-remaining" class="text-foreground">
                 Spool remaining on rack
               </label>
-              <span class="text-foreground font-mono text-base font-bold">
+              <span class="text-foreground font-mono text-base font-bold tabular-nums">
                 <span id="val-spool-remaining">240</span> g
               </span>
             </div>
@@ -171,7 +171,7 @@ const polymers: readonly PolymerDensity[] = [
           <span class="text-muted-foreground text-xs font-bold tracking-wider uppercase">
             Estimated material cost
           </span>
-          <p class="text-foreground mt-1 font-mono text-4xl font-black tracking-tight">
+          <p class="text-foreground mt-1 font-mono text-4xl font-black tracking-tight tabular-nums">
             $<span id="out-print-cost">1.90</span>
           </p>
           <span class="text-muted-foreground mt-1 block text-xs">

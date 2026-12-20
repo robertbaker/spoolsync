@@ -60,7 +60,10 @@ const faqs = [
 
     <div class="divide-border/60 mt-8 divide-y">
       {faqs.map((faq, index) => (
-        <details class="group py-3 first:pt-0 last:pb-0" id={`faq-item-${index}`}>
+        <details
+          class="group open:border-s-primary py-3 transition-colors first:pt-0 last:pb-0 open:border-s-2 open:ps-4"
+          id={`faq-item-${index}`}
+        >
           <summary class="text-foreground hover:text-primary-text focus-visible:outline-primary flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg py-1 text-left text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-lg">
             <span>{faq.question}</span>
             <span

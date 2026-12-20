@@ -4,7 +4,7 @@ import { KNOWN_TARES } from "@spoolsync/web-shared/features/weigh-in/saved-tares
 import { Icon } from "astro-icon/components";
 ---
 
-<section class="mt-12 scroll-mt-20" id="tare-calculator-section">
+<section class="mt-12 scroll-mt-20" id="tare-calculator-section" tabindex="-1">
   <div class="glass-surface border-primary/25 bg-card/95 shadow-layered relative overflow-hidden rounded-3xl border p-6 sm:p-10">
     <!-- Ambient glow behind calculator -->
     <div
@@ -64,7 +64,7 @@ import { Icon } from "astro-icon/components";
                 ]}
               >
                 <span>{tare.brand}</span>
-                <span class="text-foreground dark:text-foreground ml-1 font-mono text-[0.68rem] font-medium">
+                <span class="text-muted-foreground ml-1 font-mono text-[0.68rem] font-medium tabular-nums">
                   ({tare.grams}g)
                 </span>
               </button>
@@ -83,7 +83,10 @@ import { Icon } from "astro-icon/components";
               />
               2. Scale reading (gross weight)
             </label>
-            <span class="text-foreground font-mono text-base font-extrabold" id="gross-display">
+            <span
+              class="text-foreground font-mono text-base font-extrabold tabular-nums"
+              id="gross-display"
+            >
               740 g
             </span>
           </div>
@@ -114,7 +117,10 @@ import { Icon } from "astro-icon/components";
             Estimate
           </span>
           <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-foreground text-4xl font-black sm:text-5xl" id="net-filament">
+            <span
+              class="text-foreground text-4xl font-black tabular-nums sm:text-5xl"
+              id="net-filament"
+            >
               490
             </span>
             <span class="text-muted-foreground text-sm font-bold">grams of filament left</span>
@@ -124,7 +130,9 @@ import { Icon } from "astro-icon/components";
           <div class="mt-4">
             <div class="text-muted-foreground mb-1 flex justify-between text-xs font-semibold">
               <span>Spool Capacity</span>
-              <span id="capacity-percent">49%</span>
+              <span id="capacity-percent" class="tabular-nums">
+                49%
+              </span>
             </div>
             <div class="bg-muted h-2.5 w-full overflow-hidden rounded-full">
               <div

@@ -104,7 +104,7 @@ const filaments = [
 ];
 ---
 
-<section class="mt-12 scroll-mt-20" id="filament-palette-section">
+<section class="mt-12 scroll-mt-20" id="filament-palette-section" tabindex="-1">
   <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <p class="text-primary-text text-xs font-bold tracking-wider uppercase">Inventory fields</p>
@@ -148,7 +148,7 @@ const filaments = [
             tabindex={index === 0 ? 0 : -1}
             data-spool-id={f.id}
             class:list={[
-              "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md",
+              "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:shadow-md motion-safe:hover:-translate-y-1",
               index === 0
                 ? "border-primary bg-primary/10 ring-primary/30 shadow-xs ring-2"
                 : "border-border/70 bg-card/60 hover:border-primary/40 hover:bg-card",
@@ -211,6 +211,7 @@ const filaments = [
           id={`panel-spool-${f.id}`}
           aria-labelledby={`tab-spool-${f.id}`}
           hidden={index !== 0 ? ("until-found" as unknown as boolean) : undefined}
+          tabindex={index === 0 ? 0 : undefined}
           class="spool-detail-panel flex h-full flex-col justify-between space-y-5"
         >
           <div>
@@ -306,10 +307,10 @@ const filaments = [
 
         if (isMatch) {
           tab.className =
-            "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md border-primary bg-primary/10 shadow-xs ring-2 ring-primary/30";
+            "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:shadow-md motion-safe:hover:-translate-y-1 border-primary bg-primary/10 shadow-xs ring-2 ring-primary/30";
         } else {
           tab.className =
-            "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md border-border/70 bg-card/60 hover:border-primary/40 hover:bg-card";
+            "spool-rack-btn group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 hover:shadow-md motion-safe:hover:-translate-y-1 border-border/70 bg-card/60 hover:border-primary/40 hover:bg-card";
         }
       });
 
@@ -317,8 +318,10 @@ const filaments = [
         const isMatch = panel.id === `panel-spool-${spoolId}`;
         if (isMatch) {
           panel.removeAttribute("hidden");
+          panel.setAttribute("tabindex", "0");
         } else {
           panel.setAttribute("hidden", "until-found");
+          panel.removeAttribute("tabindex");
         }
       });
     }

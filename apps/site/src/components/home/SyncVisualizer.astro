@@ -32,7 +32,7 @@ import ServiceMark from "~/components/ServiceMark.astro";
     <div
       role="tablist"
       aria-label="SpoolSync workflow steps"
-      class="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+      class="sync-tablist grid grid-cols-2 gap-1.5 sm:grid-cols-4"
     >
       <button
         type="button"
@@ -107,6 +107,7 @@ import ServiceMark from "~/components/ServiceMark.astro";
       role="tabpanel"
       id="panel-step-1"
       aria-labelledby="tab-step-1"
+      tabindex="0"
       class="step-panel space-y-6"
     >
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -313,25 +314,25 @@ import ServiceMark from "~/components/ServiceMark.astro";
           <div>
             <button
               type="button"
-              class="field-resolve-btn border-primary bg-primary/10 text-primary-text hover:ring-primary/40 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left font-semibold transition-all hover:ring-2"
+              class="field-resolve-btn"
               data-field="weight"
               data-val="740g"
               aria-pressed="true"
             >
               <span>740 g</span>
-              <span class="status-indicator bg-primary size-2 rounded-full"></span>
+              <span class="status-indicator" aria-hidden="true"></span>
             </button>
           </div>
           <div>
             <button
               type="button"
-              class="field-resolve-btn border-border bg-card text-muted-foreground hover:border-primary/40 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left font-medium transition-all"
+              class="field-resolve-btn"
               data-field="weight"
               data-val="720g"
               aria-pressed="false"
             >
               <span>720 g</span>
-              <span class="status-indicator bg-muted-foreground/30 size-2 rounded-full"></span>
+              <span class="status-indicator" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -342,25 +343,25 @@ import ServiceMark from "~/components/ServiceMark.astro";
           <div>
             <button
               type="button"
-              class="field-resolve-btn border-border bg-card text-muted-foreground hover:border-primary/40 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left font-medium transition-all"
+              class="field-resolve-btn"
               data-field="location"
               data-val="drybox"
               aria-pressed="false"
             >
               <span>Drybox A</span>
-              <span class="status-indicator bg-muted-foreground/30 size-2 rounded-full"></span>
+              <span class="status-indicator" aria-hidden="true"></span>
             </button>
           </div>
           <div>
             <button
               type="button"
-              class="field-resolve-btn border-primary bg-primary/10 text-primary-text hover:ring-primary/40 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left font-semibold transition-all hover:ring-2"
+              class="field-resolve-btn"
               data-field="location"
               data-val="ams"
               aria-pressed="true"
             >
               <span>AMS Slot 1</span>
-              <span class="status-indicator bg-primary size-2 rounded-full"></span>
+              <span class="status-indicator" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -471,8 +472,13 @@ import ServiceMark from "~/components/ServiceMark.astro";
         const isMatch = panel.id === `panel-step-${stepNum}`;
         if (isMatch) {
           panel.removeAttribute("hidden");
+          const hasFocusable = panel.querySelector(
+            "a[href], button:not(:disabled), input, select, textarea, [tabindex='0']",
+          );
+          if (!hasFocusable) panel.setAttribute("tabindex", "0");
         } else {
           panel.setAttribute("hidden", "until-found");
+          panel.removeAttribute("tabindex");
         }
       });
     }
@@ -515,32 +521,18 @@ import ServiceMark from "~/components/ServiceMark.astro";
       });
     });
 
-    // Resolution button simulation
+    // Resolution button simulation — state is styled via [aria-pressed] in CSS so visual
+    // and accessible state can never drift apart.
     const resolveButtons = root.querySelectorAll<HTMLButtonElement>(".field-resolve-btn");
     resolveButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const field = btn.dataset.field;
         if (!field) return;
 
-        // Deselect sibling buttons in same field
         const siblings = root.querySelectorAll<HTMLButtonElement>(
           `.field-resolve-btn[data-field="${field}"]`,
         );
-        siblings.forEach((s) => {
-          s.setAttribute("aria-pressed", "false");
-          s.className =
-            "field-resolve-btn w-full rounded-xl border border-border bg-card px-3 py-2 font-medium text-muted-foreground transition-all hover:border-primary/40 text-left flex items-center justify-between";
-          const indicator = s.querySelector(".status-indicator");
-          if (indicator)
-            indicator.className = "status-indicator size-2 rounded-full bg-muted-foreground/30";
-        });
-
-        // Activate clicked button
-        btn.setAttribute("aria-pressed", "true");
-        btn.className =
-          "field-resolve-btn w-full rounded-xl border border-primary bg-primary/10 px-3 py-2 font-semibold text-primary-text transition-all hover:ring-2 hover:ring-primary/40 text-left flex items-center justify-between";
-        const indicator = btn.querySelector(".status-indicator");
-        if (indicator) indicator.className = "status-indicator size-2 rounded-full bg-primary";
+        siblings.forEach((s) => s.setAttribute("aria-pressed", String(s === btn)));
       });
     });
   }

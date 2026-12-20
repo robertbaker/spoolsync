@@ -42,7 +42,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               size="lg"
               icon="material-symbols:upload-file-outline-rounded"
               iconPosition="left"
-              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+              class="shadow-primary/20 hover:shadow-primary/30 shadow-md transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5"
             >
               Load inventories
             </Button>
@@ -52,7 +52,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               size="lg"
               icon="material-symbols:play-circle-outline-rounded"
               iconPosition="left"
-              class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all hover:-translate-y-0.5"
+              class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
             >
               Explore sample inventories
             </Button>
@@ -158,7 +158,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
             size="lg"
             icon="material-symbols:arrow-forward"
             iconPosition="right"
-            class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
+            class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5"
           >
             Explore sample inventories
           </Button>
@@ -175,8 +175,9 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
           subtitle="Check filament specs, estimate remaining weight, calculate print cost, and look up drying times."
         />
         <nav
-          class="border-border/60 mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t pt-3 text-sm"
+          class="workshop-nav border-border/60 mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t pt-3 text-sm"
           aria-label="Workshop tools"
+          data-workshop-nav
         >
           <a
             class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -214,3 +215,54 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
     </Container>
   </div>
 </BaseLayout>
+
+<script>
+  function initWorkshopScrollspy() {
+    const nav = document.querySelector<HTMLElement>("[data-workshop-nav]");
+    if (!nav) return;
+
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    if (links.length === 0) return;
+
+    if (CSS.supports("scroll-target-group: auto")) {
+      const syncAriaCurrent = () => {
+        const currentLink = nav.querySelector<HTMLAnchorElement>("a:target-current");
+        links.forEach((link) => {
+          link.setAttribute("aria-current", link === currentLink ? "true" : "false");
+        });
+      };
+      syncAriaCurrent();
+      document.addEventListener("scrollend", syncAriaCurrent);
+      return;
+    }
+
+    const targets = links
+      .map((link) => {
+        const id = link.getAttribute("href")?.slice(1);
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (targets.length === 0 || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = entry.target.getAttribute("id");
+          links.forEach((link) => {
+            const isActive = link.getAttribute("href") === `#${id}`;
+            link.classList.toggle("target-current", isActive);
+            link.setAttribute("aria-current", String(isActive));
+          });
+        }
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0 },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+  }
+
+  initWorkshopScrollspy();
+  document.addEventListener("astro:page-load", initWorkshopScrollspy);
+</script>
