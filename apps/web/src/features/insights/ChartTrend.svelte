@@ -75,8 +75,7 @@
 </figure>
 
 <style>
-  .trend { --chart-mark: oklch(0.6 0.18 46); margin: 0; min-inline-size: 0; }
-  @media (prefers-color-scheme: dark) { .trend { --chart-mark: var(--primary); } }
+  .trend { --chart-mark: var(--primary); margin: 0; min-inline-size: 0; }
   figcaption { margin-block-end: 10px; }
   .chart-title { margin: 0; font-size: 14px; font-weight: 700; }
   .chart-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -91,7 +90,7 @@
   :global(.chart-table-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.chart-table-trigger:hover) { color: var(--ink); }
   :global(.chart-table-trigger:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .table-scroll { overflow-x: auto; margin-block-start: 8px; }
+  .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; }
   th, td { padding: 5px 0; padding-inline-end: 12px; text-align: start; }
   th:not(:first-child), td { text-align: end; }

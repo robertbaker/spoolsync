@@ -230,7 +230,7 @@
   :global(.dry-chip) { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 12px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
   :global(.dry-chip:hover) { border-color: var(--primary); }
   :global(.dry-chip:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-  :global(.dry-chip[aria-pressed="true"]), :global(.dry-chip--custom) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
+  :global(.dry-chip[aria-pressed="true"]), :global(.dry-chip--custom) { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
   .dry-form { margin-top: 0; }
   .dry-form input { width: 13rem; max-inline-size: 100%; min-height: 34px; }
 </style>

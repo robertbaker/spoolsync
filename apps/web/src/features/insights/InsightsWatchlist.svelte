@@ -54,17 +54,18 @@
 
 <style>
   .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .table-scroll { overflow-x: auto; margin-block-start: 8px; }
+  .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { padding: 6px 12px 6px 0; text-align: start; vertical-align: baseline; }
   thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
   tbody tr { border-block-start: 1px solid var(--line); }
   tbody th { font-weight: 600; overflow-wrap: anywhere; }
   .spool-link { color: inherit; text-decoration: none; }
-  .spool-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .spool-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr.dropped { background: color-mix(in oklab, var(--warning) 10%, transparent); }
   .drop-text { color: color-mix(in oklab, var(--warning) 72%, var(--ink)); font-weight: 650; }
   :global(.text-button) { border: 0; background: none; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; min-block-size: 32px; text-decoration: underline; text-underline-offset: 3px; }
+  :global(.text-button:hover) { text-decoration-thickness: 2px; }
   :global(.text-button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

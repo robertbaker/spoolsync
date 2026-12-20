@@ -64,7 +64,7 @@
   [role="columnheader"], [role="rowheader"] { background: var(--secondary); font-weight: 700; }
   .diff { background: var(--orange-soft); }
   .diff [role="rowheader"] { box-shadow: inset 3px 0 0 var(--orange); }
-  [role="cell"].chosen { background: color-mix(in srgb, var(--green) 14%, transparent); box-shadow: inset 0 -2px 0 var(--green); font-weight: 650; }
+  [role="cell"].chosen { background: color-mix(in oklab, var(--green) 14%, transparent); box-shadow: inset 0 -2px 0 var(--green); font-weight: 650; }
   [role="cell"].chosen > span:last-child::after { content: " ✓" / ""; color: var(--green); }
   .source-name { display: none; }
   .resolution-row [role="cell"] { grid-column: 2 / -1; }

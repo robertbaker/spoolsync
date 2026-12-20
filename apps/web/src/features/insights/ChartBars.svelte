@@ -97,9 +97,8 @@
 
 <style>
   /* Bars sit on the card; this step keeps 3:1 against it in light mode, and the dark primary does. */
-  .chart { --chart-mark: oklch(0.6 0.18 46); min-inline-size: 0; }
+  .chart { --chart-mark: var(--primary); min-inline-size: 0; }
   figure { margin: 0; }
-  @media (prefers-color-scheme: dark) { .chart { --chart-mark: var(--primary); } }
   .switcher { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-block-end: 12px; border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; padding: 2px; }
   .switcher :global(button) { min-block-size: 32px; border: 0; border-radius: 8px; background: transparent; padding: 0 12px; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; }
   .switcher :global(button:hover) { color: var(--ink); }
@@ -122,7 +121,7 @@
   :global(.chart-table-trigger)::after { content: "+"; color: var(--accent-text); font-size: 15px; font-weight: 600; }
   :global(.chart-table-trigger[aria-expanded="true"])::after { content: "\2212"; }
   :global(.chart-table-trigger:hover) { color: var(--ink); }
-  .table-scroll { overflow-x: auto; margin-block-start: 8px; }
+  .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; margin-block-start: 8px; }
   table { inline-size: 100%; border-collapse: collapse; text-align: start; }
   th, td { padding: 5px 0; padding-inline-end: 12px; text-align: start; }
   th:not(:first-child), td { text-align: end; }

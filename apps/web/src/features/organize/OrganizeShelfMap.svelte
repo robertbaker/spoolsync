@@ -630,11 +630,11 @@
   .rack-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 12px; color: var(--muted); }
   .rack-stat { display: inline-flex; align-items: center; gap: 6px; }
   .rack-stat--warn { color: var(--danger); font-weight: 600; }
-  .rack-bar { width: 56px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; }
+  .rack-bar { width: 56px; height: 6px; border-radius: 99px; background: color-mix(in oklab, var(--muted) 22%, transparent); overflow: hidden; }
   .rack-bar-fill { display: block; height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.2s ease; }
   .rack-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .rack-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 11px; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-  .rack-chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
+  .rack-chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
   .rack-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-strong); flex-shrink: 0; }
   .spool-wrap { display: grid; justify-items: center; gap: 2px; }
   .spool-caption { font-size: 11px; line-height: 1.15; color: var(--muted); white-space: nowrap; }
@@ -657,13 +657,13 @@
   .slot { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 44px; min-height: 58px; padding: 3px; border: 1px dashed var(--line); border-radius: 8px; }
   .slot:focus-within { border-color: var(--primary); }
   .slot[data-crowded="true"] { border-color: var(--danger); border-style: solid; }
-  .slot[data-locked="true"] { background: color-mix(in srgb, var(--muted) 12%, transparent); border-style: solid; opacity: 0.72; }
+  .slot[data-locked="true"] { background: color-mix(in oklab, var(--muted) 12%, transparent); border-style: solid; opacity: 0.72; }
   .slot-label { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
   .slot-lock { border: 0; padding: 2px; background: none; font-size: 11px; line-height: 1; cursor: pointer; opacity: 0.72; }
   .slot-lock:hover, .slot-lock:focus-visible { opacity: 1; }
   .slot-lock:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .spools { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-  :global(.spool) { position: relative; overflow: hidden; width: 34px; height: 34px; padding: 0; border: 2px solid var(--line-strong); border-radius: 8px; background: color-mix(in srgb, var(--muted) 14%, var(--paper)); cursor: grab; transition: opacity 0.15s ease, transform 0.12s ease; }
+  :global(.spool) { position: relative; overflow: hidden; width: 34px; height: 34px; padding: 0; border: 2px solid var(--line-strong); border-radius: 8px; background: color-mix(in oklab, var(--muted) 14%, var(--paper)); cursor: grab; transition: opacity 0.15s ease, transform 0.12s ease; }
   :global(.spool:hover) { transform: translateY(-1px); }
   .spool-fill { position: absolute; inset-inline: 0; bottom: 0; pointer-events: none; transition: height 0.2s ease; }
   .spool-fill--depleted { height: 4px; }

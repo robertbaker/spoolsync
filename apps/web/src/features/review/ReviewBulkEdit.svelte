@@ -139,7 +139,7 @@
   :global(.bulk-edit-trigger) { width:100%; border:0; border-radius:12px; background:transparent; color:inherit; min-block-size:44px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; text-align:start; }
   :global(.bulk-edit-trigger::after) { content:""; flex:none; inline-size:7px; block-size:7px; border-inline-end:2px solid var(--muted); border-block-end:2px solid var(--muted); rotate:45deg; translate:0 -2px; transition:rotate .16s ease; }
   :global(.bulk-edit-trigger[data-state="open"]::after) { rotate:225deg; translate:0 2px; }
-  :global(.bulk-edit-trigger:hover) { background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  :global(.bulk-edit-trigger:hover) { background:color-mix(in oklab, var(--ink) 5%, transparent); }
   :global(.bulk-edit-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.bulk-body) { display:grid; gap:12px; border-block-start:1px solid var(--line); padding:14px; }
   p, small { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }

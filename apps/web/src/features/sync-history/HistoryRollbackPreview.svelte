@@ -394,7 +394,7 @@
   .attempt-picker select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   .rollback-preview .button-row { flex-wrap: wrap; }
   :global(.rollback-confirm:not(:disabled)) { background: var(--danger); border-color: var(--danger); color: var(--paper); }
-  :global(.rollback-confirm:not(:disabled):hover) { background: color-mix(in srgb, var(--danger) 85%, black); }
+  :global(.rollback-confirm:not(:disabled):hover) { background: color-mix(in oklab, var(--danger) 85%, black); }
   :global(.rollback-confirm:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }
   :global(.rollback-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   :global(.rollback-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }
