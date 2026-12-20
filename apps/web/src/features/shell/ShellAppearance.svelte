@@ -78,7 +78,7 @@
   .mode + .mode { border-inline-start: 1px solid var(--line); }
   .mode:not(:has(input:checked)):hover { background: var(--secondary); color: var(--ink); }
   .mode:has(input:checked) { background: var(--accent-soft); color: var(--accent-text); }
-  .mode input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; }
+  .mode input, .swatch input { inset: 0; margin: 0; opacity: 0; position: absolute; cursor: pointer; z-index: 1; }
   .mode:has(input:focus-visible), .swatch:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 0.25rem; }
   .swatch { inline-size: 24px; block-size: 24px; border-radius: 9999px; transition: scale 150ms ease-out; }

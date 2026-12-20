@@ -478,7 +478,7 @@
   :global(.tool-button.low[aria-pressed="true"]) { border-color:var(--warning); background:color-mix(in oklab, var(--warning) 14%, var(--paper)); }
   .unit-toggle { display:inline-flex; margin:0; padding:2px; border:1px solid var(--line-strong); border-radius:9px; background:var(--canvas); }
   .unit-toggle label { position:relative; }
-  .unit-toggle input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .unit-toggle input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; z-index:1; }
   .unit-toggle span { display:inline-flex; align-items:center; min-block-size:30px; padding:0 12px; border-radius:7px; font-size:13px; font-weight:600; color:var(--muted); }
   .unit-toggle input:checked + span { background:var(--paper); color:var(--ink); box-shadow:0 0 0 1px var(--line-strong); }
   .unit-toggle input:focus-visible + span { outline:2px solid var(--primary); outline-offset:1px; }
