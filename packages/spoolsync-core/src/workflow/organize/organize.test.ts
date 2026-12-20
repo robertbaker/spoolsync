@@ -309,7 +309,7 @@ test("empties and renames storage units and detects planned moves", () => {
   let state = addStorage(emptyOrganizeState(), "Shelf A", storageTypes(emptyOrganizeState())[0]!);
   state = {
     ...state,
-    plan: { "spoolman:1": "Shelf A - Tier 1, Slot 1", "spoolman:2": "Shelf A - Tier 1, Slot 2" },
+    plan: { "spoolman:1": "Shelf A - Tier 1, Slot 1" },
   };
   const spools = [
     spool("1", { location: "Old Box" }),
@@ -318,11 +318,14 @@ test("empties and renames storage units and detects planned moves", () => {
   const cards = organizeCards(spools, state);
   expect(cards.map((card) => isOrganizeMove(card))).toEqual([true, false]);
 
-  const renamed = renameStorage(state, "Shelf A", "Wall Rack");
+  const renamed = renameStorage(state, "Shelf A", "Wall Rack", cards);
   expect(renamed.layout["Wall Rack"]).toEqual(state.layout["Shelf A"]);
   expect(renamed.layout["Shelf A"]).toBeUndefined();
   expect(renamed.unitTypes["Wall Rack"]).toBe("Shelf");
   expect(renamed.plan["spoolman:1"]).toBe("Wall Rack - Tier 1, Slot 1");
+  expect(organizeCards(spools, renamed).find(({ key }) => key === "spoolman:2")?.target).toBe(
+    "Wall Rack - Tier 1, Slot 2",
+  );
   expect(() => renameStorage(renamed, "Wall Rack", "Wall Rack - Tier 1")).toThrow("name");
 
   const emptied = emptyStorage(renamed, organizeCards(spools, renamed), "Wall Rack");

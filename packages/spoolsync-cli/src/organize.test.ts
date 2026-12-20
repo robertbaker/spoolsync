@@ -258,6 +258,7 @@ test("renames and empties storage units via CLI flags", async () => {
     let state = parseOrganizeState(written);
     expect(state.layout["Main Rack"]).toBeDefined();
     expect(state.layout["Bookshelf"]).toBeUndefined();
+    expect(state.plan["spoolman:1"]).toBe("Main Rack - Tier 1, Slot 1");
 
     await runOrganize(
       [
@@ -267,7 +268,7 @@ test("renames and empties storage units via CLI flags", async () => {
         "--progress",
         progress,
         "--empty-storage",
-        "Bookshelf",
+        "Main Rack",
       ],
       output,
       deps,

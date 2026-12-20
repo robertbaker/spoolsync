@@ -503,6 +503,9 @@ spoolsync organize --spoolman-url http://localhost:7912 --add-storage "Closet ra
 spoolsync organize --spoolman-url http://localhost:7912 --types
 ```
 
+`--rename-storage "Old name,New name"` also moves assigned spools to the new name in the plan.
+Confirm their placements before writing the new locations back to the service.
+
 Right or `y` marks a spool in place, left or `n` not available, down or `s` skips, `u` undoes and
 `q` quits.
 

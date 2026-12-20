@@ -256,7 +256,7 @@
       ),
     );
   const renameUnit = (oldUnit: string, newUnit: string) =>
-    tryChange(() => renameStorage(progress, oldUnit, newUnit), tr("app.org.renamedUnit", { name: newUnit.trim() }));
+    tryChange(() => renameStorage(progress, oldUnit, newUnit, cards), tr("app.org.renamedUnit", { name: newUnit.trim() }));
   const saveType = (type: StorageType) =>
     tryChange(() => saveStorageType(progress, type), tr("app.org.savedType", { name: type.name.trim() }));
   const removeType = (name: string) =>

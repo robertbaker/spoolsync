@@ -329,11 +329,12 @@ export function emptyStorage(
   return changed ? { ...state, plan } : state;
 }
 
-/** Renames a storage unit and updates any planned targets inside it. */
+/** Renames a storage unit and stages the new name for spools assigned to it. */
 export function renameStorage(
   state: OrganizeState,
   oldUnit: string,
   newUnit: string,
+  cards: readonly Pick<OrganizeCard, "key" | "target">[] = [],
 ): OrganizeState {
   const next = newUnit.trim();
   if (!next || parseShelfPosition(next).unit !== next)
@@ -356,6 +357,10 @@ export function renameStorage(
     }
     const parsed = parseShelfPosition(location);
     plan[key] = parsed.unit === oldUnit ? formatShelfPosition({ ...parsed, unit: next }) : location;
+  }
+  for (const { key, target } of cards) {
+    const parsed = parseShelfPosition(target);
+    if (parsed.unit === oldUnit) plan[key] = formatShelfPosition({ ...parsed, unit: next });
   }
   const unitOrder = state.unitOrder.map((item) => (item === oldUnit ? next : item));
   const lockedSlots = state.lockedSlots.map((loc) => {

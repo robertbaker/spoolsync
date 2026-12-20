@@ -393,7 +393,7 @@ export async function runOrganize(
     const [oldName = "", newName = "", ...extra] = options.renameStorage.split(",");
     if (!oldName.trim() || !newName.trim() || extra.length)
       throw new Error("--rename-storage needs old,new names.");
-    state = renameStorage(state, oldName.trim(), newName.trim());
+    state = renameStorage(state, oldName.trim(), newName.trim(), organizeCards(spools, state));
   }
   if (options.emptyStorage) {
     state = emptyStorage(state, organizeCards(spools, state), options.emptyStorage.trim());
