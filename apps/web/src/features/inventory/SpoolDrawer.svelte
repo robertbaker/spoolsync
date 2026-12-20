@@ -451,7 +451,7 @@
     }
   }
   .candidate-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  .field-table { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+  .field-table { overflow-x:auto; overscroll-behavior-x:contain; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
   .field-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
   table { inline-size:100%; border-collapse:collapse; font-size:14px; }
   th, td { padding:8px 12px; border-block-start:1px solid var(--line); text-align:start; vertical-align:top; overflow-wrap:break-word; }

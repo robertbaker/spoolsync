@@ -78,10 +78,10 @@
   p { color: var(--muted); line-height: 1.5; margin: 0; }
   p strong, .step { color: var(--ink); font-weight: 650; }
   .copy-line { align-items: center; background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; display: flex; gap: .5rem; padding: .35rem .35rem .35rem .65rem; }
-  .copy-line code { flex: 1; min-inline-size: 0; overflow-x: auto; white-space: nowrap; }
+  .copy-line code { flex: 1; min-inline-size: 0; overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; }
   .copy-line :global(.copy-btn) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); cursor: pointer; font: inherit; font-size: .76rem; font-weight: 620; min-block-size: 34px; padding: .25rem .65rem; }
   .copy-status:empty { display: none; }
-  pre { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; margin: 0; overflow-x: auto; padding: .55rem .7rem; }
+  pre { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; margin: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: .55rem .7rem; }
   code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .76rem; }
   a { color: var(--accent-text); }
 </style>

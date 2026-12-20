@@ -88,6 +88,7 @@
   }
   .table-scroll {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
   .table-more {
     padding: 0.35rem 0.7rem;

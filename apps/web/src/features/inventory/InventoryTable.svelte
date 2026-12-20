@@ -159,7 +159,7 @@
 <p class="sr-only" role="status" aria-live="polite">{tableStatus}</p>
 
 <style>
-  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; max-inline-size:100%; scrollbar-gutter:stable;
+  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; overscroll-behavior-x:contain; max-inline-size:100%; scrollbar-gutter:stable;
     background:linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .28), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .28), transparent) right / 10px 100% no-repeat scroll; }
   .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
   .spool-table table { width:100%; border-collapse:collapse; text-align:start; }

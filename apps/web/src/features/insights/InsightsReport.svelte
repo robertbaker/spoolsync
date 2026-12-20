@@ -169,7 +169,7 @@
   .archived input { inline-size: 16px; block-size: 16px; accent-color: var(--primary); }
   :global(.preview) { margin-block-start: 12px; }
   :global(.preview-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent-text); font: inherit; font-size: 13px; font-weight: 650; }
-  .sheet { overflow-x: auto; margin-block-start: 8px; border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; padding: 12px 14px; }
+  .sheet { overflow-x: auto; overscroll-behavior-x: contain; margin-block-start: 8px; border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; padding: 12px 14px; }
   h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 700; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 13px; }
   dt { color: var(--muted); }

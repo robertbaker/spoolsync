@@ -307,7 +307,7 @@
   .file-info { font-size: .88rem; font-weight: 620; overflow-wrap: anywhere; }
   .problem { color: var(--danger); font-size: .84rem; font-weight: 600; }
   .notes-title { font-size: .84rem; font-weight: 620; margin-block-start: .4rem; }
-  .mapping-table { overflow-x: auto; }
+  .mapping-table { overflow-x: auto; overscroll-behavior-x: contain; }
   table { border-collapse: collapse; font-size: .84rem; inline-size: 100%; }
   th, td { border-block-start: 1px solid var(--line); padding: .45rem .6rem .45rem 0; text-align: start; vertical-align: top; }
   thead th { border-block-start: 0; color: var(--muted); font-size: .74rem; font-weight: 600; }

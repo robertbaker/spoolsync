@@ -653,7 +653,7 @@
   .tier { display: grid; gap: 4px; padding-block: 6px; border-bottom: 4px solid var(--line-strong); }
   .tier-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .tier-label { color: var(--muted); font-size: 11px; }
-  .slots { display: flex; gap: 4px; overflow-x: auto; scrollbar-gutter: stable; padding: 2px; }
+  .slots { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-gutter: stable; padding: 2px; }
   .slot { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 44px; min-height: 58px; padding: 3px; border: 1px dashed var(--line); border-radius: 8px; }
   .slot:focus-within { border-color: var(--primary); }
   .slot[data-crowded="true"] { border-color: var(--danger); border-style: solid; }

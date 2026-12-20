@@ -377,7 +377,7 @@
   .diagnosis.success { background: color-mix(in oklab, var(--green) 10%, var(--paper)); border-color: color-mix(in oklab, var(--green) 35%, var(--line)); color: var(--green); }
   .diagnosis.error { background: color-mix(in oklab, var(--danger) 8%, var(--paper)); border-color: color-mix(in oklab, var(--danger) 35%, var(--line)); color: var(--danger); }
   .cors-help { border-block-start: 1px solid currentColor; margin-block-start: .8rem; padding-block-start: .65rem; }
-  pre { background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; margin: .55rem 0; overflow-x: auto; padding: .65rem .75rem; }
+  pre { background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; margin: .55rem 0; overflow-x: auto; overscroll-behavior-x: contain; padding: .65rem .75rem; }
   code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .78rem; overflow-wrap: anywhere; }
   .version-line { font-weight: 650; }
   .fetch-section, .forget-section { border-block-start: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-block-start: 1rem; }
