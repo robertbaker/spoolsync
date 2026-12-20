@@ -320,12 +320,12 @@
     margin-block-start: 1.1rem;
   }
   .status-ok {
-    color: var(--primary);
+    color: var(--success);
     font-size: 0.84rem;
     font-weight: 550;
   }
   .status-err {
-    color: var(--danger, #b91c1c);
+    color: var(--danger);
     font-size: 0.84rem;
   }
 </style>

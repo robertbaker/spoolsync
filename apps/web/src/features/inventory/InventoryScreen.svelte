@@ -467,8 +467,11 @@
   .issue-filter:hover { background:color-mix(in oklab, var(--primary) 20%, var(--paper)); border-color:var(--primary); }
   .inline-field { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:600; }
   .inline-field select { min-height:36px; padding-block:0.35rem; padding-inline-start:10px; }
-  :global(.tool-button) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-block-size:36px; padding:0 12px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:background-color .12s ease, border-color .12s ease; }
+  :global(.tool-button) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-block-size:36px; padding:0 12px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:background-color .12s ease, border-color .12s ease, scale 140ms ease-out; }
   :global(.tool-button:hover:not(:disabled)) { background:var(--secondary); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.tool-button:not(:disabled):active), .issue-filter:active { scale:0.97; }
+  }
   :global(.tool-button:focus-visible), :global(.sort-button:focus-visible), :global(.details-button:focus-visible), :global(.views-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
   :global(.tool-button[aria-expanded="true"]), :global(.tool-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); }
   :global(.tool-button.low) { color:var(--warning); }

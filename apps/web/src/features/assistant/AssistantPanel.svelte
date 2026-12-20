@@ -103,7 +103,9 @@
         title={tr("app.ai.quick")}
         onclick={() => (showSettings = !showSettings)}
       >
-        ⚙
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" />
+        </svg>
       </button>
       <button
         type="button"
@@ -113,7 +115,9 @@
         disabled={!assistantChat.entries.length}
         onclick={() => assistantChat.clear()}
       >
-        ⌫
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+        </svg>
       </button>
       <button
         type="button"
@@ -122,7 +126,9 @@
         title={tr("app.ai.closeEsc")}
         onclick={onClose}
       >
-        ✕
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
   </header>
@@ -274,7 +280,26 @@
     border: 1px solid var(--line-strong);
     border-radius: 18px;
     corner-shape: squircle;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .assistant-panel {
+      transform-origin: bottom right;
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      transition:
+        opacity 180ms ease-out,
+        translate 220ms var(--ease-out, ease-out),
+        scale 220ms var(--ease-out, ease-out);
+    }
+    @starting-style {
+      .assistant-panel {
+        opacity: 0;
+        translate: 0 0.75rem;
+        scale: 0.96;
+      }
+    }
   }
   @media (max-width: 767px) {
     .assistant-panel {
@@ -313,6 +338,8 @@
     gap: 0.25rem;
   }
   .icon-btn {
+    display: grid;
+    place-items: center;
     background: transparent;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -448,7 +475,7 @@
     white-space: pre-wrap;
     align-self: flex-end;
     background: var(--primary);
-    color: #fff;
+    color: var(--primary-foreground);
   }
   .msg-assistant {
     align-self: flex-start;
@@ -523,9 +550,12 @@
     margin-block-start: 0;
   }
   .msg-assistant :global(a) {
-    color: var(--primary);
+    color: var(--accent-text);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .msg-assistant :global(a:hover) {
+    text-decoration-thickness: 2px;
   }
   .tool-chip {
     align-self: flex-start;
@@ -543,7 +573,7 @@
     overflow-wrap: anywhere;
   }
   .tool-chip[data-status="error"] {
-    color: var(--danger, #b91c1c);
+    color: var(--danger);
   }
   .confirm-card {
     background: var(--paper);
@@ -568,8 +598,8 @@
     color: var(--muted);
   }
   .error-banner {
-    background: color-mix(in srgb, var(--danger, #b91c1c) 12%, var(--paper));
-    border: 1px solid var(--danger, #b91c1c);
+    background: color-mix(in oklab, var(--danger) 12%, var(--paper));
+    border: 1px solid var(--danger);
     border-radius: 10px;
     padding: 0.55rem 0.7rem;
     font-size: 0.8rem;
@@ -647,7 +677,11 @@
   .primary-btn {
     background: var(--primary);
     border: 1px solid var(--primary);
-    color: #fff;
+    color: var(--primary-foreground);
+  }
+  .primary-btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
   }
   .primary-btn:disabled {
     opacity: 0.5;

@@ -167,7 +167,7 @@
   .restore-mode { border: 0; display: grid; gap: .35rem; margin: 1rem 0 0; min-inline-size: 0; padding: 0; }
   .restore-mode legend { font-size: .84rem; font-weight: 650; margin-block-end: .35rem; padding: 0; }
   .restore-mode label { align-items: flex-start; cursor: pointer; display: flex; font-size: .84rem; gap: .5rem; line-height: 1.45; min-height: 32px; }
-  .restore-mode label:hover { color: var(--primary); }
+  .restore-mode label:hover { color: var(--accent-text); }
   :global(.review-skipped-trigger:focus-visible), .restore-mode input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .restore-mode input { accent-color: var(--primary); block-size: 1.05rem; flex: none; inline-size: 1.05rem; margin: .1rem 0 0; }
 </style>

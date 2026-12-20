@@ -195,17 +195,29 @@
     border-radius: 999px;
     border: 1px solid var(--primary);
     background: var(--primary);
-    color: #fff;
+    color: var(--primary-foreground);
     font-size: 1.25rem;
     display: grid;
     place-items: center;
     cursor: grab;
     touch-action: none;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
-    transition: transform 0.14s ease;
+    box-shadow: 0 10px 26px rgb(0 0 0 / 0.25);
+    transition:
+      background-color 140ms ease,
+      box-shadow 150ms ease-out,
+      scale 150ms var(--ease-out, ease-out);
   }
   .assistant-fab:hover {
-    transform: scale(1.06);
+    background: var(--primary-hover);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .assistant-fab:hover {
+      scale: 1.06;
+    }
+    .assistant-fab:not(.dragging):active {
+      scale: 0.94;
+    }
   }
   .assistant-fab:focus-visible {
     outline: 2px solid var(--ink);
@@ -213,7 +225,7 @@
   }
   .assistant-fab.dragging {
     cursor: grabbing;
-    transform: scale(1.08);
+    scale: 1.08;
     transition: none;
   }
   @media (max-width: 767px) {

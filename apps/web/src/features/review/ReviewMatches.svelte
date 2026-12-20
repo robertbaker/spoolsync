@@ -284,7 +284,7 @@
   .suggestion-side { display:grid; gap:2px; min-width:0; }
   .suggestion-side small, .suggestion-reasons { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
   .suggestion-reasons { grid-column:1/-1; margin-top:2px; }
-  .suggestion-arrow, .review-pair > span { color:var(--orange); text-align:center; }
+  .suggestion-arrow, .review-pair > span { color:var(--accent-text); text-align:center; }
   .review-panel { display:grid; gap:6px; border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--muted-bg); padding:14px; }
   .review-panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
   .review-panel h3 { margin:0; font-size:17px; outline-offset:4px; }

@@ -139,7 +139,7 @@
   .mini-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--secondary); }
   .mini-slot { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; font-size: 10px; color: var(--muted); background: var(--paper); }
   .mini-slot[data-occupied="true"] { border-color: var(--line-strong); color: var(--ink); }
-  .mini-slot[data-target="true"] { border-color: var(--primary); background: var(--primary); color: var(--primary-ink, #fff); font-weight: 700; transform: scale(1.08); }
+  .mini-slot[data-target="true"] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); font-weight: 700; transform: scale(1.08); }
   .card[data-swipe="placed"] { border-color: var(--success); }
   .card[data-swipe="missing"] { border-color: var(--danger); }
   .card h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }

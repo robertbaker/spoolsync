@@ -101,9 +101,14 @@
     background: none;
     border: 0;
     padding: 0;
-    color: var(--primary);
+    color: var(--accent-text);
     cursor: pointer;
     font: inherit;
     font-weight: 600;
+  }
+  .link-btn:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
   }
 </style>
