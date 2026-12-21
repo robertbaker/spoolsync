@@ -238,6 +238,8 @@
     gap: 0.5rem;
     max-block-size: min(26rem, 50dvh);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     padding: 2px;
   }
 
