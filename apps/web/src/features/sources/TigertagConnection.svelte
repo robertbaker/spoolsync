@@ -126,12 +126,12 @@
     <form aria-label={tr("app.tt.form")} onsubmit={signInToCloud} novalidate>
       <div class="field">
         <label for="tigertag-email">{tr("app.tt.email")}</label>
-        <input id="tigertag-email" bind:value={email} type="email" autocomplete="username" autocapitalize="none" spellcheck="false" disabled={busy} required />
+        <input id="tigertag-email" bind:value={email} type="email" inputmode="email" enterkeyhint="next" autocomplete="username" autocapitalize="none" spellcheck="false" disabled={busy} required />
       </div>
       <div class="field">
         <label for="tigertag-password">{tr("app.tt.password")}</label>
         <div class="secret-field">
-          <input id="tigertag-password" aria-describedby="tigertag-password-hint" bind:value={password} type={showPassword ? "text" : "password"} autocomplete="current-password" disabled={busy} required />
+          <input id="tigertag-password" aria-describedby="tigertag-password-hint" bind:value={password} type={showPassword ? "text" : "password"} enterkeyhint="done" autocomplete="current-password" disabled={busy} required />
           <ToggleRoot
             class="secret-toggle"
             pressed={showPassword}

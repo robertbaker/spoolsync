@@ -153,7 +153,7 @@
     <Collapsible.Panel class="endpoint-body">
       <div class="fields">
       <label for={`${id}-url`}>{tr("app.ref.address")}
-        <input id={`${id}-url`} type="url" autocomplete="off" spellcheck="false" bind:value={draft.urlTemplate}
+        <input id={`${id}-url`} type="url" inputmode="url" enterkeyhint="done" autocomplete="off" spellcheck="false" bind:value={draft.urlTemplate}
           placeholder={tr("app.ref.addressHint", { page: "{page}", offset: "{offset}", limit: "{limit}" })} />
       </label>
       <label for={`${id}-mapping`} class="wide">{tr(provider.defaults ? "app.ref.mappingBuiltIn" : "app.ref.mappingGeneric")}
