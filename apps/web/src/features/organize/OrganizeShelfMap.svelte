@@ -458,10 +458,10 @@
       </div>
     </header>
     {#each shelf.tiers as tier (tier.tier)}
-      {@const tierFilled = tier.slots.reduce((sum, s) => sum + (s.cards.length > 0 ? 1 : 0), 0)}
-      {@const tierUsable = tier.slots.filter((s) => s.slot > 0 && !(s.locked && s.cards.length === 0)).length}
+      {@const tierFilled = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && s.cards.length > 0).length}
+      {@const tierUsable = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && !(s.locked && s.cards.length === 0)).length}
       {@const tierPending = tier.slots.flatMap((s) => s.cards).filter((c) => c.status === "pending")}
-      {@const tierToggleable = tier.slots.filter((s) => s.slot > 0 && (s.locked || s.cards.length === 0))}
+      {@const tierToggleable = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && (s.locked || s.cards.length === 0))}
       {@const tierAllLocked = tierToggleable.length > 0 && tierToggleable.every((s) => s.locked)}
       <div class="tier">
         <div class="tier-head">

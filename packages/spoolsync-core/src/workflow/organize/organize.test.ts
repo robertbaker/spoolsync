@@ -426,6 +426,19 @@ test("locks slots against arrange, imports TigerTag racks, and estimates filamen
   });
 });
 
+test("an imported slot beyond saved storage does not invent capacity or empty cells", () => {
+  const layout = { Rack: { "Tier 1": 2 } };
+  const cards = organizeCards([spool("1", { location: "Rack - Tier 1, Slot 1000000" })], {
+    ...emptyOrganizeState(),
+    layout,
+  });
+  const shelves = organizeShelves(cards, layout);
+  const slots = shelves[0]!.tiers[0]!.slots;
+  expect(slots.map(({ slot }) => slot)).toEqual([1, 2, 1000000]);
+  expect(slots[2]).toMatchObject({ outsideLayout: true, cards: [cards[0]] });
+  expect(shelfStats(shelves, cards)).toMatchObject({ totalSlots: 2, freeSlots: 2 });
+});
+
 test("an overfilled bin does not consume free slots elsewhere", () => {
   const layout = { Tote: { "": 1 }, Rack: { "Tier 1": 1 } };
   const state = { ...emptyOrganizeState(), layout };

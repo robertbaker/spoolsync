@@ -37,6 +37,7 @@ export interface ShelfSlot {
   slot: number;
   location: string;
   locked?: boolean;
+  outsideLayout?: boolean;
   cards: OrganizeCard[];
 }
 
@@ -76,7 +77,7 @@ export function shelfStats(shelves: readonly Shelf[], cards: readonly OrganizeCa
         continue;
       }
       for (const slot of tier.slots) {
-        if (slot.slot <= 0) continue;
+        if (slot.slot <= 0 || slot.outsideLayout) continue;
         totalSlots++;
         if (slot.locked) {
           lockedSlots++;
@@ -138,11 +139,17 @@ export function organizeShelves(
   const order = buildUnitOrderMap(unitOrder);
   const locked = new Set(lockedSlots.map((loc) => formatShelfPosition(parseShelfPosition(loc))));
   const byLocation = new Map<string, OrganizeCard[]>();
+  const observed = new Map<string, Set<number>>();
   for (const card of cards) {
     if (!card.target) continue;
     // Re-formatting folds spellings of one position (such as "Slot 03") together.
-    const location = formatShelfPosition(parseShelfPosition(card.target));
+    const position = parseShelfPosition(card.target);
+    const location = formatShelfPosition(position);
     byLocation.set(location, [...(byLocation.get(location) ?? []), card]);
+    const row = formatShelfPosition({ ...position, slot: 0 });
+    const slots = observed.get(row) ?? new Set<number>();
+    slots.add(position.slot);
+    observed.set(row, slots);
   }
   return Object.entries(shelfSizes(cards, layout))
     .toSorted(([a], [b]) => compareUnits(a, b, order))
@@ -150,22 +157,39 @@ export function organizeShelves(
       unit,
       tiers: Object.entries(tiers)
         .toSorted(([a], [b]) => collator.compare(a, b))
-        .map(([tier, count]) => ({
-          tier,
-          capacity: tier ? 0 : count,
-          // Slot 0 holds spools whose location names no slot.
-          slots: Array.from({ length: tier ? count + 1 : 1 }, (_, slot): ShelfSlot => {
-            const location = formatShelfPosition({ unit, tier, slot });
-            return {
-              slot,
-              location,
-              ...(slot > 0 && locked.has(location) ? { locked: true } : {}),
-              cards: byLocation.get(location) ?? [],
-            };
-          }).filter(({ slot, cards }) =>
-            tier === BOXES || tier ? slot > 0 || cards.length : true,
-          ),
-        })),
+        .map(([tier, count]) => {
+          const saved =
+            Object.hasOwn(layout, unit) && Object.hasOwn(layout[unit]!, tier)
+              ? layout[unit]![tier]!
+              : 0;
+          const row = formatShelfPosition({ unit, tier, slot: 0 });
+          const extra = [...(observed.get(row) ?? [])].filter((slot) => slot > saved);
+          const slots = tier
+            ? [
+                ...Array.from({ length: saved + 1 }, (_, slot) => slot),
+                ...extra.toSorted((a, b) => a - b),
+              ]
+            : [0];
+          return {
+            tier,
+            capacity: tier ? 0 : count,
+            // Slot 0 holds spools whose location names no slot.
+            slots: slots
+              .map((slot): ShelfSlot => {
+                const location = formatShelfPosition({ unit, tier, slot });
+                return {
+                  slot,
+                  location,
+                  ...(slot > saved ? { outsideLayout: true } : {}),
+                  ...(slot > 0 && locked.has(location) ? { locked: true } : {}),
+                  cards: byLocation.get(location) ?? [],
+                };
+              })
+              .filter(({ slot, cards }) =>
+                tier === BOXES || tier ? slot > 0 || cards.length : true,
+              ),
+          };
+        }),
     }));
 }
 

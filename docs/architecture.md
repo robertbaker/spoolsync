@@ -1256,8 +1256,9 @@ an optional plan CSV (`ID` and `Location` columns), else the spool's saved locat
 asked again when the target changes. `OrganizeShelfMap.svelte` draws the room by reading target names
 ("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
 web app's shelf map; the progress file keeps the slot counts of the storage the user added, so its
-empty slots stay (a move never changes them; an old location outside that storage shows only while a
-spool is there), along with the user's own storage types (tiered shelves, numbered boxes or open bins). A new session starts from
+empty slots stay along with the user's own storage types (tiered shelves, numbered boxes or open bins).
+An old location outside the saved layout appears while a spool is assigned to it. It adds neither
+empty cells nor capacity to the shelf map. A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
 `arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
 Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade
