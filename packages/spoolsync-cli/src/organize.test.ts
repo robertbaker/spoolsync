@@ -373,6 +373,49 @@ test("skips empty spools when arranging with --skip-empty", async () => {
   }
 });
 
+test("lists matching spools after arranging or setting up storage with --find", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const progress = path.join(directory, "p.json");
+    await writeFile(inventory, JSON.stringify([spool(1, "", "Red"), spool(2, "", "Blue")]));
+    for (const action of ["--arrange", "--dry-materials=PA"]) {
+      const logs: string[] = [];
+      const output: CliOutput = {
+        log: (line) => logs.push(String(line)),
+        warn() {},
+        error() {},
+        setExitCode() {},
+        isTTY: false,
+      };
+      await runOrganize(
+        [
+          "--spoolman",
+          inventory,
+          "--no-user-config",
+          "--progress",
+          progress,
+          "--template",
+          "shelf",
+          action,
+          "--find",
+          "Blue",
+        ],
+        output,
+        {
+          cli: defaultDependencies,
+          writeText: async () => {},
+          readKey: async () => "q",
+          interactive: false,
+        },
+      );
+      expect(logs.at(-1)).toBe("1 spool");
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("moves confirmed spools when arranging with --rearrange-all", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
   try {

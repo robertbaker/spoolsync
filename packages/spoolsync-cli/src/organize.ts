@@ -415,9 +415,11 @@ export async function runOrganize(
         `${type.name}: ${type.arrangement === "shelf" ? `${type.tiers} tiers x ${type.rows} rows x ${type.slots}` : type.arrangement === "boxes" ? `${type.slots} boxes` : `open bin, holds ${type.slots}`}`,
       );
   }
+  const lookup = options.find !== undefined || options.missing;
   // Setting up storage is a task of its own; the cards start on a plain run.
   if (
     (setup || options.types) &&
+    !lookup &&
     !options.map &&
     !options.writeLocations &&
     !options.arrange &&
@@ -446,20 +448,19 @@ export async function runOrganize(
         ? `Arranged; ${arranged.unplaced} spools did not fit. Add more storage.`
         : "Arranged every spool.",
     );
-    if (!options.map && !options.exportPlan && !options.exportMoves && !options.exportLabels)
+    if (
+      !lookup &&
+      !options.map &&
+      !options.exportPlan &&
+      !options.exportMoves &&
+      !options.exportLabels
+    )
       return;
   }
   if (options.exportPlan) {
     await dependencies.writeText(options.exportPlan, serializeOrganizePlan(cards()));
     output.log(`Saved storage plan to ${options.exportPlan}`);
-    if (
-      !options.map &&
-      !options.exportMoves &&
-      !options.exportLabels &&
-      options.find === undefined &&
-      !options.missing
-    )
-      return;
+    if (!lookup && !options.map && !options.exportMoves && !options.exportLabels) return;
   }
   if (options.exportMoves) {
     const moves = formatOrganizeMoves(cards());
@@ -469,8 +470,7 @@ export async function runOrganize(
         ? `Saved move checklist to ${options.exportMoves}`
         : `No moves to save; wrote empty checklist to ${options.exportMoves}`,
     );
-    if (!options.map && !options.exportLabels && options.find === undefined && !options.missing)
-      return;
+    if (!lookup && !options.map && !options.exportLabels) return;
   }
   if (options.exportLabels) {
     const currentCards = cards();
@@ -482,7 +482,7 @@ export async function runOrganize(
       ),
     );
     output.log(`Saved shelf labels to ${options.exportLabels}`);
-    if (!options.map && options.find === undefined && !options.missing) return;
+    if (!lookup && !options.map) return;
   }
   const palette = createPalette(Boolean(output.isTTY));
   if (options.map) {
@@ -503,7 +503,7 @@ export async function runOrganize(
     }
     return;
   }
-  if (options.find !== undefined || options.missing) {
+  if (lookup) {
     let found = findOrganizeCards(cards(), options.find ?? "");
     if (options.missing) found = found.filter((card) => card.status === "missing");
     for (const card of found) output.log(line(card));
