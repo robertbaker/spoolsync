@@ -213,6 +213,11 @@
         <input
           id="ai-base-url"
           type="url"
+          inputmode="url"
+          autocomplete="url"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
           value={config.baseUrl}
           placeholder={meta.defaultBaseUrl}
           oninput={onBaseUrlInput}

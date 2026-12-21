@@ -27,6 +27,8 @@
   <input
     bind:this={input}
     type="search"
+    enterkeyhint="search"
+    autocomplete="off"
     placeholder={tr("app.inv.search")}
     {value}
     oninput={(event) => onSearch(event.currentTarget.value)}

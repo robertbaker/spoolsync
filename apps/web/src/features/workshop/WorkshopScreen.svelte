@@ -100,6 +100,7 @@
         <input
           id="workshop-spool-search"
           type="search"
+          enterkeyhint="search"
           placeholder={tr("app.ws.searchPlaceholder")}
           autocomplete="off"
           bind:value={search}

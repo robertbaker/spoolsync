@@ -49,6 +49,7 @@
       <span class="visually-hidden">{tr("app.load.svc.search")}</span>
       <input
         type="search"
+        enterkeyhint="search"
         bind:value={query}
         placeholder={tr("app.load.svc.placeholder")}
         autocomplete="off"

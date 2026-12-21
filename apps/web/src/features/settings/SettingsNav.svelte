@@ -45,6 +45,7 @@
   <input
     class="nav-search"
     type="search"
+    enterkeyhint="search"
     bind:value={query}
     placeholder={tr("app.set.search.placeholder")}
     aria-label={tr("app.set.search")}
