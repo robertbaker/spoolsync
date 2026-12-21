@@ -653,8 +653,8 @@
   .tier { display: grid; gap: 4px; padding-block: 6px; border-bottom: 4px solid var(--line-strong); }
   .tier-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .tier-label { color: var(--muted); font-size: 11px; }
-  .slots { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-gutter: stable; padding: 2px; }
-  .slot { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 44px; min-height: 58px; padding: 3px; border: 1px dashed var(--line); border-radius: 8px; }
+  .slots { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: inline proximity; scrollbar-gutter: stable; padding: 2px; }
+  .slot { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 44px; min-height: 58px; padding: 3px; border: 1px dashed var(--line); border-radius: 8px; scroll-snap-align: start; }
   .slot:focus-within { border-color: var(--primary); }
   .slot[data-crowded="true"] { border-color: var(--danger); border-style: solid; }
   .slot[data-locked="true"] { background: color-mix(in oklab, var(--muted) 12%, transparent); border-style: solid; opacity: 0.72; }
@@ -664,7 +664,9 @@
   .slot-lock:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
   .spools { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
   :global(.spool) { position: relative; overflow: hidden; width: 34px; height: 34px; padding: 0; border: 2px solid var(--line-strong); border-radius: 8px; background: color-mix(in oklab, var(--muted) 14%, var(--paper)); cursor: grab; transition: opacity 0.15s ease, transform 0.12s ease; }
-  :global(.spool:hover) { transform: translateY(-1px); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.spool:hover) { transform: translateY(-1px); }
+  }
   .spool-fill { position: absolute; inset-inline: 0; bottom: 0; pointer-events: none; transition: height 0.2s ease; }
   .spool-fill--depleted { height: 4px; }
   .spool-empty-tag { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); pointer-events: none; }
