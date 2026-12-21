@@ -130,7 +130,7 @@ export function saveWatchlist(keys: readonly string[]): boolean {
   return write(local, WATCHLIST_KEY, clean.length ? JSON.stringify(clean) : null);
 }
 
-/** Pins or unpins a spool. Returns the new list, or the unchanged list when the cap is reached. */
+/** Pins or unpins a spool. Returns the unchanged list when the cap is reached or storage refuses it. */
 export function toggleWatched(key: string): string[] {
   const current = readWatchlist();
   const next = current.includes(key)
@@ -138,8 +138,7 @@ export function toggleWatched(key: string): string[] {
     : [...current, key];
   const clean = sanitizeWatchlist(next);
   if (!current.includes(key) && !clean.includes(key)) return current;
-  saveWatchlist(clean);
-  return clean;
+  return saveWatchlist(clean) ? clean : current;
 }
 
 export function clearWatchlist(): void {

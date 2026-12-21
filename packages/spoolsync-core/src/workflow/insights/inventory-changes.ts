@@ -60,8 +60,8 @@ export function diffFingerprints(
       changes.unchanged += 1;
       continue;
     }
-    const delta = Math.round((now.remaining - was.remaining) * 10) / 10;
-    if (Math.abs(delta) < 0.5) {
+    const difference = now.remaining - was.remaining;
+    if (Math.abs(difference) < 0.5) {
       changes.unchanged += 1;
       continue;
     }
@@ -70,9 +70,9 @@ export function diffFingerprints(
       name: now.name ?? was.name,
       before: was.remaining,
       after: now.remaining,
-      delta,
+      delta: Math.round(difference * 10) / 10,
     };
-    (delta < 0 ? changes.drops : changes.gains).push(change);
+    (difference < 0 ? changes.drops : changes.gains).push(change);
   }
   for (const [id, was] of before) if (!after.has(id)) changes.removed.push({ id, name: was.name });
   changes.added.sort(byId);

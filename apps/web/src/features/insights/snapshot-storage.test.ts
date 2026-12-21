@@ -18,6 +18,27 @@ import {
 
 beforeEach(() => localStorage.clear());
 
+test("a rejected watchlist write keeps the returned pins in sync with storage", () => {
+  localStorage.setItem(WATCHLIST_KEY, JSON.stringify(["spoolio:1"]));
+  const storage = localStorage;
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: storage.getItem.bind(storage),
+      setItem() {
+        throw new Error("Storage is full");
+      },
+    },
+  });
+  try {
+    expect(toggleWatched("spoolio:2")).toEqual(["spoolio:1"]);
+    expect(readWatchlist()).toEqual(["spoolio:1"]);
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", descriptor);
+  }
+});
+
 const snapshot = (spools: Array<[string, number | null, string | null]>) => ({
   savedAt: "2026-11-03T10:00:00.000Z",
   spools,

@@ -3,6 +3,22 @@ import { expect, test } from "bun:test";
 import { makeSpool } from "../../core/testing";
 import { diffFingerprints, fingerprintSpools, hasChanges } from "./inventory-changes";
 
+test("the half-gram tolerance applies before rounding in either direction", () => {
+  const changes = diffFingerprints(
+    [
+      ["a", 10, null],
+      ["b", 10, null],
+    ],
+    [
+      ["a", 10.49, null],
+      ["b", 9.51, null],
+    ],
+  );
+  expect(changes.unchanged).toBe(2);
+  expect(changes.drops).toEqual([]);
+  expect(changes.gains).toEqual([]);
+});
+
 test("fingerprints keep only id, remaining weight and name", () => {
   const prints = fingerprintSpools([
     makeSpool("spoolman", "1", { remainingWeight: 12.5, name: "Blue", comment: "secret" }),
