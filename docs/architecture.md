@@ -1075,7 +1075,8 @@ bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it
 (`SpoolDetail.canStageWeight`). Staging writes nothing to a service.
 
 **Inventory report.** `packages/spoolsync-core/src/workflow/insights/inventory-report.ts` builds the report
-from `uniqueSpools` (a spool linked across services counts once): totals, percent left, a split by
+from `uniqueSpools` (a spool linked across services counts once, using the first finite remaining
+weight when available): totals, percent left, a split by
 material and by brand, spools running low under the current threshold, and spend and remaining value
 from recorded prices (no currency conversion). Markdown and CSV serialization live there too.
 Weights and money are formatted through an injected `ReportFormat` built from

@@ -2,6 +2,33 @@ import { expect, test } from "@playwright/test";
 
 import { APP_URL } from "./app-url";
 
+test("the material chart can show a real Other material and the grouped remainder", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/load`);
+  await page.getByLabel("Choose inventory export files").setInputFiles({
+    name: "spoolio-export.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        filaments: ["Other", "PLA", "ABS", "ASA", "PETG", "TPU", "PC"].map((type, i) => ({
+          id: String(i + 1),
+          type,
+          colorName: `Color ${i}`,
+          weightRemaining: 700 - 100 * i,
+        })),
+      }),
+    ),
+  });
+  await expect(page.getByRole("link", { name: /7 spools\b/ })).toBeVisible();
+  await page.goto(`${APP_URL}#/insights`);
+  await expect(page.getByRole("img", { name: /^Other: .* remaining across/ })).toHaveCount(2);
+  await page.getByText("View as table").first().click();
+  const table = page.getByRole("table", { name: "Remaining filament by material" });
+  await expect(table.getByRole("rowheader", { name: "Other", exact: true })).toHaveCount(2);
+});
+
 test("insights invite loading when nothing is loaded", async ({ page }) => {
   await page.goto(`${APP_URL}#/insights`);
   await expect(page.getByRole("heading", { name: "Insights", level: 1 })).toBeVisible();

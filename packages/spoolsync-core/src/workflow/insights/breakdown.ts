@@ -42,7 +42,7 @@ function valueOf(spool: CommonSpool, field: BreakdownField): string | undefined 
 }
 
 /**
- * The records that form a linked spool and the one that stands for it (first with known weight,
+ * The records that form a linked spool and the one that stands for it (first with finite weight,
  * else first).
  */
 function groupMembersAndRepresentative(
@@ -54,7 +54,12 @@ function groupMembersAndRepresentative(
     const member = membersBySource[source];
     if (member) {
       members.push(member);
-      if (!reprWithWeight && member.remainingWeight !== null) reprWithWeight = member;
+      if (
+        !reprWithWeight &&
+        member.remainingWeight !== null &&
+        Number.isFinite(member.remainingWeight)
+      )
+        reprWithWeight = member;
     }
   }
   return { members, representative: reprWithWeight ?? members[0]! };

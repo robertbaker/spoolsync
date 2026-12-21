@@ -51,6 +51,22 @@ test("a spool linked across services is counted once", () => {
   expect(breakdown.totalGrams).toBe(400);
 });
 
+test("uses a linked spool's valid weight when the preferred service has a non-finite reading", () => {
+  const breakdown = remainingByMaterial(
+    [
+      result("spoolman", [
+        makeSpool("spoolman", "1", { material: "PLA", remainingWeight: Infinity }),
+      ]),
+      result("spoolio", [
+        makeSpool("spoolio", "a", { remainingWeight: 380, crossIds: { spoolmanId: 1 } }),
+      ]),
+    ],
+    none,
+  );
+  expect(breakdown.rows).toEqual([{ material: "PLA", grams: 380, spools: 1 }]);
+  expect(breakdown.totalGrams).toBe(380);
+});
+
 test("only suggested look-alikes are not merged, and the tail folds into Other", () => {
   const spools = ["PLA", "PETG", "ABS", "ASA", "TPU"].map((material, index) =>
     makeSpool("spoolman", String(index + 1), {

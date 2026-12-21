@@ -54,7 +54,7 @@
       <p class="chart-subtitle">{view.subtitle}</p>
     </figcaption>
     <div class="bars">
-      {#each view.bars as bar (bar.label)}
+      {#each view.bars as bar}
         <div class="bar-row">
           <span class="bar-label" title={bar.label}>{bar.label}</span>
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -81,7 +81,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each view.table.rows as row (row[0])}
+            {#each view.table.rows as row}
               <tr>
                 <th scope="row">{row[0]}</th>
                 {#each row.slice(1) as cell, index (index)}<td>{cell}</td>{/each}
