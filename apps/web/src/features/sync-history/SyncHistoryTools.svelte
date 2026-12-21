@@ -66,7 +66,7 @@
         <option value="succeeded">{tr("app.set.hist.succeeded")}</option>
       </select>
     </label>
-    <input type="search" bind:value={filter.query} placeholder={tr("app.set.hist.search")} aria-label={tr("app.set.hist.search")} autocomplete="off"
+    <input type="search" enterkeyhint="search" bind:value={filter.query} placeholder={tr("app.set.hist.search")} aria-label={tr("app.set.hist.search")} autocomplete="off"
       onkeydown={(event) => { if (event.key === "Escape" && filter.query) { event.preventDefault(); filter.query = ""; } }} />
   </div>
   <div class="button-row">

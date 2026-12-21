@@ -128,11 +128,11 @@
     </select>
   </label>
   {#if size.arrangement === "shelf"}
-    <label>{tr("app.org.tiers")}<input type="number" min="1" max="100" bind:value={size.tiers} /></label>
-    <label>{tr("app.org.rows")}<input type="number" min="1" max="26" bind:value={size.rows} /></label>
-    <label>{tr("app.org.perRow")}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
+    <label>{tr("app.org.tiers")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={size.tiers} /></label>
+    <label>{tr("app.org.rows")}<input type="number" inputmode="numeric" min="1" max="26" bind:value={size.rows} /></label>
+    <label>{tr("app.org.perRow")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={size.slots} /></label>
   {:else}
-      <label>{size.arrangement === "boxes" ? tr("app.org.boxes") : tr("app.org.holds")}<input type="number" min="1" max="100" bind:value={size.slots} /></label>
+      <label>{size.arrangement === "boxes" ? tr("app.org.boxes") : tr("app.org.holds")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={size.slots} /></label>
   {/if}
   <ButtonRoot type="submit" class="button secondary">{tr("app.org.addResize")}</ButtonRoot>
 </form>
@@ -184,11 +184,11 @@
         </select>
       </label>
       {#if draft.arrangement === "shelf"}
-        <label>{tr("app.org.defTiers")}<input type="number" min="1" max="100" bind:value={draft.tiers} /></label>
-        <label>{tr("app.org.defRows")}<input type="number" min="1" max="26" bind:value={draft.rows} /></label>
-        <label>{tr("app.org.defPerRow")}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+        <label>{tr("app.org.defTiers")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={draft.tiers} /></label>
+        <label>{tr("app.org.defRows")}<input type="number" inputmode="numeric" min="1" max="26" bind:value={draft.rows} /></label>
+        <label>{tr("app.org.defPerRow")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={draft.slots} /></label>
       {:else}
-        <label>{draft.arrangement === "boxes" ? tr("app.org.defBoxes") : tr("app.org.defHolds")}<input type="number" min="1" max="100" bind:value={draft.slots} /></label>
+        <label>{draft.arrangement === "boxes" ? tr("app.org.defBoxes") : tr("app.org.defHolds")}<input type="number" inputmode="numeric" min="1" max="100" bind:value={draft.slots} /></label>
       {/if}
       <ButtonRoot type="submit" class="button secondary">{tr("app.org.saveType")}</ButtonRoot>
     </form>

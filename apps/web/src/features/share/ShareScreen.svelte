@@ -168,7 +168,7 @@
         </fieldset>
         {#if kind === "filament"}
           <div class="fields">
-            <label>{tr("app.share.search")}<input type="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search}
+            <label>{tr("app.share.search")}<input type="search" enterkeyhint="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search}
               onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} /></label>
             <label>
               {tr("app.share.spool")}

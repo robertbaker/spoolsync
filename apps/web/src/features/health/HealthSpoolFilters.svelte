@@ -25,7 +25,7 @@
   <legend class="sr-only">{tr("app.hf.legend")}</legend>
   <label class="search">
     {tr("app.rb.searchSpools")}
-    <input type="search" placeholder={tr("app.hf.placeholder")} bind:this={searchInput} value={filters.search}
+    <input type="search" enterkeyhint="search" autocomplete="off" placeholder={tr("app.hf.placeholder")} bind:this={searchInput} value={filters.search}
       oninput={(event) => onChange({ ...filters, search: event.currentTarget.value })}
       onkeydown={(event) => {
         if (event.key === "Enter" && !event.isComposing) event.preventDefault();

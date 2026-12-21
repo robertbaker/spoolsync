@@ -313,7 +313,7 @@
         <label class="search">
           <span class="sr-only">{tr("app.inv.search")}</span>
           <WorkspaceIcon name="search" size={19} />
-          <input bind:this={searchInput} type="search" placeholder={tr("app.inv.search")} bind:value={search} onkeydown={handleSearchKeydown} />
+          <input bind:this={searchInput} type="search" enterkeyhint="search" autocomplete="off" placeholder={tr("app.inv.search")} bind:value={search} onkeydown={handleSearchKeydown} />
           {#if search}
             <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={() => { search = ""; searchInput?.focus(); }}>×</button>
           {/if}

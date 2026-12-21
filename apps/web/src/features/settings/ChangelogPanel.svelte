@@ -108,7 +108,7 @@
           <p class="changelog-note">{tr("app.log.newSince", { count: view.newVersions.size, version: seen ?? "" })}</p>
         {/if}
         <label class="field-label" for="changelog-search">{tr("app.log.search")}</label>
-        <input id="changelog-search" class="changelog-search" type="search" autocomplete="off" spellcheck="false" bind:value={query}
+        <input id="changelog-search" class="changelog-search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" bind:value={query}
           onkeydown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); query = ""; } }} />
         {#if available.length > 1}
           <div class="kind-chips" role="group" aria-label={tr("app.log.kinds")}>

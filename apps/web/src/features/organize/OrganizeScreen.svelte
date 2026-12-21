@@ -490,7 +490,7 @@
       </div>
     {/if}
     <label class="visually-hidden" for="organize-find">{tr("app.org.find")}</label>
-    <input id="organize-find" type="search" bind:value={query} placeholder={tr("app.org.findHint")}
+    <input id="organize-find" type="search" enterkeyhint="search" autocomplete="off" bind:value={query} placeholder={tr("app.org.findHint")}
       onkeydown={(event) => {
         if (event.key === "Escape" && query) {
           event.preventDefault();

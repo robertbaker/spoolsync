@@ -332,7 +332,7 @@
       {:else}
         <label class="field">
           {tr("app.fix.weightEach")}
-          <input type="number" bind:value={grams} required min="0" max={weightLimit} step="0.1"
+          <input type="number" inputmode="decimal" bind:value={grams} required min="0" max={weightLimit} step="0.1"
             aria-describedby={weightLimit < MAX_EDIT_GRAMS ? "health-weight-limit" : undefined} />
         </label>
       {/if}

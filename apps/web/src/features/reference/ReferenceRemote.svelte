@@ -181,21 +181,21 @@
           <input id={`${id}-limit`} type="text" spellcheck="false" bind:value={draft.pagination.limitParam} />
         </label>
         <label for={`${id}-size`}>{tr("app.ref.pageSize")}
-          <input id={`${id}-size`} type="number" min={FETCH_LIMITS.pageSize.min} max={FETCH_LIMITS.pageSize.max} bind:value={draft.pagination.pageSize} />
+          <input id={`${id}-size`} type="number" inputmode="numeric" min={FETCH_LIMITS.pageSize.min} max={FETCH_LIMITS.pageSize.max} bind:value={draft.pagination.pageSize} />
         </label>
       {:else if draft.pagination.kind === "page"}
         <label for={`${id}-page`}>{tr("app.ref.pageParam")}
           <input id={`${id}-page`} type="text" spellcheck="false" bind:value={draft.pagination.pageParam} />
         </label>
         <label for={`${id}-first`}>{tr("app.ref.firstPage")}
-          <input id={`${id}-first`} type="number" min="0" max="1" bind:value={draft.pagination.firstPage} />
+          <input id={`${id}-first`} type="number" inputmode="numeric" min="0" max="1" bind:value={draft.pagination.firstPage} />
         </label>
       {/if}
       <label for={`${id}-ttl`}>{tr("app.ref.ttl")}
-        <input id={`${id}-ttl`} type="number" min="0" max="720" bind:value={draft.ttlHours} />
+        <input id={`${id}-ttl`} type="number" inputmode="numeric" min="0" max="720" bind:value={draft.ttlHours} />
       </label>
       <label for={`${id}-interval`}>{tr("app.ref.interval")}
-        <input id={`${id}-interval`} type="number" min="0" max={FETCH_LIMITS.minIntervalMs.max} bind:value={draft.minIntervalMs} />
+        <input id={`${id}-interval`} type="number" inputmode="numeric" min="0" max={FETCH_LIMITS.minIntervalMs.max} bind:value={draft.minIntervalMs} />
       </label>
       <label for={`${id}-credit`}>{tr("app.ref.credit")}
         <input id={`${id}-credit`} type="text" bind:value={draft.attribution} placeholder={provider.info.attribution} />
