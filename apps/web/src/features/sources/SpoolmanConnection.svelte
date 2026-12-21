@@ -357,8 +357,8 @@
   input:disabled { opacity: .65; }
   .connection-form small { color: var(--muted); font-size: .73rem; font-weight: 400; line-height: 1.45; }
   .optional { display: inline; }
-  .remember-option { align-items: start; display: flex; gap: .65rem; }
-  .remember-option > input { accent-color: var(--orange); height: 1rem; margin-block-start: .15rem; width: 1rem; }
+  .remember-option { align-items: start; cursor: pointer; display: flex; gap: .65rem; }
+  .remember-option > input { accent-color: var(--primary); height: 1rem; margin-block-start: .15rem; width: 1rem; }
   .remember-option span { display: grid; gap: .18rem; }
   .remember-option strong { font-size: .8rem; font-weight: 650; }
   .form-actions, .fetch-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem; }
@@ -386,8 +386,11 @@
   .status-message { color: var(--muted); font-size: .8rem; min-height: 1.25rem; overflow-wrap: anywhere; }
   .status-message.error { color: var(--danger); }
   .status-message.busy::after { animation: slide 1.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, var(--primary), transparent); block-size: 2px; border-radius: 1px; content: ""; display: block; inline-size: 40%; margin-block-start: .35rem; }
-  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @keyframes slide { from { translate: -100% 0; } to { translate: 250% 0; } }
   @media (prefers-reduced-motion: reduce) { .status-message.busy::after { animation: none; inline-size: 100%; opacity: .5; } }
+  @media (pointer: coarse) {
+    .remember-option { min-block-size: 44px; }
+  }
 
   @media (max-width: 600px) {
     .fetch-section, .forget-section { align-items: stretch; flex-direction: column; }

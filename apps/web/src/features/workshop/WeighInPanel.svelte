@@ -260,6 +260,12 @@
     font-size: 12.5px;
   }
 
+  @media (pointer: coarse) {
+    .button-row.small :global(.button) {
+      min-block-size: 44px;
+    }
+  }
+
   .result {
     min-block-size: 1.5em;
     margin: 14px 0 0;
@@ -309,5 +315,9 @@
   .outcome a {
     color: var(--accent-text);
     font-weight: 650;
+  }
+
+  .outcome a:hover {
+    text-decoration-thickness: 2px;
   }
 </style>

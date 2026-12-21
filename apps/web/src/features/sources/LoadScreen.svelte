@@ -487,9 +487,9 @@
   .choice-heading p { color: var(--muted); font-size: .82rem; line-height: 1.45; margin-block-start: .3rem; }
   .spoolman-choice { justify-content: space-between; }
   .spoolman-choice :global(> *) { margin: 0; }
-  .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+  .dropzone { align-items: center; background: var(--soft); border: 1.5px dashed var(--line-strong); border-radius: 18px; display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 270px; padding: 2rem; text-align: center; transition: background-color .18s ease, border-color .18s ease, scale .18s ease; }
   .dropzone:has(:global(.secondary-action:hover)), .dropzone:has(:global(.secondary-action:focus-visible)) { border-color: var(--primary); background: var(--accent-soft); }
-  .dropzone.dragging { background: var(--accent-soft); border-color: var(--primary); transform: scale(1.01); }
+  .dropzone.dragging { background: var(--accent-soft); border-color: var(--primary); scale: 1.01; }
   .drop-icon { align-items: center; border: 1px solid var(--line-strong); border-radius: 14px; corner-shape: squircle; color: var(--accent-text); background: var(--paper); display: grid; font-size: 1.8rem; font-weight: 500; height: 48px; margin-block-end: 1rem; width: 48px; }
   .dropzone h3 { font-size: 1.2rem; font-weight: 700; margin: 0; }
   .dropzone p { color: var(--muted); font-size: .88rem; margin-block: .45rem 1.15rem; }
@@ -539,7 +539,6 @@
   .empty-state { align-items: center; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); color: var(--muted); display: flex; flex-direction: column; margin-top: 1rem; justify-content: center; padding: 1.25rem; text-align: center; }
   .empty-state p { color: var(--ink); font-size: .94rem; font-weight: 650; margin: 0 0 .35rem; }
   .empty-state > span:last-child { font-size: .84rem; }
-  .visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
   @media (max-width: 960px) {
     .intake-layout { grid-template-columns: 1fr; }
     .dropzone { min-height: 220px; padding: 1.5rem 1.25rem; }
