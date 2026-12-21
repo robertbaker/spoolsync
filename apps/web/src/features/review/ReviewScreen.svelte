@@ -516,7 +516,7 @@
   .review-item { display:flex; align-items:stretch; }
   .review-item > :global(.review-row) { flex:1 1 auto; min-inline-size:0; }
   .bulk-select { display:flex; align-items:center; justify-content:center; min-inline-size:36px; border-bottom:1px solid var(--line); cursor:pointer; }
-  .bulk-select input { inline-size:18px; block-size:18px; accent-color:var(--orange); }
+  .bulk-select input { inline-size:18px; block-size:18px; accent-color:var(--primary); }
   :global(.back-to-groups) { display:none; }
   @media(max-width:760px) {
     .review-bar { position:static; box-shadow:none; gap:6px; margin-block:8px; padding-block:0; }

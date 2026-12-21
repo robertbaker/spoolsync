@@ -208,6 +208,7 @@
     gap: 8px;
     margin-block-start: 6px;
     font-size: 13.5px;
+    cursor: pointer;
   }
 
   .choice input {
@@ -216,6 +217,13 @@
 
   .choice:has(input:disabled) {
     color: var(--muted);
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    .choice {
+      min-block-size: 44px;
+    }
   }
 
   select {

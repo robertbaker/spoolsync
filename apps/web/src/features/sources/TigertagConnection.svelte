@@ -170,7 +170,7 @@
   input:disabled { opacity: .65; }
   input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .remember { align-items: center; display: flex; font-weight: 600; gap: .55rem; }
-  .remember input { accent-color: var(--orange); height: 1rem; width: 1rem; }
+  .remember input { accent-color: var(--primary); height: 1rem; width: 1rem; }
   .secret-field { align-items: stretch; display: flex; gap: .45rem; }
   .secret-field input { flex: 1; min-width: 0; }
   .secret-field :global(.secret-toggle) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-height: 43px; padding: 0 .8rem; }
@@ -178,6 +178,7 @@
   .status { color: var(--muted); font-size: .8rem; min-height: 1.25rem; overflow-wrap: anywhere; }
   .status.error { color: var(--danger); }
   .status.busy::after { animation: slide 1.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, var(--primary), transparent); block-size: 2px; border-radius: 1px; content: ""; display: block; inline-size: 40%; margin-block-start: .35rem; }
-  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @keyframes slide { from { translate: -100% 0; } to { translate: 250% 0; } }
   @media (prefers-reduced-motion: reduce) { .status.busy::after { animation: none; inline-size: 100%; opacity: .5; } }
+  @media (pointer: coarse) { .remember { min-block-size: 44px; } }
 </style>
