@@ -367,8 +367,12 @@ export function renameStorage(
   if (Object.hasOwn(state.layout, next)) throw new Error(`${next} already exists.`);
   if (!Object.hasOwn(state.layout, oldUnit)) throw new Error(`Unknown storage unit: ${oldUnit}.`);
 
-  const { [oldUnit]: oldTiers, ...restLayout } = state.layout;
-  const layout = { ...restLayout, [next]: oldTiers! };
+  // Auto-arrange uses the saved layout order for units without an explicit order.
+  const renameUnit = (unit: string) => (unit === oldUnit ? next : unit);
+  const entries = Object.entries(state.layout).map(
+    ([unit, tiers]) => [renameUnit(unit), tiers] as const,
+  );
+  const layout = Object.fromEntries(entries);
 
   const { [oldUnit]: oldType, ...restTypes } = state.unitTypes;
   const unitTypes = oldType ? { ...restTypes, [next]: oldType } : restTypes;
@@ -386,7 +390,11 @@ export function renameStorage(
     const parsed = parseShelfPosition(target);
     if (parsed.unit === oldUnit) plan[key] = formatShelfPosition({ ...parsed, unit: next });
   }
-  const unitOrder = state.unitOrder.map((item) => (item === oldUnit ? next : item));
+  const unitOrder = state.unitOrder.map(renameUnit);
+  // Integer-like names enumerate first in objects. Record the order explicitly if that moved a unit.
+  if (Object.keys(layout).some((unit, index) => unit !== entries[index]?.[0])) {
+    for (const [unit] of entries) if (!unitOrder.includes(unit)) unitOrder.push(unit);
+  }
   const lockedSlots = state.lockedSlots.map((loc) => {
     const parsed = parseShelfPosition(loc);
     return parsed.unit === oldUnit ? formatShelfPosition({ ...parsed, unit: next }) : loc;

@@ -511,6 +511,20 @@ test("orders shelves by unitOrder, moves units, and preserves order on rename an
   expect(arranged.state.plan["spoolman:1"]).toBe("Gamma - Tier 1, Slot 1");
 });
 
+test("renaming a storage unit keeps its default auto-arrange priority", () => {
+  const shelf = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 1 } as const;
+  const state = addStorage(addStorage(emptyOrganizeState(), "First", shelf), "Second", shelf);
+  const renamed = renameStorage(state, "First", "Wall Rack");
+  const cards = organizeCards([spool("1")], renamed);
+  expect(arrangeOrganizeSpools(renamed, cards).state.plan["spoolman:1"]).toBe(
+    "Wall Rack - Tier 1, Slot 1",
+  );
+  const numbered = renameStorage(state, "Second", "2");
+  expect(arrangeOrganizeSpools(numbered, cards).state.plan["spoolman:1"]).toBe(
+    "First - Tier 1, Slot 1",
+  );
+});
+
 test("duplicates storage units with auto-generated or explicit names right after the source", () => {
   const shelf = { name: "Shelf", arrangement: "shelf", tiers: 2, rows: 1, slots: 4 } as const;
   let state = addStorage(emptyOrganizeState(), "Alpha", shelf);

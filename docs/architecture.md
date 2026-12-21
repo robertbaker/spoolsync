@@ -606,6 +606,7 @@ exports anything.
   API loads and sample data neither read nor write snapshots. The comparison result is held in
   memory (`LoadInsights`) and dropped when the service is unloaded or replaced by a newer load.
 - **Watchlist** pins are `source:id` keys in `spoolsync:watchlist` (validated, capped at 200).
+  If a pin or unpin cannot be saved, the app keeps showing the stored watchlist.
   A pinned spool whose weight dropped in the latest reload is highlighted in the table and listed
   in the watchlist panel with the text "Dropped N g", not by colour alone.
 - **Saved data**: `apps/web/src/features/settings/saved-data.ts` lists both keys as "Previous inventory summaries" and
@@ -1262,6 +1263,7 @@ An old location outside the saved layout appears while a spool is assigned to it
 empty cells nor capacity to the shelf map. A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
 `arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
+Renaming a storage unit keeps its placement priority.
 Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade
 such as PA6-CF stays with PA6 in this mode.
 Rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`).
