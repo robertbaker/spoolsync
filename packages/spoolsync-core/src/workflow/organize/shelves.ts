@@ -16,9 +16,16 @@ export {
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-function buildUnitOrderMap(unitOrder: readonly string[]): Map<string, number> {
+/**
+ * Display order matches auto-arrange: units in `unitOrder` first, then the rest of the saved layout
+ * in the order it was added. Units outside the layout (old locations) follow by name.
+ */
+function buildUnitOrderMap(
+  unitOrder: readonly string[],
+  layout: OrganizeState["layout"],
+): Map<string, number> {
   const order = new Map<string, number>();
-  for (const unit of unitOrder) {
+  for (const unit of [...unitOrder, ...Object.keys(layout)]) {
     if (!order.has(unit)) order.set(unit, order.size);
   }
   return order;
@@ -136,7 +143,7 @@ export function organizeShelves(
   lockedSlots: readonly string[] = [],
   unitOrder: readonly string[] = [],
 ): Shelf[] {
-  const order = buildUnitOrderMap(unitOrder);
+  const order = buildUnitOrderMap(unitOrder, layout);
   const locked = new Set(lockedSlots.map((loc) => formatShelfPosition(parseShelfPosition(loc))));
   const byLocation = new Map<string, OrganizeCard[]>();
   const observed = new Map<string, Set<number>>();
@@ -409,7 +416,7 @@ export function moveStorageUnit(
   direction: -1 | 1,
   currentUnits?: readonly string[],
 ): OrganizeState {
-  const order = buildUnitOrderMap(state.unitOrder);
+  const order = buildUnitOrderMap(state.unitOrder, state.layout);
   const units = currentUnits
     ? [...currentUnits]
     : Object.keys(state.layout).toSorted((a, b) => compareUnits(a, b, order));
@@ -445,7 +452,7 @@ export function duplicateStorage(
   const unitType = state.unitTypes[unit];
   const unitTypes = unitType ? { ...state.unitTypes, [next]: unitType } : state.unitTypes;
 
-  const order = buildUnitOrderMap(state.unitOrder);
+  const order = buildUnitOrderMap(state.unitOrder, state.layout);
   const base = state.unitOrder.includes(unit)
     ? [...state.unitOrder]
     : Object.keys(state.layout).toSorted((a, b) => compareUnits(a, b, order));

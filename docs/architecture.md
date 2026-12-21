@@ -1263,7 +1263,8 @@ An old location outside the saved layout appears while a spool is assigned to it
 empty cells nor capacity to the shelf map. A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
 `arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
-Renaming a storage unit keeps its placement priority.
+The shelf map lists units in that same order (an explicit `unitOrder` first), with old locations
+outside the layout after them by name. Renaming a storage unit keeps its placement priority.
 Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade
 such as PA6-CF stays with PA6 in this mode.
 Rows and slots come from the saved layout of units the user added (each has a type in `unitTypes`).

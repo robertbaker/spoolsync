@@ -100,7 +100,7 @@ function loadOrganizeContext(inventories: readonly LoadResult[]): {
   const hasSavedState = stored !== null;
   const spools = inventories.flatMap((inv) => inv.spools);
   const cards = organizeCards(spools, state);
-  const shelves = organizeShelves(cards, state.layout, state.lockedSlots);
+  const shelves = organizeShelves(cards, state.layout, state.lockedSlots, state.unitOrder);
   return { state, hasSavedState, spools, cards, shelves };
 }
 

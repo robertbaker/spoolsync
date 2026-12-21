@@ -462,7 +462,7 @@ test("orders shelves by unitOrder, moves units, and preserves order on rename an
   state = addStorage(state, "Gamma", shelf);
   state = addStorage(state, "Delta", shelf);
 
-  // Explicit unitOrder comes first, remaining units follow in natural collator order.
+  // Explicit unitOrder comes first, remaining units follow in the order they were added.
   expect(organizeShelves([], state.layout, [], ["Gamma", "Alpha"]).map((s) => s.unit)).toEqual([
     "Gamma",
     "Alpha",
@@ -470,13 +470,19 @@ test("orders shelves by unitOrder, moves units, and preserves order on rename an
     "Delta",
   ]);
 
-  // Moving without currentUnits uses current sorted order; moving out of bounds is a no-op.
-  expect(moveStorageUnit(state, "Alpha", -1).unitOrder).toEqual([]);
-  expect(moveStorageUnit(state, "Gamma", 1).unitOrder).toEqual([]);
-  expect(moveStorageUnit(state, "Delta", 1).unitOrder).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+  // Without unitOrder, shelves follow the order units were added, as auto-arrange fills them.
+  expect(organizeShelves([], state.layout).map((s) => s.unit)).toEqual([
+    "Alpha",
+    "Beta",
+    "Gamma",
+    "Delta",
+  ]);
 
-  state = moveStorageUnit(state, "Gamma", -1);
-  expect(state.unitOrder).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+  // Moving without currentUnits uses current display order; moving out of bounds is a no-op.
+  expect(moveStorageUnit(state, "Alpha", -1).unitOrder).toEqual([]);
+  expect(moveStorageUnit(state, "Delta", 1).unitOrder).toEqual([]);
+  expect(moveStorageUnit(state, "Gamma", 1).unitOrder).toEqual(["Alpha", "Beta", "Delta", "Gamma"]);
+
   state = moveStorageUnit(state, "Gamma", -1);
   expect(state.unitOrder).toEqual(["Alpha", "Gamma", "Beta", "Delta"]);
 
