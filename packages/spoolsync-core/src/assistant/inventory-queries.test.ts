@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { DEFAULT_LOW_STOCK } from "../core/stock";
+import { DEFAULT_LOW_STOCK, EMPTY_LOW_STOCK_OVERRIDES } from "../core/stock";
 import { makeSpool } from "../core/testing";
 import { emptyOrganizeState, organizeCards } from "../workflow/organize/organize";
 import { organizeShelves } from "../workflow/organize/shelves";
@@ -11,6 +11,7 @@ import {
   listSpoolsAnswer,
   NO_DECISIONS,
   openShelfSlots,
+  reorderListAnswer,
 } from "./inventory-queries";
 
 test("clampLimit falls back for unusable values and caps large ones", () => {
@@ -27,6 +28,24 @@ test("listSpoolsAnswer on no inventories returns an empty page", () => {
     returned: 0,
     spools: [],
   });
+});
+
+test("low-stock answers honour saved overrides, as the app's screens do", () => {
+  const spools = [
+    makeSpool("spoolman", "1", { material: "PETG", initialWeight: 1000, remainingWeight: 300 }),
+    makeSpool("spoolman", "2", { material: "PLA", initialWeight: 1000, remainingWeight: 300 }),
+  ];
+  const inventories = [
+    { source: "spoolman" as const, spools, warnings: [], loadedAt: "2026-01-01T00:00:00Z" },
+  ];
+  const policy = {
+    defaultPercent: 20,
+    overrides: { ...EMPTY_LOW_STOCK_OVERRIDES, materials: { petg: 40 } },
+  };
+  const listed = listSpoolsAnswer(inventories, { lowStockOnly: true }, policy);
+  expect(listed.spools.map((spool) => spool.key)).toEqual(["spoolman:1"]);
+  const reorder = reorderListAnswer(inventories, undefined, NO_DECISIONS, policy, 20);
+  expect(reorder.items.map((item) => item.spoolKey)).toEqual(["spoolman:1"]);
 });
 
 test("inventory stats count a linked physical spool once across all groupings", () => {

@@ -122,6 +122,23 @@ describe("assistant-tools-runtime", () => {
     expect((stats.content as { totalRemainingG: number }).totalRemainingG).toBe(950);
   });
 
+  it("applies saved low-stock overrides, as the app's screens do", async () => {
+    // PETG at 80% only counts as low under this material override.
+    localStorage.setItem("spoolsync:low-stock-rules", JSON.stringify({ materials: { petg: 90 } }));
+    const ctx = makeContext();
+    const reorder = await runSpoolSyncAssistantTool(
+      { id: "r", name: "reorder_list", arguments: {} },
+      ctx,
+    );
+    const items = (reorder.content as { items: Array<{ spoolKey: string }> }).items;
+    expect(items.map((item) => item.spoolKey)).toEqual(["spoolman:1", "spoolman:2"]);
+    const low = await runSpoolSyncAssistantTool(
+      { id: "l", name: "list_spools", arguments: { lowStockOnly: true } },
+      ctx,
+    );
+    expect((low.content as { totalMatched: number }).totalMatched).toBe(2);
+  });
+
   it("fails a health report for an unknown issue id instead of listing everything", async () => {
     const result = await runSpoolSyncAssistantTool(
       { id: "h", name: "health_report", arguments: { issue: "no-such-issue" } },

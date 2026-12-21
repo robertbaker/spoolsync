@@ -1,6 +1,6 @@
 import { pairKey, type MatchDecisions } from "../core/match";
 import type { CommonSpool, LoadResult } from "../core/model";
-import { isRunningLow, type LowStockRule } from "../core/stock";
+import { isRunningLow, type LowStockThreshold } from "../core/stock";
 import { findDuplicateSpools } from "../workflow/health/duplicates";
 import {
   checkInventoryHealth,
@@ -43,7 +43,7 @@ export interface SpoolListFilters {
 export function listSpoolsAnswer(
   inventories: readonly LoadResult[],
   filters: SpoolListFilters,
-  lowStock: LowStockRule,
+  lowStock: LowStockThreshold,
 ) {
   const query = lowered(filters.query);
   const source = lowered(filters.source);
@@ -171,7 +171,7 @@ export function reorderListAnswer(
   inventories: readonly LoadResult[],
   limitArgument: unknown,
   decisions: MatchDecisions,
-  lowStock: LowStockRule,
+  lowStock: LowStockThreshold,
   lowStockPercent: number,
 ) {
   const limit = clampLimit(limitArgument, 30, 100);

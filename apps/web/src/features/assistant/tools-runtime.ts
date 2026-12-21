@@ -52,8 +52,8 @@ import { getLocale, setLocale, type Locale } from "@spoolsync/web-shared/i18n";
 import { clearApplySelections } from "../apply/apply-selection";
 import { clearHealthDrafts } from "../health/drafts";
 import {
-  currentLowStockRule,
   loadLowStockPercent,
+  loadLowStockPolicy,
   saveLowStockPercent,
 } from "../inventory/low-stock-storage";
 import { ORGANIZE_CHANGED } from "../organize/organize-events";
@@ -110,7 +110,8 @@ export async function runSpoolSyncAssistantTool(
 ): Promise<AssistantToolResult> {
   const args = call.arguments;
   const lowStockPercent = loadLowStockPercent();
-  const lowStockRule = currentLowStockRule();
+  // The same rules the app's screens use, saved per-spool, material and brand overrides included.
+  const lowStockRule = loadLowStockPolicy();
 
   switch (call.name) {
     case "get_status": {
