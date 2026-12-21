@@ -516,8 +516,8 @@
   :global(.supported-services-trigger) { border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; min-height:38px; padding:.35rem .85rem; font-size:.84rem; font-weight:620; transition:border-color .15s ease, background .15s ease; }
   :global(.supported-services-trigger:hover) { border-color:var(--line-strong); background:var(--accent-soft); }
   :global(.supported-services-trigger:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
-  .disclosure-chevron { color:var(--muted); font-size:.85rem; transition:transform .18s ease; }
-  :global(.supported-services[data-state="open"]) .disclosure-chevron { transform:rotate(180deg); }
+  .disclosure-chevron { color:var(--muted); font-size:.85rem; transition:rotate .18s ease; }
+  :global(.supported-services[data-state="open"]) .disclosure-chevron { rotate:180deg; }
   :global(.supported-services-panel[hidden]) { display:none; }
   .auto-fetch { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: .3rem; margin-block-start: 1rem; padding: .85rem 1rem; }
   .auto-fetch label { align-items: start; cursor: pointer; display: flex; font-size: .86rem; font-weight: 640; gap: .6rem; }

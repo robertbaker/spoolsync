@@ -484,9 +484,9 @@
   .unit-toggle input:focus-visible + span { outline:2px solid var(--primary); outline-offset:1px; }
   :global(.views-details) { border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--canvas); }
   :global(.views-trigger) { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-block-size:44px; text-align:start; border:0; background:transparent; padding:10px 14px; cursor:pointer; font:inherit; font-size:14px; font-weight:650; border-radius:12px; color:var(--ink); }
-  .views-chevron { font-size:13px; color:var(--muted); transition:transform .16s ease; }
+  .views-chevron { font-size:13px; color:var(--muted); transition:rotate .16s ease; }
   :global(.views-trigger:hover) { background:var(--secondary); }
-  :global(.views-details[data-state="open"]) .views-chevron { transform:rotate(180deg); }
+  :global(.views-details[data-state="open"]) .views-chevron { rotate:180deg; }
   :global(.views-details[data-state="open"] .views-trigger) { border-block-end:1px solid var(--line); border-end-start-radius:0; border-end-end-radius:0; }
   :global(.views-panel) { padding:14px; }
   :global(.views-panel[hidden]) { display:none; }
