@@ -77,14 +77,16 @@ export function readSnapshot(source: SourceId): InventorySnapshot | null {
 
 /**
  * Remembers one service's spools for the next comparison. Returns false, and keeps the older
- * snapshot, when the inventory is over the size caps or storage is unavailable; a partial snapshot
- * would report spools as added later.
+ * snapshot, when the inventory is over the size caps, an id cannot be stored, or storage is
+ * unavailable; a partial snapshot would report spools as added later. A repeated id is stored once,
+ * as the comparison reads it.
  */
 export function saveSnapshot(source: SourceId, snapshot: InventorySnapshot): boolean {
   if (snapshot.spools.length > MAX_SNAPSHOT_SPOOLS) return false;
   const next = sanitizeSnapshots({ ...readSnapshots(), [source]: snapshot });
   const entry = next[source];
-  if (!entry || entry.spools.length !== snapshot.spools.length) return false;
+  const ids = new Set(snapshot.spools.map(([id]) => id));
+  if (!entry || entry.spools.length !== ids.size) return false;
   const text = JSON.stringify(next);
   if (text.length > MAX_SNAPSHOT_BYTES) return false;
   return write(local, SNAPSHOTS_KEY, text);

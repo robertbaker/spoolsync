@@ -603,6 +603,7 @@ exports anything.
   `apps/web/src/features/insights/snapshot-storage.ts` validates the entry on every read and caps it at 2000
   spools per service and about 400 KB in total; an inventory over the cap is not remembered, and the
   panel says so, rather than storing a partial snapshot that would later report spools as added.
+  A repeated spool id is stored and compared by its first entry.
   API loads and sample data neither read nor write snapshots. The comparison result is held in
   memory (`LoadInsights`) and dropped when the service is unloaded or replaced by a newer load.
 - **Watchlist** pins are `source:id` keys in `spoolsync:watchlist` (validated, capped at 200).

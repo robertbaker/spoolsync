@@ -19,6 +19,18 @@ test("the half-gram tolerance applies before rounding in either direction", () =
   expect(changes.gains).toEqual([]);
 });
 
+test("a repeated id is compared by its first entry, as snapshots store it", () => {
+  const changes = diffFingerprints(
+    [["1", 100, "First"]],
+    [
+      ["1", 100, "First"],
+      ["1", 40, "Second"],
+    ],
+  );
+  expect(changes.unchanged).toBe(1);
+  expect(hasChanges(changes)).toBe(false);
+});
+
 test("fingerprints keep only id, remaining weight and name", () => {
   const prints = fingerprintSpools([
     makeSpool("spoolman", "1", { remainingWeight: 12.5, name: "Blue", comment: "secret" }),

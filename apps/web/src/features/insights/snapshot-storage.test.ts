@@ -97,6 +97,25 @@ test("a snapshot over the size cap is refused and the older one is kept", () => 
   expect(readSnapshot("spoolman")).toBeNull();
 });
 
+test("a repeated spool id is remembered once, but an id that cannot be stored is refused", () => {
+  expect(
+    saveSnapshot(
+      "spoolio",
+      snapshot([
+        ["1", 100, "First"],
+        ["1", 40, "Second"],
+        ["2", 5, null],
+      ]),
+    ),
+  ).toBe(true);
+  expect(readSnapshot("spoolio")?.spools).toEqual([
+    ["1", 100, "First"],
+    ["2", 5, null],
+  ]);
+  expect(saveSnapshot("spoolman", snapshot([["", 1, null]]))).toBe(false);
+  expect(saveSnapshot("spoolman", snapshot([["x".repeat(201), 1, null]]))).toBe(false);
+});
+
 test("watchlist pins and unpins, validates keys, and caps its size", () => {
   expect(toggleWatched("spoolio:1")).toEqual(["spoolio:1"]);
   expect(toggleWatched("spoolman:7")).toEqual(["spoolio:1", "spoolman:7"]);

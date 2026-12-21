@@ -39,6 +39,15 @@ const NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true });
 const byId = (a: { id: string }, b: { id: string }) =>
   NUMERIC_COLLATOR.compare(a.id, b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
+/** By spool id; a repeated id keeps its first entry, as stored snapshots do. */
+function byFirstId(
+  prints: readonly SpoolFingerprint[],
+): Map<string, { remaining: number | null; name: string | null }> {
+  const map = new Map<string, { remaining: number | null; name: string | null }>();
+  for (const [id, remaining, name] of prints) if (!map.has(id)) map.set(id, { remaining, name });
+  return map;
+}
+
 /**
  * What happened between two loads of the same service, by spool id. Weights within half a gram
  * count as unchanged, since services round differently. Ordering is deterministic.
@@ -47,8 +56,8 @@ export function diffFingerprints(
   previous: readonly SpoolFingerprint[],
   current: readonly SpoolFingerprint[],
 ): InventoryChanges {
-  const before = new Map(previous.map(([id, remaining, name]) => [id, { remaining, name }]));
-  const after = new Map(current.map(([id, remaining, name]) => [id, { remaining, name }]));
+  const before = byFirstId(previous);
+  const after = byFirstId(current);
   const changes: InventoryChanges = { added: [], removed: [], drops: [], gains: [], unchanged: 0 };
   for (const [id, now] of after) {
     const was = before.get(id);
