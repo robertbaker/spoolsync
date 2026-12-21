@@ -485,7 +485,8 @@
   .review-count strong { color:var(--ink); font-size:19px; }
   .review-filters { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
   .review-filters select { min-block-size:44px; box-sizing:border-box; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); padding-block:0.45rem; padding-inline-start:12px; font-size:13px; }
-  .notice a { text-decoration:underline; }
+  .notice a { text-decoration:underline; text-underline-offset:3px; }
+  .notice a:hover { text-decoration-thickness:2px; }
   .review-bar { position:sticky; inset-block-start:var(--app-topbar-height, 0px); z-index:12; display:grid; gap:8px; margin-block:12px; padding-block:8px; background:var(--canvas); box-shadow:0 8px 12px -10px rgb(0 0 0 / .35); }
   @media (max-height:640px) { .review-bar { position:static; box-shadow:none; } }
   .review-plan { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; }

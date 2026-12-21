@@ -53,6 +53,7 @@
   .service { color: var(--muted); font-weight: 620; }
   strong { font-weight: 620; overflow-wrap: anywhere; }
   .meta { color: var(--muted); }
-  :global(.forget) { background: none; border: 0; border-radius: 6px; color: var(--accent-text); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-block-size: 36px; padding: .3rem .4rem; text-decoration: underline; }
+  :global(.forget) { background: none; border: 0; border-radius: 6px; color: var(--accent-text); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-block-size: 36px; padding: .3rem .4rem; text-decoration: underline; text-underline-offset: 3px; }
+  :global(.forget:hover) { text-decoration-thickness: 2px; }
   :global(.forget:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 </style>

@@ -45,7 +45,7 @@
     min-inline-size: 2ch;
     padding-inline: 0.4em;
     border-radius: 999px;
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    background: color-mix(in oklab, currentColor 10%, transparent);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }

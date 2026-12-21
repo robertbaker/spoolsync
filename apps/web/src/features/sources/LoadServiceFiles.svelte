@@ -128,7 +128,8 @@
   :global(.row-button[aria-expanded="true"]) { background: var(--accent-soft); border-color: var(--primary); }
   .how p { color: var(--muted); font-size: .8rem; line-height: 1.5; max-inline-size: 68ch; padding: .2rem 0 .5rem; }
   .empty { color: var(--muted); font-size: .84rem; }
-  :global(.link) { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 640; padding: .3rem; text-decoration: underline; }
+  :global(.link) { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 640; padding: .3rem; text-decoration: underline; text-underline-offset: 3px; }
+  :global(.link:hover) { text-decoration-thickness: 2px; }
   :global(.chip:focus-visible), :global(.row-button:focus-visible), :global(.link:focus-visible), .search-field input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .visually-hidden { clip-path: inset(50%); block-size: 1px; inline-size: 1px; overflow: hidden; position: absolute; white-space: nowrap; }
 </style>
