@@ -999,7 +999,9 @@
     .review-heading :global(.page-description) {
       display: none;
     }
+    /* Its own row, so Manage sources and Preview plan sit side by side below it. */
     .history-actions {
+      flex-basis: 100%;
       gap: 6px;
     }
     .history-actions :global(.button) {
@@ -1082,6 +1084,7 @@
   }
   .review-detail {
     min-width: 0;
+    padding-block-start: 14px;
   }
   .review-list {
     max-block-size: 32rem;

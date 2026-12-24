@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import { localDay } from "@spoolsync/web-shared/i18n";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import {
     MAX_SHARE_LENGTH,
@@ -13,26 +11,31 @@
     spoolKey,
     type ShareData,
   } from "@spoolsync/core/workflow";
+  import { formatMoney, formatWeight } from "@spoolsync/web-shared/features/units/units";
+  import { localDay } from "@spoolsync/web-shared/i18n";
+
+  import { download } from "../../browser/file-download";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
+  import { loadMatchDecisions, readStockHistory } from "../insights/browser-storage";
   import { loadLowStockPolicy } from "../inventory/low-stock-storage";
   import { isSampleInventory } from "../sources/sample-data";
-  import { formatMoney, formatWeight } from "@spoolsync/web-shared/features/units/units";
-  import { download } from "../../browser/file-download";
-
   import { tryLoadSampleInventories } from "../sources/sample-loader";
-
-  import { loadMatchDecisions, readStockHistory } from "../insights/browser-storage";
-  import { canCopyImage, canShareImage, cardPng, copyImage, shareImage, svgDataUrl } from "./card-export";
-  import { CARD_STYLES, cardStyle, renderCard, type CardStyle } from "./card-svg";
   import { spoolLabel } from "../workshop/scan-messages";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import {
+    canCopyImage,
+    canShareImage,
+    cardPng,
+    copyImage,
+    shareImage,
+    svgDataUrl,
+  } from "./card-export";
+  import { CARD_STYLES, cardStyle, renderCard, type CardStyle } from "./card-svg";
 
-  let { inventories, params }: { inventories: readonly LoadResult[]; params: URLSearchParams } = $props();
+  let { inventories, params }: { inventories: readonly LoadResult[]; params: URLSearchParams } =
+    $props();
 
-  const KINDS = [
-    { id: "filament" },
-    { id: "totals" },
-    { id: "detailed" },
-  ] as const;
+  const KINDS = [{ id: "filament" }, { id: "totals" }, { id: "detailed" }] as const;
   const OPTION_LIMIT = 200;
 
   let kind = $state<(typeof KINDS)[number]["id"]>("filament");
@@ -84,7 +87,9 @@
       formatSpend: showPrice ? formatMoney : undefined,
       rule: loadLowStockPolicy(),
       // Sample data is never recorded, so the stored history is not about it.
-      trend: isSampleInventory([...inventories]) ? [] : combinedTrend(readStockHistory()).map((point) => point.totalGrams),
+      trend: isSampleInventory([...inventories])
+        ? []
+        : combinedTrend(readStockHistory()).map((point) => point.totalGrams),
       date: localDay(),
     });
   });
@@ -103,7 +108,11 @@
 
   const downloadPng = () =>
     act(async () => {
-      download(`${filename}.png`, new Uint8Array(await (await cardPng(card!)).arrayBuffer()), "image/png");
+      download(
+        `${filename}.png`,
+        new Uint8Array(await (await cardPng(card!)).arrayBuffer()),
+        "image/png",
+      );
       return "";
     });
   const downloadSvg = () =>
@@ -130,11 +139,11 @@
 
 <section class="share" aria-labelledby="share-title">
   <header>
-    <h1 class="page-heading" id="share-title">{linked ? tr("app.page.sharedCard") : tr("app.nav.share")}</h1>
+    <h1 class="page-heading" id="share-title">
+      {linked ? tr("app.page.sharedCard") : tr("app.nav.share")}
+    </h1>
     <p class="page-description">
-      {linked
-        ? tr("app.share.receivedText")
-        : tr("app.share.intro")}
+      {linked ? tr("app.share.receivedText") : tr("app.share.intro")}
     </p>
   </header>
 
@@ -150,133 +159,305 @@
       <p>{tr("app.share.noSpoolsText")}</p>
       <div class="button-row">
         <a class="button" href="#/load">{tr("app.share.addSources")}</a>
-        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>
+          {tr("app.load.start.trySamples")}
+        </ButtonRoot>
       </div>
       {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </div>
   {:else}
-    <div class="share-layout" class:single={linked}>
-    {#if !linked}
-      <div class="controls card-panel">
-        <fieldset>
-          <legend>{tr("app.share.what")}</legend>
-          <div class="choices">
-            {#each KINDS as option (option.id)}
-              <label><input type="radio" name="share-kind" value={option.id} bind:group={kind} />{tr(`app.share.kind.${option.id}`)}</label>
-            {/each}
-          </div>
-        </fieldset>
-        {#if kind === "filament"}
-          <div class="fields">
-            <label>{tr("app.share.search")}<input type="search" enterkeyhint="search" autocomplete="off" placeholder={tr("app.share.searchHint")} bind:value={search}
-              onkeydown={(event) => { if (event.key === "Escape" && search) { event.preventDefault(); search = ""; } }} /></label>
-            <label>
-              {tr("app.share.spool")}
-              <select
-                value={chosen ? spoolKey(chosen) : ""}
-                disabled={!matches.length}
-                aria-describedby={matches.length ? undefined : "share-no-match"}
-                onchange={(event) => (pickedSpool = { key: event.currentTarget.value, requested: requestedSpool })}
-              >
-                {#each matches as spool (spoolKey(spool))}
-                  <option value={spoolKey(spool)}>{spoolLabel(spool)} ({spool.sourceId})</option>
-                {/each}
-              </select>
-            </label>
-            {#if !matches.length}<p class="hint no-match" id="share-no-match" role="status">{tr("app.plan.noMatch")}</p>{/if}
-          </div>
+    <div
+      class={["share-layout", { single: linked, "preview-first": !linked && kind === "filament" }]}
+    >
+      {#if !linked}
+        <div class="controls card-panel">
           <fieldset>
-            <legend>{tr("app.share.style")}</legend>
+            <legend>{tr("app.share.what")}</legend>
             <div class="choices">
-              {#each CARD_STYLES as option (option.id)}
+              {#each KINDS as option (option.id)}
                 <label>
-                  <input type="radio" name="share-style" value={option.id} checked={style === option.id} onchange={() => (pickedStyle = option.id)} />
-                  {tr(`app.share.style.${option.id}`)}
+                  <input type="radio" name="share-kind" value={option.id} bind:group={kind} />{tr(
+                    `app.share.kind.${option.id}`,
+                  )}
                 </label>
               {/each}
             </div>
           </fieldset>
-        {/if}
-        <fieldset>
-          <legend>{tr("app.share.privacy")}</legend>
-          <div class="choices">
-            <label><input type="checkbox" bind:checked={showPrice} />{kind === "filament" ? tr("app.share.price") : tr("app.share.spend")}</label>
-            {#if kind === "detailed"}
-              <label><input type="checkbox" bind:checked={showBrands} />{tr("app.share.brands")}</label>
+          {#if kind === "filament"}
+            <div class="fields">
+              <label>
+                {tr("app.share.search")}<input
+                  type="search"
+                  enterkeyhint="search"
+                  autocomplete="off"
+                  placeholder={tr("app.share.searchHint")}
+                  bind:value={search}
+                  onkeydown={(event) => {
+                    if (event.key === "Escape" && search) {
+                      event.preventDefault();
+                      search = "";
+                    }
+                  }}
+                />
+              </label>
+              <label>
+                {tr("app.share.spool")}
+                <select
+                  value={chosen ? spoolKey(chosen) : ""}
+                  disabled={!matches.length}
+                  aria-describedby={matches.length ? undefined : "share-no-match"}
+                  onchange={(event) =>
+                    (pickedSpool = { key: event.currentTarget.value, requested: requestedSpool })
+                  }
+                >
+                  {#each matches as spool (spoolKey(spool))}
+                    <option value={spoolKey(spool)}>{spoolLabel(spool)} ({spool.sourceId})</option>
+                  {/each}
+                </select>
+              </label>
+              {#if !matches.length}
+                <p class="hint no-match" id="share-no-match" role="status">
+                  {tr("app.plan.noMatch")}
+                </p>
+              {/if}
+            </div>
+            <fieldset>
+              <legend>{tr("app.share.style")}</legend>
+              <div class="choices">
+                {#each CARD_STYLES as option (option.id)}
+                  <label>
+                    <input
+                      type="radio"
+                      name="share-style"
+                      value={option.id}
+                      checked={style === option.id}
+                      onchange={() => (pickedStyle = option.id)}
+                    />
+                    {tr(`app.share.style.${option.id}`)}
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+          {/if}
+          <fieldset>
+            <legend>{tr("app.share.privacy")}</legend>
+            <div class="choices">
+              <label>
+                <input type="checkbox" bind:checked={showPrice} />{kind === "filament"
+                  ? tr("app.share.price")
+                  : tr("app.share.spend")}
+              </label>
+              {#if kind === "detailed"}
+                <label>
+                  <input type="checkbox" bind:checked={showBrands} />{tr("app.share.brands")}
+                </label>
+              {/if}
+            </div>
+            <p class="hint">{tr("app.share.never")}</p>
+          </fieldset>
+        </div>
+      {/if}
+
+      <div class="share-output">
+        {#if card}
+          <figure class="preview">
+            <img
+              src={svgDataUrl(card.svg)}
+              width={card.width}
+              height={card.height}
+              alt={card.description}
+            />
+          </figure>
+
+          <div class="button-row">
+            <ButtonRoot class="button" onclick={downloadPng}>{tr("app.share.png")}</ButtonRoot>
+            <ButtonRoot class="button secondary" onclick={downloadSvg}>
+              {tr("app.share.svg")}
+            </ButtonRoot>
+            {#if canCopyImage()}
+              <ButtonRoot class="button secondary" onclick={copyPng}>
+                {tr("app.share.copyImage")}
+              </ButtonRoot>
+            {/if}
+            {#if canShareImage()}
+              <ButtonRoot class="button secondary" onclick={sendImage}>
+                {tr("app.share.share")}
+              </ButtonRoot>
+            {/if}
+            <ButtonRoot class="button secondary" onclick={copyLink}>
+              {tr("app.share.copyLink")}
+            </ButtonRoot>
+            {#if linked}
+              <a class="button outline" href="#/share">{tr("app.share.makeOwn")}</a>
             {/if}
           </div>
-          <p class="hint">{tr("app.share.never")}</p>
-        </fieldset>
+          <p class="hint" role="status">{status}</p>
+          <p class="hint">
+            {#each
+              tr("app.share.linkNote", { hash: "\u0000" }).split("\u0000") as part, index (index)
+            }
+              {#if index}<code>#</code>{/if}{part}
+            {/each}{onThisComputer ? tr("app.share.localNote") : ""}
+          </p>
+        {:else}
+          <div class="empty-state">
+            <p>{tr("app.plan.noMatch")}</p>
+          </div>
+        {/if}
       </div>
-    {/if}
-
-    <div class="share-output">
-    {#if card}
-    <figure class="preview">
-      <img src={svgDataUrl(card.svg)} width={card.width} height={card.height} alt={card.description} />
-    </figure>
-
-    <div class="button-row">
-      <ButtonRoot class="button" onclick={downloadPng}>{tr("app.share.png")}</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={downloadSvg}>{tr("app.share.svg")}</ButtonRoot>
-      {#if canCopyImage()}
-        <ButtonRoot class="button secondary" onclick={copyPng}>{tr("app.share.copyImage")}</ButtonRoot>
-      {/if}
-      {#if canShareImage()}
-        <ButtonRoot class="button secondary" onclick={sendImage}>{tr("app.share.share")}</ButtonRoot>
-      {/if}
-      <ButtonRoot class="button secondary" onclick={copyLink}>{tr("app.share.copyLink")}</ButtonRoot>
-      {#if linked}
-        <a class="button outline" href="#/share">{tr("app.share.makeOwn")}</a>
-      {/if}
-    </div>
-    <p class="hint" role="status">{status}</p>
-    <p class="hint">
-      {#each tr("app.share.linkNote", { hash: "\u0000" }).split("\u0000") as part, index (index)}{#if index}<code>#</code>{/if}{part}{/each}{onThisComputer ? tr("app.share.localNote") : ""}
-    </p>
-    {:else}
-      <div class="empty-state">
-        <p>{tr("app.plan.noMatch")}</p>
-      </div>
-    {/if}
-    </div>
     </div>
   {/if}
 </section>
 
 <style>
-  .share { display: grid; gap: 14px; }
-  .share-layout { display: grid; gap: 20px; align-items: start; }
-  .share-output { display: grid; gap: 14px; min-inline-size: 0; }
+  .share {
+    display: grid;
+    gap: 14px;
+  }
+  .share-layout {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+  }
+  .share-output {
+    display: grid;
+    gap: 14px;
+    min-inline-size: 0;
+  }
   @media (min-width: 960px) {
-    .share-layout:not(.single) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .share-layout:not(.single) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
     /* The card stays in view while the long option list is scrolled. */
-    .share-layout:not(.single) .share-output { position: sticky; inset-block-start: 16px; }
+    .share-layout:not(.single) .share-output {
+      position: sticky;
+      inset-block-start: 16px;
+    }
+  }
+  /* On a phone the card would sit below every option, so it leads. Only the image moves: focus order is unchanged. */
+  @media (max-width: 600px) {
+    .preview-first .share-output {
+      display: contents;
+    }
+    .preview-first .preview {
+      order: -1;
+    }
   }
   @media (pointer: coarse) {
-    .choices label { min-block-size: 44px; }
+    .choices label {
+      min-block-size: 44px;
+    }
   }
-  .no-match { grid-column: 1 / -1; margin-block-start: -4px; }
-  .card-panel { display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; min-inline-size: 0; }
-  fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
-  legend, .fields label { font-size: 13.5px; font-weight: 650; }
-  legend { margin-block-end: 6px; padding: 0; }
-  .choices { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
-  .choices label { display: inline-flex; align-items: center; gap: 7px; min-block-size: 32px; cursor: pointer; }
-  .choices input { accent-color: var(--primary); }
-  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
-  .fields label { display: grid; gap: 6px; min-inline-size: 0; }
-  .fields input, .fields select { min-block-size: 42px; inline-size: 100%; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); padding-block: 0.45rem; padding-inline-start: 12px; color: var(--ink); font-weight: 400; }
-  .fields input { padding-inline-end: 12px; }
-  .preview { margin: 0; }
-  .preview img { display: block; inline-size: 100%; max-inline-size: 44rem; block-size: auto; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; }
-  .share-output .button-row { gap: 6px; }
-  .share-output .button-row :global(.button) { padding-inline: 14px; font-size: 13px; }
-  .share-output .button-row :global(.button):focus-visible, .choices input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .hint { overflow-wrap: anywhere; }
-  .hint code { overflow-wrap: anywhere; }
+  .no-match {
+    grid-column: 1 / -1;
+    margin-block-start: -4px;
+  }
+  .card-panel {
+    display: grid;
+    gap: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 20px;
+    min-inline-size: 0;
+  }
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  legend,
+  .fields label {
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  legend {
+    margin-block-end: 6px;
+    padding: 0;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 13.5px;
+  }
+  .choices label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 32px;
+    cursor: pointer;
+  }
+  .choices input {
+    accent-color: var(--primary);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 12px;
+  }
+  .fields label {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+  .fields input,
+  .fields select {
+    min-block-size: 42px;
+    inline-size: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--paper);
+    padding-block: 0.45rem;
+    padding-inline-start: 12px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .fields input {
+    padding-inline-end: 12px;
+  }
+  .preview {
+    margin: 0;
+  }
+  .preview img {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 44rem;
+    block-size: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    corner-shape: squircle;
+  }
+  .share-output .button-row {
+    gap: 6px;
+  }
+  .share-output .button-row :global(.button) {
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  .share-output .button-row :global(.button):focus-visible,
+  .choices input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .hint {
+    overflow-wrap: anywhere;
+  }
+  .hint code {
+    overflow-wrap: anywhere;
+  }
   @media (max-width: 600px) {
-    .share-output .button-row :global(.button) { flex: 1 1 calc(50% - 6px); justify-content: center; }
+    .share-output .button-row :global(.button) {
+      flex: 1 1 calc(50% - 6px);
+      justify-content: center;
+    }
   }
-  .hint { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
 </style>

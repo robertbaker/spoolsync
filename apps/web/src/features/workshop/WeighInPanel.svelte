@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
+  import type { SyncSession } from "@spoolsync/core/workflow";
+  import { stageWeighIn, type WeighInTarget } from "@spoolsync/core/workflow";
   import { formatWeight, readDisplaySettings } from "@spoolsync/web-shared/features/units/units";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
   import {
     NO_BRAND_KEY,
     brandKey,
@@ -13,8 +13,9 @@
     saveTare,
     weighIn,
   } from "@spoolsync/web-shared/features/weigh-in/saved-tares";
-  import type { SyncSession } from "@spoolsync/core/workflow";
-  import { stageWeighIn, type WeighInTarget } from "@spoolsync/core/workflow";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import { weightInputValue } from "./weight-input";
 
   let { session, target }: { session: SyncSession; target: WeighInTarget } = $props();
@@ -25,7 +26,9 @@
   // svelte-ignore state_referenced_locally
   const brand = target.spool.vendor?.trim() || null;
   const brandLabel = $derived(brand ?? tr("app.weigh.noBrand"));
-  const suggestion = $derived(resolveTare({ vendor: brand, recorded: target.recordedEmpty, saved: tares }));
+  const suggestion = $derived(
+    resolveTare({ vendor: brand, recorded: target.recordedEmpty, saved: tares }),
+  );
   let gross = $state("");
   // svelte-ignore state_referenced_locally
   let tare = $state(suggestion ? weightInputValue(suggestion.grams, unit) : "");
@@ -62,11 +65,7 @@
           : tr(`app.weigh.from.${suggestion.origin}`)
         : tr("app.weigh.own"),
   );
-  const tareHint = $derived(
-    knownTare(brand) && !target.recordedEmpty
-      ? tr("app.weigh.vary")
-      : "",
-  );
+  const tareHint = $derived(knownTare(brand) && !target.recordedEmpty ? tr("app.weigh.vary") : "");
   const canRemember = $derived(
     typeof empty === "number" &&
       empty > 0 &&
@@ -85,7 +84,12 @@
     const current = target.spool.remainingWeight;
     const parts = [tr("app.weigh.left", { weight: formatWeight(calculation.remaining, unit) })];
     if (calculation.percent !== null)
-      parts.push(tr("app.weigh.percentOf", { percent: calculation.percent, weight: formatWeight(target.initial, unit) }));
+      parts.push(
+        tr("app.weigh.percentOf", {
+          percent: calculation.percent,
+          weight: formatWeight(target.initial, unit),
+        }),
+      );
     let text = `${parts.join(" · ")}.`;
     if (calculation.delta !== null && current !== null)
       text +=
@@ -180,18 +184,25 @@
     </label>
   </div>
   <p class="note" id="weigh-in-tare-note">{tareOrigin} {tareHint}</p>
+  <p class={["result", resultTone]} id="weigh-in-result" role="status" aria-live="polite">
+    {resultText}
+  </p>
   <div class="button-row small">
-    <ButtonRoot class="button secondary" disabled={!canRemember} onclick={remember}>{tr("app.weigh.remember", { brand: brandLabel })}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={!canRemember} onclick={remember}>
+      {tr("app.weigh.remember", { brand: brandLabel })}
+    </ButtonRoot>
     {#if hasSaved}
       <ButtonRoot class="button secondary" onclick={forget}>{tr("app.weigh.forget")}</ButtonRoot>
     {/if}
   </div>
   <p class="note" role="status" aria-live="polite">{notice}</p>
 
-  <p class={["result", resultTone]} id="weigh-in-result" role="status" aria-live="polite">{resultText}</p>
-
   <div class="button-row">
-    <ButtonRoot class="button" disabled={remaining === null || !target.canStage || !target.groupId} onclick={stage}>
+    <ButtonRoot
+      class="button"
+      disabled={remaining === null || !target.canStage || !target.groupId}
+      onclick={stage}
+    >
       {tr("app.weigh.stage")}
     </ButtonRoot>
     {#if !target.canStage}
@@ -200,7 +211,9 @@
   </div>
   <p class="outcome" role="status" aria-live="polite">
     {outcome}
-    {#if staged}<a href={`#/review?spool=${encodeURIComponent(target.key)}`}>{tr("app.weigh.review")}</a>.{/if}
+    {#if staged}
+      <a href={`#/review?spool=${encodeURIComponent(target.key)}`}>{tr("app.weigh.review")}</a>.
+    {/if}
   </p>
 </section>
 
@@ -271,6 +284,11 @@
     margin: 14px 0 0;
     font-size: 14px;
     line-height: 1.5;
+  }
+
+  .result:empty {
+    margin: 0;
+    min-block-size: 0;
   }
 
   .result:not(:empty) {

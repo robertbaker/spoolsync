@@ -552,7 +552,7 @@
       {/each}
     </div>
     {#if view !== "cards"}
-      <div class="views" role="group" aria-label={tr("app.org.filter")}>
+      <div class="views filters" role="group" aria-label={tr("app.org.filter")}>
         {#each ORGANIZE_STATUS_FILTERS as filter (filter)}
           <ToggleRoot
             class="button secondary"
@@ -1119,8 +1119,34 @@
   /* Primary check-off buttons share one row on narrow screens; the location editor drops below. */
   @media (max-width: 40rem) {
     /* Greyed-out history actions would only push the first spool off the screen. */
-    .tools :global(.button:disabled) {
+    .tools :global(.button:disabled),
+    .actions.tools:not(:has(:global(:enabled))) {
       display: none;
+    }
+    /* Keep the check-off buttons above the bottom navigation on the first screen. */
+    .counts {
+      margin-top: 12px;
+    }
+    .views {
+      margin-top: 10px;
+    }
+    .status:empty {
+      margin: 0;
+    }
+    /* Six filters scroll sideways instead of stacking three rows above the spools. */
+    .views.filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding-block: 3px;
+    }
+    /* A long spool name wraps beside its swatch, not below it. */
+    .list .name {
+      flex: 1 1 calc(100% - 40px);
+    }
+    .filters :global(.button) {
+      flex: none;
     }
     .actions.decisions {
       display: grid;

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import type { AssistantFabDock } from "@spoolsync/core/assistant";
 
+  import { tr } from "../../i18n";
   import { assistantChat } from "./assistant-chat.svelte";
 
   const FAB_SIZE = 50;
@@ -231,6 +231,9 @@
   @media (max-width: 767px) {
     .assistant-fab {
       inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      inset-inline-end: 0.75rem;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
     }
     .assistant-fab.mobile-open {
       display: none;

@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { tr, trNumber } from "../../i18n";
-  import { tick } from "svelte";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
   import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
-  import { loadMatchDecisions } from "../review/match-decision-storage";
   import { qrPayload } from "@spoolsync/core/workflow";
-  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage } from "./labels";
-  import { smallestVersion } from "./qr";
+  import { tick } from "svelte";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr, trNumber } from "../../i18n";
   import { loadLowStockPolicy } from "../inventory/low-stock-storage";
+  import { loadMatchDecisions } from "../review/match-decision-storage";
   import {
     WORKSHOP_LABEL_SELECTIONS,
     readLabelOptions,
@@ -16,8 +15,11 @@
     type LabelOptions,
   } from "./label-options";
   import LabelCard from "./LabelCard.svelte";
+  import { LABEL_PRESETS, buildLabel, labelPreset, labelsPerPage } from "./labels";
+  import { smallestVersion } from "./qr";
 
-  let { inventories, chosen }: { inventories: readonly LoadResult[]; chosen: CommonSpool | null } = $props();
+  let { inventories, chosen }: { inventories: readonly LoadResult[]; chosen: CommonSpool | null } =
+    $props();
 
   const PREVIEW_COUNT = 3;
   const A4 = { width: 210, height: 297 };
@@ -31,7 +33,9 @@
   const spools = $derived(workshopLabelSpools(inventories, options, { chosen, rule, decisions }));
   const pages = $derived(Math.ceil(spools.length / labelsPerPage(preset, A4)));
   const tooLong = $derived(
-    spools.some((spool) => smallestVersion(new TextEncoder().encode(qrPayload(spool)).length) === null),
+    spools.some(
+      (spool) => smallestVersion(new TextEncoder().encode(qrPayload(spool)).length) === null,
+    ),
   );
   const sheetLabels = $derived(printing ? spools.map(buildLabel) : []);
   const previewLabels = $derived(spools.slice(0, PREVIEW_COUNT).map(buildLabel));
@@ -69,9 +73,7 @@
 
 <section class="workshop-card" aria-labelledby="labels-title">
   <h2 class="section-heading" id="labels-title">{tr("app.labels.title")}</h2>
-  <p class="intro">
-    {introParts[0]}<code>spoolman:12</code>{introParts[1]}
-  </p>
+  <p class="intro">{introParts[0]}<code>spoolman:12</code>{introParts[1]}</p>
 
   <div class="label-options">
     <fieldset>
@@ -115,7 +117,12 @@
 
   <p class="summary" role="status">
     {#if spools.length}
-      {tr("app.labels.summary", { count: spools.length, pages, width: trNumber(preset.widthMm), height: trNumber(preset.heightMm) })}
+      {tr("app.labels.summary", {
+        count: spools.length,
+        pages,
+        width: trNumber(preset.widthMm),
+        height: trNumber(preset.heightMm),
+      })}
       {#if tooLong}{tr("app.labels.tooLong")}{/if}
     {:else if options.selection === "chosen"}
       {tr("app.labels.chooseFirst")}
@@ -123,6 +130,12 @@
       {tr("app.labels.none")}
     {/if}
   </p>
+
+  <div class="button-row actions">
+    <ButtonRoot class="button" disabled={!spools.length} onclick={printSheet}>
+      {tr("app.labels.title")}
+    </ButtonRoot>
+  </div>
 
   {#if previewLabels.length}
     <div class="label-preview" aria-label={tr("app.labels.preview")}>
@@ -134,10 +147,6 @@
       <p class="more">{tr("app.labels.more", { count: spools.length - PREVIEW_COUNT })}</p>
     {/if}
   {/if}
-
-  <div class="button-row actions">
-    <ButtonRoot class="button" disabled={!spools.length} onclick={printSheet}>{tr("app.labels.title")}</ButtonRoot>
-  </div>
 </section>
 
 {#if printing}
@@ -245,7 +254,7 @@
   }
 
   .actions {
-    margin-block-start: 16px;
+    margin-block-start: 12px;
   }
 
   .workshop-label-sheet {

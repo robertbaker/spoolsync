@@ -1,20 +1,17 @@
 <script lang="ts">
-  import { revealSection } from "../shell/reveal";
   import type { LoadResult } from "@spoolsync/core/core/model";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
   import { pushRecent, resultsFor } from "@spoolsync/web-shared/features/command-palette/rank";
+  import {
+    readDisplaySettings,
+    updateDisplaySettings,
+  } from "@spoolsync/web-shared/features/units/units";
 
-  import { readDisplaySettings, updateDisplaySettings } from "@spoolsync/web-shared/features/units/units";
-
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import { assistantChat } from "../assistant/assistant-chat.svelte";
   import { combinedCsvFile, downloadTextFile } from "../inventory/inventory-export";
-  import {
-    paletteCommands,
-    paletteSpools,
-    type PaletteDestination,
-    type PaletteItem,
-  } from "./commands";
+  import { revealSection } from "../shell/reveal";
   import {
     openExternal,
     openSetup,
@@ -24,9 +21,19 @@
     startTour,
   } from "../shell/shell-state.svelte";
   import ShellDialog from "../shell/ShellDialog.svelte";
-  import { tr } from "../../i18n";
+  import {
+    paletteCommands,
+    paletteSpools,
+    type PaletteDestination,
+    type PaletteItem,
+  } from "./commands";
 
-  let { destinations, current, inventories, onRedraw }: {
+  let {
+    destinations,
+    current,
+    inventories,
+    onRedraw,
+  }: {
     destinations: readonly PaletteDestination[];
     current: string;
     inventories: readonly LoadResult[];
@@ -59,7 +66,8 @@
     const recentIds = new Set(recents);
     let group = "";
     return shown.map((item, index) => {
-      const heading = browsing && recentIds.has(item.id) ? tr("palette.recent") : groupLabel(item.group);
+      const heading =
+        browsing && recentIds.has(item.id) ? tr("palette.recent") : groupLabel(item.group);
       const showHeading = heading !== group;
       group = heading;
       return { item, index, heading: showHeading ? heading : null };
@@ -69,7 +77,9 @@
   function readRecents(): string[] {
     try {
       const parsed: unknown = JSON.parse(read(local, RECENT_KEY) ?? "[]");
-      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === "string")
+        : [];
     } catch {
       return [];
     }
@@ -90,7 +100,9 @@
       reveal: revealSection,
       weightUnit: readDisplaySettings().weightUnit,
       toggleUnits: () => {
-        updateDisplaySettings({ weightUnit: readDisplaySettings().weightUnit === "g" ? "oz" : "g" });
+        updateDisplaySettings({
+          weightUnit: readDisplaySettings().weightUnit === "g" ? "oz" : "g",
+        });
         onRedraw();
       },
       downloadCombined: () => downloadTextFile(combinedCsvFile(inventories, new Date())),
@@ -186,8 +198,14 @@
         aria-autocomplete="list"
         aria-activedescendant={shown.length ? `palette-option-${active}` : undefined}
       />
-      <ButtonRoot class="palette-close" aria-label={tr("app.common.close")} title={tr("app.common.close")}
-        onclick={() => (shell.paletteOpen = false)}>×</ButtonRoot>
+      <ButtonRoot
+        class="palette-close"
+        aria-label={tr("app.common.close")}
+        title={tr("app.common.close")}
+        onclick={() => (shell.paletteOpen = false)}
+      >
+        ×
+      </ButtonRoot>
     </div>
     <ul id="palette-list" role="listbox" aria-label={tr("palette.results")} bind:this={listbox}>
       {#each rows as row (row.item.id)}
@@ -200,7 +218,9 @@
           role="option"
           aria-selected={row.index === active}
           onclick={() => choose(row.item)}
-          onmousemove={() => { if (active !== row.index) active = row.index; }}
+          onmousemove={() => {
+            if (active !== row.index) active = row.index;
+          }}
         >
           <span class="palette-title">{row.item.title}</span>
           {#if row.item.subtitle}<span class="palette-subtitle">{row.item.subtitle}</span>{/if}
@@ -242,6 +262,7 @@
     color: var(--ink);
     font: inherit;
     font-size: 16px;
+    text-overflow: ellipsis;
   }
 
   :global(.palette-close) {
@@ -299,7 +320,9 @@
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 14px;
-    transition: background-color 100ms ease, box-shadow 100ms ease;
+    transition:
+      background-color 100ms ease,
+      box-shadow 100ms ease;
   }
 
   [role="option"][aria-selected="true"] {

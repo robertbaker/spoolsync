@@ -1,20 +1,25 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import { tryLoadSampleInventories } from "../sources/sample-loader";
-  import { tick } from "svelte";
   import { SOURCE_LABELS, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import { matchesSpoolSearch, spoolKey } from "@spoolsync/core/workflow";
-  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { weighInTarget } from "@spoolsync/core/workflow";
-  import { spoolLabel } from "./scan-messages";
+  import { formatWeight } from "@spoolsync/web-shared/features/units/units";
+  import { tick } from "svelte";
+
   import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
+  import { tryLoadSampleInventories } from "../sources/sample-loader";
   import DryingPanel from "./DryingPanel.svelte";
   import LabelPanel from "./LabelPanel.svelte";
+  import { spoolLabel } from "./scan-messages";
   import ScanPanel from "./ScanPanel.svelte";
   import WeighInPanel from "./WeighInPanel.svelte";
 
-  let { inventories, session, initialSpool = null }: {
+  let {
+    inventories,
+    session,
+    initialSpool = null,
+  }: {
     inventories: readonly LoadResult[];
     session: SyncSession | null;
     initialSpool?: string | null;
@@ -37,7 +42,9 @@
   });
 
   const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
-  const chosen = $derived(chosenKey ? (spools.find((spool) => spoolKey(spool) === chosenKey) ?? null) : null);
+  const chosen = $derived(
+    chosenKey ? (spools.find((spool) => spoolKey(spool) === chosenKey) ?? null) : null,
+  );
   const target = $derived(session && chosenKey ? weighInTarget(session, chosenKey) : null);
   const results = $derived.by(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -54,7 +61,10 @@
   function jumpTo(id: string): void {
     const heading = document.getElementById(id);
     if (!heading) return;
-    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
     heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
   }
@@ -79,7 +89,14 @@
     <p>{tr("app.ws.emptyHint")}</p>
     <div class="button-row">
       <a class="button" href="#/load">{tr("app.ws.addSources")}</a>
-      <ButtonRoot class="button secondary" onclick={async () => { sampleStatus = await tryLoadSampleInventories(); }}>{tr("app.load.start.trySamples")}</ButtonRoot>
+      <ButtonRoot
+        class="button secondary"
+        onclick={async () => {
+          sampleStatus = await tryLoadSampleInventories();
+        }}
+      >
+        {tr("app.load.start.trySamples")}
+      </ButtonRoot>
     </div>
     {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
   </div>
@@ -94,7 +111,9 @@
     <ScanPanel {spools} onFind={choose} />
 
     <section class="workshop-card" aria-labelledby="chosen-title">
-      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>{tr("app.ws.chosen")}</h2>
+      <h2 class="section-heading" id="chosen-title" tabindex="-1" bind:this={chosenHeading}>
+        {tr("app.ws.chosen")}
+      </h2>
       <div class="picker">
         <label for="workshop-spool-search">{tr("app.ws.search")}</label>
         <input
@@ -119,7 +138,10 @@
               <li>
                 <ButtonRoot class="result" onclick={() => choose(spool)}>
                   <span>{spoolLabel(spool)}</span>
-                  <small>{SOURCE_LABELS[spool.source]} · {spool.sourceId} · {formatWeight(spool.remainingWeight)}</small>
+                  <small>
+                    {SOURCE_LABELS[spool.source]} · {spool.sourceId} ·
+                    {formatWeight(spool.remainingWeight)}
+                  </small>
                 </ButtonRoot>
               </li>
             {/each}
@@ -137,13 +159,26 @@
           <div>
             <p class="chosen-name">{spoolLabel(chosen)}</p>
             <p class="hint">
-              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} · {tr("app.ws.left", { weight: formatWeight(chosen.remainingWeight) })}
+              {SOURCE_LABELS[chosen.source]} · {spoolKey(chosen)} ·
+              {tr("app.ws.left", { weight: formatWeight(chosen.remainingWeight) })}
             </p>
           </div>
           <div class="button-row">
-            <a class="button outline" href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.openSync")}</a>
-            <a class="button outline" href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}>{tr("app.ws.shareCard")}</a>
-            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>{tr("app.ws.clear")}</ButtonRoot>
+            <a
+              class="button outline"
+              href={`#/review?spool=${encodeURIComponent(spoolKey(chosen))}`}
+            >
+              {tr("app.ws.openSync")}
+            </a>
+            <a
+              class="button outline"
+              href={`#/share?spool=${encodeURIComponent(spoolKey(chosen))}`}
+            >
+              {tr("app.ws.shareCard")}
+            </a>
+            <ButtonRoot class="button secondary" onclick={() => (chosenKey = null)}>
+              {tr("app.ws.clear")}
+            </ButtonRoot>
           </div>
         </div>
       {:else if !search.trim()}
@@ -263,7 +298,7 @@
     list-style: none;
   }
 
-  :global(.result) {
+  .results :global(.result) {
     display: grid;
     inline-size: 100%;
     gap: 2px;
@@ -279,17 +314,17 @@
     text-align: start;
   }
 
-  :global(.result:hover),
-  :global(.result:focus-visible) {
+  .results :global(.result:hover),
+  .results :global(.result:focus-visible) {
     border-color: var(--primary);
     background: var(--accent-soft);
   }
 
-  :global(.result span) {
+  .results :global(.result span) {
     overflow-wrap: anywhere;
   }
 
-  :global(.result small),
+  .results :global(.result small),
   .hint {
     color: var(--muted);
     font-size: 12.5px;
@@ -333,6 +368,11 @@
 
     .chosen .button-row {
       inline-size: 100%;
+    }
+
+    .chosen .button-row > :global(*) {
+      flex: 1 1 auto;
+      justify-content: center;
     }
   }
 
