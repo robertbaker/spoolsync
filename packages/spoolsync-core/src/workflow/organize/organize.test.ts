@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { CommonSpool } from "../../core/model";
-import { arrangeOrganizeSpools } from "./arrange";
+import { arrangeOrganizeSpools, suggestOrganizeSpot } from "./arrange";
 import {
   clearOrganizeDecision,
   clearOrganizePlan,
@@ -576,4 +576,12 @@ test("renameStorage rewrites lockedSlots and removeStorage cleans them up", () =
 
   const removed = removeStorage(renamed, [], "Main Rack");
   expect(removed.lockedSlots).toEqual(["Other - Tier 1, Slot 1"]);
+});
+
+test("a suggested spot is not taken by other spools that have no location", () => {
+  const type = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 1 } as const;
+  const state = addStorage(emptyOrganizeState(), "S", type);
+  const cards = organizeCards([spool("1"), spool("2")], state);
+
+  expect(suggestOrganizeSpot(state, cards, "spoolman:2")).toBe("S - Tier 1, Slot 1");
 });

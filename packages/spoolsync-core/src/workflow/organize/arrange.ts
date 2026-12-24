@@ -474,9 +474,9 @@ export function suggestOrganizeSpot(
   cards: readonly OrganizeCard[],
   key: string,
 ): string | null {
-  const fixed = cards.map((card): OrganizeCard => ({
-    ...card,
-    status: card.key === key ? "pending" : "placed",
-  }));
+  // Other spools with no place have nothing to reserve, and would otherwise be arranged first.
+  const fixed = cards
+    .filter((card) => card.key === key || card.target)
+    .map((card): OrganizeCard => ({ ...card, status: card.key === key ? "pending" : "placed" }));
   return arrangeOrganizeSpools(state, fixed).state.plan[key] || null;
 }
