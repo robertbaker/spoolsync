@@ -334,6 +334,18 @@ test("empties and renames storage units and detects planned moves", () => {
   expect(() => removeStorage(emptied, organizeCards(spools, emptied), "Wall Rack")).not.toThrow();
 });
 
+test("renaming a storage unit keeps the check-off answers for its spools", () => {
+  const type = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 3 } as const;
+  let state = addStorage(emptyOrganizeState(), "Old", type);
+  state = { ...state, plan: { "spoolman:1": "Old - Tier 1, Slot 1" } };
+  const spools = [spool("1")];
+  state = decideOrganizeCard(state, organizeCards(spools, state)[0]!, "placed", new Date(0));
+
+  const renamed = renameStorage(state, "Old", "New", organizeCards(spools, state));
+
+  expect(organizeCards(spools, renamed)[0]!.status).toBe("placed");
+});
+
 test("arranges all spools including placed ones when keepPlaced is false", () => {
   const one = { name: "Shelf", arrangement: "shelf", tiers: 1, rows: 1, slots: 3 } as const;
   let state = addStorage(emptyOrganizeState(), "S", one);

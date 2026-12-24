@@ -406,7 +406,16 @@ export function renameStorage(
     const parsed = parseShelfPosition(loc);
     return parsed.unit === oldUnit ? formatShelfPosition({ ...parsed, unit: next }) : loc;
   });
-  return { ...state, layout, unitTypes, plan, unitOrder, lockedSlots };
+  // An answer counts only while its location matches the spool's target, so it moves with the unit.
+  const decisions = Object.fromEntries(
+    Object.entries(state.decisions).map(([key, decision]) => {
+      const parsed = parseShelfPosition(decision.location);
+      return parsed.unit === oldUnit
+        ? [key, { ...decision, location: formatShelfPosition({ ...parsed, unit: next }) }]
+        : [key, decision];
+    }),
+  );
+  return { ...state, layout, unitTypes, plan, unitOrder, lockedSlots, decisions };
 }
 
 /** Moves a storage unit one step earlier (-1) or later (+1) in the display order. */
