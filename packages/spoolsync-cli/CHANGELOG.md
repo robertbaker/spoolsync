@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.4.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.2...spoolsync-cli-v1.4.0) (2026-12-24)
+
+### Features
+
+* refine settings ui and json import mapping ([40bd960](https://github.com/robertbaker/spoolsync/commit/40bd960ff3b899abb296e208d3c88cf8a5b9947b))
+
+### Bug Fixes
+
+* **assistant:** apply saved low-stock overrides ([b548bab](https://github.com/robertbaker/spoolsync/commit/b548babdd24734bb990e5141c682b7a4adcaef53))
+* **assistant:** move off retired Claude models ([cc67b80](https://github.com/robertbaker/spoolsync/commit/cc67b80e6b83a5907d50681ee72509b15c60ae7a))
+* carry loaded spool locations through storage renames ([40529cb](https://github.com/robertbaker/spoolsync/commit/40529cb9cf0206e9e11e1e0bc668550dcb9ebed9))
+* **cli:** run organize --find and --missing after --arrange or storage setup ([54887ea](https://github.com/robertbaker/spoolsync/commit/54887ea8524870cbf1964732a6173f1983e83044))
+* **export:** preserve filament specs in inventory downloads ([3f9bb4d](https://github.com/robertbaker/spoolsync/commit/3f9bb4df1291e6d6614292127155282659507cd7))
+* **import:** recognize quoted spreadsheet headers during detection ([fa944ad](https://github.com/robertbaker/spoolsync/commit/fa944ada6d3454bc20d50691b0a8c8f34bd5bb91))
+* **insights:** apply half-gram tolerance before rounding and keep pins in sync on failed writes ([e614c01](https://github.com/robertbaker/spoolsync/commit/e614c014a0450784f7b0f0f55cb01ba1ae531cc4))
+* **insights:** keep linked weights and duplicate chart labels ([c277b95](https://github.com/robertbaker/spoolsync/commit/c277b9505cdb1b36bd98769511fd0b2231b88764))
+* **insights:** remember files with repeated spool ids ([96c5c73](https://github.com/robertbaker/spoolsync/commit/96c5c739bc5fe33a97fb23800a1eadcc0d5923d5))
+* keep imported shelf slots outside configured capacity ([3294bea](https://github.com/robertbaker/spoolsync/commit/3294beaf93cc2a04ca0bc0909604f5a776c77114))
+* keep spare shelf capacity visible beside overfilled bins ([3f9b93c](https://github.com/robertbaker/spoolsync/commit/3f9b93c6f9865d85ae5fd65082dfd1d42a644d0e))
+* **organize:** keep check-off answers when renaming storage ([f1224b9](https://github.com/robertbaker/spoolsync/commit/f1224b9cd026fb3195ba681282730a97f4cf0a8b))
+* **organize:** list storage units in auto-arrange order ([134b818](https://github.com/robertbaker/spoolsync/commit/134b818dc3d9aa89dba543563d36d903f806b66c))
+* **organize:** suggest a spot without seating unplaced spools first ([fcb7597](https://github.com/robertbaker/spoolsync/commit/fcb759798a436863240cf7eb3e67a5a27cee48a9))
+* preserve auto-arrange priority on storage rename ([737b438](https://github.com/robertbaker/spoolsync/commit/737b4380e7b4cf93905a1a62b0798d1249844e46))
+* preserve literal storage names in shelf layouts ([5228726](https://github.com/robertbaker/spoolsync/commit/52287267282abf0beb8a1ab8c97805f2b268fc17))
+* report accurate assistant stock and storage availability ([222a8f8](https://github.com/robertbaker/spoolsync/commit/222a8f88d131b189a4fcd42ea0bcc0eec6ee0c2f))
+
 ## [1.3.2](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.1...spoolsync-cli-v1.3.2) (2026-12-18)
 
 ### Bug Fixes
