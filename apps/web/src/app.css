@@ -578,6 +578,8 @@ dt {
 .topbar-status {
   display: flex;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .topbar-pill {
@@ -1159,6 +1161,18 @@ dt {
     display: flex;
     font-size: 18px;
     min-height: 36px;
+  }
+
+  /* Narrow phones keep the logo and drop the wordmark so the source count and assistant button fit. */
+  @media (max-width: 419.98px) {
+    :root:has(.assistant-topbar) .mobile-brand span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .screen {

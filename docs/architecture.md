@@ -148,8 +148,8 @@ and explicit CLI write options. It does not drive the web app. Standard output c
 Start it with `spoolsync mcp` (from the repository, `bun run spoolsync:mcp`) in an MCP client's stdio
 server configuration.
 
-The Svelte app also includes an optional, browser-local AI Assistant (`Alt+A` or the draggable
-floating button) backed by `@spoolsync/core/assistant`. Users configure their own provider
+The Svelte app also includes an optional, browser-local AI Assistant (`Alt+A`, the draggable
+floating button, or the top bar button on phones) backed by `@spoolsync/core/assistant`. Users configure their own provider
 (OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, or a custom OpenAI-compatible endpoint) in
 Settings; API keys stay in `localStorage` and are excluded from settings exports. Mutating
 assistant tools (staging health fixes, updating settings, loading samples, accepting sync

@@ -26,6 +26,12 @@
     if (target?.isConnected) target.focus();
   }
 
+  // The top bar button and the command palette open the panel too, so note where focus was for them.
+  $effect.pre(() => {
+    if (assistantChat.open && document.activeElement instanceof HTMLElement)
+      previousFocus ??= document.activeElement;
+  });
+
   function toggleAssistant(): void {
     if (assistantChat.open) closeAssistant();
     else openAssistant();
@@ -228,14 +234,9 @@
     scale: 1.08;
     transition: none;
   }
-  @media (max-width: 767px) {
+  /* Phones use the top bar button instead (AssistantTopbarButton). */
+  @media (max-width: 767.98px) {
     .assistant-fab {
-      inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-      inset-inline-end: 0.75rem;
-      inline-size: 2.75rem;
-      block-size: 2.75rem;
-    }
-    .assistant-fab.mobile-open {
       display: none;
     }
   }
