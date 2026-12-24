@@ -317,7 +317,10 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
 test("the inventory tools fit a narrow phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loadInventory(page);
-  await expect(page.getByRole("button", { name: "Export", exact: true })).toBeVisible();
+  const exportMenu = page.getByRole("button", { name: "Export", exact: true });
+  await expect(exportMenu).toBeHidden();
+  await page.getByRole("button", { name: "Table tools" }).click();
+  await expect(exportMenu).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

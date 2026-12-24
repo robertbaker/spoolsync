@@ -1,11 +1,18 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import { spoolKey } from "@spoolsync/core/workflow";
   import { formatWeight, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
-  import type { SortKey } from "../settings/preferences";
+
   import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { COLUMN_SORT, columnLabel, linkedSummary, swatchBackground, type TableSort } from "./inventory-table";
+  import { tr } from "../../i18n";
+  import type { SortKey } from "../settings/preferences";
+  import {
+    COLUMN_SORT,
+    columnLabel,
+    linkedSummary,
+    swatchBackground,
+    type TableSort,
+  } from "./inventory-table";
   import type { TableColumn } from "./table-columns";
   import { WINDOW_STEP, type WindowedRows } from "./table-window";
 
@@ -52,7 +59,13 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="spool-table" tabindex="0" role="region" aria-label={`${tr("app.inv.spools")} (${count})`} bind:this={tableRegion}>
+<div
+  class="spool-table"
+  tabindex="0"
+  role="region"
+  aria-label={`${tr("app.inv.spools")} (${count})`}
+  bind:this={tableRegion}
+>
   <table>
     <thead>
       <tr>
@@ -62,7 +75,9 @@
             {#if key}
               <ButtonRoot class="sort-button" onclick={() => onSort(key, columnLabel(column))}>
                 {columnLabel(column)}
-                <span aria-hidden="true">{sort?.key === key ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}</span>
+                <span aria-hidden="true">
+                  {sort?.key === key ? (sort.direction === "asc" ? "▲" : "▼") : "↕"}
+                </span>
               </ButtonRoot>
             {:else}
               {columnLabel(column)}
@@ -74,7 +89,11 @@
     <tbody>
       {#each windowed.sections as section, sectionIndex (sectionIndex)}
         {#if section.label}
-          <tr class="group-row"><th scope="colgroup" colspan={columns.length}>{section.label} <span>({section.total})</span></th></tr>
+          <tr class="group-row">
+            <th scope="colgroup" colspan={columns.length}>
+              {section.label} <span>({section.total})</span>
+            </th>
+          </tr>
         {/if}
         {#each section.spools as spool}
           {@const key = spoolKey(spool)}
@@ -86,26 +105,53 @@
                 <td class="col-name">
                   <div class="spool-name">
                     {#if !columns.includes("color")}
-                      <span class="swatch" style:background={swatchBackground(spool.colors)} aria-hidden="true"></span>
+                      <span
+                        class="swatch"
+                        style:background={swatchBackground(spool.colors)}
+                        aria-hidden="true"
+                      ></span>
                     {/if}
-                    <div>
-                      <a href={`#/review?spool=${encodeURIComponent(key)}`}>{spoolLabel(spool)}</a>
-                      {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
-                      {#if !columns.includes("vendor")}<small>{spool.vendor || tr("app.inv.unknownBrand")}</small>{:else}<small class="narrow-only">{[spool.vendor || tr("app.inv.unknownBrand"), columns.includes("material") ? spool.material : ""].filter(Boolean).join(" · ")}</small>{/if}
+                    <div class="spool-body">
+                      <div>
+                        <a href={`#/review?spool=${encodeURIComponent(key)}`}>
+                          {spoolLabel(spool)}
+                        </a>
+                        {#if spool.archived}<small>{tr("app.inv.archived")}</small>{/if}
+                        {#if !columns.includes("vendor")}
+                          <small>{spool.vendor || tr("app.inv.unknownBrand")}</small>
+                        {:else}
+                          <small class="narrow-only">
+                            {[
+                              spool.vendor || tr("app.inv.unknownBrand"),
+                              columns.includes("material") ? spool.material : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        {/if}
+                      </div>
                       <div class="row-actions">
                         <ButtonRoot
                           class="details-button"
                           data-open-spool={key}
                           aria-haspopup="dialog"
-                          aria-label={tr("app.inv.detailsFor", { spool: spoolLabel(spool), service: SOURCE_LABELS[spool.source], id: spool.sourceId })}
+                          aria-label={tr("app.inv.detailsFor", {
+                            spool: spoolLabel(spool),
+                            service: SOURCE_LABELS[spool.source],
+                            id: spool.sourceId,
+                          })}
                           onclick={(event) => onOpen(key, event)}
-                        >{tr("app.inv.details")}</ButtonRoot>
+                        >
+                          {tr("app.inv.details")}
+                        </ButtonRoot>
                         <ButtonRoot
                           class="details-button"
                           aria-pressed={watched}
                           aria-label={tr("app.ins.watchLabel", { spool: spoolLabel(spool) })}
                           onclick={() => onWatch(key)}
-                        >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
+                        >
+                          {watched ? tr("app.ins.watching") : tr("app.ins.watch")}
+                        </ButtonRoot>
                       </div>
                     </div>
                   </div>
@@ -121,18 +167,29 @@
               {:else if column === "color"}
                 <td>
                   {#if spool.colors.length}
-                    <span class="swatches" title={spool.colors.map((color) => `#${color}`).join(", ")}>
+                    <span
+                      class="swatches"
+                      title={spool.colors.map((color) => `#${color}`).join(", ")}
+                    >
                       {#each spool.colors.slice(0, 4) as color, index (index)}
                         <span class="dot" style:background={`#${color}`}></span>
                       {/each}
-                      <span class="sr-only">{spool.colors.map((color) => `#${color}`).join(", ")}</span>
+                      <span class="sr-only">
+                        {spool.colors.map((color) => `#${color}`).join(", ")}
+                      </span>
                     </span>
-                  {:else}—{/if}
+                  {:else}
+                    —
+                  {/if}
                 </td>
               {:else if column === "remaining"}
                 <td class="remaining-cell col-remaining">
                   {formatWeight(spool.remainingWeight, unit)}
-                  {#if spool.initialWeight !== null}<small>{tr("app.inv.of", { weight: formatWeight(spool.initialWeight, unit) })}</small>{/if}
+                  {#if spool.initialWeight !== null}
+                    <small>
+                      {tr("app.inv.of", { weight: formatWeight(spool.initialWeight, unit) })}
+                    </small>
+                  {/if}
                   {#if low}<span class="low-pill">{tr("app.inv.low")}</span>{/if}
                 </td>
               {:else if column === "location"}
@@ -151,68 +208,297 @@
   <span>{tr("table.window.status", { shown: windowed.shown, total: windowed.total })}</span>
   {#if windowed.shown < windowed.total}
     <div class="button-row">
-      <ButtonRoot class="button secondary" onclick={() => onShowMore(false)}>{tr("table.window.more", { count: Math.min(WINDOW_STEP, windowed.total - windowed.shown) })}</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={() => onShowMore(true)}>{tr("table.window.all")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => onShowMore(false)}>
+        {tr("table.window.more", { count: Math.min(WINDOW_STEP, windowed.total - windowed.shown) })}
+      </ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => onShowMore(true)}>
+        {tr("table.window.all")}
+      </ButtonRoot>
     </div>
   {/if}
 </footer>
 <p class="sr-only" role="status" aria-live="polite">{tableStatus}</p>
 
 <style>
-  .spool-table { position:relative; min-inline-size:0; overflow-x:auto; overscroll-behavior-x:contain; max-inline-size:100%; scrollbar-gutter:stable;
-    background:linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .28), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .28), transparent) right / 10px 100% no-repeat scroll; }
-  .spool-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:8px; }
-  .spool-table table { width:100%; border-collapse:collapse; text-align:start; }
-  th, td { padding:10px 7px; border-block-end:1px solid var(--line); text-align:start; overflow-wrap:break-word; hyphens:manual; font-size:14.5px; vertical-align:middle; }
-  th:last-child, td:last-child { padding-inline-end:14px; }
-  th { color:var(--muted); font-size:13px; font-weight:650; white-space:nowrap; }
-  thead th { position:sticky; inset-block-start:0; z-index:1; background:color-mix(in oklab, var(--secondary) 60%, var(--paper)); letter-spacing:.01em; }
-  th.col-name { min-inline-size:11rem; }
-  tbody tr:not(.group-row) { cursor:pointer; }
-  tbody tr { transition:background-color .12s; }
-  tbody tr:hover { background:var(--secondary); }
-  tbody tr:not(.group-row):focus-within { background:color-mix(in oklab, var(--secondary) 70%, transparent); }
-  tbody tr:last-child td { border-block-end:0; }
-  .narrow-only { display:none !important; }
-  .row-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-  :global(.details-button[aria-pressed="true"]) { border-color:var(--primary); background:var(--accent-soft); color:var(--accent-text); }
-  tr.archived td { color:var(--muted); }
-  .group-row th { padding-block:8px; background:var(--secondary); color:var(--ink); font-size:13px; font-weight:700; }
-  .group-row span { color:var(--muted); font-weight:500; }
-  :global(.sort-button) { display:inline-flex; align-items:center; gap:6px; padding:2px 6px; margin-inline-start:-6px; border:0; border-radius:6px; background:none; color:inherit; font:inherit; cursor:pointer; transition:background-color .12s ease, color .12s ease, scale 140ms ease-out; }
-  :global(.sort-button:hover) { color:var(--ink); background:color-mix(in oklab, var(--ink) 6%, transparent); }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.sort-button:active), :global(.details-button:active) { scale:0.97; }
+  .spool-table {
+    position: relative;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    max-inline-size: 100%;
+    scrollbar-gutter: stable;
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.28), transparent) left / 10px 100%
+        no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.28), transparent) right / 10px 100%
+        no-repeat scroll;
   }
-  :global(.sort-button:focus-visible) { outline:2px solid var(--primary); outline-offset:1px; }
-  th[aria-sort="ascending"], th[aria-sort="descending"] { color:var(--ink); }
-  :global(.sort-button span) { font-size:10px; opacity:.55; }
-  th[aria-sort="ascending"] :global(.sort-button span), th[aria-sort="descending"] :global(.sort-button span) { opacity:1; color:var(--accent-text); }
-  .spool-name { display:flex; align-items:center; gap:14px; }
-  .swatch { flex:none; width:34px; height:34px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; background:var(--canvas); }
-  .spool-name a { font-weight:700; text-decoration:none; }
-  .spool-name a:hover { color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; }
-  .spool-name small, .remaining-cell small { display:block; color:var(--muted); font-size:12.5px; }
-  :global(.details-button) { display:inline-flex; margin-block-start:4px; padding:2px 8px; border:1px solid var(--line-strong); border-radius:6px; background:var(--canvas); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
-  :global(.details-button:hover) { border-color:var(--primary); background:var(--accent-soft); }
-  .mono { font-family:ui-monospace, monospace; font-size:12.5px; max-inline-size:7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .swatches { display:inline-flex; gap:4px; }
-  .dot { inline-size:16px; block-size:16px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
-  .linked { font-size:12.5px; color:var(--muted); }
-  .remaining-cell { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .low-pill { display:inline-block; margin-block-start:4px; padding:1px 8px; border-radius:999px; background:color-mix(in oklab, var(--warning) 16%, var(--paper)); color:var(--warning); font-size:12px; font-weight:650; }
-  .spool-window { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 8px 4px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
-  .spool-window .button-row { display:flex; flex-wrap:wrap; gap:8px; }
-  @media(max-width:540px) {
-    .swatch { width:28px; height:28px; }
-    th, td { padding:9px 6px; font-size:14px; }
-    th.col-name { min-inline-size:9.5rem; }
+  .spool-table:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .spool-table table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+  th,
+  td {
+    padding: 10px 7px;
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+    overflow-wrap: break-word;
+    hyphens: manual;
+    font-size: 14.5px;
+    vertical-align: middle;
+  }
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 14px;
+  }
+  th {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: color-mix(in oklab, var(--secondary) 60%, var(--paper));
+    letter-spacing: 0.01em;
+  }
+  th.col-name {
+    min-inline-size: 11rem;
+  }
+  tbody tr:not(.group-row) {
+    cursor: pointer;
+  }
+  tbody tr {
+    transition: background-color 0.12s;
+  }
+  tbody tr:hover {
+    background: var(--secondary);
+  }
+  tbody tr:not(.group-row):focus-within {
+    background: color-mix(in oklab, var(--secondary) 70%, transparent);
+  }
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+  .narrow-only {
+    display: none !important;
+  }
+  .spool-body {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .row-actions {
+    display: flex;
+    gap: 6px;
+  }
+  :global(.details-button[aria-pressed="true"]) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  tr.archived td {
+    color: var(--muted);
+  }
+  .group-row th {
+    padding-block: 8px;
+    background: var(--secondary);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .group-row span {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  :global(.sort-button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    margin-inline-start: -6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease,
+      scale 140ms ease-out;
+  }
+  :global(.sort-button:hover) {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.sort-button:active),
+    :global(.details-button:active) {
+      scale: 0.97;
+    }
+  }
+  :global(.sort-button:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  th[aria-sort="ascending"],
+  th[aria-sort="descending"] {
+    color: var(--ink);
+  }
+  :global(.sort-button span) {
+    font-size: 10px;
+    opacity: 0.55;
+  }
+  th[aria-sort="ascending"] :global(.sort-button span),
+  th[aria-sort="descending"] :global(.sort-button span) {
+    opacity: 1;
+    color: var(--accent-text);
+  }
+  .spool-name {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .swatch {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border-radius: 50%;
+    background: var(--canvas);
+  }
+  .spool-name a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .spool-name a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .spool-name small,
+  .remaining-cell small {
+    display: block;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  :global(.details-button) {
+    display: inline-flex;
+    padding: 2px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :global(.details-button:hover) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+  .mono {
+    font-family: ui-monospace, monospace;
+    font-size: 12.5px;
+    max-inline-size: 7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .swatches {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .dot {
+    inline-size: 16px;
+    block-size: 16px;
+    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border-radius: 50%;
+  }
+  .linked {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .remaining-cell {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .low-pill {
+    display: inline-block;
+    margin-block-start: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--warning) 16%, var(--paper));
+    color: var(--warning);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .spool-window {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 8px 4px;
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .spool-window .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 540px) {
+    .swatch {
+      width: 28px;
+      height: 28px;
+    }
+    th,
+    td {
+      padding: 9px 6px;
+      font-size: 14px;
+    }
+    th.col-name {
+      min-inline-size: 9.5rem;
+    }
     /* Phones show name, colour and remaining weight; the other columns return at wider widths and the vendor/material move under the name. */
-    :is(th, td):is(.col-source, .col-id, .col-vendor, .col-material, .col-location, .col-linked) { display:none; }
-    .narrow-only { display:block !important; }
-    .mono { max-inline-size:5.5rem; }
-    :global(.details-button) { min-block-size:30px; align-items:center; padding-inline:10px; }
-    .spool-window { flex-direction:column; align-items:stretch; text-align:center; }
-    .spool-window .button-row { display:grid; grid-template-columns:1fr 1fr; }
+    :is(th, td):is(.col-source, .col-id, .col-vendor, .col-material, .col-location, .col-linked) {
+      display: none;
+    }
+    .narrow-only {
+      display: block !important;
+    }
+    .mono {
+      max-inline-size: 5.5rem;
+    }
+    :global(.details-button) {
+      min-block-size: 30px;
+      align-items: center;
+      padding-inline: 10px;
+    }
+    .spool-window {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+    .spool-window .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>
