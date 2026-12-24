@@ -17,6 +17,11 @@ export interface AssistantMessage {
   toolCalls?: AssistantToolCall[];
   toolCallId?: string;
   toolName?: string;
+  /**
+   * The provider's own content blocks, kept when they hold reasoning that has to be sent back
+   * unchanged while the turn's tool calls are answered (Anthropic thinking blocks).
+   */
+  providerContent?: unknown[];
 }
 
 export type AssistantCell = string | number | boolean | null;
@@ -67,6 +72,7 @@ export interface AssistantCompletion {
   text: string;
   toolCalls: AssistantToolCall[];
   model?: string;
+  providerContent?: unknown[];
 }
 
 export type AssistantWireFormat = "openai" | "anthropic" | "ollama";
@@ -117,10 +123,10 @@ export const ASSISTANT_PROVIDERS = {
     label: "Anthropic (Claude)",
     wireFormat: "anthropic",
     defaultBaseUrl: "https://api.anthropic.com/v1",
-    defaultModel: "claude-sonnet-4-20250514",
+    defaultModel: "claude-sonnet-5-6",
     requiresApiKey: true,
     allowsCustomBaseUrl: true,
-    modelPlaceholder: "claude-sonnet-4-20250514",
+    modelPlaceholder: "claude-sonnet-5-6",
   },
   gemini: {
     id: "gemini",
@@ -197,6 +203,19 @@ export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = Object.freeze({
   fabDock: null,
 });
 
+/** Models SpoolSync once offered that the provider has retired; requests naming them fail. */
+const RETIRED_MODELS: ReadonlySet<string> = new Set([
+  "claude-sonnet-4-20250514",
+  "claude-3-7-sonnet-latest",
+  "claude-3-5-haiku-latest",
+]);
+
+/** A saved model name; a retired one is cleared so the provider's default applies. */
+function savedModel(raw: unknown): string {
+  const model = typeof raw === "string" ? raw.trim().slice(0, 200) : "";
+  return RETIRED_MODELS.has(model) ? "" : model;
+}
+
 export function normalizeAssistantConnectionConfig(raw: unknown): AssistantConnectionConfig {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<AssistantConnectionConfig>;
   const provider =
@@ -208,8 +227,7 @@ export function normalizeAssistantConnectionConfig(raw: unknown): AssistantConne
     typeof value.baseUrl === "string" && value.baseUrl.trim()
       ? value.baseUrl.trim().slice(0, 500)
       : meta.defaultBaseUrl;
-  const model = typeof value.model === "string" ? value.model.trim().slice(0, 200) : "";
-  return { provider, baseUrl, model };
+  return { provider, baseUrl, model: savedModel(value.model) };
 }
 
 export function normalizeAssistantFabDock(raw: unknown): AssistantFabDock | null {
@@ -231,7 +249,7 @@ export function normalizeAssistantFabDock(raw: unknown): AssistantFabDock | null
 export function normalizeAssistantPrefs(raw: unknown): AssistantPrefs {
   const value = (raw && typeof raw === "object" ? raw : {}) as Partial<AssistantPrefs>;
   return {
-    model: typeof value.model === "string" ? value.model.trim().slice(0, 200) : "",
+    model: savedModel(value.model),
     showFab: value.showFab !== false,
     fabDock: normalizeAssistantFabDock(value.fabDock),
   };

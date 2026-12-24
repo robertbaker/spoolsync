@@ -114,11 +114,16 @@ function toAnthropicMessages(messages: readonly AssistantMessage[]) {
     if (last?.role === role) last.content.push(...blocks);
     else out.push({ role, content: blocks });
   };
-  for (const message of messages) {
+  // Reasoning is replayed only for the turn in progress: it is tied to the system prompt it was
+  // written under, which later turns may change.
+  const turnStart = messages.findLastIndex(({ role }) => role === "user");
+  for (const [index, message] of messages.entries()) {
     if (message.role === "tool") {
       push("user", [
         { type: "tool_result", tool_use_id: message.toolCallId, content: message.content },
       ]);
+    } else if (message.role === "assistant" && index > turnStart && message.providerContent) {
+      push("assistant", [...(message.providerContent as AnthropicBlock[])]);
     } else if (message.role === "assistant") {
       const blocks: AnthropicBlock[] = [];
       if (message.content.trim()) blocks.push({ type: "text", text: message.content });
@@ -210,7 +215,16 @@ export function parseAssistantResponse(
         });
       }
     }
-    return { text: texts.join("\n").trim(), toolCalls, ...(model ? { model } : {}) };
+    const thought = blocks.some((block) => {
+      const type = (block as Record<string, unknown> | null)?.type;
+      return type === "thinking" || type === "redacted_thinking";
+    });
+    return {
+      text: texts.join("\n").trim(),
+      toolCalls,
+      ...(model ? { model } : {}),
+      ...(thought ? { providerContent: blocks } : {}),
+    };
   }
 
   if (format === "ollama") {

@@ -113,18 +113,19 @@ export async function runAssistantTurn(
   const offered = new Set(deps.tools.map((tool) => tool.name));
   const maxSteps = deps.maxSteps ?? ASSISTANT_MAX_STEPS;
 
+  // Trimmed once, so the window cannot slide mid-turn and change what earlier reasoning followed.
+  const context = trimAssistantHistory(history);
+
   for (let step = 0; step < maxSteps; step++) {
     throwIfAborted(deps.signal);
     emit({ type: "thinking", step, afterTools: step > 0 });
-    const completion = await deps.complete(
-      trimAssistantHistory([...history, ...added]),
-      deps.signal,
-    );
+    const completion = await deps.complete([...context, ...added], deps.signal);
     throwIfAborted(deps.signal);
     const assistant: AssistantMessage = {
       role: "assistant",
       content: completion.text,
       ...(completion.toolCalls.length ? { toolCalls: completion.toolCalls } : {}),
+      ...(completion.providerContent ? { providerContent: completion.providerContent } : {}),
     };
     added.push(assistant);
     emit({ type: "message", message: assistant });

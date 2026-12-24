@@ -6,8 +6,11 @@ import {
   normalizeAssistantFabDock,
   normalizeAssistantVisual,
   type AssistantMessage,
+  normalizeAssistantConnectionConfig,
+  normalizeAssistantPrefs,
 } from "./assistant-model";
 import { coerceAssistantSettingValue, SPOOLSYNC_ASSISTANT_SETTINGS } from "./assistant-settings";
+import { buildAssistantRequestBody, parseAssistantResponse } from "./assistant-wire";
 import { clampLimit } from "./inventory-queries";
 
 describe("assistant argument handling", () => {
@@ -118,5 +121,61 @@ describe("assistant button dock", () => {
     expect(normalizeAssistantFabDock({ edge: "top", offset: 0 })?.offset).toBe(0);
     expect(normalizeAssistantFabDock({ edge: "top", offset: "0.4" })?.offset).toBe(0.4);
     expect(normalizeAssistantFabDock({ edge: "top", offset: 5 })?.offset).toBe(1);
+  });
+});
+
+describe("Anthropic reasoning in tool loops", () => {
+  const thinking = { type: "thinking", thinking: "", signature: "sig" };
+  const toolUse = { type: "tool_use", id: "t1", name: "get_status", input: {} };
+
+  const sent = (messages: Parameters<typeof buildAssistantRequestBody>[1]["messages"]) =>
+    buildAssistantRequestBody("anthropic", { model: "m", system: "s", messages, tools: [] })
+      .messages as { role: string; content: unknown[] }[];
+
+  test("thinking blocks go back unchanged during the turn and are left out afterwards", () => {
+    const completion = parseAssistantResponse("anthropic", { content: [thinking, toolUse] });
+    const turn = [
+      { role: "user" as const, content: "hi" },
+      {
+        role: "assistant" as const,
+        content: completion.text,
+        toolCalls: completion.toolCalls,
+        providerContent: completion.providerContent,
+      },
+      { role: "tool" as const, content: "{}", toolCallId: "t1", toolName: "get_status" },
+    ];
+
+    expect(sent(turn)[1]!.content).toEqual([thinking, toolUse]);
+    expect(sent([...turn, { role: "user", content: "next" }])[1]!.content).toEqual([toolUse]);
+  });
+
+  test("a long transcript does not slide its window in the middle of a turn", async () => {
+    const history = Array.from({ length: 20 }, (_, i) => [
+      { role: "user" as const, content: `q${i}` },
+      { role: "assistant" as const, content: `a${i}` },
+    ]).flat();
+    history.push({ role: "user", content: "now" } as (typeof history)[number]);
+    const firsts: string[] = [];
+    await runAssistantTurn(history, {
+      tools: [],
+      complete: async (messages) => {
+        firsts.push(messages[0]!.content);
+        return {
+          text: "",
+          toolCalls: firsts.length < 4 ? [{ id: "x", name: "nope", arguments: {} }] : [],
+        };
+      },
+      runTool: async () => ({ ok: true }),
+      confirm: async () => true,
+    });
+
+    expect(new Set(firsts).size).toBe(1);
+  });
+
+  test("saved retired Claude models fall back to the current default", () => {
+    const config = { provider: "anthropic", model: "claude-sonnet-4-20250514" };
+    expect(normalizeAssistantConnectionConfig(config).model).toBe("");
+    expect(normalizeAssistantPrefs({ model: "claude-3-5-haiku-latest" }).model).toBe("");
+    expect(normalizeAssistantPrefs({ model: "claude-haiku-5-5" }).model).toBe("claude-haiku-5-5");
   });
 });

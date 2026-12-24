@@ -254,6 +254,9 @@ export class AssistantChatStore {
     const abort = new AbortController();
     this.abortController = abort;
 
+    // Built once per turn: Anthropic rejects a tool loop whose system prompt changes under it.
+    let system: string | undefined;
+
     try {
       const added = await runAssistantTurn(this.transcript, {
         tools: ASSISTANT_TOOLS,
@@ -262,7 +265,7 @@ export class AssistantChatStore {
           const ctx = this.runtimeProvider?.();
           const totalSpools =
             ctx?.inventories.reduce((sum, inv) => sum + inv.spools.length, 0) ?? 0;
-          const system = buildAssistantSystemPrompt({
+          system ??= buildAssistantSystemPrompt({
             route: ctx?.route ?? "inventory",
             loadedSources: ctx?.inventories.map((inv) => inv.source) ?? [],
             totalSpools,
