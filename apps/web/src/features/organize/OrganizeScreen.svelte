@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import {
     SOURCE_LABELS,
     type LoadResult,
     type WritableSourceId,
   } from "@spoolsync/core/core/model";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
   import {
     addStorage,
     applyStorageTemplate,
@@ -52,16 +52,15 @@
     type OrganizeStatusFilter,
     type StorageType,
   } from "@spoolsync/core/workflow";
-  import { spoolName } from "@spoolsync/core/core/spool-name";
-
-  import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
-  import { download } from "../../browser/file-download";
   import type { SyncSession } from "@spoolsync/core/workflow";
+  import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
-  import { ORGANIZE_CHANGED } from "./organize-events";
-  import { organizeStore } from "./organize-store";
+  import { download } from "../../browser/file-download";
+  import { tr } from "../../i18n";
   import { diagonalSwatch } from "../inventory/inventory-table";
   import { tryLoadSampleInventories } from "../sources/sample-loader";
+  import { ORGANIZE_CHANGED } from "./organize-events";
+  import { organizeStore } from "./organize-store";
 
   let sampleStatus = $state("");
 
@@ -69,21 +68,16 @@
     sampleStatus = await tryLoadSampleInventories();
   }
 
-  import { WRITABLE_API_SOURCES } from "../sources/server-connections";
-  import { createWorkspaceApply } from "../apply/workspace-apply";
-  import OrganizeCheckCard from "./OrganizeCheckCard.svelte";
-  import OrganizeShelfMap from "./OrganizeShelfMap.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";
+  import { createWorkspaceApply } from "../apply/workspace-apply";
+  import { WRITABLE_API_SOURCES } from "../sources/server-connections";
+  import OrganizeCheckCard from "./OrganizeCheckCard.svelte";
+  import OrganizeShelfMap from "./OrganizeShelfMap.svelte";
 
   const VIEW_KEY = "spoolsync:organize-view";
-  const VIEWS = [
-    { id: "cards" },
-    { id: "list" },
-    { id: "grid" },
-    { id: "shelves" },
-  ] as const;
+  const VIEWS = [{ id: "cards" }, { id: "list" }, { id: "grid" }, { id: "shelves" }] as const;
   type View = (typeof VIEWS)[number]["id"];
 
   let {
@@ -111,14 +105,24 @@
   let cardLocationDraft = $state("");
   let focusedKey = $state<string | null>(null);
 
-  const cards = $derived(organizeCards(inventories.flatMap(({ spools }) => spools), progress));
+  const cards = $derived(
+    organizeCards(
+      inventories.flatMap(({ spools }) => spools),
+      progress,
+    ),
+  );
   const summary = $derived(organizeSummary(cards));
   const unplacedCount = $derived(cards.filter((item) => !item.target).length);
   const movesCount = $derived(cards.filter((item) => isOrganizeMove(item)).length);
   const hasDecisions = $derived(summary.placed + summary.missing > 0);
   const hasPlan = $derived(Object.keys(progress.plan).length > 0);
-  const pendingCards = $derived(cards.filter((item) => item.status === "pending" && !skipped.has(item.key)));
-  const card = $derived((focusedKey ? pendingCards.find((item) => item.key === focusedKey) : undefined) ?? pendingCards[0]);
+  const pendingCards = $derived(
+    cards.filter((item) => item.status === "pending" && !skipped.has(item.key)),
+  );
+  const card = $derived(
+    (focusedKey ? pendingCards.find((item) => item.key === focusedKey) : undefined) ??
+      pendingCards[0],
+  );
   const shelves = $derived(
     organizeShelves(cards, progress.layout, progress.lockedSlots, progress.unitOrder),
   );
@@ -180,7 +184,9 @@
     focusedKey = null;
     editingCardLocation = false;
     change(decideOrganizeCard(progress, target, status, new Date()));
-    message = tr(status === "placed" ? "app.org.decidedPlaced" : "app.org.decidedMissing", { name: title(target) });
+    message = tr(status === "placed" ? "app.org.decidedPlaced" : "app.org.decidedMissing", {
+      name: title(target),
+    });
   }
 
   function decideBatch(targets: readonly OrganizeCard[], status: OrganizeStatus): void {
@@ -239,13 +245,25 @@
   }
 
   const addUnit = (name: string, type: StorageType) =>
-    tryChange(() => addStorage(progress, name, type), tr("app.org.savedUnit", { name: name.trim() }));
+    tryChange(
+      () => addStorage(progress, name, type),
+      tr("app.org.savedUnit", { name: name.trim() }),
+    );
   const removeUnit = (unit: string) =>
-    void tryChange(() => removeStorage(progress, cards, unit), tr("app.org.removedUnit", { name: unit }));
+    void tryChange(
+      () => removeStorage(progress, cards, unit),
+      tr("app.org.removedUnit", { name: unit }),
+    );
   const emptyUnit = (unit: string) =>
-    void tryChange(() => emptyStorage(progress, cards, unit), tr("app.org.emptiedUnit", { name: unit }));
+    void tryChange(
+      () => emptyStorage(progress, cards, unit),
+      tr("app.org.emptiedUnit", { name: unit }),
+    );
   const duplicateUnit = (unit: string) =>
-    void tryChange(() => duplicateStorage(progress, unit), tr("app.org.duplicatedUnit", { name: unit }));
+    void tryChange(
+      () => duplicateStorage(progress, unit),
+      tr("app.org.duplicatedUnit", { name: unit }),
+    );
   const moveUnit = (unit: string, direction: -1 | 1) =>
     change(
       moveStorageUnit(
@@ -256,23 +274,31 @@
       ),
     );
   const renameUnit = (oldUnit: string, newUnit: string) =>
-    tryChange(() => renameStorage(progress, oldUnit, newUnit, cards), tr("app.org.renamedUnit", { name: newUnit.trim() }));
+    tryChange(
+      () => renameStorage(progress, oldUnit, newUnit, cards),
+      tr("app.org.renamedUnit", { name: newUnit.trim() }),
+    );
   const saveType = (type: StorageType) =>
-    tryChange(() => saveStorageType(progress, type), tr("app.org.savedType", { name: type.name.trim() }));
+    tryChange(
+      () => saveStorageType(progress, type),
+      tr("app.org.savedType", { name: type.name.trim() }),
+    );
   const removeType = (name: string) =>
     void tryChange(() => removeStorageType(progress, name), tr("app.org.removedType", { name }));
 
   const useTemplate = (id: string) =>
     void tryChange(() => applyStorageTemplate(progress, id), tr("app.org.templateApplied"));
 
-  function arrange(options: {
-    skipEmpty?: boolean;
-    keepPlaced?: boolean;
-    grouping?: ArrangeGrouping;
-    sortBy?: readonly ArrangeSortKey[];
-    neutralsBack?: boolean;
-    smallSpoolsToBins?: boolean;
-  } = {}): void {
+  function arrange(
+    options: {
+      skipEmpty?: boolean;
+      keepPlaced?: boolean;
+      grouping?: ArrangeGrouping;
+      sortBy?: readonly ArrangeSortKey[];
+      neutralsBack?: boolean;
+      smallSpoolsToBins?: boolean;
+    } = {},
+  ): void {
     const arranged = arrangeOrganizeSpools(progress, cards, options);
     change(arranged.state);
     const breakdown = arranged.unplacedBreakdown;
@@ -341,7 +367,8 @@
 
   function onKey(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-    if (event.target instanceof Element && event.target.closest("input, textarea, select, dialog")) return;
+    if (event.target instanceof Element && event.target.closest("input, textarea, select, dialog"))
+      return;
     if (view !== "cards") return;
     if (event.key === "ArrowRight" && card) decide(card, "placed");
     else if (event.key === "ArrowLeft" && card) decide(card, "missing");
@@ -402,21 +429,39 @@
 <svelte:window onkeydown={onKey} />
 
 {#snippet swatch(colors: readonly string[])}
-  <span class="swatch" aria-hidden="true"
-    style:background={diagonalSwatch(colors)}></span>
+  <span class="swatch" aria-hidden="true" style:background={diagonalSwatch(colors)}></span>
 {/snippet}
 
 {#snippet answers(item: OrganizeCard)}
   <span class="answers">
     {#if item.status === "pending"}
-      <ButtonRoot class="button secondary" aria-label={tr("app.org.notAvailableAria", { name: `${title(item)} #${item.spool.sourceId}` })}
-        onclick={() => decide(item, "missing")}>{tr("app.org.notAvailable")}</ButtonRoot>
-      <ButtonRoot class="button secondary" aria-label={tr("app.org.inPlaceAria", { name: `${title(item)} #${item.spool.sourceId}` })}
-        onclick={() => decide(item, "placed")}>{tr("app.org.inPlace")}</ButtonRoot>
+      <ButtonRoot
+        class="button secondary"
+        aria-label={tr("app.org.notAvailableAria", {
+          name: `${title(item)} #${item.spool.sourceId}`,
+        })}
+        onclick={() => decide(item, "missing")}
+      >
+        {tr("app.org.notAvailable")}
+      </ButtonRoot>
+      <ButtonRoot
+        class="button secondary"
+        aria-label={tr("app.org.inPlaceAria", { name: `${title(item)} #${item.spool.sourceId}` })}
+        onclick={() => decide(item, "placed")}
+      >
+        {tr("app.org.inPlace")}
+      </ButtonRoot>
     {:else}
-      <ButtonRoot class="button secondary" aria-label={tr("app.org.checkAgainAria", { name: `${title(item)} #${item.spool.sourceId}` })}
-        onclick={() => change(clearOrganizeDecision(progress, item.key))}>
-        {tr("app.org.checkAgain", { status: tr(item.status === "missing" ? "app.org.notAvailable" : "app.org.inPlace") })}
+      <ButtonRoot
+        class="button secondary"
+        aria-label={tr("app.org.checkAgainAria", {
+          name: `${title(item)} #${item.spool.sourceId}`,
+        })}
+        onclick={() => change(clearOrganizeDecision(progress, item.key))}
+      >
+        {tr("app.org.checkAgain", {
+          status: tr(item.status === "missing" ? "app.org.notAvailable" : "app.org.inPlace"),
+        })}
       </ButtonRoot>
     {/if}
   </span>
@@ -428,7 +473,7 @@
     <span class="name">{title(item)} <span class="meta">#{item.spool.sourceId}</span></span>
     <span class="where">
       {#if isOrganizeMove(item)}
-        <span class="meta">{item.spool.location?.trim() || tr("app.org.none")} → </span>
+        <span class="meta">{item.spool.location?.trim() || tr("app.org.none")} →</span>
       {/if}
       {item.target || tr("app.org.noLocation")}
     </span>
@@ -443,7 +488,9 @@
       {tr("app.org.intro")}
     </p>
     <Collapsible.Root class="org-guide">
-      <Collapsible.Trigger class="org-guide-trigger">{tr("app.org.guideToggle")}</Collapsible.Trigger>
+      <Collapsible.Trigger class="org-guide-trigger">
+        {tr("app.org.guideToggle")}
+      </Collapsible.Trigger>
       <Collapsible.Panel>
         <ol class="org-guide-steps">
           <li>{tr("app.org.guideStep1")}</li>
@@ -463,34 +510,68 @@
       <h2 class="section-heading">{tr("app.rev.emptyTitle")}</h2>
       <div class="button-row">
         <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
-        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>
+          {tr("app.load.start.trySamples")}
+        </ButtonRoot>
       </div>
       {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </section>
   {:else}
     <p class="counts">
-      {#each tr("app.org.counts", { placed: "\u0000", missing: "\u0001", pending: "\u0002" }).split(/([\u0000-\u0002])/) as part, index (index)}{#if part === "\u0000"}<strong>{summary.placed}</strong>{:else if part === "\u0001"}<strong>{summary.missing}</strong>{:else if part === "\u0002"}<strong>{summary.pending}</strong>{:else}{part}{/if}{/each}
+      {#each
+        tr("app.org.counts", { placed: "\u0000", missing: "\u0001", pending: "\u0002" }).split(
+          /([\u0000-\u0002])/,
+        ) as part, index (index)
+      }
+        {#if part === "\u0000"}
+          <strong>{summary.placed}</strong>
+        {:else if part === "\u0001"}
+          <strong>{summary.missing}</strong>
+        {:else if part === "\u0002"}
+          <strong>{summary.pending}</strong>
+        {:else}
+          {part}
+        {/if}
+      {/each}
     </p>
-    <progress max={summary.total} value={summary.total - summary.pending} aria-label={tr("app.org.checked")}></progress>
+    <progress
+      max={summary.total}
+      value={summary.total - summary.pending}
+      aria-label={tr("app.org.checked")}
+    ></progress>
 
     <div class="views" role="group" aria-label={tr("app.org.view")}>
       {#each VIEWS as item (item.id)}
-        <ToggleRoot class="button secondary" pressed={view === item.id}
-          onPressedChange={() => chooseView(item.id)}>{tr(`app.org.view.${item.id}`)}</ToggleRoot>
+        <ToggleRoot
+          class="button secondary"
+          pressed={view === item.id}
+          onPressedChange={() => chooseView(item.id)}
+        >
+          {tr(`app.org.view.${item.id}`)}
+        </ToggleRoot>
       {/each}
     </div>
     {#if view !== "cards"}
       <div class="views" role="group" aria-label={tr("app.org.filter")}>
         {#each ORGANIZE_STATUS_FILTERS as filter (filter)}
-          <ToggleRoot class="button secondary" pressed={statusFilter === filter}
-            onPressedChange={() => (statusFilter = filter)}>
+          <ToggleRoot
+            class="button secondary"
+            pressed={statusFilter === filter}
+            onPressedChange={() => (statusFilter = filter)}
+          >
             {tr(`app.org.filter.${filter}`, { count: filterCount(filter) })}
           </ToggleRoot>
         {/each}
       </div>
     {/if}
     <label class="visually-hidden" for="organize-find">{tr("app.org.find")}</label>
-    <input id="organize-find" type="search" enterkeyhint="search" autocomplete="off" bind:value={query} placeholder={tr("app.org.findHint")}
+    <input
+      id="organize-find"
+      type="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      bind:value={query}
+      placeholder={tr("app.org.findHint")}
       onkeydown={(event) => {
         if (event.key === "Escape" && query) {
           event.preventDefault();
@@ -515,24 +596,34 @@
           } else {
             message = tr("app.org.scannedStatus", {
               name: title(target),
-              status: target.status === "placed" ? tr("app.org.inPlace") : tr("app.org.notAvailable"),
+              status:
+                target.status === "placed" ? tr("app.org.inPlace") : tr("app.org.notAvailable"),
               location: target.target || tr("app.org.noLocation"),
             });
           }
           event.currentTarget.select();
         }
-      }} />
+      }}
+    />
     <div class="actions tools">
-      <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>{tr("app.match.undo")}</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!history.length} onclick={undo}>
+        {tr("app.match.undo")}
+      </ButtonRoot>
       {#if view !== "cards" && filteredPending.length > 0}
         <ButtonRoot class="button secondary" onclick={() => decideBatch(filteredPending, "placed")}>
           {tr("app.org.markShownPlaced", { count: filteredPending.length })}
         </ButtonRoot>
       {/if}
-      <ButtonRoot class="button secondary" disabled={!hasDecisions} onclick={resetAnswers}>{tr("app.org.resetAnswers")}</ButtonRoot>
-      <ButtonRoot class="button secondary" disabled={!hasPlan} onclick={clearPlan}>{tr("app.org.clearPlan")}</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!hasDecisions} onclick={resetAnswers}>
+        {tr("app.org.resetAnswers")}
+      </ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={!hasPlan} onclick={clearPlan}>
+        {tr("app.org.clearPlan")}
+      </ButtonRoot>
       {#if movesCount > 0}
-        <ButtonRoot class="button secondary" onclick={() => void copyMoves()}>{tr("app.org.copyMoves")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => void copyMoves()}>
+          {tr("app.org.copyMoves")}
+        </ButtonRoot>
       {/if}
     </div>
     <p class="status" role="status">{message}</p>
@@ -540,57 +631,101 @@
     {#if view === "cards"}
       {#if query.trim()}
         {#if found.length}
-          <ul class="list">{#each found.slice(0, 50) as item (item.key)}{@render row(item)}{/each}</ul>
+          <ul class="list">
+            {#each found.slice(0, 50) as item (item.key)}{@render row(item)}{/each}
+          </ul>
         {:else}
           <p class="status">{tr("app.org.noMatch")}</p>
         {/if}
       {/if}
-    {#if card}
-      <OrganizeCheckCard {card} total={pendingCards.length} locator={cardShelfLocator} onDecide={decide} />
-      <div class="actions decisions">
-        <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>← {tr("app.org.notAvailable")}</ButtonRoot>
-        <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>{tr("app.org.skip")}</ButtonRoot>
-        <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>{tr("app.org.inPlace")} →</ButtonRoot>
-        <ButtonRoot class="button secondary" onclick={() => {
-          editingCardLocation = !editingCardLocation;
-          cardLocationDraft = card?.target ?? "";
-        }}>{tr("app.org.changeLocation")}</ButtonRoot>
-      </div>
-      {#if editingCardLocation}
-        <form class="card-location-form" onsubmit={(event) => {
-          event.preventDefault();
-          if (!card) return;
-          move(card.key, cardLocationDraft.trim());
-          editingCardLocation = false;
-        }}>
-          <label class="visually-hidden" for="card-location-input">{tr("app.org.changeLocation")}</label>
-          <input id="card-location-input" type="text" list="organize-card-locations" bind:value={cardLocationDraft}
-            placeholder={tr("app.org.noLocationSet")} />
-          <datalist id="organize-card-locations">
-            {#each knownLocations as loc (loc)}<option value={loc}></option>{/each}
-          </datalist>
-          <ButtonRoot type="submit" class="button">{tr("app.org.setLocation")}</ButtonRoot>
-          <ButtonRoot type="button" class="button secondary" onclick={() => (editingCardLocation = false)}>{tr("app.org.close")}</ButtonRoot>
-        </form>
-      {/if}
-      <p class="card-help">{tr("app.org.cardHelp")}</p>
-    {:else}
-      <section class="empty-state">
-        <h2 class="section-heading">{summary.pending ? tr("app.org.onlySkipped") : tr("app.org.allChecked")}</h2>
-        {#if summary.pending}
-          <ButtonRoot class="button" onclick={() => (skipped = new Set())}>{tr("app.org.goSkipped")}</ButtonRoot>
+      {#if card}
+        <OrganizeCheckCard
+          {card}
+          total={pendingCards.length}
+          locator={cardShelfLocator}
+          onDecide={decide}
+        />
+        <div class="actions decisions">
+          <ButtonRoot class="button secondary" onclick={() => card && decide(card, "missing")}>
+            ← {tr("app.org.notAvailable")}
+          </ButtonRoot>
+          <ButtonRoot class="button secondary" onclick={() => card && skip(card)}>
+            {tr("app.org.skip")}
+          </ButtonRoot>
+          <ButtonRoot class="button" onclick={() => card && decide(card, "placed")}>
+            {tr("app.org.inPlace")} →
+          </ButtonRoot>
+          <ButtonRoot
+            class="button secondary"
+            onclick={() => {
+              editingCardLocation = !editingCardLocation;
+              cardLocationDraft = card?.target ?? "";
+            }}
+          >
+            {tr("app.org.changeLocation")}
+          </ButtonRoot>
+        </div>
+        {#if editingCardLocation}
+          <form
+            class="card-location-form"
+            onsubmit={(event) => {
+              event.preventDefault();
+              if (!card) return;
+              move(card.key, cardLocationDraft.trim());
+              editingCardLocation = false;
+            }}
+          >
+            <label class="visually-hidden" for="card-location-input">
+              {tr("app.org.changeLocation")}
+            </label>
+            <input
+              id="card-location-input"
+              type="text"
+              list="organize-card-locations"
+              bind:value={cardLocationDraft}
+              placeholder={tr("app.org.noLocationSet")}
+            />
+            <datalist id="organize-card-locations">
+              {#each knownLocations as loc (loc)}<option value={loc}></option>{/each}
+            </datalist>
+            <ButtonRoot type="submit" class="button">{tr("app.org.setLocation")}</ButtonRoot>
+            <ButtonRoot
+              type="button"
+              class="button secondary"
+              onclick={() => (editingCardLocation = false)}
+            >
+              {tr("app.org.close")}
+            </ButtonRoot>
+          </form>
         {/if}
-      </section>
-    {/if}
-    {#if missing.length}
-      <section class="section-block">
-        <h2 class="section-heading">{tr("app.org.notAvailableCount", { count: missing.length })}</h2>
-        <ul class="list">{#each missing as item (item.key)}{@render row(item)}{/each}</ul>
-      </section>
-    {/if}
+        <p class="card-help">{tr("app.org.cardHelp")}</p>
+      {:else}
+        <section class="empty-state">
+          <h2 class="section-heading">
+            {summary.pending ? tr("app.org.onlySkipped") : tr("app.org.allChecked")}
+          </h2>
+          {#if summary.pending}
+            <ButtonRoot class="button" onclick={() => (skipped = new Set())}>
+              {tr("app.org.goSkipped")}
+            </ButtonRoot>
+          {/if}
+        </section>
+      {/if}
+      {#if missing.length}
+        <section class="section-block">
+          <h2 class="section-heading">
+            {tr("app.org.notAvailableCount", { count: missing.length })}
+          </h2>
+          <ul class="list">
+            {#each missing as item (item.key)}{@render row(item)}{/each}
+          </ul>
+        </section>
+      {/if}
     {:else if view === "list"}
       {#if filtered.length}
-        <ul class="list">{#each filtered as item (item.key)}{@render row(item)}{/each}</ul>
+        <ul class="list">
+          {#each filtered as item (item.key)}{@render row(item)}{/each}
+        </ul>
       {:else}
         <p class="status">{tr("app.org.noMatch")}</p>
       {/if}
@@ -601,7 +736,9 @@
             <li data-status={item.status}>
               {@render swatch(item.spool.colors)}
               <span class="name">{title(item)}</span>
-              <span class="meta">#{item.spool.sourceId} · {item.target || tr("app.org.noLocation")}</span>
+              <span class="meta">
+                #{item.spool.sourceId} · {item.target || tr("app.org.noLocation")}
+              </span>
               {@render answers(item)}
             </li>
           {/each}
@@ -610,21 +747,45 @@
         <p class="status">{tr("app.org.noMatch")}</p>
       {/if}
     {:else}
-      <OrganizeShelfMap {cards} {progress} {matches} onMove={move} onSwap={swap} onDecide={decide} onDecideBatch={decideBatch}
-        onAddStorage={addUnit} onRemoveStorage={removeUnit} onEmptyStorage={emptyUnit} onRenameStorage={renameUnit}
-        onDuplicateStorage={duplicateUnit} onMoveUnit={moveUnit} onSaveType={saveType} onRemoveType={removeType}
-        onTemplate={useTemplate} onArrange={arrange} onUpdateArrangeConfig={updateArrangeConfig} onToggleLock={toggleLock} onToggleLockTier={toggleLockTier}
-        onUpdateDryMaterials={updateDryMaterials} tigertagRacksCount={tigertagRacks.length} onImportTigertagRacks={importRacks} />
+      <OrganizeShelfMap
+        {cards}
+        {progress}
+        {matches}
+        onMove={move}
+        onSwap={swap}
+        onDecide={decide}
+        onDecideBatch={decideBatch}
+        onAddStorage={addUnit}
+        onRemoveStorage={removeUnit}
+        onEmptyStorage={emptyUnit}
+        onRenameStorage={renameUnit}
+        onDuplicateStorage={duplicateUnit}
+        onMoveUnit={moveUnit}
+        onSaveType={saveType}
+        onRemoveType={removeType}
+        onTemplate={useTemplate}
+        onArrange={arrange}
+        onUpdateArrangeConfig={updateArrangeConfig}
+        onToggleLock={toggleLock}
+        onToggleLockTier={toggleLockTier}
+        onUpdateDryMaterials={updateDryMaterials}
+        tigertagRacksCount={tigertagRacks.length}
+        onImportTigertagRacks={importRacks}
+      />
     {/if}
 
     {#each writes as { source, changes } (source)}
       <section class="section-block">
-        <h2 class="section-heading">{tr("app.org.writeTitle", { service: SOURCE_LABELS[source] })}</h2>
+        <h2 class="section-heading">
+          {tr("app.org.writeTitle", { service: SOURCE_LABELS[source] })}
+        </h2>
         <p class="page-description">
           {tr("app.org.writeText", { count: changes.length })}
         </p>
         <Collapsible.Root class="preview-changes">
-          <Collapsible.Trigger class="preview-changes-trigger">{tr("app.org.preview")}</Collapsible.Trigger>
+          <Collapsible.Trigger class="preview-changes-trigger">
+            {tr("app.org.preview")}
+          </Collapsible.Trigger>
           <Collapsible.Panel>
             <ul class="list">
               {#each changes as change, index (index)}
@@ -648,27 +809,59 @@
       </section>
     {/each}
     <div bind:this={writeStatus} aria-live="polite"></div>
-
   {/if}
 
   <section class="section-block">
     <h2 class="section-heading">{tr("app.org.files")}</h2>
     <p class="page-description">
-      {#each tr("app.org.filesText", { id: "\u0000", location: "\u0001", command: "\u0002" }).split(/([\u0000-\u0002])/) as part, index (index)}{#if part === "\u0000"}<code>ID</code>{:else if part === "\u0001"}<code>Location</code>{:else if part === "\u0002"}<code>spoolsync organize</code>{:else}{part}{/if}{/each}
+      {#each
+        tr("app.org.filesText", { id: "\u0000", location: "\u0001", command: "\u0002" }).split(
+          /([\u0000-\u0002])/,
+        ) as part, index (index)
+      }
+        {#if part === "\u0000"}
+          <code>ID</code>
+        {:else if part === "\u0001"}
+          <code>Location</code>
+        {:else if part === "\u0002"}
+          <code>spoolsync organize</code>
+        {:else}
+          {part}
+        {/if}
+      {/each}
     </p>
     <div class="actions files">
-      <label class="file">{tr("app.org.planFile")}<input type="file" accept=".csv,text/csv" onchange={(event) => importFile(event, "plan")} /></label>
-      <label class="file">{tr("app.org.progressFile")}<input type="file" accept=".json,application/json" onchange={(event) => importFile(event, "progress")} /></label>
-      <ButtonRoot class="button secondary" onclick={downloadProgress}>{tr("app.org.download")}</ButtonRoot>
+      <label class="file">
+        {tr("app.org.planFile")}<input
+          type="file"
+          accept=".csv,text/csv"
+          onchange={(event) => importFile(event, "plan")}
+        />
+      </label>
+      <label class="file">
+        {tr("app.org.progressFile")}<input
+          type="file"
+          accept=".json,application/json"
+          onchange={(event) => importFile(event, "progress")}
+        />
+      </label>
+      <ButtonRoot class="button secondary" onclick={downloadProgress}>
+        {tr("app.org.download")}
+      </ButtonRoot>
       {#if cards.length > 0}
-        <ButtonRoot class="button secondary" onclick={downloadPlan}>{tr("app.org.downloadPlan")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={downloadPlan}>
+          {tr("app.org.downloadPlan")}
+        </ButtonRoot>
       {/if}
     </div>
   </section>
 </section>
 
 <style>
-  .counts { margin: 20px 0 6px; font-size: 14px; }
+  .counts {
+    margin: 20px 0 6px;
+    font-size: 14px;
+  }
   progress {
     display: block;
     width: 100%;
@@ -681,21 +874,92 @@
     background: var(--secondary);
     accent-color: var(--primary);
   }
-  progress::-webkit-progress-bar { background: var(--secondary); }
-  progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
-  progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
-  .card-location-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 30rem; margin-top: 10px; }
-  .card-location-form input { flex: 1 1 12rem; min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
-  .card-help { max-width: 30rem; margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-  .card-location-form input:hover:not(:focus) { border-color: color-mix(in oklab, var(--ink) 40%, var(--line-strong)); }
-  .name { overflow-wrap: anywhere; }
-  :global(.org-guide) { margin-top: 8px; }
-  :global(.org-guide-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
-  :global(.org-guide-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
-  .org-guide-steps { margin: 6px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-  .meta { color: var(--muted); font-size: 13px; }
-  .swatch { flex: none; width: 18px; height: 18px; border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius: 50%; }
-  .actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 14px; }
+  progress::-webkit-progress-bar {
+    background: var(--secondary);
+  }
+  progress::-webkit-progress-value {
+    background: var(--primary);
+    border-radius: 999px;
+  }
+  progress::-moz-progress-bar {
+    background: var(--primary);
+    border-radius: 999px;
+  }
+  .card-location-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-width: 30rem;
+    margin-top: 10px;
+  }
+  .card-location-form input {
+    flex: 1 1 12rem;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .card-help {
+    max-width: 30rem;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .card-location-form input:hover:not(:focus) {
+    border-color: color-mix(in oklab, var(--ink) 40%, var(--line-strong));
+  }
+  .name {
+    overflow-wrap: anywhere;
+  }
+  :global(.org-guide) {
+    margin-top: 8px;
+  }
+  :global(.org-guide-trigger) {
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 0;
+    text-align: start;
+  }
+  :global(.org-guide-trigger:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .org-guide-steps {
+    margin: 6px 0 0;
+    padding-inline-start: 18px;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .swatch {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border-radius: 50%;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    margin-top: 14px;
+  }
   input[type="search"] {
     display: block;
     width: 100%;
@@ -708,35 +972,163 @@
     background: var(--paper);
     color: var(--ink);
   }
-  .list { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
-  .list li:hover { background: color-mix(in oklab, var(--accent-soft) 45%, transparent); }
-  .name { min-width: 0; font-weight: 650; font-size: 14px; }
-  .where { margin-inline-start: auto; font-size: 13px; }
-  .views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .views :global([aria-pressed="true"]) { border-color: var(--primary); background: var(--accent-soft); }
-  .views :global(.button:hover) { border-color: var(--primary); }
-  :global(.preview-changes) { margin-top: 8px; }
-  :global(.preview-changes-trigger) { border: 0; background: transparent; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 0; text-align: start; }
-  :global(.preview-changes-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
-  .answers { display: flex; flex-wrap: wrap; gap: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-  .grid li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); text-align: center; }
-  .grid li[data-status="placed"] { border-color: var(--success); }
-  .grid li[data-status="missing"] { border-color: var(--danger); border-style: dashed; }
-  .grid .swatch { width: 48px; height: 48px; }
-  .grid .answers { justify-content: center; margin-top: auto; padding-top: 4px; }
-  .file { display: grid; gap: 6px; flex: 1 1 14rem; max-width: 22rem; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; font-size: 13px; font-weight: 600; }
-  .file input { max-width: 100%; color: var(--muted); font-size: 12.5px; font-weight: 400; }
-  .file input::file-selector-button { margin-inline-end: 8px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--secondary); color: var(--ink); cursor: pointer; font: inherit; font-weight: 600; }
-  .file:focus-within { border-style: solid; border-color: var(--primary); }
-  .actions.files { align-items: stretch; }
+  .list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .list li:hover {
+    background: color-mix(in oklab, var(--accent-soft) 45%, transparent);
+  }
+  .name {
+    min-width: 0;
+    font-weight: 650;
+    font-size: 14px;
+  }
+  .where {
+    margin-inline-start: auto;
+    font-size: 13px;
+  }
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .views :global([aria-pressed="true"]) {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+  .views :global(.button:hover) {
+    border-color: var(--primary);
+  }
+  :global(.preview-changes) {
+    margin-top: 8px;
+  }
+  :global(.preview-changes-trigger) {
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 0;
+    text-align: start;
+  }
+  :global(.preview-changes-trigger:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 12px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    text-align: center;
+  }
+  .grid li[data-status="placed"] {
+    border-color: var(--success);
+  }
+  .grid li[data-status="missing"] {
+    border-color: var(--danger);
+    border-style: dashed;
+  }
+  .grid .swatch {
+    width: 48px;
+    height: 48px;
+  }
+  .grid .answers {
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .file {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 14rem;
+    max-width: 22rem;
+    padding: 10px 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .file input {
+    max-width: 100%;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+  .file input::file-selector-button {
+    margin-inline-end: 8px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--secondary);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+  .file:focus-within {
+    border-style: solid;
+    border-color: var(--primary);
+  }
+  .actions.files {
+    align-items: stretch;
+  }
   /* Housekeeping controls stay compact so the card being checked is not pushed off screen. */
-  .actions.tools { gap: 6px; margin-top: 10px; }
-  .actions.tools :global(.button) { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .actions.tools {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .actions.tools :global(.button) {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
   /* Primary check-off buttons share one row on narrow screens; the location editor drops below. */
   @media (max-width: 40rem) {
-    .actions.decisions { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; }
-    .actions.decisions :global(.button:nth-child(4)) { grid-column: 1 / -1; }
+    /* Greyed-out history actions would only push the first spool off the screen. */
+    .tools :global(.button:disabled) {
+      display: none;
+    }
+    .actions.decisions {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+    }
+    .actions.decisions :global(.button:nth-child(4)) {
+      grid-column: 1 / -1;
+    }
   }
 </style>

@@ -1,11 +1,18 @@
 <script lang="ts">
-  import { tr, trNumber } from "../../i18n";
+  import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
+  import type { SyncSession } from "@spoolsync/core/workflow";
   import { onMount, tick } from "svelte";
 
-  import { SOURCE_IDS, SOURCE_LABELS, type LoadResult } from "@spoolsync/core/core/model";
+  import { AlertDialog } from "../../components/starwind-primitives/alert-dialog";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr, trNumber } from "../../i18n";
+  import { clearApplySelections } from "../apply/apply-selection";
+  import AiSettings from "../assistant/AiSettings.svelte";
+  import { clearHealthDrafts } from "../health/drafts";
   import { readLoadResult } from "../sources/inventory-storage";
   import { announceChange } from "../sources/load-state";
-  import type { SyncSession } from "@spoolsync/core/workflow";
+  import { clearSyncHistoryDraft } from "../sync-history/history-draft";
+  import type { HistoryRollback } from "../sync-history/history-rollback";
   import {
     describeHistoryEntry,
     filterSyncHistory,
@@ -13,30 +20,30 @@
     readSyncHistory,
     type SyncHistoryFilter,
   } from "../sync-history/history-storage";
-  import { clearHealthDrafts } from "../health/drafts";
-  import { clearApplySelections } from "../apply/apply-selection";
-  import { clearSyncHistoryDraft } from "../sync-history/history-draft";
-  import { readHistoryRollback, savedRollbackIds } from "../sync-history/write-history";
-  import type { HistoryRollback } from "../sync-history/history-rollback";
-  import { readRollbackReport, savedRollbackReportIds, type RollbackReport } from "../sync-history/rollback-report-storage";
   import HistoryRollbackPreview from "../sync-history/HistoryRollbackPreview.svelte";
+  import {
+    readRollbackReport,
+    savedRollbackReportIds,
+    type RollbackReport,
+  } from "../sync-history/rollback-report-storage";
   import RollbackFileReview from "../sync-history/RollbackFileReview.svelte";
   import SyncHistoryTools from "../sync-history/SyncHistoryTools.svelte";
-  import SettingsNav from "./SettingsNav.svelte";
-  import { applySettingsSearch, type SettingsSearchResult } from "./settings-search";
-  import SettingsTransfer from "./SettingsTransfer.svelte";
-  import BackupPanel from "./BackupPanel.svelte";
+  import { readHistoryRollback, savedRollbackIds } from "../sync-history/write-history";
   import AboutPanel from "./AboutPanel.svelte";
+  import BackupPanel from "./BackupPanel.svelte";
   import ChangelogPanel from "./ChangelogPanel.svelte";
   import SavedDataPanel from "./SavedDataPanel.svelte";
-  import AiSettings from "../assistant/AiSettings.svelte";
+  import { applySettingsSearch, type SettingsSearchResult } from "./settings-search";
+  import SettingsNav from "./SettingsNav.svelte";
   import SettingsPreferences from "./SettingsPreferences.svelte";
-  import ThemeSettings from "./ThemeSettings.svelte";
+  import SettingsTransfer from "./SettingsTransfer.svelte";
   import { applySavedAppearance } from "./theme-settings";
-  import { AlertDialog } from "../../components/starwind-primitives/alert-dialog";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import ThemeSettings from "./ThemeSettings.svelte";
 
-  let { session, onInventoryRefresh }: {
+  let {
+    session,
+    onInventoryRefresh,
+  }: {
     session: SyncSession | null;
     onInventoryRefresh: (session: SyncSession) => void;
   } = $props();
@@ -47,7 +54,12 @@
   let confirmingClear = $state(false);
   let status = $state("");
   let history = $state.raw(readSyncHistory().toReversed());
-  let historyFilter = $state<Required<SyncHistoryFilter>>({ source: "all", via: "all", outcome: "all", query: "" });
+  let historyFilter = $state<Required<SyncHistoryFilter>>({
+    source: "all",
+    via: "all",
+    outcome: "all",
+    query: "",
+  });
   const shownHistory = $derived(filterSyncHistory(history, historyFilter));
   let rollbacks = $state.raw(savedRollbackIds());
   let reports = $state.raw(savedRollbackReportIds());
@@ -68,7 +80,9 @@
     const query = searchQuery;
     void storageRevision;
     void tr("app.set.nav");
-    void tick().then(() => { if (screen) search = applySettingsSearch(screen, query); });
+    void tick().then(() => {
+      if (screen) search = applySettingsSearch(screen, query);
+    });
   });
 
   function afterStoredSettingsChanged(): void {
@@ -105,7 +119,11 @@
   function openRollback(id: string, trigger: HTMLButtonElement, showResults = false): void {
     const result = showResults ? readRollbackReport(id) : null;
     const saved = showResults ? result?.rollback : readHistoryRollback(id);
-    rollbackMessage = saved ? "" : showResults ? tr("app.set.hist.noResults") : tr("app.set.hist.noRollback");
+    rollbackMessage = saved
+      ? ""
+      : showResults
+        ? tr("app.set.hist.noResults")
+        : tr("app.set.hist.noRollback");
     if (!saved) return;
     rollbackTrigger = trigger;
     selectedReport = result?.report;
@@ -160,7 +178,12 @@
   });
 </script>
 
-<section class="settings-screen" aria-labelledby="settings-title" bind:this={screen} style:--settings-nav-height={`${navHeight}px`}>
+<section
+  class="settings-screen"
+  aria-labelledby="settings-title"
+  bind:this={screen}
+  style:--settings-nav-height={`${navHeight}px`}
+>
   <header class="settings-header">
     <div>
       <h1 class="page-heading" id="settings-title">{tr("app.nav.settings")}</h1>
@@ -168,189 +191,401 @@
     </div>
   </header>
 
-  <SettingsNav bind:query={searchQuery} bind:height={navHeight} matches={search.matches} count={search.count} />
+  <SettingsNav
+    bind:query={searchQuery}
+    bind:height={navHeight}
+    matches={search.matches}
+    count={search.count}
+  />
   {#if search.matches && search.count === 0}
-    <p class="status-message" role="status">{tr("app.set.search.none", { query: searchQuery.trim() })}</p>
+    <p class="status-message" role="status">
+      {tr("app.set.search.none", { query: searchQuery.trim() })}
+    </p>
   {/if}
 
   <div class="settings-group" role="group" aria-labelledby="settings-group-personalize">
-  <p class="group-label" id="settings-group-personalize">{tr("app.set.group.personalize")}</p>
-  {#key storageRevision}
-    <ThemeSettings />
-    <SettingsPreferences />
-    <AiSettings {storageRevision} />
-  {/key}
+    <p class="group-label" id="settings-group-personalize">{tr("app.set.group.personalize")}</p>
+    {#key storageRevision}
+      <ThemeSettings />
+      <SettingsPreferences />
+      <AiSettings {storageRevision} />
+    {/key}
   </div>
 
   <div class="settings-group" role="group" aria-labelledby="settings-group-data">
-  <p class="group-label" id="settings-group-data">{tr("app.set.group.data")}</p>
-  <section class="settings-section" aria-labelledby="storage-title">
-    <div class="section-intro">
-      <h2 id="storage-title">{tr("app.set.storage.title")}</h2>
-      <p>{tr("app.set.storage.hint")}</p>
-    </div>
-
-    <dl class="storage-list">
-      <div>
-        <dt>{tr("app.set.storage.tab")}</dt>
-        <dd>{tr("app.set.storage.tabHint")}</dd>
+    <p class="group-label" id="settings-group-data">{tr("app.set.group.data")}</p>
+    <section class="settings-section" aria-labelledby="storage-title">
+      <div class="section-intro">
+        <h2 id="storage-title">{tr("app.set.storage.title")}</h2>
+        <p>{tr("app.set.storage.hint")}</p>
       </div>
-      <div>
-        <dt>{tr("app.set.storage.browser")}</dt>
-        <dd>{tr("app.set.storage.browserHint")}</dd>
-      </div>
-    </dl>
 
-    <p class="origin-note">
-      {originParts[0]}<code>{origin || tr("app.set.storage.localAddress")}</code>{originParts[1]}
-    </p>
-  </section>
+      <dl class="storage-list">
+        <div>
+          <dt>{tr("app.set.storage.tab")}</dt>
+          <dd>{tr("app.set.storage.tabHint")}</dd>
+        </div>
+        <div>
+          <dt>{tr("app.set.storage.browser")}</dt>
+          <dd>{tr("app.set.storage.browserHint")}</dd>
+        </div>
+      </dl>
 
-  <SavedDataPanel revision={storageRevision} onForgotten={afterStoredSettingsChanged} />
-  <section class="settings-section inventory-settings" aria-labelledby="inventory-title">
-    <div class="section-intro">
-      <h2 id="inventory-title">{tr("app.set.inv.title")}</h2>
-      <p>{tr("app.set.inv.hint")}</p>
-    </div>
-
-    {#if storageAvailable}
-      <p class="inventory-summary" aria-live="polite">
-        <strong>{trNumber(inventories.length)}</strong> {tr("app.set.inv.services", { count: inventories.length })}
-        <span aria-hidden="true">·</span>
-        <strong>{trNumber(spoolCount)}</strong> {tr("app.ins.spoolsNoun", { count: spoolCount })}
+      <p class="origin-note">
+        {originParts[0]}<code>{origin || tr("app.set.storage.localAddress")}</code>{originParts[1]}
       </p>
-      {#if inventories.length}
-        <ul class="inventory-list" aria-label={tr("app.set.inv.list")}>
-          {#each inventories as inventory (inventory.source)}
-            <li><span>{SOURCE_LABELS[inventory.source]}</span><span>{trNumber(inventory.spools.length)} {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}</span></li>
-          {/each}
-        </ul>
+    </section>
+
+    <SavedDataPanel revision={storageRevision} onForgotten={afterStoredSettingsChanged} />
+    <section class="settings-section inventory-settings" aria-labelledby="inventory-title">
+      <div class="section-intro">
+        <h2 id="inventory-title">{tr("app.set.inv.title")}</h2>
+        <p>{tr("app.set.inv.hint")}</p>
+      </div>
+
+      {#if storageAvailable}
+        <p class="inventory-summary" aria-live="polite">
+          <strong>{trNumber(inventories.length)}</strong>
+          {tr("app.set.inv.services", { count: inventories.length })}
+          <span aria-hidden="true">·</span>
+          <strong>{trNumber(spoolCount)}</strong> {tr("app.ins.spoolsNoun", { count: spoolCount })}
+        </p>
+        {#if inventories.length}
+          <ul class="inventory-list" aria-label={tr("app.set.inv.list")}>
+            {#each inventories as inventory (inventory.source)}
+              <li>
+                <span>{SOURCE_LABELS[inventory.source]}</span><span>
+                  {trNumber(inventory.spools.length)}
+                  {tr("app.ins.spoolsNoun", { count: inventory.spools.length })}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        <AlertDialog.Root bind:open={confirmingClear}>
+          <AlertDialog.Trigger
+            class="clear-button quiet-clear inventory-clear"
+            disabled={inventories.length === 0 || selected !== null}
+            onclick={() => {
+              status = "";
+            }}
+          >
+            {tr("app.set.inv.clear")}
+          </AlertDialog.Trigger>
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop />
+            <AlertDialog.Viewport>
+              <AlertDialog.Popup>
+                <AlertDialog.Title>
+                  {tr("app.set.inv.confirmTitle", { count: inventories.length })}
+                </AlertDialog.Title>
+                <AlertDialog.Description>
+                  {tr("app.set.inv.confirmText")}
+                </AlertDialog.Description>
+                <div class="alert-dialog-actions">
+                  <AlertDialog.Close class="secondary-button">
+                    {tr("app.set.inv.keep")}
+                  </AlertDialog.Close>
+                  <AlertDialog.Close
+                    class="clear-button confirm-clear"
+                    onclick={clearLoadedInventories}
+                  >
+                    {tr("app.set.inv.confirm")}
+                  </AlertDialog.Close>
+                </div>
+              </AlertDialog.Popup>
+            </AlertDialog.Viewport>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      {:else}
+        <p class="storage-warning" role="status">{tr("app.set.inv.noStorage")}</p>
       {/if}
-      <AlertDialog.Root bind:open={confirmingClear}>
-        <AlertDialog.Trigger
-          class="clear-button quiet-clear inventory-clear"
-          disabled={inventories.length === 0 || selected !== null}
-          onclick={() => { status = ""; }}
-        >
-          {tr("app.set.inv.clear")}
-        </AlertDialog.Trigger>
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop />
-          <AlertDialog.Viewport>
-            <AlertDialog.Popup>
-              <AlertDialog.Title>{tr("app.set.inv.confirmTitle", { count: inventories.length })}</AlertDialog.Title>
-              <AlertDialog.Description>
-                {tr("app.set.inv.confirmText")}
-              </AlertDialog.Description>
-              <div class="alert-dialog-actions">
-                <AlertDialog.Close class="secondary-button">{tr("app.set.inv.keep")}</AlertDialog.Close>
-                <AlertDialog.Close class="clear-button confirm-clear" onclick={clearLoadedInventories}>{tr("app.set.inv.confirm")}</AlertDialog.Close>
-              </div>
-            </AlertDialog.Popup>
-          </AlertDialog.Viewport>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
-    {:else}
-      <p class="storage-warning" role="status">{tr("app.set.inv.noStorage")}</p>
-    {/if}
 
-    <p class="status-message" role="status" aria-live="polite">{status}</p>
-  </section>
-  <SettingsTransfer onImported={afterStoredSettingsChanged} />
-  <BackupPanel onRestored={afterStoredSettingsChanged} />
-
+      <p class="status-message" role="status" aria-live="polite">{status}</p>
+    </section>
+    <SettingsTransfer onImported={afterStoredSettingsChanged} />
+    <BackupPanel onRestored={afterStoredSettingsChanged} />
   </div>
 
   <div class="settings-group" role="group" aria-labelledby="settings-group-activity">
-  <p class="group-label" id="settings-group-activity">{tr("app.set.group.activity")}</p>
-  <section class="settings-section" aria-labelledby="activity-title">
-    <div class="section-intro">
-      <h2 id="activity-title">{tr("app.set.hist.title")}</h2>
-      <p>{tr("app.set.hist.hint")}</p>
-    </div>
-    <RollbackFileReview {session} onApplied={afterRestore} />
-    <p role="status">{rollbackMessage}</p>
-    {#if selected && session}
-      <HistoryRollbackPreview rollback={selected} {session} initialReport={selectedReport} onApplied={() => session && afterRestore(session)} onReportSaved={refreshReports} onClose={closeRollback} />
-    {/if}
-    <SyncHistoryTools bind:filter={historyFilter} shown={shownHistory} total={history.length} disabled={selected !== null} onCleared={afterHistoryCleared} />
-    {#if history.length}
-      {#if !shownHistory.length}<p class="status-message">{tr("app.set.hist.noMatch")}</p>{/if}
-      <ol class="activity-list">
-        {#each shownHistory as entry}
-          <li>
-            <time datetime={entry.at}>{formatHistoryTime(entry.at)}</time>{describeHistoryEntry(entry)}
-            {#if session && entry.rollbackId}
-              {@const id = entry.rollbackId}
-              {#if rollbacks.has(id) || reports.has(id)}
-                <div class="activity-action button-row">
-                  {#if rollbacks.has(id)}
-                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget)}>{tr("app.set.hist.preview")}</ButtonRoot>
-                  {/if}
-                  {#if reports.has(id)}
-                    <ButtonRoot class="button secondary" disabled={selected !== null} onclick={(event) => openRollback(id, event.currentTarget, true)}>{tr("app.set.hist.results")}</ButtonRoot>
-                  {/if}
-                </div>
+    <p class="group-label" id="settings-group-activity">{tr("app.set.group.activity")}</p>
+    <section class="settings-section" aria-labelledby="activity-title">
+      <div class="section-intro">
+        <h2 id="activity-title">{tr("app.set.hist.title")}</h2>
+        <p>{tr("app.set.hist.hint")}</p>
+      </div>
+      <RollbackFileReview {session} onApplied={afterRestore} />
+      <p role="status">{rollbackMessage}</p>
+      {#if selected && session}
+        <HistoryRollbackPreview
+          rollback={selected}
+          {session}
+          initialReport={selectedReport}
+          onApplied={() => session && afterRestore(session)}
+          onReportSaved={refreshReports}
+          onClose={closeRollback}
+        />
+      {/if}
+      <SyncHistoryTools
+        bind:filter={historyFilter}
+        shown={shownHistory}
+        total={history.length}
+        disabled={selected !== null}
+        onCleared={afterHistoryCleared}
+      />
+      {#if history.length}
+        {#if !shownHistory.length}<p class="status-message">{tr("app.set.hist.noMatch")}</p>{/if}
+        <ol class="activity-list">
+          {#each shownHistory as entry}
+            <li>
+              <time datetime={entry.at}>{formatHistoryTime(entry.at)}</time>{describeHistoryEntry(
+                entry,
+              )}
+              {#if session && entry.rollbackId}
+                {@const id = entry.rollbackId}
+                {#if rollbacks.has(id) || reports.has(id)}
+                  <div class="activity-action button-row">
+                    {#if rollbacks.has(id)}
+                      <ButtonRoot
+                        class="button secondary"
+                        disabled={selected !== null}
+                        onclick={(event) => openRollback(id, event.currentTarget)}
+                      >
+                        {tr("app.set.hist.preview")}
+                      </ButtonRoot>
+                    {/if}
+                    {#if reports.has(id)}
+                      <ButtonRoot
+                        class="button secondary"
+                        disabled={selected !== null}
+                        onclick={(event) => openRollback(id, event.currentTarget, true)}
+                      >
+                        {tr("app.set.hist.results")}
+                      </ButtonRoot>
+                    {/if}
+                  </div>
+                {/if}
               {/if}
-            {/if}
-          </li>
-        {/each}
-      </ol>
-    {:else}
-      <p class="status-message">{tr("app.set.hist.none")}</p>
-    {/if}
-  </section>
+            </li>
+          {/each}
+        </ol>
+      {:else}
+        <p class="status-message">{tr("app.set.hist.none")}</p>
+      {/if}
+    </section>
 
-  <ChangelogPanel />
+    <ChangelogPanel />
   </div>
 
   <div class="settings-group" role="group" aria-labelledby="settings-group-about">
-  <p class="group-label" id="settings-group-about">{tr("app.set.group.about")}</p>
-  <AboutPanel />
+    <p class="group-label" id="settings-group-about">{tr("app.set.group.about")}</p>
+    <AboutPanel />
   </div>
 </section>
 
 <style>
-  .settings-screen { color: var(--ink); max-width: 900px; }
-  .settings-header { margin-block-end: 1rem; }
-  .settings-group { margin-block-end: 1.5rem; }
-  .group-label { border-block-end: 2px solid var(--primary); color: var(--ink); font-size: .74rem; font-weight: 700; letter-spacing: .08em; margin: 1.5rem 0 0; padding-block-end: .45rem; text-transform: uppercase; }
-  :global(.settings-section) { scroll-margin-block-start: calc(var(--settings-nav-height, 0px) + .5rem); }
-  h2, p { margin: 0; }
-  .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
-  .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
-  h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
-  .storage-list { display: grid; gap: .85rem; margin: 1.25rem 0 0; }
-  .storage-list > div { display: grid; gap: .3rem; grid-template-columns: minmax(160px, .5fr) minmax(0, 1.5fr); }
-  dt { font-size: .84rem; font-weight: 650; }
-  dd { color: var(--muted); font-size: .84rem; line-height: 1.55; margin: 0; }
-  .origin-note { background: var(--secondary); border-radius: 10px; color: var(--muted); font-size: .8rem; line-height: 1.5; margin-block-start: 1.25rem; padding: .75rem .9rem; }
-  code { color: var(--ink); font-size: .76rem; overflow-wrap: anywhere; }
-  .inventory-settings { margin-block-start: .4rem; }
-  .inventory-summary { color: var(--muted); font-size: .85rem; margin-block: 1rem; }
-  .inventory-summary strong { color: var(--ink); }
-  :global(.clear-button), :global(.secondary-button) { align-items: center; border: 1px solid transparent; border-radius: 10px; corner-shape: squircle; cursor: pointer; display: inline-flex; font: inherit; font-size: .82rem; font-weight: 650; justify-content: center; min-height: 42px; padding: .6rem .95rem; }
-  :global(.clear-button) { background: var(--danger); color: var(--paper); }
-  :global(.clear-button:hover:not(:disabled)) { opacity: .9; }
+  .settings-screen {
+    color: var(--ink);
+    max-width: 900px;
+  }
+  .settings-header {
+    margin-block-end: 1rem;
+  }
+  .settings-group {
+    margin-block-end: 1.5rem;
+  }
+  .group-label {
+    border-block-end: 2px solid var(--primary);
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 1.5rem 0 0;
+    padding-block-end: 0.45rem;
+    text-transform: uppercase;
+  }
+  :global(.settings-section) {
+    scroll-margin-block-start: calc(var(--settings-nav-height, 0px) + 0.5rem);
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  .settings-header .page-description {
+    margin-block-start: 8px;
+  }
+  .section-intro p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-block-start: 0.55rem;
+  }
+  .settings-section {
+    border-block-start: 1px solid var(--line);
+    padding-block: 1.5rem;
+  }
+  h2 {
+    font-size: 1.08rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .storage-list {
+    display: grid;
+    gap: 0.85rem;
+    margin: 1.25rem 0 0;
+  }
+  .storage-list > div {
+    display: grid;
+    gap: 0.3rem;
+    grid-template-columns: minmax(160px, 0.5fr) minmax(0, 1.5fr);
+  }
+  dt {
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+  dd {
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .origin-note {
+    background: var(--secondary);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-block-start: 1.25rem;
+    padding: 0.75rem 0.9rem;
+  }
+  code {
+    color: var(--ink);
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+  }
+  .inventory-settings {
+    margin-block-start: 0.4rem;
+  }
+  .inventory-summary {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-block: 1rem;
+  }
+  .inventory-summary strong {
+    color: var(--ink);
+  }
+  :global(.clear-button),
+  :global(.secondary-button) {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    corner-shape: squircle;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 650;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.6rem 0.95rem;
+  }
+  :global(.clear-button) {
+    background: var(--danger);
+    color: var(--paper);
+  }
+  :global(.clear-button:hover:not(:disabled)) {
+    opacity: 0.9;
+  }
   /* Quiet variant for the buttons that open a confirmation; the confirm button inside the dialog stays solid. */
-  :global(.clear-button.quiet-clear) { background: transparent; border-color: color-mix(in oklab, var(--danger) 55%, transparent); color: var(--danger); }
-  :global(.clear-button.quiet-clear:hover:not(:disabled)) { background: color-mix(in oklab, var(--danger) 12%, transparent); opacity: 1; }
-  :global(.clear-button.quiet-clear:disabled) { background: transparent; border-color: var(--line); color: var(--muted); }
-  :global(.clear-button:disabled) { background: var(--secondary); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
-  :global(.secondary-button) { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
-  :global(.secondary-button:hover) { background: var(--accent-soft); border-color: var(--primary); }
-  :global(.clear-button:focus-visible), :global(.secondary-button:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .status-message { color: var(--muted); font-size: .82rem; margin-block-start: .75rem; min-height: 1.3em; }
-  .storage-warning { color: var(--danger); font-size: .84rem; margin-block-start: 1rem; }
-  .inventory-list { border-block-start: 1px solid var(--line); list-style: none; margin: 0 0 1rem; padding: 0; }
-  :global(.inventory-clear) { margin-block-start: 0; }
-  .inventory-list li { align-items: center; border-block-end: 1px solid var(--line); display: flex; font-size: .82rem; justify-content: space-between; min-height: 42px; padding-inline: .25rem; }
-  .inventory-list li span:last-child { color: var(--muted); }
-  .activity-list { list-style: none; padding: 0; margin-block-start: 12px; }
-  .activity-list li { border-block-start: 1px solid var(--line); padding-block: 8px; font-size: .85rem; overflow-wrap: anywhere; }
-  .activity-list time { display: block; color: var(--muted); font-size: .78rem; }
-  .activity-action { margin-block-start: 6px; }
+  :global(.clear-button.quiet-clear) {
+    background: transparent;
+    border-color: color-mix(in oklab, var(--danger) 55%, transparent);
+    color: var(--danger);
+  }
+  :global(.clear-button.quiet-clear:hover:not(:disabled)) {
+    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    opacity: 1;
+  }
+  :global(.clear-button.quiet-clear:disabled) {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  :global(.clear-button:disabled) {
+    background: var(--secondary);
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  :global(.secondary-button) {
+    background: var(--paper);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  :global(.secondary-button:hover) {
+    background: var(--accent-soft);
+    border-color: var(--primary);
+  }
+  :global(.clear-button:focus-visible),
+  :global(.secondary-button:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .status-message {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-block-start: 0.75rem;
+    min-height: 1.3em;
+  }
+  .storage-warning {
+    color: var(--danger);
+    font-size: 0.84rem;
+    margin-block-start: 1rem;
+  }
+  .inventory-list {
+    border-block-start: 1px solid var(--line);
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+  }
+  :global(.inventory-clear) {
+    margin-block-start: 0;
+  }
+  .inventory-list li {
+    align-items: center;
+    border-block-end: 1px solid var(--line);
+    display: flex;
+    font-size: 0.82rem;
+    justify-content: space-between;
+    min-height: 42px;
+    padding-inline: 0.25rem;
+  }
+  .inventory-list li span:last-child {
+    color: var(--muted);
+  }
+  .activity-list {
+    list-style: none;
+    padding: 0;
+    margin-block-start: 12px;
+  }
+  .activity-list li {
+    border-block-start: 1px solid var(--line);
+    padding-block: 8px;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+  .activity-list time {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .activity-action {
+    margin-block-start: 6px;
+  }
   @media (max-width: 600px) {
-    .storage-list > div { grid-template-columns: 1fr; gap: .15rem; }
+    .storage-list > div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
   }
 </style>
