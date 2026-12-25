@@ -2481,7 +2481,7 @@ export const es: Catalogue = {
   "app.ai.loading": "Cargando…",
   "app.ai.fetchModels": "Obtener modelos",
   "app.ai.useDefault": "Usar el predeterminado de Ajustes",
-  "app.ai.showFab": "Mostrar el botón flotante del asistente",
+  "app.ai.showFab": "Mostrar el botón del asistente",
   "app.ai.resetFab": "Restablecer la posición del botón",
   "app.ai.openSettings": "Abrir Ajustes → Asistente de IA",
   "app.ai.intro":

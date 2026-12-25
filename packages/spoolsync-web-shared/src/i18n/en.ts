@@ -2451,7 +2451,7 @@ export const en = {
   "app.ai.loading": "Loading…",
   "app.ai.fetchModels": "Fetch models",
   "app.ai.useDefault": "Use Settings default",
-  "app.ai.showFab": "Show floating assistant button",
+  "app.ai.showFab": "Show assistant button",
   "app.ai.resetFab": "Reset button position",
   "app.ai.openSettings": "Open Settings → AI Assistant",
   "app.ai.intro":

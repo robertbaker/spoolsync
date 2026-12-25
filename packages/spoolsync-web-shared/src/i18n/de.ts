@@ -2497,7 +2497,7 @@ export const de: Catalogue = {
   "app.ai.loading": "Wird geladen…",
   "app.ai.fetchModels": "Modelle abrufen",
   "app.ai.useDefault": "Standard aus den Einstellungen verwenden",
-  "app.ai.showFab": "Schwebende Assistenten-Schaltfläche anzeigen",
+  "app.ai.showFab": "Assistenten-Schaltfläche anzeigen",
   "app.ai.resetFab": "Position der Schaltfläche zurücksetzen",
   "app.ai.openSettings": "Einstellungen → KI-Assistent öffnen",
   "app.ai.intro":

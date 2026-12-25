@@ -2462,7 +2462,7 @@ export const nl: Catalogue = {
   "app.ai.loading": "Laden…",
   "app.ai.fetchModels": "Modellen ophalen",
   "app.ai.useDefault": "Standaard uit Instellingen gebruiken",
-  "app.ai.showFab": "Zwevende assistentknop tonen",
+  "app.ai.showFab": "Assistentknop tonen",
   "app.ai.resetFab": "Knoppositie herstellen",
   "app.ai.openSettings": "Instellingen → AI-assistent openen",
   "app.ai.intro":

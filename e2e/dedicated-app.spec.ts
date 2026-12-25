@@ -1241,3 +1241,16 @@ test("review lists expose every suggestion and group, with counts reset after se
   await page.getByRole("button", { name: "Show all 81", exact: true }).click();
   await expect(groups).toHaveCount(81);
 });
+
+test("the Sync badge follows match decisions", async ({ page }) => {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByText("Loaded two sample inventories.")).toBeVisible();
+  await page.getByRole("link", { name: "Review differences", exact: true }).click();
+  const sync = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Sync", exact: true });
+  await expect(sync).toHaveAccessibleDescription("3");
+  await page.getByRole("button", { name: "All 3 are the same spool" }).click();
+  await page.getByRole("button", { name: /Click again to confirm/ }).click();
+  await expect(sync).toHaveAccessibleDescription("1");
+});

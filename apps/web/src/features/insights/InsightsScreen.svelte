@@ -1,22 +1,12 @@
 <script lang="ts">
-  import { localDay } from "@spoolsync/web-shared/i18n";
-  import { tr } from "../../i18n";
-  import { tryLoadSampleInventories } from "../sources/sample-loader";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
   import type { LoadResult } from "@spoolsync/core/core/model";
   import { combinedTrend, type StockPoint } from "@spoolsync/core/workflow";
+  import { localDay } from "@spoolsync/web-shared/i18n";
 
-  import ChartBars from "./ChartBars.svelte";
-  import ChartTrend from "./ChartTrend.svelte";
-  import InsightsChanges from "./InsightsChanges.svelte";
-  import InsightsDuplicates from "./InsightsDuplicates.svelte";
-  import InsightsFilters from "./InsightsFilters.svelte";
-  import InsightsHealth from "./InsightsHealth.svelte";
-  import { readHealthHistory, recordHealthPoint, type HealthPoint } from "./health-history-storage";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import { INVENTORIES_CHANGED_EVENT } from "../sources/load-state";
-  import InsightsReport from "./InsightsReport.svelte";
-  import InsightsStats from "./InsightsStats.svelte";
-  import InsightsWatchlist from "./InsightsWatchlist.svelte";
+  import { tryLoadSampleInventories } from "../sources/sample-loader";
   import {
     browserChartFormat,
     browserHistoryStorage,
@@ -26,8 +16,18 @@
     readStockHistory,
     toggleWatched,
   } from "./browser-storage";
+  import ChartBars from "./ChartBars.svelte";
   import { costViews, remainingViews } from "./charts";
+  import ChartTrend from "./ChartTrend.svelte";
+  import { readHealthHistory, recordHealthPoint, type HealthPoint } from "./health-history-storage";
   import { reconcileHistory, type InsightsHistory } from "./history";
+  import InsightsChanges from "./InsightsChanges.svelte";
+  import InsightsDuplicates from "./InsightsDuplicates.svelte";
+  import InsightsFilters from "./InsightsFilters.svelte";
+  import InsightsHealth from "./InsightsHealth.svelte";
+  import InsightsReport from "./InsightsReport.svelte";
+  import InsightsStats from "./InsightsStats.svelte";
+  import InsightsWatchlist from "./InsightsWatchlist.svelte";
   import {
     buildInsights,
     cleanupSpoolCount,
@@ -86,7 +86,9 @@
   const chips = $derived(filterChips(insights));
   // A filter whose spools are gone (unwatched, unloaded) would list nothing, so it is dropped.
   const activeFilter = $derived(
-    requestedFilter && chips.some((chip) => chip.id === requestedFilter && !chip.href) ? requestedFilter : null,
+    requestedFilter && chips.some((chip) => chip.id === requestedFilter && !chip.href)
+      ? requestedFilter
+      : null,
   );
   const filtered = $derived(activeFilter ? spoolsFor(insights, inventories, activeFilter) : []);
   const watchlist = $derived(watchlistRows(insights, inventories, history.visits));
@@ -101,10 +103,18 @@
   // One health point per distinct set of loaded inventories and result, so redraws add no history.
   $effect(() => {
     if (score.score === null) return;
-    const signature = [score.score, score.spools, ...inventories.map((inventory) => `${inventory.source}@${inventory.loadedAt}`)].join("|");
+    const signature = [
+      score.score,
+      score.spools,
+      ...inventories.map((inventory) => `${inventory.source}@${inventory.loadedAt}`),
+    ].join("|");
     if (signature === recordedHealth) return;
     recordedHealth = signature;
-    healthPoints = recordHealthPoint({ at: new Date().toISOString(), score: score.score, spools: score.spools });
+    healthPoints = recordHealthPoint({
+      at: new Date().toISOString(),
+      score: score.score,
+      spools: score.spools,
+    });
   });
 
   function toggleWatch(key: string): void {
@@ -135,7 +145,10 @@
   function jumpTo(id: string): void {
     const heading = document.getElementById(id);
     if (!heading) return;
-    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
     heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
   }
@@ -155,7 +168,9 @@
       <p>{tr("app.ins.emptyHint")}</p>
       <div class="button-row">
         <a class="button" href="#/load">{tr("app.page.loadInventories")}</a>
-        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>{tr("app.load.start.trySamples")}</ButtonRoot>
+        <ButtonRoot class="button secondary" onclick={() => void trySamples()}>
+          {tr("app.load.start.trySamples")}
+        </ButtonRoot>
       </div>
       {#if sampleStatus}<p role="status">{sampleStatus}</p>{/if}
     </section>
@@ -168,7 +183,7 @@
       {/each}
     </nav>
 
-    <div class="grid two">
+    <div class="two grid">
       {#if remaining.length}
         <section class="card" aria-label={tr("app.ins.remainingChart")}>
           <ChartBars
@@ -203,7 +218,7 @@
       <ChartTrend points={trend} {format} />
     </section>
 
-    <div class="grid two">
+    <div class="two grid">
       <section class="card" aria-labelledby="insights-health-title">
         <InsightsHealth {score} history={healthPoints} onFilter={showFilter} />
       </section>
@@ -220,12 +235,17 @@
       </section>
     </div>
 
-    <div class="grid two">
+    <div class="two grid">
       <section class="card" aria-labelledby="insights-changes-title">
         <InsightsChanges {history} {format} />
       </section>
       <section class="card" aria-labelledby="insights-watchlist-title">
-        <InsightsWatchlist rows={watchlist.rows} absent={watchlist.absent} {format} onUnwatch={toggleWatch} />
+        <InsightsWatchlist
+          rows={watchlist.rows}
+          absent={watchlist.absent}
+          {format}
+          onUnwatch={toggleWatch}
+        />
       </section>
     </div>
 
@@ -245,19 +265,97 @@
 </section>
 
 <style>
-  .insights { display: grid; gap: 16px; }
-  .insights > header { margin-block-end: 8px; }
-  .insights :global(.section-heading) { scroll-margin-block-start: 90px; }
-  .jump { display: flex; flex-wrap: wrap; gap: 6px; }
-  .jump button { min-block-size: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
-  .jump button:hover { border-color: var(--primary); background: var(--accent-soft); }
-  .jump button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  @media print { .jump { display: none; } }
-  .grid { display: grid; gap: 16px; }
-  .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
-  .card { min-inline-size: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: 20px; scroll-margin-block-start: 80px; }
-  .card-title { margin: 0; font-size: 14px; font-weight: 700; }
-  .card-note { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-  @media (max-width: 440px) { .card { padding: 16px; } }
-  @media print { .card { break-inside: avoid; } #insights-filters { display: none; } }
+  .insights {
+    display: grid;
+    gap: 16px;
+  }
+  .insights > header {
+    margin-block-end: 8px;
+  }
+  .insights :global(.section-heading) {
+    scroll-margin-block-start: 90px;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .jump button {
+    min-block-size: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .jump button:hover {
+    border-color: var(--primary);
+    background: var(--accent-soft);
+  }
+  .jump button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  /* Phones scroll the jump links sideways so they take one row, not three. */
+  @media (max-width: 40rem) {
+    .jump {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding-block: 3px;
+    }
+    .jump button {
+      flex: none;
+    }
+  }
+  @media print {
+    .jump {
+      display: none;
+    }
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  }
+  .card {
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 20px;
+    scroll-margin-block-start: 80px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .card-note {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  @media (max-width: 440px) {
+    .card {
+      padding: 16px;
+    }
+  }
+  @media print {
+    .card {
+      break-inside: avoid;
+    }
+    #insights-filters {
+      display: none;
+    }
+  }
 </style>

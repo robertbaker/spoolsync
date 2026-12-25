@@ -462,6 +462,7 @@
               {targetSpool}
               onBack={() => setRoute("load")}
               onContinue={() => setRoute("apply", targetSpool)}
+              onDecisionsChange={() => inventoryRevision++}
             />
           {/key}
         {:else if route === "apply" && session}

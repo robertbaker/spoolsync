@@ -16,7 +16,7 @@
   } from "@spoolsync/core/workflow";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
 
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";
@@ -40,13 +40,19 @@
     targetSpool,
     onBack,
     onContinue,
+    onDecisionsChange,
   }: {
     session: SyncSession;
     targetSpool: string | null;
     onBack: () => void;
     onContinue: () => void;
+    /** The session is not reactive, so the shell is told when its open counts may have moved. */
+    onDecisionsChange: () => void;
   } = $props();
   let revision = $state(0);
+  $effect(() => {
+    if (revision) untrack(onDecisionsChange);
+  });
   let restoredEdits = $state(0);
   let historyMessage = $state("");
   let historyOpen = $state(false);
@@ -1116,7 +1122,7 @@
   }
   @media (max-width: 600px) {
     .review-list {
-      max-block-size: 14rem;
+      max-block-size: min(24rem, 50dvh);
     }
     .review-filters > :global(*) {
       flex: 1 1 130px;
