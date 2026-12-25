@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { onDestroy, tick, type Snippet } from "svelte";
-  import { tr, trDate } from "../../i18n";
   import { pairKey } from "@spoolsync/core/core/match";
+  import {
+    SOURCE_LABELS,
+    allSpools,
+    type CommonSpool,
+    type ComparableField,
+    type LoadResult,
+  } from "@spoolsync/core/core/model";
   import { spoolName } from "@spoolsync/core/core/spool-name";
-  import { organizeStore } from "../organize/organize-store";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { SOURCE_LABELS, allSpools, type CommonSpool, type LoadResult } from "@spoolsync/core/core/model";
   import {
     currentVisits,
     detailRows,
@@ -22,20 +24,36 @@
     type DetailRow,
     type WeightChange,
   } from "@spoolsync/core/workflow";
-  import { loadMatchDecisions, saveMatchDecisions } from "../review/match-decision-storage";
-  import { readWatchlist, toggleWatched } from "../insights/snapshot-storage";
-  import { readStockHistory } from "../insights/stock-history-storage";
-  import { buildLabel, labelPreset } from "../workshop/labels";
-  import { readVisits } from "../insights/since-visit";
-  import { announceChange } from "../sources/load-state";
-  import { formatMoney, formatWeight, type WeightUnit } from "@spoolsync/web-shared/features/units/units";
-  import { readLabelOptions } from "../workshop/label-options";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { weighInTarget } from "@spoolsync/core/workflow";
+  import {
+    formatMoney,
+    formatWeight,
+    type WeightUnit,
+  } from "@spoolsync/web-shared/features/units/units";
+  import { onDestroy, tick, type Snippet } from "svelte";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { fieldLabel, tr, trDate } from "../../i18n";
+  import { readVisits } from "../insights/since-visit";
+  import { readWatchlist, toggleWatched } from "../insights/snapshot-storage";
+  import { readStockHistory } from "../insights/stock-history-storage";
+  import { organizeStore } from "../organize/organize-store";
+  import { loadMatchDecisions, saveMatchDecisions } from "../review/match-decision-storage";
+  import { announceChange } from "../sources/load-state";
+  import { readLabelOptions } from "../workshop/label-options";
   import LabelCard from "../workshop/LabelCard.svelte";
+  import { buildLabel, labelPreset } from "../workshop/labels";
   import WeighInPanel from "../workshop/WeighInPanel.svelte";
 
-  let { inventories, session = null, openKey, unit, recordFixes, onClose }: {
+  let {
+    inventories,
+    session = null,
+    openKey,
+    unit,
+    recordFixes,
+    onClose,
+  }: {
     inventories: readonly LoadResult[];
     session?: SyncSession | null;
     /** The spool to show; `null` keeps the drawer closed. */
@@ -96,7 +114,9 @@
   });
   const changesByKey = $derived.by(() => {
     void openKey;
-    const loadedAt = new Map(inventories.map((inventory) => [inventory.source, inventory.loadedAt]));
+    const loadedAt = new Map(
+      inventories.map((inventory) => [inventory.source, inventory.loadedAt]),
+    );
     const visits = currentVisits(readVisits(), [], loadedAt);
     const map = new Map<string, WeightChange>();
     for (const visit of visits) {
@@ -106,11 +126,7 @@
     }
     return map;
   });
-  const heading = $derived(
-    detail
-      ? spoolName(detail.spool) || detail.spool.sourceId
-      : "",
-  );
+  const heading = $derived(detail ? spoolName(detail.spool) || detail.spool.sourceId : "");
   const weighIn = $derived.by(() => {
     void decisionRevision;
     void inventories;
@@ -211,6 +227,19 @@
     // A text selection that starts inside the drawer and ends on the backdrop is not a dismissal.
     if (event.target === dialog && pressedBackdrop) dialog?.close();
   }
+
+  const WEIGHT_LABELS = {
+    initialWeight: "app.drawer.fullWeight",
+    remainingWeight: "app.drawer.remaining",
+    emptySpoolWeight: "app.drawer.emptySpool",
+  } as const;
+
+  /** Core names each row in English; weights get their own keys because the unit varies. */
+  function rowLabel(row: DetailRow): string {
+    if (row.id === "sourceId") return row.label;
+    if (row.id in WEIGHT_LABELS) return tr(WEIGHT_LABELS[row.id as keyof typeof WEIGHT_LABELS]);
+    return fieldLabel(row.id as ComparableField);
+  }
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -219,7 +248,9 @@
   class="spool-drawer"
   aria-labelledby="spool-drawer-title"
   onclose={onClose}
-  onpointerdown={(event) => { pressedBackdrop = event.target === dialog; }}
+  onpointerdown={(event) => {
+    pressedBackdrop = event.target === dialog;
+  }}
   onclick={closeOnBackdrop}
 >
   {#if detail}
@@ -229,28 +260,45 @@
           <h2 id="spool-drawer-title" tabindex="-1" bind:this={title}>{heading}</h2>
           <p>
             {detail.columns.length > 1
-              ? tr("app.drawer.listedMany", { count: detail.columns.length, services: detail.columns.map((column) => SOURCE_LABELS[column.source]).join(", ") })
+              ? tr("app.drawer.listedMany", {
+                  count: detail.columns.length,
+                  services: detail.columns.map((column) => SOURCE_LABELS[column.source]).join(", "),
+                })
               : tr("app.drawer.listedOne", { service: SOURCE_LABELS[detail.spool.source] })}
             {detail.spool.archived ? ` ${tr("app.drawer.archived")}` : ""}
           </p>
         </div>
-        <ButtonRoot class="button secondary" aria-label={tr("app.drawer.closeLabel")} onclick={() => dialog?.close()}>{tr("app.common.close")}</ButtonRoot>
+        <ButtonRoot
+          class="button secondary"
+          aria-label={tr("app.drawer.closeLabel")}
+          onclick={() => dialog?.close()}
+        >
+          {tr("app.common.close")}
+        </ButtonRoot>
       </header>
 
       <div class="button-row">
-        <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>{tr("app.drawer.review")}</a>
+        <a class="button outline" href={`#/review?spool=${encodeURIComponent(detail.key)}`}>
+          {tr("app.drawer.review")}
+        </a>
         <ButtonRoot
           class="button outline"
           aria-pressed={watched}
           aria-label={tr("app.ins.watchLabel", { spool: heading })}
           onclick={toggleWatch}
-        >{watched ? tr("app.ins.watching") : tr("app.ins.watch")}</ButtonRoot>
+        >
+          {watched ? tr("app.ins.watching") : tr("app.ins.watch")}
+        </ButtonRoot>
         <ButtonRoot
           class="button outline"
           aria-label={`${tr("app.labels.title")}: ${heading}`}
           onclick={() => void printLabel()}
-        >{tr("app.labels.title")}</ButtonRoot>
-        <a class="button outline" href={`#/workshop?spool=${encodeURIComponent(detail.key)}`}>{tr("app.nav.workshop")}</a>
+        >
+          {tr("app.labels.title")}
+        </ButtonRoot>
+        <a class="button outline" href={`#/workshop?spool=${encodeURIComponent(detail.key)}`}>
+          {tr("app.nav.workshop")}
+        </a>
       </div>
       {#if labelStatus}
         <p class="muted" role="status">{labelStatus}</p>
@@ -258,7 +306,12 @@
       {#if organizeCard}
         <p class="organize-status">
           <span>
-            {tr("app.nav.organize")}: <strong>{organizeCard.target || tr("app.org.noLocation")}</strong>{#if organizeCard.status !== "pending"} · {tr(organizeCard.status === "placed" ? "app.org.inPlace" : "app.org.notAvailable")}{/if}
+            {tr("app.nav.organize")}:
+            <strong>{organizeCard.target || tr("app.org.noLocation")}</strong>{#if
+              organizeCard.status !== "pending"
+            }
+              · {tr(organizeCard.status === "placed" ? "app.org.inPlace" : "app.org.notAvailable")}
+            {/if}
           </span>
           <a class="organize-link" href="#/organize">{tr("app.nav.organize")}</a>
         </p>
@@ -282,9 +335,16 @@
       <section aria-labelledby="drawer-fields-heading">
         <h3 id="drawer-fields-heading">{tr("drawer.fields")}</h3>
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <div class="field-table" tabindex="0" role="region" aria-label={tr("app.drawer.fieldsRegion")}>
+        <div
+          class="field-table"
+          tabindex="0"
+          role="region"
+          aria-label={tr("app.drawer.fieldsRegion")}
+        >
           <table>
-            <caption class="sr-only">{tr("app.drawer.fieldsCaption")}</caption>
+            <caption class="sr-only">
+              {tr("app.drawer.fieldsCaption")}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{tr("app.drawer.field")}</th>
@@ -296,13 +356,24 @@
             <tbody>
               {#each rows as row (row.id)}
                 <tr class:differs={row.differs}>
-                  <th scope="row">{row.label}{#if row.differs}<span class="differs-note">{tr("app.drawer.differs")}</span>{/if}</th>
+                  <th scope="row">
+                    {rowLabel(row)}{#if row.differs}
+                      <span class="differs-note">{tr("app.drawer.differs")}</span>
+                    {/if}
+                  </th>
                   {#each row.values as value, valueIndex (valueIndex)}
                     <td class:empty={isEmpty(value)}>
                       {#if row.kind === "colors" && Array.isArray(value) && value.length}
                         <span class="colors">
                           {#each value as color, colorIndex (colorIndex)}
-                            <span class="color"><span class="dot" style:background={`#${color}`} aria-hidden="true"></span>#{color}</span>
+                            <span class="color">
+                              <span
+                                class="dot"
+                                style:background={`#${color}`}
+                                aria-hidden="true"
+                              ></span
+                              >#{color}
+                            </span>
                           {/each}
                         </span>
                       {:else}
@@ -355,10 +426,18 @@
                 </p>
               {/if}
               {#if history.serviceTrail.length}
-                <p class="muted">{tr("app.drawer.trail", { service: SOURCE_LABELS[column.source] })}</p>
+                <p class="muted">
+                  {tr("app.drawer.trail", { service: SOURCE_LABELS[column.source] })}
+                </p>
                 <ul class="ids">
                   {#each history.serviceTrail as point, pointIndex (pointIndex)}
-                    <li>{tr("app.drawer.trailPoint", { date: formatDate(point.at), weight: formatWeight(point.totalGrams, unit), count: point.spoolCount })}</li>
+                    <li>
+                      {tr("app.drawer.trailPoint", {
+                        date: formatDate(point.at),
+                        weight: formatWeight(point.totalGrams, unit),
+                        count: point.spoolCount,
+                      })}
+                    </li>
                   {/each}
                 </ul>
               {:else if !history.change}
@@ -382,14 +461,18 @@
                       reasonText(candidate.reason),
                       spoolName(candidate.spool),
                       ...candidate.because,
-                    ].filter(Boolean).join(" · ")}
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
                 <ButtonRoot
                   class="button outline"
                   aria-label={`${tr("app.match.different")}: ${recordTitle(candidate.spool)}`}
                   onclick={() => markCandidateDifferent(candidate)}
-                >{tr("app.match.different")}</ButtonRoot>
+                >
+                  {tr("app.match.different")}
+                </ButtonRoot>
               </li>
             {/each}
           </ul>
@@ -417,75 +500,365 @@
 {/if}
 
 <style>
-  .spool-drawer { margin:0 0 0 auto; padding:0; inline-size:min(100%, 38rem); max-inline-size:100%; block-size:100dvh; max-block-size:none; overflow-x:clip; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; border:0; border-inline-start:1px solid var(--line); background:var(--canvas); color:var(--ink); box-shadow:0 0 48px rgb(0 0 0 / .2); opacity:0; transition-property:opacity, transform, display, overlay; transition-duration:.22s; transition-timing-function:var(--ease-out, ease-out); transition-behavior:allow-discrete; }
-  .spool-drawer[open] { opacity:1; }
-  @starting-style { .spool-drawer[open] { opacity:0; } }
-  @media (prefers-reduced-motion: no-preference) {
-    .spool-drawer { transform:translateX(1.5rem); }
-    .spool-drawer[open] { transform:translateX(0); }
-    @starting-style { .spool-drawer[open] { transform:translateX(1.5rem); } }
+  .spool-drawer {
+    margin: 0 0 0 auto;
+    padding: 0;
+    inline-size: min(100%, 38rem);
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: none;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+    box-shadow: 0 0 48px rgb(0 0 0 / 0.2);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: var(--ease-out, ease-out);
+    transition-behavior: allow-discrete;
   }
-  .spool-drawer::backdrop { background:rgb(0 0 0 / 0); backdrop-filter:blur(2px); transition-property:background-color, display, overlay; transition-duration:.22s; transition-timing-function:ease-out; transition-behavior:allow-discrete; }
-  .spool-drawer[open]::backdrop { background:rgb(0 0 0 / .28); }
-  @starting-style { .spool-drawer[open]::backdrop { background:rgb(0 0 0 / 0); } }
-  .drawer-body { --pad:22px; display:grid; gap:22px; padding:var(--pad); }
-  .drawer-header { position:sticky; inset-block-start:0; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding:calc(var(--pad) + env(safe-area-inset-top)) var(--pad) 12px; background:color-mix(in oklab, var(--canvas) 90%, transparent); backdrop-filter:blur(10px); border-block-end:1px solid var(--line); }
-  .drawer-header > div { min-inline-size:0; }
-  .drawer-header :global(.button) { flex:none; min-block-size:40px; min-inline-size:44px; }
-  .drawer-header h2 { margin:0; font-size:clamp(19px, 2vw, 23px); font-weight:750; letter-spacing:-.02em; overflow-wrap:anywhere; }
-  .drawer-header h2:focus-visible { outline:2px solid var(--primary); outline-offset:3px; border-radius:4px; }
-  .drawer-header p { margin:6px 0 0; color:var(--muted); font-size:14px; }
-  section { display:grid; gap:10px; }
-  h3 { margin:0; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
-  .drawer-weigh-in { border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--paper); padding:10px 14px; }
-  .drawer-weigh-in summary { cursor:pointer; font-size:13px; font-weight:700; }
-  .drawer-weigh-in[open] summary { margin-block-end:12px; }
-  .drawer-weigh-in::details-content { interpolate-size:allow-keywords; overflow:clip; contain:layout; }
-  .drawer-weigh-in:not([open])::details-content { block-size:0; }
+  .spool-drawer[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .spool-drawer[open] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spool-drawer {
+      transform: translateX(1.5rem);
+    }
+    .spool-drawer[open] {
+      transform: translateX(0);
+    }
+    @starting-style {
+      .spool-drawer[open] {
+        transform: translateX(1.5rem);
+      }
+    }
+  }
+  .spool-drawer::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(2px);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+  .spool-drawer[open]::backdrop {
+    background: rgb(0 0 0 / 0.28);
+  }
+  @starting-style {
+    .spool-drawer[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+  .drawer-body {
+    --pad: 22px;
+    display: grid;
+    gap: 22px;
+    padding: var(--pad);
+  }
+  .drawer-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0;
+    padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad) 12px;
+    background: color-mix(in oklab, var(--canvas) 90%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--line);
+  }
+  .drawer-header > div {
+    min-inline-size: 0;
+  }
+  .drawer-header :global(.button) {
+    flex: none;
+    min-block-size: 40px;
+    min-inline-size: 44px;
+  }
+  .drawer-header h2 {
+    margin: 0;
+    font-size: clamp(19px, 2vw, 23px);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .drawer-header h2:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .drawer-header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  section {
+    display: grid;
+    gap: 10px;
+  }
+  h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .drawer-weigh-in {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 10px 14px;
+  }
+  .drawer-weigh-in summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .drawer-weigh-in[open] summary {
+    margin-block-end: 12px;
+  }
+  .drawer-weigh-in::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  .drawer-weigh-in:not([open])::details-content {
+    block-size: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .drawer-weigh-in::details-content {
       transition: block-size, content-visibility, display;
-      transition-duration: .24s;
+      transition-duration: 0.24s;
       transition-timing-function: var(--ease-out, ease-out);
       transition-behavior: allow-discrete;
     }
   }
-  .candidate-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  .field-table { overflow-x:auto; overscroll-behavior-x:contain; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
-  .field-table:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
-  table { inline-size:100%; border-collapse:collapse; font-size:14px; }
-  th, td { padding:8px 12px; border-block-start:1px solid var(--line); text-align:start; vertical-align:top; overflow-wrap:break-word; }
-  thead th { border-block-start:0; background:var(--secondary); color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
-  tbody th { font-weight:600; white-space:nowrap; }
-  tr.differs { background:color-mix(in oklab, var(--warning) 10%, var(--paper)); }
-  .differs-note { margin-inline-start:8px; color:var(--warning); font-size:12px; font-weight:600; }
-  .colors { display:flex; flex-wrap:wrap; gap:6px; }
-  .color { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; }
-  .dot { flex:none; inline-size:14px; block-size:14px; border:1px solid color-mix(in oklab, var(--ink) 28%, transparent); border-radius:50%; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap:8px; margin:0; padding:0; list-style:none; }
-  .cards.single { grid-template-columns:1fr; }
-  .cards > li { padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
-  .card-title { margin:0; font-weight:650; }
-  .ids { margin:6px 0 0; padding:0; list-style:none; color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
-  .muted { margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
-  .organize-status { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:13px; color:var(--muted); }
-  .organize-status strong { color:var(--ink); font-weight:600; }
-  .organize-link { color:var(--accent-text); font-weight:600; text-decoration:none; white-space:nowrap; }
-  .organize-link:hover { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:2px; }
-  code { font-size:12.5px; overflow-wrap:anywhere; word-break:break-all; user-select:all; }
-  .cards > li { min-inline-size:0; }
-  .muted { overflow-wrap:anywhere; }
-  .button-row :global(.button) { min-block-size:40px; }
-  .empty { color:var(--muted); opacity:.6; }
-  tbody th { position:sticky; inset-inline-start:0; background:var(--paper); }
-  tr.differs th { background:color-mix(in oklab, var(--warning) 10%, var(--paper)); }
-  @media (max-width:540px) { .drawer-body { --pad:16px; gap:18px; padding-block-end:calc(var(--pad) + env(safe-area-inset-bottom)); } .spool-drawer { inline-size:100%; border-inline-start:0; } }
-  :global(body:has(.spool-drawer[open])) { overflow:hidden; }
-  .spool-drawer:focus-visible { outline:none; }
-  .workshop-label-sheet { display:none; }
+  .candidate-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .field-table {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .field-table:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th,
+  td {
+    padding: 8px 12px;
+    border-block-start: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+  thead th {
+    border-block-start: 0;
+    background: var(--secondary);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr.differs {
+    background: color-mix(in oklab, var(--warning) 10%, var(--paper));
+  }
+  .differs-note {
+    margin-inline-start: 8px;
+    color: var(--warning);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .color {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .dot {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border-radius: 50%;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards.single {
+    grid-template-columns: 1fr;
+  }
+  .cards > li {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .card-title {
+    margin: 0;
+    font-weight: 650;
+  }
+  .ids {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .muted {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .organize-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .organize-status strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .organize-link {
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .organize-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+  code {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    user-select: all;
+  }
+  .cards > li {
+    min-inline-size: 0;
+  }
+  .muted {
+    overflow-wrap: anywhere;
+  }
+  .button-row :global(.button) {
+    min-block-size: 40px;
+  }
+  .empty {
+    color: var(--muted);
+    opacity: 0.6;
+  }
+  tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--paper);
+  }
+  tr.differs th {
+    background: color-mix(in oklab, var(--warning) 10%, var(--paper));
+  }
+  @media (max-width: 540px) {
+    .drawer-body {
+      --pad: 16px;
+      gap: 18px;
+      padding-block-end: calc(var(--pad) + env(safe-area-inset-bottom));
+    }
+    .spool-drawer {
+      inline-size: 100%;
+      border-inline-start: 0;
+    }
+  }
+  :global(body:has(.spool-drawer[open])) {
+    overflow: hidden;
+  }
+  /* Narrow phones let field names wrap, so the values are not cut off. */
+  @media (max-width: 400px) {
+    th,
+    td {
+      padding-inline: 8px;
+    }
+    tbody th {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .differs-note {
+      display: block;
+      margin-inline-start: 0;
+    }
+  }
+  .spool-drawer:focus-visible {
+    outline: none;
+  }
+  .workshop-label-sheet {
+    display: none;
+  }
   @media print {
-    :global(body:has(> .workshop-label-sheet) > :not(.workshop-label-sheet)) { display:none !important; }
-    :global(body:has(> .workshop-label-sheet)) { background:#fff; }
-    .workshop-label-sheet { display:flex; flex-wrap:wrap; align-content:flex-start; gap:0; background:#fff; }
+    :global(body:has(> .workshop-label-sheet) > :not(.workshop-label-sheet)) {
+      display: none !important;
+    }
+    :global(body:has(> .workshop-label-sheet)) {
+      background: #fff;
+    }
+    .workshop-label-sheet {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0;
+      background: #fff;
+    }
   }
 </style>

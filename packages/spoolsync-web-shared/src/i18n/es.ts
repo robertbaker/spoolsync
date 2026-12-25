@@ -357,6 +357,9 @@ export const es: Catalogue = {
   "app.drawer.fieldsRegion": "Campos por servicio (desplazable)",
   "app.drawer.fieldsCaption": "Cada campo de esta bobina en cada servicio cargado",
   "app.drawer.field": "Campo",
+  "app.drawer.emptySpool": "Bobina vacía",
+  "app.drawer.fullWeight": "Peso completo",
+  "app.drawer.remaining": "Restante",
   "app.drawer.differs": "difiere",
   "app.drawer.noIds": "No hay ids de otros servicios.",
   "app.drawer.trail":

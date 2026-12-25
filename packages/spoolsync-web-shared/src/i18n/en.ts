@@ -373,6 +373,9 @@ export const en = {
   "app.drawer.fieldsRegion": "Fields by service (scrollable)",
   "app.drawer.fieldsCaption": "Every field of this spool in each loaded service",
   "app.drawer.field": "Field",
+  "app.drawer.emptySpool": "Empty spool",
+  "app.drawer.fullWeight": "Full weight",
+  "app.drawer.remaining": "Remaining",
   "app.drawer.differs": "differs",
   "app.drawer.noIds": "No ids from other services.",
   "app.drawer.trail":

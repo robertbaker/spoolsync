@@ -352,6 +352,9 @@ export const nl: Catalogue = {
   "app.drawer.fieldsRegion": "Velden per dienst (scrollbaar)",
   "app.drawer.fieldsCaption": "Elk veld van deze spoel in elke geladen dienst",
   "app.drawer.field": "Veld",
+  "app.drawer.emptySpool": "Lege spoel",
+  "app.drawer.fullWeight": "Vol gewicht",
+  "app.drawer.remaining": "Resterend",
   "app.drawer.differs": "wijkt af",
   "app.drawer.noIds": "Geen id's uit andere diensten.",
   "app.drawer.trail":

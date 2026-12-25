@@ -359,6 +359,9 @@ export const fr: Catalogue = {
   "app.drawer.fieldsRegion": "Champs par service (défilable)",
   "app.drawer.fieldsCaption": "Chaque champ de cette bobine dans chaque service chargé",
   "app.drawer.field": "Champ",
+  "app.drawer.emptySpool": "Bobine vide",
+  "app.drawer.fullWeight": "Poids plein",
+  "app.drawer.remaining": "Restant",
   "app.drawer.differs": "diffère",
   "app.drawer.noIds": "Aucun identifiant d’autres services.",
   "app.drawer.trail":

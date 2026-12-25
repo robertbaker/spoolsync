@@ -1150,8 +1150,12 @@
     }
     .actions.decisions {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: stretch;
+    }
+    .actions.decisions :global(.button) {
+      padding-inline: 8px;
+      overflow-wrap: anywhere;
     }
     .actions.decisions :global(.button:nth-child(4)) {
       grid-column: 1 / -1;

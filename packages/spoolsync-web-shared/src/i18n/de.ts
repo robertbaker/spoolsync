@@ -359,6 +359,9 @@ export const de: Catalogue = {
   "app.drawer.fieldsRegion": "Felder pro Dienst (scrollbar)",
   "app.drawer.fieldsCaption": "Jedes Feld dieser Spule in jedem geladenen Dienst",
   "app.drawer.field": "Feld",
+  "app.drawer.emptySpool": "Leere Spule",
+  "app.drawer.fullWeight": "Vollgewicht",
+  "app.drawer.remaining": "Verbleibend",
   "app.drawer.differs": "abweichend",
   "app.drawer.noIds": "Keine IDs aus anderen Diensten.",
   "app.drawer.trail":

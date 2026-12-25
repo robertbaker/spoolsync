@@ -1208,7 +1208,8 @@ dt {
   }
 
   .mobile-bottom-nav li {
-    flex: 1 1 0;
+    /* Sized by label, so long translations get room instead of breaking mid-word. */
+    flex: 1 1 auto;
     min-inline-size: 0;
   }
 
