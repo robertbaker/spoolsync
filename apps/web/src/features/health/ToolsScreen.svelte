@@ -370,6 +370,23 @@
       min-height: 0;
     }
   }
+  /* One compact row, so the bar does not cover the staged list on phones. */
+  @media (max-width: 500px) {
+    .apply-sticky {
+      flex-wrap: nowrap;
+      gap: 10px;
+      padding: 8px 10px;
+    }
+    .apply-sticky p {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .apply-sticky :global(.button) {
+      flex: none;
+    }
+  }
   @media (max-width: 440px) {
     .tool-summary {
       gap: 8px;
