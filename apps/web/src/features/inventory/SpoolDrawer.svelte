@@ -516,7 +516,7 @@
     border-inline-start: 1px solid var(--line);
     background: var(--canvas);
     color: var(--ink);
-    box-shadow: 0 0 48px rgb(0 0 0 / 0.2);
+    box-shadow: var(--shadow-lg);
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
     transition-duration: 0.22s;
@@ -546,14 +546,14 @@
   }
   .spool-drawer::backdrop {
     background: rgb(0 0 0 / 0);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(6px);
     transition-property: background-color, display, overlay;
     transition-duration: 0.22s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
   }
   .spool-drawer[open]::backdrop {
-    background: rgb(0 0 0 / 0.28);
+    background: rgb(0 0 0 / 0.34);
   }
   @starting-style {
     .spool-drawer[open]::backdrop {
@@ -619,10 +619,11 @@
   }
   .drawer-weigh-in {
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 10px 14px;
+    padding: 12px 15px;
+    box-shadow: var(--shadow-xs);
   }
   .drawer-weigh-in summary {
     cursor: pointer;
@@ -659,8 +660,10 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--paper);
+    box-shadow: var(--shadow-xs);
   }
   .field-table:focus-visible {
     outline: 2px solid var(--primary);
@@ -681,9 +684,9 @@
   }
   thead th {
     border-block-start: 0;
-    background: var(--secondary);
+    background: var(--surface-subtle);
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -732,10 +735,12 @@
     grid-template-columns: 1fr;
   }
   .cards > li {
-    padding: 12px;
+    padding: 13px 14px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--paper);
+    box-shadow: var(--shadow-xs);
   }
   .card-title {
     margin: 0;

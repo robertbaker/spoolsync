@@ -227,18 +227,21 @@
     overscroll-behavior-x: contain;
     max-inline-size: 100%;
     scrollbar-gutter: stable;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background:
       linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local,
       linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local,
-      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.28), transparent) left / 10px 100%
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left / 10px 100%
         no-repeat scroll,
-      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.28), transparent) right / 10px 100%
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right / 10px 100%
         no-repeat scroll;
   }
   .spool-table:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
   .spool-table table {
     width: 100%;
@@ -247,13 +250,17 @@
   }
   th,
   td {
-    padding: 10px 7px;
+    padding: 11px 10px;
     border-block-end: 1px solid var(--line);
     text-align: start;
     overflow-wrap: break-word;
     hyphens: manual;
-    font-size: 14.5px;
+    font-size: 14px;
     vertical-align: middle;
+  }
+  th:first-child,
+  td:first-child {
+    padding-inline-start: 14px;
   }
   th:last-child,
   td:last-child {
@@ -261,16 +268,18 @@
   }
   th {
     color: var(--muted);
-    font-size: 13px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
   thead th {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    background: color-mix(in oklab, var(--secondary) 60%, var(--paper));
-    letter-spacing: 0.01em;
+    background: var(--surface-subtle);
+    border-block-end: 1px solid var(--line);
   }
   th.col-name {
     min-inline-size: 11rem;
@@ -279,13 +288,13 @@
     cursor: pointer;
   }
   tbody tr {
-    transition: background-color 0.12s;
+    transition: background-color 140ms var(--ease-out);
   }
   tbody tr:hover {
-    background: var(--secondary);
+    background: color-mix(in oklab, var(--secondary) 55%, var(--paper));
   }
   tbody tr:not(.group-row):focus-within {
-    background: color-mix(in oklab, var(--secondary) 70%, transparent);
+    background: color-mix(in oklab, var(--accent-soft) 55%, var(--paper));
   }
   tbody tr:last-child td {
     border-block-end: 0;
@@ -377,12 +386,16 @@
     flex: none;
     width: 34px;
     height: 34px;
-    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border: 2px solid var(--paper);
     border-radius: 50%;
     background: var(--canvas);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--ink) 20%, transparent),
+      var(--shadow-xs);
   }
   .spool-name a {
-    font-weight: 700;
+    font-weight: 690;
+    letter-spacing: -0.01em;
     text-decoration: none;
   }
   .spool-name a:hover {
@@ -394,26 +407,30 @@
   .remaining-cell small {
     display: block;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 12px;
   }
   :global(.details-button) {
     display: inline-flex;
-    padding: 2px 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: 6px;
-    background: var(--canvas);
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
     color: var(--ink);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
   }
   :global(.details-button:hover) {
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
     background: var(--accent-soft);
   }
   .mono {
     font-family: ui-monospace, monospace;
-    font-size: 12.5px;
+    font-size: 12px;
     max-inline-size: 7rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -421,39 +438,45 @@
   }
   .swatches {
     display: inline-flex;
-    gap: 4px;
+    gap: 5px;
+    align-items: center;
   }
   .dot {
-    inline-size: 16px;
-    block-size: 16px;
-    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    inline-size: 18px;
+    block-size: 18px;
+    border: 1.5px solid var(--paper);
     border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 22%, transparent);
   }
   .linked {
     font-size: 12.5px;
     color: var(--muted);
   }
   .remaining-cell {
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .low-pill {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     margin-block-start: 4px;
     padding: 1px 8px;
+    border: 1px solid color-mix(in oklab, var(--warning) 30%, transparent);
     border-radius: 999px;
-    background: color-mix(in oklab, var(--warning) 16%, var(--paper));
+    background: color-mix(in oklab, var(--warning) 12%, var(--paper));
     color: var(--warning);
-    font-size: 12px;
-    font-weight: 650;
+    font-size: 11px;
+    font-weight: 680;
+    letter-spacing: 0.01em;
   }
   .spool-window {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    padding: 10px 8px 4px;
+    gap: 10px;
+    padding: 10px 4px 4px;
     color: var(--muted);
     font-size: 13px;
     font-variant-numeric: tabular-nums;

@@ -97,16 +97,43 @@
 {/if}
 
 <style>
-  .record-fixes { display:grid; gap:8px; padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
-  h3, p { margin:0; }
-  h3 { font-size:16px; font-weight:700; }
-  p, small { color:var(--muted); font-size:13px; }
-  form { display:flex; flex-wrap:wrap; align-items:end; gap:5px 10px; }
-  label { display:grid; flex:1 1 10rem; gap:4px; font-size:13px; font-weight:650; }
-  input { inline-size:100%; min-block-size:42px; padding-inline:10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); }
-  input:user-invalid { border-color:var(--danger); }
-  small { flex-basis:100%; }
-  .staged { color:var(--ink); font-weight:650; }
-  .preview { justify-self:start; }
-  .status:empty { margin-block-end:-8px; }
+  .record-fixes {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+  }
+  h3, p { margin: 0; }
+  h3 { font-size: 15.5px; font-weight: 710; letter-spacing: -0.015em; }
+  p, small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 10px; }
+  label { display: grid; flex: 1 1 10rem; gap: 5px; font-size: 12.5px; font-weight: 650; }
+  input {
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding-inline: 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  }
+  input:hover:not(:disabled) { border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong)); }
+  input:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+  input:user-invalid { border-color: var(--danger); }
+  small { flex-basis: 100%; }
+  .staged {
+    border: 1px solid color-mix(in oklab, var(--success) 26%, transparent);
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--success) 9%, var(--paper));
+    padding: 8px 11px;
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .preview { justify-self: start; }
+  .status:empty { margin-block-end: -10px; }
 </style>

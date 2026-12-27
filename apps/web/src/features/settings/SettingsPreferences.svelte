@@ -100,19 +100,18 @@
 
 <style>
   h2, p { margin: 0; }
-  h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
-  .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
-  .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
-  .choice-group { border: 0; margin: 1.1rem 0 0; min-inline-size: 0; padding: 0; }
+  h2 { font-size: 1.05rem; font-weight: 680; letter-spacing: -.02em; text-wrap: balance; }
+  .settings-section { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); corner-shape: squircle; box-shadow: var(--shadow-xs); padding: clamp(1.1rem, 2.4vw, 1.5rem); }
+  .section-intro p { color: var(--muted); font-size: .88rem; line-height: 1.55; margin-block-start: .35rem; text-wrap: pretty; }
+  .choice-group { border: 0; border-block-start: 1px solid var(--line); margin: 1.1rem 0 0; min-inline-size: 0; padding: 1.1rem 0 0; }
   legend, .field-label { display: block; font-size: .84rem; font-weight: 650; margin-block-end: .45rem; padding: 0; }
   .unit-options { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
-  .option { cursor: pointer; display: inline-flex; font-size: .86rem; gap: .5rem; min-height: 40px; }
-  .option input { block-size: 1.1rem; inline-size: 1.1rem; margin: 0; }
-  .field { margin-block-start: 1.1rem; }
-  select { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; inline-size: min(100%, 20rem); min-height: 42px; padding-block: .55rem; padding-inline-start: .75rem; line-height: 1.35; }
-  select:hover { border-color: var(--primary); }
-  select:focus-visible, .option input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .option input { accent-color: var(--primary); }
-  .option { align-items: center; }
-  .hint { max-inline-size: 62ch; color: var(--muted); font-size: .8rem; line-height: 1.5; margin-block-start: .3rem; }
+  .option { align-items: center; cursor: pointer; display: inline-flex; font-size: .86rem; font-weight: 540; gap: .55rem; min-height: 40px; }
+  .option input { accent-color: var(--primary); block-size: 1.1rem; inline-size: 1.1rem; margin: 0; }
+  .field { border-block-start: 1px solid var(--line); margin-block-start: 1.1rem; padding-block-start: 1.1rem; }
+  select { background: var(--surface-subtle); border: 1px solid var(--line-strong); border-radius: var(--radius-md); color: var(--ink); corner-shape: squircle; box-shadow: var(--shadow-xs); inline-size: min(100%, 20rem); line-height: 1.35; min-height: 40px; padding-block: .5rem; padding-inline-start: .8rem; transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+  select:hover { border-color: color-mix(in oklab, var(--primary) 55%, var(--line-strong)); }
+  select:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); outline: none; }
+  .option input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .hint { max-inline-size: 62ch; color: var(--muted); font-size: .8rem; line-height: 1.5; margin-block-start: .35rem; }
 </style>

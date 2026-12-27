@@ -48,7 +48,7 @@
 
 <style>
   :global(.export-menu) { position:relative; }
-  :global(.export-panel) { position:absolute; z-index:20; inset-block-start:calc(100% + 6px); inset-inline-start:0; display:grid; gap:2px; min-inline-size:240px; padding:8px; border:1px solid var(--line); border-radius:10px; corner-shape:squircle; background:var(--paper); box-shadow:0 10px 30px rgb(0 0 0 / .12); }
+  :global(.export-panel) { position:absolute; z-index:20; inset-block-start:calc(100% + 6px); inset-inline-start:0; display:grid; gap:2px; min-inline-size:240px; padding:8px; border:1px solid var(--line); border-radius:var(--radius-md); corner-shape:squircle; background:var(--paper); box-shadow:var(--shadow-md); }
   :global(.export-panel[hidden]) { display:none; }
   :global(.export-panel) p { margin:0 0 4px; padding-inline:8px; color:var(--muted); font-size:12.5px; line-height:1.4; }
   :global(.export-panel) button { padding:8px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:14px; text-align:start; cursor:pointer; }

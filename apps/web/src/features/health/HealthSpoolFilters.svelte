@@ -116,27 +116,46 @@
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 12px 14px;
+    margin: 0;
   }
   label {
     display: grid;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 650;
+    color: var(--ink);
   }
   :is(input, select) {
-    min-height: 42px;
+    min-height: 40px;
     width: 100%;
     border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink);
-    padding-block: 0.45rem;
-    padding-inline-start: 10px;
+    padding-block: 0.4rem;
+    padding-inline-start: 11px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
   input {
-    padding-inline-end: 10px;
+    padding-inline-end: 11px;
+  }
+  :is(input, select):hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong));
+  }
+  :is(input, select):focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   :global(.clear-filters) {
     grid-column: 1 / -1;
@@ -156,6 +175,7 @@
   @media (max-width: 340px) {
     .spool-filters {
       grid-template-columns: minmax(0, 1fr);
+      padding: 10px;
     }
   }
 </style>

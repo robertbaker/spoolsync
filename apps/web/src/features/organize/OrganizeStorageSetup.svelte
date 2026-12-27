@@ -207,30 +207,199 @@
 </Collapsible.Root>
 
 <style>
-  form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 18px; }
-  label { display: grid; gap: 4px; min-inline-size: 0; font-size: 12px; font-weight: 600; }
-  @media (max-width: 480px) { form:not(.dry-form) > label { flex: 1 1 8rem; } form:not(.dry-form) > label :is(input, select) { inline-size: 100%; } }
-  input, select { min-height: 38px; width: 10rem; padding-block: 0.4rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
-  input { padding-inline-end: 10px; }
-  input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
-  input:user-invalid { border-color: var(--danger); }
-  input[type="number"] { width: 6rem; }
-  p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
-  :global(.storage-types) { margin-top: 14px; font-size: 13px; }
-  :global(.storage-types-trigger) { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 600; padding: 4px 0; text-align: start; }
-  :global(.storage-types-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
-  ul { padding: 0; list-style: none; }
-  li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-block: 6px; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
-  li:last-child { border-block-end: 0; }
-  .dry-materials { display: grid; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .dry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-  .dry-title { font-size: 12px; font-weight: 600; color: var(--ink); }
-  .dry-builtin { font-size: 12px; color: var(--muted); }
-  .dry-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  :global(.dry-chip) { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--muted); font-size: 12px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
-  :global(.dry-chip:hover) { border-color: var(--primary); }
-  :global(.dry-chip:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-  :global(.dry-chip[aria-pressed="true"]), :global(.dry-chip--custom) { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, var(--paper)); color: var(--accent-text); font-weight: 600; }
-  .dry-form { margin-top: 0; }
-  .dry-form input { width: 13rem; max-inline-size: 100%; min-height: 34px; }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+  }
+  label {
+    display: grid;
+    gap: 5px;
+    min-inline-size: 0;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  @media (max-width: 480px) {
+    form:not(.dry-form) > label {
+      flex: 1 1 8rem;
+    }
+    form:not(.dry-form) > label :is(input, select) {
+      inline-size: 100%;
+    }
+  }
+  input,
+  select {
+    min-height: 38px;
+    width: 10.5rem;
+    padding-block: 0.4rem;
+    padding-inline-start: 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  input {
+    padding-inline-end: 11px;
+  }
+  input:hover:not(:focus),
+  select:hover:not(:focus) {
+    border-color: color-mix(in oklab, var(--ink) 35%, var(--line-strong));
+  }
+  input:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  input:user-invalid {
+    border-color: var(--danger);
+  }
+  input[type="number"] {
+    width: 6.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  :global(.storage-types) {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  :global(.storage-types-trigger) {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    padding: 5px 8px;
+    margin-inline-start: -8px;
+    text-align: start;
+    transition: background-color 140ms var(--ease-out);
+  }
+  :global(.storage-types-trigger:hover) {
+    background: var(--accent-soft);
+  }
+  :global(.storage-types-trigger:focus-visible) {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  ul {
+    margin: 10px 0 0;
+    padding: 0 14px;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  li:last-child {
+    border-block-end: 0;
+  }
+  .dry-materials {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+  }
+  .dry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .dry-title {
+    font-size: 13px;
+    font-weight: 680;
+    color: var(--ink);
+  }
+  .dry-builtin {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dry-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :global(.dry-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 4px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      color 140ms var(--ease-out);
+  }
+  :global(.dry-chip:hover) {
+    border-color: var(--primary);
+    color: var(--ink);
+  }
+  :global(.dry-chip:focus-visible) {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  :global(.dry-chip[aria-pressed="true"]),
+  :global(.dry-chip--custom) {
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 680;
+  }
+  .dry-form {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .dry-form input {
+    width: 13rem;
+    max-inline-size: 100%;
+    min-height: 36px;
+  }
 </style>

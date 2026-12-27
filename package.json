@@ -77,7 +77,7 @@
     "tailwindcss-motion": "^1.1.1",
     "turbo": "^2.11.17",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "browserslist": [
     "last 2 chrome versions",

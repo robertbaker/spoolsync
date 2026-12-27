@@ -267,11 +267,12 @@
   legend { padding:0; margin-block-end:6px; font-size:13px; font-weight:650; color:var(--ink); }
   .field { display:grid; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; min-inline-size:0; }
   .field.grow { flex:1 1 220px; }
-  .field input, .field select { min-block-size:40px; max-inline-size:100%; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); padding-block:0.45rem; padding-inline-start:10px; font-size:14px; font-weight:400; }
+  .field input, .field select { min-block-size:38px; max-inline-size:100%; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); color:var(--ink); padding-block:0.4rem; padding-inline-start:10px; font-size:13.5px; font-weight:400; box-shadow:var(--shadow-xs); transition:border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+  .field input:hover, .field select:hover { border-color:var(--line-strong); }
   .field input { padding-inline-end:10px; }
-  .grams { inline-size:9rem; }
+  .grams { inline-size:9rem; font-variant-numeric:tabular-nums; }
   .field.grow input { inline-size:100%; }
-  .field input:focus-visible, .field select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  .field input:focus-visible, .field select:focus-visible { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--ring); }
   .field input[aria-invalid="true"] { border-color:var(--danger); }
   .error { margin:0; color:var(--danger); font-size:13px; }
   .error:empty, .status:empty { display:none; }

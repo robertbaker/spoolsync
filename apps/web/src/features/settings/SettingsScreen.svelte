@@ -386,26 +386,38 @@
 <style>
   .settings-screen {
     color: var(--ink);
-    max-width: 900px;
+    max-width: 920px;
   }
   .settings-header {
-    margin-block-end: 1rem;
+    margin-block-end: 1.25rem;
   }
   .settings-group {
-    margin-block-end: 1.5rem;
+    display: grid;
+    gap: 0.9rem;
+    margin-block-end: 2rem;
   }
   .group-label {
-    border-block-end: 2px solid var(--primary);
-    color: var(--ink);
-    font-size: 0.74rem;
+    align-items: center;
+    color: var(--muted);
+    display: flex;
+    font-size: 0.72rem;
     font-weight: 700;
+    gap: 0.65rem;
     letter-spacing: 0.08em;
-    margin: 1.5rem 0 0;
-    padding-block-end: 0.45rem;
+    margin: 0.5rem 0 0.1rem;
     text-transform: uppercase;
   }
+  .group-label::after {
+    background: var(--line);
+    content: "";
+    flex: 1;
+    block-size: 1px;
+  }
   :global(.settings-section) {
-    scroll-margin-block-start: calc(var(--settings-nav-height, 0px) + 0.5rem);
+    scroll-margin-block-start: calc(var(--settings-nav-height, 0px) + 1rem);
+  }
+  :global(.settings-section[hidden]) {
+    display: none;
   }
   h2,
   p {
@@ -416,28 +428,44 @@
   }
   .section-intro p {
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     line-height: 1.55;
-    margin-block-start: 0.55rem;
+    margin-block-start: 0.35rem;
+    text-wrap: pretty;
   }
   .settings-section {
-    border-block-start: 1px solid var(--line);
-    padding-block: 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
+    padding: clamp(1.1rem, 2.4vw, 1.5rem);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
   }
   h2 {
-    font-size: 1.08rem;
-    font-weight: 650;
+    font-size: 1.05rem;
+    font-weight: 680;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .storage-list {
     display: grid;
-    gap: 0.85rem;
-    margin: 1.25rem 0 0;
+    gap: 0;
+    margin: 1rem 0 0;
+    border-block-start: 1px solid var(--line);
   }
   .storage-list > div {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.3rem 1.25rem;
     grid-template-columns: minmax(160px, 0.5fr) minmax(0, 1.5fr);
+    padding-block: 0.85rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .storage-list > div:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
   }
   dt {
     font-size: 0.84rem;
@@ -450,35 +478,52 @@
     margin: 0;
   }
   .origin-note {
-    background: var(--secondary);
-    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     color: var(--muted);
     font-size: 0.8rem;
     line-height: 1.5;
-    margin-block-start: 1.25rem;
+    margin-block-start: 1.15rem;
     padding: 0.75rem 0.9rem;
   }
   code {
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--ink);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     overflow-wrap: anywhere;
+    padding: 0.1rem 0.35rem;
   }
   .inventory-settings {
-    margin-block-start: 0.4rem;
+    margin-block-start: 0;
   }
   .inventory-summary {
+    align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     color: var(--muted);
-    font-size: 0.85rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    gap: 0.35rem 0.45rem;
     margin-block: 1rem;
+    padding: 0.5rem 0.85rem;
   }
   .inventory-summary strong {
     color: var(--ink);
+    font-weight: 700;
   }
   :global(.clear-button),
   :global(.secondary-button) {
     align-items: center;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     corner-shape: squircle;
     cursor: pointer;
     display: inline-flex;
@@ -486,50 +531,68 @@
     font-size: 0.82rem;
     font-weight: 650;
     justify-content: center;
-    min-height: 42px;
-    padding: 0.6rem 0.95rem;
+    min-height: 40px;
+    padding: 0.55rem 0.95rem;
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
   }
   :global(.clear-button) {
     background: var(--danger);
     color: var(--paper);
+    box-shadow: var(--shadow-xs);
   }
   :global(.clear-button:hover:not(:disabled)) {
-    opacity: 0.9;
+    opacity: 0.92;
   }
   /* Quiet variant for the buttons that open a confirmation; the confirm button inside the dialog stays solid. */
   :global(.clear-button.quiet-clear) {
-    background: transparent;
-    border-color: color-mix(in oklab, var(--danger) 55%, transparent);
+    background: var(--paper);
+    border-color: color-mix(in oklab, var(--danger) 40%, var(--line));
+    box-shadow: var(--shadow-xs);
     color: var(--danger);
   }
   :global(.clear-button.quiet-clear:hover:not(:disabled)) {
-    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    background: color-mix(in oklab, var(--danger) 10%, var(--paper));
+    border-color: var(--danger);
     opacity: 1;
   }
   :global(.clear-button.quiet-clear:disabled) {
-    background: transparent;
+    background: var(--surface-subtle);
     border-color: var(--line);
+    box-shadow: none;
     color: var(--muted);
   }
   :global(.clear-button:disabled) {
-    background: var(--secondary);
+    background: var(--surface-subtle);
     border-color: var(--line);
+    box-shadow: none;
     color: var(--muted);
     cursor: not-allowed;
   }
   :global(.secondary-button) {
     background: var(--paper);
     border-color: var(--line-strong);
+    box-shadow: var(--shadow-xs);
     color: var(--ink);
   }
-  :global(.secondary-button:hover) {
-    background: var(--accent-soft);
-    border-color: var(--primary);
+  :global(.secondary-button:hover:not(:disabled)) {
+    background: var(--surface-subtle);
+    border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong));
   }
   :global(.clear-button:focus-visible),
   :global(.secondary-button:focus-visible) {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.clear-button:not(:disabled):active),
+    :global(.secondary-button:not(:disabled):active) {
+      scale: 0.98;
+    }
   }
   .status-message {
     color: var(--muted);
@@ -538,14 +601,21 @@
     min-height: 1.3em;
   }
   .storage-warning {
+    background: color-mix(in oklab, var(--danger) 8%, var(--paper));
+    border: 1px solid color-mix(in oklab, var(--danger) 30%, transparent);
+    border-radius: var(--radius-md);
     color: var(--danger);
     font-size: 0.84rem;
     margin-block-start: 1rem;
+    padding: 0.7rem 0.9rem;
   }
   .inventory-list {
-    border-block-start: 1px solid var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     list-style: none;
     margin: 0 0 1rem;
+    overflow: clip;
     padding: 0;
   }
   :global(.inventory-clear) {
@@ -553,34 +623,55 @@
   }
   .inventory-list li {
     align-items: center;
+    background: var(--surface-subtle);
     border-block-end: 1px solid var(--line);
     display: flex;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
+    font-weight: 560;
     justify-content: space-between;
-    min-height: 42px;
-    padding-inline: 0.25rem;
+    min-height: 44px;
+    padding-inline: 0.9rem;
+  }
+  .inventory-list li:last-child {
+    border-block-end: 0;
   }
   .inventory-list li span:last-child {
     color: var(--muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 550;
   }
   .activity-list {
+    display: grid;
+    gap: 0.5rem;
     list-style: none;
+    margin-block-start: 1rem;
     padding: 0;
-    margin-block-start: 12px;
   }
   .activity-list li {
-    border-block-start: 1px solid var(--line);
-    padding-block: 8px;
-    font-size: 0.85rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    font-size: 0.84rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
+    padding: 0.75rem 0.9rem;
+    transition: border-color 140ms var(--ease-out);
+  }
+  .activity-list li:hover {
+    border-color: var(--line-strong);
   }
   .activity-list time {
-    display: block;
     color: var(--muted);
-    font-size: 0.78rem;
+    display: block;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin-block-end: 0.2rem;
   }
   .activity-action {
-    margin-block-start: 6px;
+    margin-block-start: 0.6rem;
   }
   @media (max-width: 600px) {
     .storage-list > div {

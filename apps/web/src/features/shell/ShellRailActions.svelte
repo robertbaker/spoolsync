@@ -65,17 +65,23 @@
   :global(.rail-search) {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    min-block-size: 40px;
+    gap: 0.5rem;
+    min-block-size: 38px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--paper);
-    padding: 0 0.5rem;
+    padding: 0 0.625rem;
     color: var(--muted);
     cursor: pointer;
     font: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     text-align: start;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
 
   :global(.rail-search span) {
@@ -86,16 +92,21 @@
   }
 
   :global(.rail-search:hover) {
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
     color: var(--ink);
+    box-shadow: var(--shadow-sm);
   }
 
   kbd {
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 0 0.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    box-shadow: 0 1px 0 var(--line);
+    padding: 1px 5px;
+    color: var(--muted);
     font-family: ui-monospace, monospace;
     font-size: 10.5px;
+    font-weight: 600;
   }
 
   .rail-help {

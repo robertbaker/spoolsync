@@ -96,35 +96,50 @@
 
 <style>
   .settings-nav {
-    background: var(--canvas);
-    border-block-end: 1px solid var(--line);
+    backdrop-filter: blur(14px) saturate(140%);
+    background: color-mix(in oklab, var(--canvas) 84%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
     display: grid;
-    gap: 0.25rem;
+    gap: 0.5rem;
     grid-template-columns: minmax(0, 1fr);
-    inset-block-start: var(--app-topbar-height, 0px);
-    margin-block-end: 0.5rem;
-    padding-block: 0.6rem;
+    inset-block-start: calc(var(--app-topbar-height, 0px) + 0.5rem);
+    margin-block-end: 1.5rem;
+    padding: 0.7rem;
     position: sticky;
     z-index: 5;
   }
   .nav-search {
     background: var(--paper);
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
     color: var(--ink);
     font: inherit;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     inline-size: 100%;
-    min-height: 36px;
-    padding: 0.35rem 0.85rem;
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .nav-search:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--line-strong));
   }
   .nav-search:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 1px;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
   }
   .nav-count {
     color: var(--muted);
     font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    padding-inline: 0.25rem;
   }
   .nav-count:empty,
   .nav-links:empty {
@@ -134,18 +149,17 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.2rem;
-    padding: 0.25rem;
+    gap: 0.25rem;
   }
   .nav-group {
     align-items: center;
     display: contents;
   }
   .nav-group + .nav-group::before {
-    background: var(--line-strong);
+    background: var(--line);
     content: "";
-    height: 1.1rem;
-    margin-inline: 0.35rem;
+    height: 1rem;
+    margin-inline: 0.3rem;
     width: 1px;
   }
   .nav-group-label {
@@ -166,19 +180,22 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: 999px;
-    color: var(--ink);
+    color: var(--muted);
     cursor: pointer;
     font: inherit;
     font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.3rem 0.65rem;
+    padding: 0.32rem 0.72rem;
     transition:
-      background-color 120ms ease,
-      border-color 120ms ease,
-      scale 140ms ease-out;
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
   }
   .nav-link:hover {
-    background: var(--accent-soft);
+    background: var(--secondary);
+    color: var(--ink);
   }
   @media (prefers-reduced-motion: no-preference) {
     .nav-link:active {
@@ -187,11 +204,13 @@
   }
   .nav-link[aria-current="location"] {
     background: var(--accent-soft);
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 42%, transparent);
+    box-shadow: var(--shadow-xs);
+    color: var(--accent-text);
   }
   .nav-link:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
   }
   @media (max-width: 600px) {
     .nav-links {
@@ -200,6 +219,7 @@
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
       scrollbar-width: thin;
+      padding-block-end: 0.15rem;
     }
     .nav-links > *,
     .nav-links li {

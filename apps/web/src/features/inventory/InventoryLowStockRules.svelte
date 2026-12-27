@@ -113,7 +113,7 @@
 </section>
 
 <style>
-  .rules-panel { display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; corner-shape:squircle; background:var(--canvas); }
+  .rules-panel { display:grid; gap:10px; padding:15px 16px; border:1px solid var(--line); border-radius:var(--radius-md); corner-shape:squircle; background:var(--surface-subtle); box-shadow:var(--shadow-xs); }
   h3 { margin:0; font-size:15px; font-weight:700; }
   .hint { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
   .hint:empty { display:none; }
@@ -125,9 +125,10 @@
     .rule-form > label:first-child select { inline-size:100%; }
     .rule-form :global(.button) { flex:1 1 100%; justify-content:center; }
   }
-  select { min-block-size:38px; max-inline-size:100%; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding-block:0.4rem; padding-inline-start:10px; font-size:14px; }
-  select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  select { min-block-size:38px; max-inline-size:100%; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); color:var(--ink); padding-block:0.4rem; padding-inline-start:10px; font-size:13.5px; box-shadow:var(--shadow-xs); transition:border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+  select:hover { border-color:var(--line-strong); }
+  select:focus-visible { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--ring); }
   .rule-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
-  .rule-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--paper); font-size:14px; overflow-wrap:anywhere; }
+  .rule-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); font-size:13.5px; overflow-wrap:anywhere; box-shadow:var(--shadow-xs); }
   .rule-list small { color:var(--muted); font-size:12.5px; }
 </style>

@@ -614,48 +614,58 @@
 <style>
   .inventory-heading {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
   }
   .inventory-heading :global(.button) {
-    min-height: 46px;
-    padding-inline: 22px;
-    font-size: 15px;
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 14.5px;
+    box-shadow: var(--shadow-xs);
   }
   .inventory-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
-    margin-block: 20px 16px;
-    overflow: clip;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--paper);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 12px;
+    margin-block: 22px 18px;
   }
   .inventory-action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: 14px;
+    padding: 15px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
   }
-  .inventory-action + .inventory-action {
-    box-shadow: -1px -1px 0 var(--line);
+  .inventory-action:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
   .action-icon {
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 38px;
-    block-size: 38px;
-    border-radius: 8px;
+    inline-size: 40px;
+    block-size: 40px;
+    border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     color: var(--accent-text);
     background: var(--accent-soft);
   }
   .action-icon.health {
+    border-color: color-mix(in oklab, var(--info) 24%, transparent);
     color: var(--info);
-    background: color-mix(in oklab, var(--info) 12%, var(--paper));
+    background: color-mix(in oklab, var(--info) 11%, var(--paper));
   }
   .action-content {
     flex: 1 1 10rem;
@@ -665,11 +675,12 @@
     margin: 0;
     font-size: 15px;
     font-weight: 700;
+    letter-spacing: -0.015em;
   }
   .spool-panel h2 {
-    font-size: clamp(18px, 1.55vw, 22px);
+    font-size: clamp(18px, 1.5vw, 21px);
     line-height: 1.2;
-    font-weight: 750;
+    font-weight: 740;
     letter-spacing: -0.03em;
     margin: 0;
   }
@@ -679,12 +690,13 @@
     color: var(--muted);
     font-size: 13.5px;
     line-height: 1.45;
+    font-variant-numeric: tabular-nums;
   }
   .inventory-action :global(.button),
   .staged-fixes :global(.button) {
-    min-height: 40px;
+    min-height: 38px;
     padding-inline: 14px;
-    font-size: 13.5px;
+    font-size: 13px;
   }
   .staged-fixes {
     display: flex;
@@ -692,43 +704,57 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-block-end: 16px;
-    padding: 12px 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    margin-block-end: 18px;
+    padding: 13px 18px;
+    border: 1px solid color-mix(in oklab, var(--primary) 28%, var(--line));
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
     background: var(--accent-soft);
+    box-shadow: var(--shadow-xs);
   }
   .inventory-heading + .spool-panel {
-    margin-block-start: 20px;
+    margin-block-start: 22px;
   }
   .spool-panel {
     min-inline-size: 0;
     max-inline-size: 100%;
+    overflow: clip;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-xl);
     corner-shape: squircle;
     background: var(--paper);
+    box-shadow: var(--shadow-sm);
   }
   .spool-panel > header {
-    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 20px;
+    background: var(--surface-subtle);
     border-block-end: 1px solid var(--line);
   }
   .spool-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    padding: 14px 18px 10px;
+    padding: 16px 20px 12px;
     min-inline-size: 0;
   }
   .spool-toolbar,
   .tools-row {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     gap: 8px;
     align-items: center;
   }
   .tools-row {
-    padding-block-end: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
   }
   .spool-content :global(.tools-toggle) {
     display: none;
@@ -736,15 +762,24 @@
   .spool-toolbar input,
   .spool-toolbar select,
   .inline-field select {
-    min-height: 40px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    background: var(--canvas);
+    min-height: 38px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
     color: var(--ink);
-    padding-block: 0.45rem;
+    padding-block: 0.4rem;
     padding-inline-start: 12px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.35;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .spool-toolbar input:hover,
+  .spool-toolbar select:hover,
+  .inline-field select:hover {
+    border-color: var(--line-strong);
   }
   .spool-toolbar input {
     padding-inline-end: 12px;
@@ -756,14 +791,15 @@
   .spool-toolbar input:focus-visible,
   .spool-toolbar select:focus-visible,
   .inline-field select:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .spool-toolbar .search {
     display: flex;
     align-items: center;
     position: relative;
-    width: min(100%, 300px);
+    width: min(100%, 320px);
     color: var(--muted);
   }
   .search :global(svg) {
@@ -849,20 +885,23 @@
     gap: 6px;
     min-block-size: 36px;
     padding: 0 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
     color: var(--ink);
     font: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    box-shadow: var(--shadow-xs);
     transition:
-      background-color 0.12s ease,
-      border-color 0.12s ease,
-      scale 140ms ease-out;
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
   }
   :global(.tool-button:hover:not(:disabled)) {
+    border-color: var(--line-strong);
     background: var(--secondary);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -894,9 +933,9 @@
     display: inline-flex;
     margin: 0;
     padding: 2px;
-    border: 1px solid var(--line-strong);
-    border-radius: 9px;
-    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
   }
   .unit-toggle label {
     position: relative;
@@ -914,15 +953,19 @@
     align-items: center;
     min-block-size: 30px;
     padding: 0 12px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
+    border-radius: calc(var(--radius-sm) - 2px);
+    font-size: 12.5px;
+    font-weight: 620;
     color: var(--muted);
+    transition:
+      background-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
   .unit-toggle input:checked + span {
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 0 0 1px var(--line-strong);
+    box-shadow: var(--shadow-xs);
   }
   .unit-toggle input:focus-visible + span {
     outline: 2px solid var(--primary);
@@ -930,9 +973,9 @@
   }
   :global(.views-details) {
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     corner-shape: squircle;
-    background: var(--canvas);
+    background: var(--surface-subtle);
   }
   :global(.views-trigger) {
     display: flex;
@@ -940,17 +983,18 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    min-block-size: 44px;
+    min-block-size: 42px;
     text-align: start;
     border: 0;
     background: transparent;
-    padding: 10px 14px;
+    padding: 9px 14px;
     cursor: pointer;
     font: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 650;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     color: var(--ink);
+    transition: background-color 140ms var(--ease-out);
   }
   .views-chevron {
     font-size: 13px;

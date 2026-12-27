@@ -103,14 +103,14 @@
     </section>
   {:else}
     <section class="tool-summary" aria-label={tr("app.tools.summary")}>
-      <article>
+      <article class="stat-card">
         <span>{tr("app.tools.inventories")}</span><strong>{inventories.length}</strong>
       </article>
-      <article><span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong></article>
-      <button type="button" class="stat" onclick={() => jumpTo("health-title")}>
+      <article class="stat-card"><span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong></article>
+      <button type="button" class="stat" class:stat-alert={health.affected > 0} class:stat-good={health.affected === 0} onclick={() => jumpTo("health-title")}>
         <span>{tr("app.tools.needCheck")}</span><strong>{health.affected}</strong>
       </button>
-      <button type="button" class="stat" onclick={() => jumpTo("reorder-title")}>
+      <button type="button" class="stat" class:stat-alert={reorder.length > 0} onclick={() => jumpTo("reorder-title")}>
         <span>{tr("app.tools.runningLow")}</span><strong>{reorder.length}</strong>
       </button>
     </section>

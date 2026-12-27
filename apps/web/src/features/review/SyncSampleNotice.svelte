@@ -37,13 +37,30 @@
 {/if}
 
 <style>
-  .sample-notice { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 16px; margin-block:14px; border:1px solid color-mix(in oklab, var(--info) 35%, var(--line)); border-radius:12px; corner-shape:squircle; background:color-mix(in oklab, var(--info) 8%, var(--paper)); padding:12px 14px; }
-  h2 { margin:0; font-size:14px; grid-column:1; }
-  .button-row { grid-column:2; grid-row:1 / span 2; }
-  .button-row :global(.button) { min-block-size:34px; padding-inline:12px; font-size:13px; }
-  .sample-status { grid-column:1 / -1; }
-  p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
-  .sample-status:empty { display:none; }
-  @media (max-width: 700px) { .sample-notice { grid-template-columns:minmax(0,1fr); margin-block:8px; padding:10px 12px; } .sample-notice p { font-size:12px; line-height:1.4; } .button-row { grid-column:1; grid-row:auto; margin-block-start:4px; } .button-row :global(.button) { flex:1 1 120px; min-block-size:32px; padding-inline:10px; font-size:12px; } }
-  @media print { .sample-notice { display:none; } }
+  .sample-notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 16px;
+    margin-block: 14px;
+    border: 1px solid color-mix(in oklab, var(--info) 32%, var(--line));
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: color-mix(in oklab, var(--info) 8%, var(--paper));
+    box-shadow: var(--shadow-xs);
+    padding: 13px 16px;
+  }
+  h2 { margin: 0; font-size: 13.5px; font-weight: 680; color: var(--info); grid-column: 1; }
+  .button-row { grid-column: 2; grid-row: 1 / span 2; }
+  .button-row :global(.button) { min-block-size: 34px; padding-inline: 12px; font-size: 12.5px; }
+  .sample-status { grid-column: 1 / -1; }
+  p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .sample-status:empty { display: none; }
+  @media (max-width: 700px) {
+    .sample-notice { grid-template-columns: minmax(0, 1fr); margin-block: 8px; padding: 11px 12px; }
+    .sample-notice p { font-size: 12px; line-height: 1.4; }
+    .button-row { grid-column: 1; grid-row: auto; margin-block-start: 6px; }
+    .button-row :global(.button) { flex: 1 1 120px; min-block-size: 32px; padding-inline: 10px; font-size: 12px; }
+  }
+  @media print { .sample-notice { display: none; } }
 </style>

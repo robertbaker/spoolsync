@@ -729,7 +729,9 @@
   .review-layout.focused .review-detail {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
     padding: clamp(16px, 3vw, 25px);
   }
   .review-heading {
@@ -746,8 +748,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-xs);
   }
   .review-count {
     display: flex;
@@ -755,10 +761,13 @@
     align-items: baseline;
     color: var(--muted);
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
   }
   .review-count strong {
     color: var(--ink);
     font-size: 19px;
+    font-weight: 760;
+    letter-spacing: -0.02em;
   }
   .review-filters {
     display: flex;
@@ -767,14 +776,27 @@
     gap: 8px;
   }
   .review-filters select {
-    min-block-size: 44px;
+    min-block-size: 40px;
     box-sizing: border-box;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     background: var(--paper);
+    color: var(--ink);
     padding-block: 0.45rem;
     padding-inline-start: 12px;
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .review-filters select:hover {
+    border-color: var(--line-strong);
+  }
+  .review-filters select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .notice a {
     text-decoration: underline;
@@ -788,11 +810,15 @@
     inset-block-start: var(--app-topbar-height, 0px);
     z-index: 12;
     display: grid;
-    gap: 8px;
-    margin-block: 12px;
-    padding-block: 8px;
-    background: var(--canvas);
-    box-shadow: 0 8px 12px -10px rgb(0 0 0 / 0.35);
+    gap: 10px;
+    margin-block: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: color-mix(in oklab, var(--canvas) 88%, transparent);
+    backdrop-filter: blur(12px) saturate(135%);
+    box-shadow: var(--shadow-sm);
   }
   @media (max-height: 640px) {
     .review-bar {

@@ -126,19 +126,33 @@
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 10px;
+    gap: 12px;
     max-width: 34rem;
     width: 100%;
-    margin: 16px auto 0;
-    padding: 20px 24px 24px;
-    border: 2px solid var(--line-strong);
-    border-radius: 18px;
+    margin: 18px auto 0;
+    padding: 22px 26px 26px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-xl);
     corner-shape: squircle;
-    background: var(--paper);
+    background:
+      radial-gradient(
+        18rem 10rem at 50% 0%,
+        color-mix(in oklab, var(--primary) 7%, transparent),
+        transparent 72%
+      ),
+      var(--paper);
+    box-shadow: var(--shadow-md);
     text-align: center;
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+  .card:active {
+    cursor: grabbing;
+    box-shadow: var(--shadow-lg);
   }
   .card-top {
     display: flex;
@@ -147,48 +161,57 @@
     gap: 8px;
   }
   .card-pill {
-    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-size: 11px;
+    background: var(--surface-subtle);
+    font-size: 11.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
   .swipe-stamp {
     position: absolute;
-    top: 46px;
-    padding: 4px 10px;
+    top: 52px;
+    padding: 5px 12px;
     border: 2px solid currentColor;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 760;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     pointer-events: none;
-    background: var(--paper);
+    background: color-mix(in oklab, var(--paper) 92%, transparent);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-sm);
   }
   .swipe-stamp--placed {
-    right: 16px;
+    right: 18px;
     color: var(--success);
   }
   .swipe-stamp--missing {
-    left: 16px;
+    left: 18px;
     color: var(--danger);
   }
   .move-from {
     margin: 0;
-    padding: 3px 10px;
+    padding: 4px 11px;
+    border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent-text);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
   }
   .card-fill {
     width: 100%;
-    max-width: 14rem;
-    height: 6px;
+    max-width: 15rem;
+    height: 8px;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--secondary);
+    background: var(--surface-sunken);
     overflow: hidden;
   }
   .card-fill-bar {
@@ -196,6 +219,7 @@
     height: 100%;
     border-radius: 999px;
     background: var(--primary);
+    transition: width 220ms var(--ease-out);
   }
   .card-notes {
     max-width: 24rem;
@@ -205,24 +229,28 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     max-width: 100%;
-    padding: 6px 8px;
+    padding: 8px 10px;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--secondary);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--ink) 5%, transparent);
   }
   .mini-slot {
     display: inline-grid;
     place-items: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 4px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
     border: 1px solid var(--line);
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
     background: var(--paper);
+    box-shadow: var(--shadow-xs);
   }
   .mini-slot[data-occupied="true"] {
     border-color: var(--line-strong);
@@ -232,28 +260,46 @@
     border-color: var(--primary);
     background: var(--primary);
     color: var(--primary-foreground);
-    font-weight: 700;
-    scale: 1.08;
+    font-weight: 760;
+    scale: 1.1;
+    box-shadow:
+      0 0 0 3px var(--ring),
+      var(--shadow-sm);
   }
   .card[data-swipe="placed"] {
     border-color: var(--success);
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--success) 18%, transparent),
+      var(--shadow-md);
   }
   .card[data-swipe="missing"] {
     border-color: var(--danger);
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--danger) 18%, transparent),
+      var(--shadow-md);
   }
   .card h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 21px;
+    font-weight: 740;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
+    text-wrap: balance;
   }
   .card .swatch {
     width: 96px;
     height: 96px;
+    box-shadow:
+      inset 0 2px 6px color-mix(in oklab, var(--ink) 16%, transparent),
+      0 0 0 4px var(--surface-subtle),
+      var(--shadow-sm);
   }
   .target {
     margin: 0;
-    font-size: 22px;
-    font-weight: 760;
+    font-size: 24px;
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
     color: var(--accent-text);
   }
   .card .meta {
@@ -262,23 +308,24 @@
   .meta {
     color: var(--muted);
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
   }
   .swatch {
     flex: none;
     width: 18px;
     height: 18px;
-    border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    border: 1px solid color-mix(in oklab, var(--ink) 24%, transparent);
     border-radius: 50%;
   }
   @media (max-width: 40rem) {
     .card {
-      gap: 8px;
-      margin-top: 8px;
-      padding: 14px 16px 16px;
+      gap: 9px;
+      margin-top: 10px;
+      padding: 16px 18px 18px;
     }
     .card .swatch {
-      width: 72px;
-      height: 72px;
+      width: 74px;
+      height: 74px;
     }
   }
 </style>

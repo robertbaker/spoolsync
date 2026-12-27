@@ -380,6 +380,14 @@
 {/if}
 
 <style>
+  .suggestions {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+    padding: clamp(14px, 2.5vw, 20px);
+  }
   .match-answers {
     display: flex;
     flex-wrap: wrap;
@@ -388,8 +396,10 @@
     gap: 10px 14px;
     margin-block: 14px 0;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--muted-bg);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    box-shadow: var(--shadow-xs);
     padding: 10px 14px;
   }
   .match-answers p {
@@ -398,6 +408,7 @@
     color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
+    font-variant-numeric: tabular-nums;
   }
   @media (max-width: 600px) {
     .match-answers {
@@ -427,13 +438,14 @@
     display: none;
   }
   .section-intro {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .section-intro p {
     margin: 4px 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
+    text-wrap: pretty;
   }
   .section-heading:focus {
     outline: none;
@@ -443,16 +455,16 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-block: 8px;
+    margin-block: 8px 10px;
   }
   .review-start span,
   .hint {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 12.5px;
     line-height: 1.5;
   }
   .bulk-answers {
-    margin-block: 8px 4px;
+    margin-block: 8px 12px;
   }
   .suggestion-row {
     display: flex;
@@ -460,19 +472,31 @@
     justify-content: space-between;
     gap: 16px;
     border-top: 1px solid var(--line);
-    padding: 14px 0;
+    padding: 14px 10px;
+    margin-inline: -10px;
+    border-radius: var(--radius-sm);
+    transition: background-color 140ms var(--ease-out);
+  }
+  .suggestion-row:hover {
+    background: var(--surface-subtle);
   }
   .suggestion-names {
     display: grid;
-    grid-template-columns: minmax(90px, 1fr) 24px minmax(90px, 1fr);
+    grid-template-columns: minmax(90px, 1fr) 28px minmax(90px, 1fr);
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
+    gap: 8px 10px;
+    font-size: 13.5px;
+    min-inline-size: 0;
   }
   .suggestion-side {
     display: grid;
     gap: 2px;
     min-width: 0;
+  }
+  .suggestion-side strong {
+    font-weight: 660;
+    letter-spacing: -0.01em;
+    color: var(--ink);
   }
   .suggestion-side small,
   .suggestion-reasons {
@@ -482,22 +506,38 @@
     line-height: 1.45;
   }
   .suggestion-reasons {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
+    justify-self: start;
     margin-top: 2px;
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    font-size: 11.5px;
+    font-weight: 560;
   }
   .suggestion-arrow,
   .review-pair > span {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
+    border-radius: 999px;
+    background: var(--accent-soft);
     color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 700;
     text-align: center;
   }
   .review-panel {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
-    background: var(--muted-bg);
-    padding: 14px;
+    background: var(--surface-sunken);
+    padding: 16px;
     scroll-margin-block: calc(var(--app-topbar-height, 0px) + 8px) 80px;
   }
   .review-panel-head {
@@ -510,6 +550,9 @@
   .review-panel h3 {
     margin: 0;
     font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
     outline-offset: 4px;
   }
   .review-panel h3 small {
@@ -535,35 +578,43 @@
   .review-card {
     margin-block-start: 8px;
     border: 1px solid var(--line-strong);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
     touch-action: pan-y;
     transition:
       transform 0.2s var(--ease-out),
-      border-color 0.2s;
+      border-color 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
   }
   .review-card:global([data-swipe="right"]) {
-    border-color: var(--green);
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 20%, transparent);
   }
   .review-card:global([data-swipe="left"]) {
-    border-color: var(--orange);
+    border-color: var(--warning);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--warning) 20%, transparent);
   }
   .review-actions :global(.button:first-child) {
     flex: 1.4 1 0;
   }
   .review-pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
+    gap: 10px;
+    font-size: 14.5px;
   }
   .review-pair div {
     display: grid;
     gap: 2px;
     min-width: 0;
+  }
+  .review-pair strong {
+    font-weight: 680;
+    letter-spacing: -0.01em;
   }
   .review-pair small,
   .reasons {
@@ -571,7 +622,10 @@
     font-size: 12px;
   }
   .reasons {
-    margin: 10px 0;
+    margin: 12px 0;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
     line-height: 1.5;
   }
   .skipped-done {
