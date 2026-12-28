@@ -199,23 +199,30 @@
     inline-size: 3.1rem;
     block-size: 3.1rem;
     border-radius: 999px;
-    border: 1px solid var(--primary);
+    border: 1px solid color-mix(in oklab, var(--primary-foreground) 18%, var(--primary));
     background: var(--primary);
     color: var(--primary-foreground);
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1;
     display: grid;
     place-items: center;
     cursor: grab;
     touch-action: none;
-    box-shadow: 0 10px 26px rgb(0 0 0 / 0.25);
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 1px 0 color-mix(in oklab, var(--primary-foreground) 24%, transparent);
     transition:
-      background-color 140ms ease,
-      box-shadow 150ms ease-out,
-      scale 150ms var(--ease-out, ease-out);
+      background-color 150ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      scale 160ms var(--ease-out);
   }
   .assistant-fab:hover {
     background: var(--primary-hover);
-    box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+    box-shadow:
+      0 14px 32px -8px color-mix(in oklab, var(--primary) 38%, transparent),
+      var(--shadow-lg),
+      inset 0 1px 0 color-mix(in oklab, var(--primary-foreground) 28%, transparent);
   }
   @media (prefers-reduced-motion: no-preference) {
     .assistant-fab:hover {
@@ -226,12 +233,18 @@
     }
   }
   .assistant-fab:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 5px var(--ring),
+      var(--shadow-lg);
   }
   .assistant-fab.dragging {
     cursor: grabbing;
     scale: 1.08;
+    box-shadow:
+      0 18px 40px -10px color-mix(in oklab, var(--ink) 28%, transparent),
+      var(--shadow-lg);
     transition: none;
   }
   /* Phones use the top bar button instead (AssistantTopbarButton). */

@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import type { CommonSpool } from "@spoolsync/core/core/model";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { spoolKey } from "@spoolsync/core/workflow";
   import { readScan } from "@spoolsync/core/workflow";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import {
     browserCameraEnvironment,
     scanMessage,
@@ -12,7 +13,8 @@
     type CodeDetector,
   } from "./scan-messages";
 
-  let { spools, onFind }: { spools: readonly CommonSpool[]; onFind: (spool: CommonSpool) => void } = $props();
+  let { spools, onFind }: { spools: readonly CommonSpool[]; onFind: (spool: CommonSpool) => void } =
+    $props();
 
   let code = $state("");
   let message = $state("");
@@ -37,7 +39,8 @@
     const words = scanMessage(result);
     const options = result.kind === "ambiguous" ? result.spools : [];
     if (camera) {
-      cameraStatus = result.kind === "text" ? tr("app.scan.keepScanning", { message: words }) : words;
+      cameraStatus =
+        result.kind === "text" ? tr("app.scan.keepScanning", { message: words }) : words;
       cameraChoices = options;
     } else {
       message = words;
@@ -142,7 +145,9 @@
     {tr("app.scan.intro")}
   </p>
   <div class="scan-row">
-    <ButtonRoot class="button outline" onclick={() => void openCamera()}>{tr("app.scan.camera")}</ButtonRoot>
+    <ButtonRoot class="button outline" onclick={() => void openCamera()}>
+      {tr("app.scan.camera")}
+    </ButtonRoot>
     <form class="manual" onsubmit={submit}>
       <label for="workshop-scan-code">{tr("app.scan.code")}</label>
       <div class="manual-row">
@@ -165,7 +170,9 @@
   {#if choices.length}
     <div class="choices">
       {#each choices as spool (spoolKey(spool))}
-        <ButtonRoot class="choice" onclick={() => choose(spool)}>{spoolLabel(spool)} · {spool.sourceId}</ButtonRoot>
+        <ButtonRoot class="choice" onclick={() => choose(spool)}>
+          {spoolLabel(spool)} · {spool.sourceId}
+        </ButtonRoot>
       {/each}
     </div>
   {/if}
@@ -192,7 +199,9 @@
     {#if cameraChoices.length}
       <div class="choices">
         {#each cameraChoices as spool (spoolKey(spool))}
-          <ButtonRoot class="choice" onclick={() => choose(spool)}>{spoolLabel(spool)} · {spool.sourceId}</ButtonRoot>
+          <ButtonRoot class="choice" onclick={() => choose(spool)}>
+            {spoolLabel(spool)} · {spool.sourceId}
+          </ButtonRoot>
         {/each}
       </div>
     {/if}
@@ -202,25 +211,38 @@
 <style>
   .workshop-card {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .workshop-card:hover {
+    border-color: var(--line-strong);
   }
 
   .intro {
     margin: 6px 0 0;
     color: var(--muted);
     font-size: 13.5px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .scan-row {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 14px 20px;
-    margin-block-start: 14px;
+    gap: 14px 18px;
+    margin-block-start: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 14px 16px;
   }
 
   @media (max-width: 30rem) {
@@ -236,8 +258,10 @@
   }
 
   .manual label {
-    font-size: 13.5px;
-    font-weight: 650;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 660;
+    letter-spacing: -0.005em;
   }
 
   .manual-row {
@@ -248,41 +272,81 @@
 
   .manual-row input {
     flex: 1 1 160px;
-    min-block-size: 42px;
+    min-block-size: 40px;
     min-inline-size: 0;
     border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     background: var(--paper);
     padding: 0 12px;
     color: var(--ink);
-    font-family: ui-monospace, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+
+  .manual-row input:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--line-strong));
+  }
+
+  .manual-row input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   .message {
-    min-block-size: 1.5em;
+    min-block-size: 1.4em;
     margin: 10px 0 0;
-    font-size: 13.5px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .message:empty {
+    min-block-size: 0;
+    margin: 0;
   }
 
   .choices {
     display: grid;
     gap: 8px;
-    margin-block-start: 8px;
+    margin-block-start: 10px;
   }
 
   :global(.choice) {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--paper);
-    padding: 10px 12px;
+    padding: 10px 14px;
+    color: var(--ink);
     cursor: pointer;
     font-size: 13.5px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
     text-align: start;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
   }
 
   :global(.choice:hover) {
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 60%, var(--line));
     background: var(--accent-soft);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :global(.choice:focus-visible) {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   .camera-dialog {
@@ -292,12 +356,12 @@
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     corner-shape: squircle;
     background: var(--paper);
     padding: 0;
     color: var(--ink);
-    box-shadow: 0 24px 60px color-mix(in oklab, var(--ink) 22%, transparent);
+    box-shadow: var(--shadow-lg);
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
     transition-duration: 0.18s;
@@ -316,8 +380,8 @@
   }
 
   .camera-dialog::backdrop {
-    background: rgb(0 0 0 / 0);
-    backdrop-filter: blur(2px);
+    background: color-mix(in oklab, var(--ink) 0%, transparent);
+    backdrop-filter: blur(4px);
     transition-property: background-color, display, overlay;
     transition-duration: 0.18s;
     transition-timing-function: ease-out;
@@ -325,12 +389,12 @@
   }
 
   .camera-dialog[open]::backdrop {
-    background: rgb(0 0 0 / 0.4);
+    background: color-mix(in oklab, var(--ink) 45%, transparent);
   }
 
   @starting-style {
     .camera-dialog[open]::backdrop {
-      background: rgb(0 0 0 / 0);
+      background: color-mix(in oklab, var(--ink) 0%, transparent);
     }
   }
 
@@ -350,7 +414,7 @@
     }
 
     :global(.choice:active) {
-      scale: 0.98;
+      scale: 0.985;
     }
   }
 
@@ -362,7 +426,7 @@
   }
 
   .camera-body {
-    padding: 18px;
+    padding: 20px;
   }
 
   .camera-head {
@@ -371,26 +435,33 @@
     align-items: start;
     justify-content: space-between;
     gap: 12px;
-    margin-block-end: 12px;
+    border-block-end: 1px solid var(--line);
+    margin-block-end: 14px;
+    padding-block-end: 12px;
   }
 
   .camera-head h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 17.5px;
+    font-weight: 720;
+    letter-spacing: -0.02em;
   }
 
   .camera-head p {
     margin: 4px 0 0;
     color: var(--muted);
     font-size: 12.5px;
+    line-height: 1.45;
   }
 
   video {
     display: block;
     inline-size: 100%;
     max-block-size: 55dvh;
-    border-radius: 12px;
-    background: #000;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-sunken);
     object-fit: contain;
   }
 </style>

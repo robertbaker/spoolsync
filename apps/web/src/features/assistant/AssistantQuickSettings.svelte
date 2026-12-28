@@ -25,7 +25,8 @@
       value={assistantChat.prefs.model}
       placeholder={assistantChat.config.model || tr("app.ai.useDefault")}
       oninput={(e) =>
-        assistantChat.updatePrefs({ model: (e.currentTarget as HTMLInputElement).value })}
+        assistantChat.updatePrefs({ model: (e.currentTarget as HTMLInputElement).value })
+      }
     />
     {#if assistantChat.models.length}
       <datalist id="assistant-qs-model-list">
@@ -43,7 +44,8 @@
       type="checkbox"
       checked={assistantChat.prefs.showFab}
       onchange={(e) =>
-        assistantChat.updatePrefs({ showFab: (e.currentTarget as HTMLInputElement).checked })}
+        assistantChat.updatePrefs({ showFab: (e.currentTarget as HTMLInputElement).checked })
+      }
     />
     <span>{tr("app.ai.showFab")}</span>
   </label>
@@ -64,9 +66,9 @@
 <style>
   .quick-settings {
     display: grid;
-    gap: 0.55rem;
-    padding: 0.75rem 0.85rem;
-    background: var(--paper);
+    gap: 0.65rem;
+    padding: 0.85rem 0.95rem;
+    background: var(--surface-subtle);
     border-block-end: 1px solid var(--line);
     font-size: 0.8rem;
   }
@@ -84,12 +86,21 @@
     color: var(--danger);
   }
   .qs-field input {
-    background: var(--canvas);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--ink);
     font: inherit;
-    padding: 0.4rem 0.6rem;
+    padding: 0.45rem 0.65rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .qs-field input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .qs-toggle {
     display: flex;

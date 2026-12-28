@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
   import {
     ASSISTANT_PROVIDERS,
     ASSISTANT_PROVIDER_IDS,
     type AssistantProviderId,
   } from "@spoolsync/core/assistant";
+  import { onDestroy } from "svelte";
 
   import { tr } from "../../i18n";
   import {
@@ -171,7 +171,9 @@
             {showKey ? tr("app.ai.hide") : tr("app.ai.show")}
           </button>
           {#if apiKey}
-            <button type="button" class="secondary-btn" onclick={clearKey}>{tr("app.ai.clear")}</button>
+            <button type="button" class="secondary-btn" onclick={clearKey}>
+              {tr("app.ai.clear")}
+            </button>
           {/if}
         </div>
       </div>
@@ -223,9 +225,7 @@
           oninput={onBaseUrlInput}
         />
         {#if config.provider === "ollama"}
-          <p class="hint">
-            {ollamaParts[0]}<code>OLLAMA_ORIGINS=*</code>{ollamaParts[1]}
-          </p>
+          <p class="hint">{ollamaParts[0]}<code>OLLAMA_ORIGINS=*</code>{ollamaParts[1]}</p>
         {/if}
       </div>
     {/if}
@@ -249,9 +249,10 @@
     margin: 0;
   }
   h2 {
+    color: var(--ink);
     font-size: 1.08rem;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .settings-section {
     border-block-start: 1px solid var(--line);
@@ -261,29 +262,49 @@
     color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.55;
-    margin-block-start: 0.55rem;
+    margin-block-start: 0.5rem;
   }
   .field {
-    margin-block-start: 1.1rem;
+    margin-block-start: 1.15rem;
   }
   .field-label {
     display: block;
+    color: var(--ink);
     font-size: 0.84rem;
-    font-weight: 650;
+    font-weight: 640;
+    letter-spacing: -0.01em;
     margin-block-end: 0.45rem;
   }
   select,
   input {
-    background: var(--paper);
+    background: var(--surface-elevated);
     border: 1px solid var(--line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--ink);
     corner-shape: squircle;
     font: inherit;
+    font-size: 0.9rem;
     max-inline-size: 100%;
-    min-height: 42px;
-    padding: 0.55rem 0.75rem;
+    min-block-size: 42px;
+    padding: 0.5rem 0.8rem;
     inline-size: min(26rem, 100%);
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
+  }
+  select:hover,
+  input:hover {
+    border-color: color-mix(in oklab, var(--primary) 42%, var(--line-strong));
+  }
+  select:focus-visible,
+  input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 3px var(--ring),
+      var(--shadow-xs);
   }
   .input-row {
     display: flex;
@@ -295,42 +316,91 @@
     flex: 1 1 14rem;
   }
   .secondary-btn {
-    background: var(--paper);
+    background: var(--surface-elevated);
     border: 1px solid var(--line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--ink);
     corner-shape: squircle;
     cursor: pointer;
     font: inherit;
     font-size: 0.84rem;
     font-weight: 600;
-    min-height: 42px;
-    padding: 0 0.9rem;
+    min-block-size: 42px;
+    padding-inline: 0.95rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
+  }
+  .secondary-btn:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: color-mix(in oklab, var(--ink) 26%, var(--line-strong));
+    box-shadow: var(--shadow-sm);
+  }
+  .secondary-btn:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 3px var(--ring),
+      var(--shadow-xs);
   }
   .secondary-btn:disabled {
-    opacity: 0.6;
+    opacity: 0.58;
     cursor: wait;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .secondary-btn:active:not(:disabled) {
+      scale: 0.97;
+    }
   }
   .hint {
     color: var(--muted);
     font-size: 0.8rem;
     line-height: 1.5;
-    margin-block-start: 0.3rem;
+    margin-block-start: 0.35rem;
+  }
+  .hint code {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    padding: 0.05rem 0.35rem;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
   }
   .test-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin-block-start: 1.1rem;
+    margin-block-start: 1.2rem;
+  }
+  .status-ok,
+  .status-err {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    corner-shape: squircle;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 560;
+    line-height: 1.4;
   }
   .status-ok {
+    border: 1px solid color-mix(in oklab, var(--success) 28%, transparent);
+    background: color-mix(in oklab, var(--success) 10%, var(--paper));
     color: var(--success);
-    font-size: 0.84rem;
-    font-weight: 550;
   }
   .status-err {
+    border: 1px solid color-mix(in oklab, var(--danger) 28%, transparent);
+    background: color-mix(in oklab, var(--danger) 10%, var(--paper));
     color: var(--danger);
-    font-size: 0.84rem;
+    margin-block-start: 0.45rem;
+  }
+  .test-row .status-err {
+    margin-block-start: 0;
   }
 </style>

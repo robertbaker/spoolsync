@@ -354,12 +354,13 @@
   }
   .card-panel {
     display: grid;
-    gap: 16px;
+    gap: 18px;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
     min-inline-size: 0;
   }
   fieldset {
@@ -405,21 +406,45 @@
   }
   .fields input,
   .fields select {
-    min-block-size: 42px;
+    min-block-size: 40px;
     inline-size: 100%;
-    border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     background: var(--paper);
     padding-block: 0.45rem;
     padding-inline-start: 12px;
     color: var(--ink);
     font-weight: 400;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .fields input:hover,
+  .fields select:hover {
+    border-color: var(--line-strong);
+  }
+  .fields input:focus-visible,
+  .fields select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .fields input {
     padding-inline-end: 12px;
   }
   .preview {
     margin: 0;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    corner-shape: squircle;
+    background:
+      radial-gradient(color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 1px),
+      var(--surface-sunken);
+    background-size: 16px 16px;
+    display: grid;
+    place-items: center;
   }
   .preview img {
     display: block;
@@ -427,8 +452,9 @@
     max-inline-size: 44rem;
     block-size: auto;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
+    box-shadow: var(--shadow-lg);
   }
   .share-output .button-row {
     gap: 6px;

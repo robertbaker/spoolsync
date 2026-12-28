@@ -1,15 +1,20 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { markDifferent, spoolKey, type DuplicateGroup } from "@spoolsync/core/workflow";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import { loadMatchDecisions, saveMatchDecisions } from "../review/match-decision-storage";
   import { announceChange } from "../sources/load-state";
-
-  import { spoolLabel } from "./panels";
   import type { ChartFormat } from "./charts";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { spoolLabel } from "./panels";
 
-  let { groups, spoolCount, format, onShow }: {
+  let {
+    groups,
+    spoolCount,
+    format,
+    onShow,
+  }: {
     groups: readonly DuplicateGroup[];
     spoolCount: number;
     format: ChartFormat;
@@ -39,13 +44,30 @@
       <li>
         <p class="group-title">
           {#if group.spools[0]}
-            <a class="group-link" href={`#/review?spool=${encodeURIComponent(spoolKey(group.spools[0]))}`}>{tr("app.ins.groupTitle", { service: SOURCE_LABELS[group.source], spool: spoolLabel(group.spools[0]), count: group.spools.length })}</a>
+            <a
+              class="group-link"
+              href={`#/review?spool=${encodeURIComponent(spoolKey(group.spools[0]))}`}
+            >
+              {tr("app.ins.groupTitle", {
+                service: SOURCE_LABELS[group.source],
+                spool: spoolLabel(group.spools[0]),
+                count: group.spools.length,
+              })}
+            </a>
           {/if}
         </p>
         <ul class="members">
           {#each group.spools as spool (spool.sourceId)}
             <li>
-              {[tr("app.ins.id", { id: spool.sourceId }), spool.remainingWeight === null ? null : tr("app.ins.left", { weight: format.weight(spool.remainingWeight) }), spool.purchasedOn ? tr("app.ins.bought", { date: spool.purchasedOn }) : null].filter(Boolean).join(", ")}
+              {[
+                tr("app.ins.id", { id: spool.sourceId }),
+                spool.remainingWeight === null
+                  ? null
+                  : tr("app.ins.left", { weight: format.weight(spool.remainingWeight) }),
+                spool.purchasedOn ? tr("app.ins.bought", { date: spool.purchasedOn }) : null,
+              ]
+                .filter(Boolean)
+                .join(", ")}
             </li>
           {/each}
         </ul>
@@ -56,7 +78,9 @@
               class="button outline"
               aria-label={`${tr("app.match.different")}: ${group.spools[0] ? spoolLabel(group.spools[0]) : ""}`}
               onclick={() => markGroupDifferent(group)}
-            >{tr("app.match.different")}</ButtonRoot>
+            >
+              {tr("app.match.different")}
+            </ButtonRoot>
           </div>
         {/if}
       </li>
@@ -72,15 +96,94 @@
 {/if}
 
 <style>
-  .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .groups { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-  .groups > li { border: 1px solid var(--line); border-radius: 10px; corner-shape: squircle; padding: 10px 12px; font-size: 13px; }
-  .group-title { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
-  .group-link { color: inherit; text-decoration: none; }
-  .group-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .members { margin: 4px 0 0; padding-inline-start: 1.2rem; color: var(--muted); }
-  .why { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-  .group-actions { margin-block-start: 8px; }
-  :global(.text-button) { border: 0; background: none; color: var(--accent-text); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 6px 0; min-block-size: 32px; text-decoration: underline; text-underline-offset: 3px; }
-  :global(.text-button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .groups {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .groups > li {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 12px 15px;
+    font-size: 13px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .groups > li:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .group-title {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .group-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .group-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .group-link:focus-visible {
+    outline: none;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .members {
+    margin: 6px 0 0;
+    padding-inline-start: 1.2rem;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .why {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .group-actions {
+    margin-block-start: 10px;
+  }
+  :global(.text-button) {
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 660;
+    padding: 6px 4px;
+    min-block-size: 32px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :global(.text-button:hover) {
+    text-decoration-thickness: 2px;
+  }
+  :global(.text-button:focus-visible) {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ring);
+  }
 </style>

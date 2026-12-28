@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { currentLocale, tr } from "../../i18n";
   import { untrack } from "svelte";
 
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { currentLocale, tr } from "../../i18n";
   import { shell } from "../shell/shell-state.svelte";
   import { TOUR_STEPS, tourStep } from "./tour";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
 
   const HIGHLIGHT = "shell-tour-highlight";
 
@@ -99,7 +99,9 @@
 
 <dialog bind:this={dialog} class="tour" aria-labelledby="tour-title" aria-describedby="tour-body">
   {#if step && index !== null}
-    <p class="tour-position">{tr("app.tour.position", { current: index + 1, total: TOUR_STEPS.length })}</p>
+    <p class="tour-position">
+      {tr("app.tour.position", { current: index + 1, total: TOUR_STEPS.length })}
+    </p>
     <h2 id="tour-title">{(currentLocale(), step.title)}</h2>
     <p id="tour-body">{(currentLocale(), step.body)}</p>
     <div class="tour-progress" aria-hidden="true">
@@ -108,10 +110,20 @@
       {/each}
     </div>
     <div class="tour-actions">
-      <ButtonRoot class="tour-skip" onclick={() => (shell.tourStep = null)}>{tr("app.tour.skip")}</ButtonRoot>
+      <ButtonRoot class="tour-skip" onclick={() => (shell.tourStep = null)}>
+        {tr("app.tour.skip")}
+      </ButtonRoot>
       <div class="button-row">
-        <ButtonRoot class="button secondary" disabled={index === 0} onclick={() => goTo(index - 1)}>{tr("app.tour.back")}</ButtonRoot>
-        <ButtonRoot ref={(el) => { next = el ?? undefined; }} class="button" onclick={() => goTo(last ? -1 : index + 1)}>
+        <ButtonRoot class="button secondary" disabled={index === 0} onclick={() => goTo(index - 1)}>
+          {tr("app.tour.back")}
+        </ButtonRoot>
+        <ButtonRoot
+          ref={(el) => {
+            next = el ?? undefined;
+          }}
+          class="button"
+          onclick={() => goTo(last ? -1 : index + 1)}
+        >
           {last ? tr("app.tour.finish") : tr("app.tour.next")}
         </ButtonRoot>
       </div>
@@ -244,10 +256,10 @@
   }
 
   :global(.shell-tour-highlight) {
-    outline: 3px solid var(--primary) !important;
+    outline: 2.5px solid var(--primary) !important;
     outline-offset: 3px;
-    border-radius: 10px;
-    box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 18%, transparent);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 8px var(--ring);
   }
 
   @media (max-width: 767.98px) {

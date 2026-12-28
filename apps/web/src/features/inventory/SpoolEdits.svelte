@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import { untrack } from "svelte";
   import {
     BULK_EDIT_LIMITS,
     formatValue,
@@ -11,10 +9,17 @@
   import { SOURCE_LABELS } from "@spoolsync/core/core/model";
   import { spoolEditSources } from "@spoolsync/core/workflow";
   import type { SyncSession } from "@spoolsync/core/workflow";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
+  import { untrack } from "svelte";
 
-  let { group, session, onChange }: {
+  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
+
+  let {
+    group,
+    session,
+    onChange,
+  }: {
     group: SpoolGroup;
     session: Pick<SyncSession, "applyBulkEdit" | "bulkEdits" | "clearBulkEdit">;
     onChange: () => void;
@@ -22,7 +27,8 @@
 
   const fields = ["remainingWeight", "location"] as const;
   type EditableField = (typeof fields)[number];
-  const label = (field: EditableField) => field === "remainingWeight" ? tr("app.edit.remaining") : tr("app.field.location");
+  const label = (field: EditableField) =>
+    field === "remainingWeight" ? tr("app.edit.remaining") : tr("app.field.location");
   const destinations = $derived(fields.map((field) => spoolEditSources(group, field)));
 
   const staged = untrack(() => session.bulkEdits().get(group.id));
@@ -45,8 +51,13 @@
       status = tr(field === "remainingWeight" ? "app.edit.enterWeight" : "app.edit.enterLocation");
       return;
     }
-    const patch = field === "remainingWeight" ? { remainingWeight: grams } : { location: location.trim() };
-    const changed = session.applyBulkEdit([group.id], patch, tr("app.edit.act", { field: label(field) }));
+    const patch =
+      field === "remainingWeight" ? { remainingWeight: grams } : { location: location.trim() };
+    const changed = session.applyBulkEdit(
+      [group.id],
+      patch,
+      tr("app.edit.act", { field: label(field) }),
+    );
     status = changed ? tr("app.edit.staged", { field: label(field) }) : tr("app.edit.already");
     revision++;
     if (changed) onChange();
@@ -73,20 +84,50 @@
           <label>
             {label(field)}
             {#if field === "remainingWeight"}
-              <input type="number" inputmode="decimal" bind:value={grams} min="0" max={MAX_EDIT_GRAMS} step="0.1" required aria-describedby={`edit-${field}-sources`} {@attach syncUserInvalidAria} />
+              <input
+                type="number"
+                inputmode="decimal"
+                bind:value={grams}
+                min="0"
+                max={MAX_EDIT_GRAMS}
+                step="0.1"
+                required
+                aria-describedby={`edit-${field}-sources`}
+                {@attach syncUserInvalidAria}
+              />
             {:else}
-              <input type="text" bind:value={location} maxlength={BULK_EDIT_LIMITS.location} required aria-describedby={`edit-${field}-sources`} {@attach syncUserInvalidAria} />
+              <input
+                type="text"
+                bind:value={location}
+                maxlength={BULK_EDIT_LIMITS.location}
+                required
+                aria-describedby={`edit-${field}-sources`}
+                {@attach syncUserInvalidAria}
+              />
             {/if}
           </label>
           <div class="edit-actions">
-            <ButtonRoot class="button outline" type="submit">{field === "remainingWeight" ? tr("app.edit.stageWeight") : tr("app.edit.stageLocation")}</ButtonRoot>
+            <ButtonRoot class="button outline" type="submit">
+              {field === "remainingWeight"
+                ? tr("app.edit.stageWeight")
+                : tr("app.edit.stageLocation")}
+            </ButtonRoot>
             {#if edits?.[field] !== undefined}
-              <ButtonRoot class="button secondary" onclick={() => remove(field)}>{field === "remainingWeight" ? tr("app.edit.removeWeight") : tr("app.edit.removeLocation")}</ButtonRoot>
+              <ButtonRoot class="button secondary" onclick={() => remove(field)}>
+                {field === "remainingWeight"
+                  ? tr("app.edit.removeWeight")
+                  : tr("app.edit.removeLocation")}
+              </ButtonRoot>
             {/if}
           </div>
           <small id={`edit-${field}-sources`}>
             {tr("app.edit.current")}
-            {sources.map((source) => `${SOURCE_LABELS[source]} · ${formatValue(field, group.members[source]?.[field] ?? null)}`).join(", ")}
+            {sources
+              .map(
+                (source) =>
+                  `${SOURCE_LABELS[source]} · ${formatValue(field, group.members[source]?.[field] ?? null)}`,
+              )
+              .join(", ")}
           </small>
         </form>
       {/if}
@@ -96,18 +137,124 @@
 {/if}
 
 <style>
-  .spool-edits { border-block-start:1px solid var(--line); margin-block-start:18px; padding-block-start:16px; }
-  h3 { margin:0 0 6px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
-  p, small { color:var(--muted); font-size:13px; }
-  p { margin:0; }
-  form { display:flex; flex-wrap:wrap; align-items:end; gap:6px 12px; margin-block:12px 0; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
-  form + form { margin-block-start:8px; }
-  label { display:grid; gap:4px; flex:1 1 145px; font-size:13px; font-weight:650; }
-  input { width:100%; min-height:42px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink); padding:0 10px; }
-  input:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
-  input:user-invalid { border-color:var(--danger); }
-  small { flex-basis:100%; }
-  .edit-actions { display:flex; flex-wrap:wrap; gap:6px; }
-  .edit-status { margin:0; color:var(--green); font-weight:600; }
-  .edit-status:not(:empty) { margin-block-start:8px; }
+  .spool-edits {
+    border-block-start: 1px solid var(--line);
+    margin-block-start: 1.15rem;
+    padding-block-start: 1rem;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  p,
+  small {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem 0.75rem;
+    margin-block: 0.75rem 0;
+    padding: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    box-shadow: var(--shadow-xs);
+    transition: border-color 140ms var(--ease-out);
+  }
+
+  form:hover {
+    border-color: var(--line-strong);
+  }
+
+  form + form {
+    margin-block-start: 0.55rem;
+  }
+
+  label {
+    display: grid;
+    gap: 0.3rem;
+    flex: 1 1 145px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 640;
+  }
+
+  input {
+    inline-size: 100%;
+    min-block-size: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-elevated);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    padding-inline: 0.7rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+
+  input:hover {
+    border-color: color-mix(in oklab, var(--primary) 42%, var(--line-strong));
+  }
+
+  input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 3px var(--ring),
+      var(--shadow-xs);
+  }
+
+  input:user-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 20%, transparent);
+  }
+
+  small {
+    flex-basis: 100%;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .edit-status {
+    margin: 0;
+    color: var(--success);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .edit-status:not(:empty) {
+    display: inline-flex;
+    align-items: center;
+    margin-block-start: 0.6rem;
+    border: 1px solid color-mix(in oklab, var(--success) 28%, transparent);
+    border-radius: var(--radius-sm);
+    corner-shape: squircle;
+    background: color-mix(in oklab, var(--success) 10%, var(--paper));
+    padding: 0.3rem 0.65rem;
+  }
 </style>

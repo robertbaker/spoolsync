@@ -1116,13 +1116,23 @@
   }
   .review-detail {
     min-width: 0;
-    padding-block-start: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+    padding: 18px 20px;
   }
   .review-list {
     max-block-size: 32rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
   }
   .create-targets {
     border-top: 1px solid var(--line);

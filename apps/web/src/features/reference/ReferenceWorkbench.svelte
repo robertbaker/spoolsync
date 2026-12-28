@@ -7,9 +7,22 @@
     type ReferencePolicy as Policy,
     type ReferenceFilter,
   } from "@spoolsync/core/core/reference";
+  import type { MessageKey } from "@spoolsync/web-shared/i18n";
   import { onDestroy, tick, untrack } from "svelte";
 
+  import { download } from "../../browser/file-download";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import ToggleButton from "../../components/ToggleButton.svelte";
+  import { tr as t } from "../../i18n";
+  import { indexSpools, spoolLabel, syncResults } from "../cleanup/cleanup-presentation";
+  import {
+    FILTERS,
+    ReferenceController,
+    type ReferenceSnapshots,
+    type ReferenceStore,
+  } from "./reference-controller";
   import { browserReferenceIO } from "./reference-io";
+  import { REFERENCE_PAGE } from "./reference-presentation";
   import {
     clearReferenceCache,
     loadAcceptedReferences,
@@ -25,26 +38,12 @@
     saveReferenceSettings,
     touchReferenceCache,
   } from "./reference-storage";
-  import type { MessageKey } from "@spoolsync/web-shared/i18n";
-  import { tr as t } from "../../i18n";
-  import {
-    FILTERS,
-    ReferenceController,
-    type ReferenceSnapshots,
-    type ReferenceStore,
-  } from "./reference-controller";
-  import { download } from "../../browser/file-download";
-
-  import { indexSpools, spoolLabel, syncResults } from "../cleanup/cleanup-presentation";
-  import { REFERENCE_PAGE } from "./reference-presentation";
-  import { createSnapshotSource } from "./snapshot-source";
   import ReferenceCard from "./ReferenceCard.svelte";
   import ReferenceCatalogInfo from "./ReferenceCatalogInfo.svelte";
   import ReferenceColorFinder from "./ReferenceColorFinder.svelte";
   import ReferencePolicy from "./ReferencePolicy.svelte";
   import ReferenceSource, { type SourceMessage } from "./ReferenceSource.svelte";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import ToggleButton from "../../components/ToggleButton.svelte";
+  import { createSnapshotSource } from "./snapshot-source";
 
   const browserStore: ReferenceStore = {
     loadSettings: loadReferenceSettings,
@@ -76,7 +75,10 @@
 
   // The controller reads this map, not a copy, so it always sees what the screen was given.
   const results = new Map<SourceId, LoadResult>();
-  syncResults(results, untrack(() => inventories));
+  syncResults(
+    results,
+    untrack(() => inventories),
+  );
   const controller = new ReferenceController(
     results,
     untrack(() => store),
@@ -110,7 +112,9 @@
     const pending = (kind: "fill" | "overwrite") =>
       proposals.some(
         (proposal) =>
-          proposal.kind === kind && proposal.applicable && controller.status(proposal) === "pending",
+          proposal.kind === kind &&
+          proposal.applicable &&
+          controller.status(proposal) === "pending",
       );
     return {
       catalog: controller.catalog,
@@ -126,7 +130,9 @@
       items,
       shown: items.slice(0, limit).map((item) => ({
         item,
-        statuses: new Map(item.proposals.map((proposal) => [proposal.id, controller.status(proposal)])),
+        statuses: new Map(
+          item.proposals.map((proposal) => [proposal.id, controller.status(proposal)]),
+        ),
       })),
       canFill: pending("fill"),
       canOverwrite: pending("overwrite"),
@@ -222,10 +228,23 @@
     {t("app.ref.lead")}
   </p>
 
-  <ReferenceSource {controller} {store} {revision} {message} onCatalog={catalogChanged} onMessage={(next) => (message = next)} onChange={changed} />
+  <ReferenceSource
+    {controller}
+    {store}
+    {revision}
+    {message}
+    onCatalog={catalogChanged}
+    onMessage={(next) => (message = next)}
+    onChange={changed}
+  />
 
   {#if view.info}
-    <ReferenceCatalogInfo {controller} info={view.info} busy={view.busy} onCatalog={catalogChanged} />
+    <ReferenceCatalogInfo
+      {controller}
+      info={view.info}
+      busy={view.busy}
+      onCatalog={catalogChanged}
+    />
   {/if}
 
   {#if view.catalog}
@@ -247,9 +266,15 @@
             rejected: view.counts.rejected,
             pending: view.counts.pending,
           }),
-          view.counts.notApplicable ? t("reference.summary.notApplicable", { count: view.counts.notApplicable }) : "",
-          view.counts.colorMismatches ? t("reference.summary.colors", { count: view.counts.colorMismatches }) : "",
-        ].filter(Boolean).join(" ")}
+          view.counts.notApplicable
+            ? t("reference.summary.notApplicable", { count: view.counts.notApplicable })
+            : "",
+          view.counts.colorMismatches
+            ? t("reference.summary.colors", { count: view.counts.colorMismatches })
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       </p>
       {#if view.dropped}
         <p class="note">{t("app.clean.dropped", { count: view.dropped })}</p>
@@ -267,28 +292,71 @@
       </div>
 
       <div class="toolbar">
-        <ButtonRoot class="button secondary compact" disabled={!view.canFill}
-          onclick={() => act(() => controller.fillAllMissing(), (count) => t("reference.toast.acceptedMissing", { count }))}>
+        <ButtonRoot
+          class="button secondary compact"
+          disabled={!view.canFill}
+          onclick={() =>
+            act(
+              () => controller.fillAllMissing(),
+              (count) => t("reference.toast.acceptedMissing", { count }),
+            )
+          }
+        >
           {t("reference.action.fillAll")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact overwrite" disabled={!view.canOverwrite} title={t("reference.action.overwrite.title")}
-          onclick={() => act(() => controller.overwriteSelected(), (count) => t("reference.toast.acceptedOverwrites", { count }))}>
+        <ButtonRoot
+          class="button secondary compact overwrite"
+          disabled={!view.canOverwrite}
+          title={t("reference.action.overwrite.title")}
+          onclick={() =>
+            act(
+              () => controller.overwriteSelected(),
+              (count) => t("reference.toast.acceptedOverwrites", { count }),
+            )
+          }
+        >
           {t("reference.action.overwrite")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact" disabled={view.counts.accepted + view.counts.rejected === 0}
-          onclick={() => act(() => controller.clearChoices(), (count) => t("reference.toast.cleared", { count }))}>
+        <ButtonRoot
+          class="button secondary compact"
+          disabled={view.counts.accepted + view.counts.rejected === 0}
+          onclick={() =>
+            act(
+              () => controller.clearChoices(),
+              (count) => t("reference.toast.cleared", { count }),
+            )
+          }
+        >
           {t("reference.action.clear")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact" disabled={!view.undoLabel}
-          aria-label={view.undoLabel ? `${t("reference.action.undo")} ${view.undoLabel}` : undefined}
-          onclick={() => act(() => (controller.undo() ? 1 : 0), () => t("reference.action.undone"))}>
+        <ButtonRoot
+          class="button secondary compact"
+          disabled={!view.undoLabel}
+          aria-label={
+            view.undoLabel ? `${t("reference.action.undo")} ${view.undoLabel}` : undefined
+          }
+          onclick={() =>
+            act(
+              () => (controller.undo() ? 1 : 0),
+              () => t("reference.action.undone"),
+            )
+          }
+        >
           {t("reference.action.undo")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact" disabled={view.items.length === 0} onclick={exportCsv}>
+        <ButtonRoot
+          class="button secondary compact"
+          disabled={view.items.length === 0}
+          onclick={exportCsv}
+        >
           {t("reference.action.exportCsv")}
         </ButtonRoot>
-        <ButtonRoot class="button secondary compact" disabled={view.corrections.records === 0}
-          title={t("reference.action.copyCorrections.title")} onclick={copyCorrections}>
+        <ButtonRoot
+          class="button secondary compact"
+          disabled={view.corrections.records === 0}
+          title={t("reference.action.copyCorrections.title")}
+          onclick={copyCorrections}
+        >
           {view.corrections.records
             ? t("reference.action.copyCorrections.count", { count: view.corrections.records })
             : t("reference.action.copyCorrections")}
@@ -296,7 +364,11 @@
       </div>
 
       {#key view.catalog}
-        <ReferenceColorFinder catalog={view.catalog} {spools} selectedFor={(key) => controller.selectedFor(key)} />
+        <ReferenceColorFinder
+          catalog={view.catalog}
+          {spools}
+          selectedFor={(key) => controller.selectedFor(key)}
+        />
       {/key}
 
       {#if view.items.length}
@@ -315,16 +387,23 @@
         </ul>
         {#if view.items.length > limit}
           <ButtonRoot class="button secondary compact" onclick={showMore}>
-            {t("reference.action.more", { shown: Math.min(REFERENCE_PAGE, view.items.length - limit), rest: view.items.length - limit })}
+            {t("reference.action.more", {
+              shown: Math.min(REFERENCE_PAGE, view.items.length - limit),
+              rest: view.items.length - limit,
+            })}
           </ButtonRoot>
         {/if}
       {:else if view.counts.spools && view.filter !== "all"}
         <div class="empty-row">
           <p>{t("reference.empty.filter")}</p>
-          <ButtonRoot class="button secondary compact" onclick={() => setFilter("all")}>{t("app.ref.showAll")}</ButtonRoot>
+          <ButtonRoot class="button secondary compact" onclick={() => setFilter("all")}>
+            {t("app.ref.showAll")}
+          </ButtonRoot>
         </div>
       {:else}
-        <p class="note">{view.counts.spools ? t("reference.empty.clean") : t("reference.empty.load")}</p>
+        <p class="note">
+          {view.counts.spools ? t("reference.empty.clean") : t("reference.empty.load")}
+        </p>
       {/if}
 
       {#if view.counts.accepted}
@@ -347,16 +426,105 @@
 </div>
 
 <style>
-  .reference { display: grid; gap: 14px; padding: 0 20px 20px; }
-  .lead, .note, .summary, .handoff { margin: 0; font-size: 13px; line-height: 1.55; }
-  .lead, .note { color: var(--muted); }
-  .results { display: grid; gap: 12px; }
-  .chips, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .reference :global(.compact), .chips :global(.button) { min-height: 36px; padding-inline: 12px; font-size: 12.5px; }
-  .toolbar :global(.overwrite:not(:disabled)) { border-color: color-mix(in oklab, var(--warning) 55%, var(--line-strong)); }
-  .cards { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .empty-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .empty-row p { margin: 0; color: var(--muted); font-size: 13px; }
-  .handoff a { color: var(--accent-text); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 440px) { .reference { padding-inline: 14px; } }
+  .reference {
+    display: grid;
+    gap: 14px;
+    padding: 0 20px 20px;
+  }
+  .lead,
+  .note,
+  .summary,
+  .handoff {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .lead,
+  .note {
+    color: var(--muted);
+  }
+  .results {
+    display: grid;
+    gap: 12px;
+  }
+  .summary {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    font-variant-numeric: tabular-nums;
+    padding: 10px 14px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    padding: 8px 10px;
+  }
+  .reference :global(.compact),
+  .chips :global(.button) {
+    min-height: 34px;
+    padding-inline: 12px;
+    font-size: 12.5px;
+    border-radius: var(--radius-sm);
+  }
+  .toolbar :global(.overwrite:not(:disabled)) {
+    border-color: color-mix(in oklab, var(--warning) 50%, var(--line-strong));
+    color: var(--warning);
+  }
+  .cards {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .empty-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-subtle);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+  .empty-row p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .handoff {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    padding: 10px 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .handoff a {
+    color: var(--accent-text);
+    font-weight: 660;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .handoff a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (max-width: 440px) {
+    .reference {
+      padding-inline: 14px;
+    }
+  }
 </style>

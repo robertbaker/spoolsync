@@ -219,21 +219,27 @@
   }
 
   .jump button {
-    min-block-size: 32px;
-    border: 1px solid var(--line-strong);
+    min-block-size: 34px;
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--paper);
-    padding: 0 12px;
+    padding: 0 14px;
     color: var(--ink);
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 620;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
 
   .jump button:hover {
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
     background: var(--accent-soft);
+    box-shadow: var(--shadow-sm);
   }
   @media (prefers-reduced-motion: no-preference) {
     .jump button:active {
@@ -260,10 +266,19 @@
   .workshop-card {
     min-inline-size: 0;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .workshop-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
 
   .picker {
@@ -278,16 +293,26 @@
   }
 
   .picker input {
-    min-block-size: 42px;
-    border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    min-block-size: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     background: var(--paper);
     padding: 0 12px;
     color: var(--ink);
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
 
   .picker input:hover:not(:focus) {
-    border-color: color-mix(in oklab, var(--ink) 40%, var(--line-strong));
+    border-color: var(--line-strong);
+  }
+
+  .picker input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   .results {
@@ -303,21 +328,28 @@
     inline-size: 100%;
     gap: 2px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--paper);
-    padding: 9px 12px;
+    padding: 10px 13px;
     color: var(--ink);
     cursor: pointer;
     font-size: 13.5px;
     font-weight: 650;
     line-height: 1.35;
     text-align: start;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
 
   .results :global(.result:hover),
   .results :global(.result:focus-visible) {
     border-color: var(--primary);
     background: var(--accent-soft);
+    box-shadow: var(--shadow-sm);
   }
 
   .results :global(.result span) {
@@ -344,10 +376,12 @@
     justify-content: space-between;
     gap: 12px;
     margin-block-start: 14px;
-    border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--line));
-    border-radius: 12px;
+    border: 1px solid color-mix(in oklab, var(--primary) 32%, var(--line));
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--accent-soft);
-    padding: 12px 14px;
+    box-shadow: var(--shadow-xs);
+    padding: 13px 15px;
   }
 
   .chosen > div:first-child {

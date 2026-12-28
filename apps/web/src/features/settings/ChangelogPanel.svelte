@@ -1,8 +1,18 @@
 <script lang="ts">
-  import { tr, trDate } from "../../i18n";
+  import {
+    CHANGELOG_PAGE_URL,
+    countItems,
+    filterReleases,
+    presentKinds,
+    type SectionKind,
+    shortHash,
+  } from "@spoolsync/web-shared/features/changelog/changelog";
   import { onDestroy } from "svelte";
 
-  import { CHANGELOG_PAGE_URL, countItems, filterReleases, presentKinds, type SectionKind, shortHash } from "@spoolsync/web-shared/features/changelog/changelog";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { Collapsible } from "../../components/starwind-primitives/collapsible";
+  import { ToggleRoot } from "../../components/starwind-primitives/toggle";
+  import { tr, trDate } from "../../i18n";
   import {
     APP_VERSION,
     changelogView,
@@ -12,9 +22,6 @@
     readChangelogCache,
     type ChangelogView,
   } from "./changelog";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { ToggleRoot } from "../../components/starwind-primitives/toggle";
-  import { Collapsible } from "../../components/starwind-primitives/collapsible";
 
   /** The newest releases start expanded. */
   const OPEN_BY_DEFAULT = 2;
@@ -89,31 +96,77 @@
   </div>
   <div class="changelog-actions">
     {#if open}
-      <ButtonRoot class="secondary-button" onclick={hide} aria-expanded="true" aria-controls="changelog-body">{tr("app.log.hide")}</ButtonRoot>
-      <ButtonRoot class="secondary-button" disabled={loading} onclick={() => void load()}>{tr("app.log.again")}</ButtonRoot>
+      <ButtonRoot
+        class="secondary-button"
+        onclick={hide}
+        aria-expanded="true"
+        aria-controls="changelog-body"
+      >
+        {tr("app.log.hide")}
+      </ButtonRoot>
+      <ButtonRoot class="secondary-button" disabled={loading} onclick={() => void load()}>
+        {tr("app.log.again")}
+      </ButtonRoot>
     {:else}
-      <ButtonRoot class="secondary-button" onclick={show} aria-expanded="false" aria-controls="changelog-body">{tr("app.log.show")}</ButtonRoot>
+      <ButtonRoot
+        class="secondary-button"
+        onclick={show}
+        aria-expanded="false"
+        aria-controls="changelog-body"
+      >
+        {tr("app.log.show")}
+      </ButtonRoot>
     {/if}
   </div>
 
   <div id="changelog-body" hidden={!open}>
     {#if open}
-      <p class="changelog-note"><a class="changelog-link" href={CHANGELOG_PAGE_URL} target="_blank" rel="noopener noreferrer">{tr("app.log.full")}<span class="visually-hidden">{tr("app.log.newTab")}</span></a></p>
+      <p class="changelog-note">
+        <a
+          class="changelog-link"
+          href={CHANGELOG_PAGE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {tr("app.log.full")}<span class="visually-hidden">{tr("app.log.newTab")}</span>
+        </a>
+      </p>
       <p class="changelog-status" class:error={failed} role="status">
         {#if loading && !view}{tr("app.log.loading")}{:else}{notice}{/if}
       </p>
       {#if view}
         {#if view.note}<p class="changelog-note">{view.note}</p>{/if}
         {#if view.newVersions.size}
-          <p class="changelog-note">{tr("app.log.newSince", { count: view.newVersions.size, version: seen ?? "" })}</p>
+          <p class="changelog-note">
+            {tr("app.log.newSince", { count: view.newVersions.size, version: seen ?? "" })}
+          </p>
         {/if}
         <label class="field-label" for="changelog-search">{tr("app.log.search")}</label>
-        <input id="changelog-search" class="changelog-search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" bind:value={query}
-          onkeydown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); query = ""; } }} />
+        <input
+          id="changelog-search"
+          class="changelog-search"
+          type="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          spellcheck="false"
+          bind:value={query}
+          onkeydown={(event) => {
+            if (event.key === "Escape" && query) {
+              event.preventDefault();
+              query = "";
+            }
+          }}
+        />
         {#if available.length > 1}
           <div class="kind-chips" role="group" aria-label={tr("app.log.kinds")}>
             {#each available as kind (kind)}
-              <ToggleRoot class="chip" pressed={kinds.includes(kind)} onPressedChange={(on) => toggleKind(kind, on)}>{tr(`app.log.kind.${kind}`)}</ToggleRoot>
+              <ToggleRoot
+                class="chip"
+                pressed={kinds.includes(kind)}
+                onPressedChange={(on) => toggleKind(kind, on)}
+              >
+                {tr(`app.log.kind.${kind}`)}
+              </ToggleRoot>
             {/each}
           </div>
         {/if}
@@ -130,13 +183,30 @@
                   <Collapsible.Trigger class="release-trigger">
                     <span class="release-version">v{release.version}</span>
                     {#if release.date}<time datetime={release.date}>{release.date}</time>{/if}
-                    {#if release.version === APP_VERSION}<span class="pill current">{tr("app.log.here")}</span>{/if}
-                    {#if view.newVersions.has(release.version)}<span class="pill new">{tr("app.log.new")}</span>{/if}
-                    <span class="release-count">{tr("app.log.changes", { count: countItems(release) })}</span>
+                    {#if release.version === APP_VERSION}
+                      <span class="pill current">{tr("app.log.here")}</span>
+                    {/if}
+                    {#if view.newVersions.has(release.version)}
+                      <span class="pill new">{tr("app.log.new")}</span>
+                    {/if}
+                    <span class="release-count">
+                      {tr("app.log.changes", { count: countItems(release) })}
+                    </span>
                   </Collapsible.Trigger>
                   <Collapsible.Panel>
                     {#if release.url}
-                      <p class="changelog-note"><a class="changelog-link" href={release.url} target="_blank" rel="noopener noreferrer">{tr("app.log.compare")}<span class="visually-hidden">{tr("app.log.newTab")}</span></a></p>
+                      <p class="changelog-note">
+                        <a
+                          class="changelog-link"
+                          href={release.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {tr("app.log.compare")}<span class="visually-hidden">
+                            {tr("app.log.newTab")}
+                          </span>
+                        </a>
+                      </p>
                     {/if}
                     {#each release.sections as section (section.title)}
                       <h3>{section.title}</h3>
@@ -147,7 +217,14 @@
                             {item.text}
                             {#each item.commits as commit (commit.hash)}
                               {#if commit.url}
-                                <a class="commit" href={commit.url} target="_blank" rel="noopener noreferrer">{shortHash(commit.hash)}</a>
+                                <a
+                                  class="commit"
+                                  href={commit.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {shortHash(commit.hash)}
+                                </a>
                               {:else}
                                 <code class="commit">{shortHash(commit.hash)}</code>
                               {/if}
@@ -173,33 +250,187 @@
 </section>
 
 <style>
-  .kind-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .kind-chips :global(.chip) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font: inherit; font-size: .8rem; min-height: 36px; padding: .3rem .8rem; }
-  .kind-chips :global(.chip[aria-pressed="true"]) { border-color: var(--orange); font-weight: 650; }
-  h2, p { margin: 0; }
-  h2 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
-  h3 { color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: .85rem 0 .3rem; text-transform: uppercase; }
-  .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
-  .section-intro p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin-block-start: .55rem; }
-  .section-intro strong { color: var(--ink); }
-  .changelog-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-block-start: 1rem; }
-  .changelog-link { color: var(--accent-text); font-size: .84rem; font-weight: 600; }
-  .changelog-status { color: var(--muted); font-size: .8rem; margin-block-start: .75rem; min-height: 1.2em; }
-  .changelog-status.error { color: var(--danger); }
-  .changelog-note { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .5rem; }
-  .field-label { display: block; font-size: .84rem; font-weight: 650; margin-block: 1rem .35rem; }
-  .changelog-search { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); corner-shape: squircle; inline-size: min(100%, 24rem); min-height: 42px; padding-inline: .75rem; }
-  .release-list { list-style: none; margin: 1rem 0 0; padding: 0; }
-  .release-list > li { border-block-start: 1px solid var(--line); }
-  :global(.release-trigger) { align-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-wrap: wrap; font: inherit; gap: .35rem .65rem; min-height: 44px; padding-block: .5rem; text-align: start; width: 100%; }
-  :global(.release-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-  .release-version { font-weight: 700; }
-  time, .release-count { color: var(--muted); font-size: .8rem; }
-  .release-count { margin-inline-start: auto; }
-  .pill { border-radius: 999px; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; }
-  .pill.current { background: var(--accent-soft); color: var(--accent-text); }
-  .pill.new { background: color-mix(in oklab, var(--success) 16%, var(--paper)); color: var(--success); }
-  .release-items { font-size: .84rem; line-height: 1.5; margin: 0 0 .75rem; padding-inline-start: 1.2rem; }
-  .release-items li + li { margin-block-start: .25rem; }
-  .commit { color: var(--muted); font-family: ui-monospace, monospace; font-size: .74rem; margin-inline-start: .35rem; }
+  .kind-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .kind-chips :global(.chip) {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    min-height: 34px;
+    padding: 0.3rem 0.85rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
+  }
+  .kind-chips :global(.chip:hover) {
+    border-color: var(--line-strong);
+    background: var(--surface-subtle);
+  }
+  .kind-chips :global(.chip[aria-pressed="true"]) {
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 650;
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin: 0.85rem 0 0.3rem;
+    text-transform: uppercase;
+  }
+  .settings-section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
+    padding: clamp(1.1rem, 2.4vw, 1.5rem);
+  }
+  .section-intro p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin-block-start: 0.35rem;
+  }
+  .section-intro strong {
+    color: var(--ink);
+  }
+  .changelog-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    margin-block-start: 1rem;
+  }
+  .changelog-link {
+    color: var(--accent-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .changelog-status {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-block-start: 0.75rem;
+    min-height: 1.2em;
+  }
+  .changelog-status.error {
+    color: var(--danger);
+  }
+  .changelog-note {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-block-start: 0.5rem;
+  }
+  .field-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 650;
+    margin-block: 1rem 0.35rem;
+  }
+  .changelog-search {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    corner-shape: squircle;
+    inline-size: min(100%, 24rem);
+    min-height: 40px;
+    padding-inline: 0.75rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .changelog-search:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .release-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  .release-list > li {
+    border-block-start: 1px solid var(--line);
+  }
+  :global(.release-trigger) {
+    align-items: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    font: inherit;
+    gap: 0.35rem 0.65rem;
+    min-height: 44px;
+    padding-block: 0.5rem;
+    text-align: start;
+    width: 100%;
+  }
+  :global(.release-trigger:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .release-version {
+    font-weight: 700;
+  }
+  time,
+  .release-count {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .release-count {
+    margin-inline-start: auto;
+  }
+  .pill {
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+  }
+  .pill.current {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .pill.new {
+    background: color-mix(in oklab, var(--success) 16%, var(--paper));
+    color: var(--success);
+  }
+  .release-items {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin: 0 0 0.75rem;
+    padding-inline-start: 1.2rem;
+  }
+  .release-items li + li {
+    margin-block-start: 0.25rem;
+  }
+  .commit {
+    color: var(--muted);
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    margin-inline-start: 0.35rem;
+  }
 </style>

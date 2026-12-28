@@ -4,9 +4,7 @@
   let { visual }: { visual: AssistantVisual } = $props();
 
   const maxBar = $derived(
-    visual.kind === "bars"
-      ? Math.max(1, ...visual.bars.map((bar) => bar.value))
-      : 1,
+    visual.kind === "bars" ? Math.max(1, ...visual.bars.map((bar) => bar.value)) : 1,
   );
 </script>
 
@@ -52,22 +50,26 @@
 
 <style>
   .visual-card {
-    background: var(--paper);
+    background: var(--surface-elevated);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
-    padding: 0.75rem;
+    padding: 0.85rem;
     display: grid;
-    gap: 0.65rem;
+    gap: 0.7rem;
+    box-shadow: var(--shadow-xs);
   }
   .visual-head h4 {
     margin: 0;
-    font-size: 0.84rem;
-    font-weight: 650;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 680;
+    letter-spacing: -0.015em;
   }
   .visual-head p {
     margin: 0.2rem 0 0;
     font-size: 0.75rem;
+    line-height: 1.45;
     color: var(--muted);
   }
   .metrics-grid {
@@ -76,59 +78,81 @@
     gap: 0.5rem;
   }
   .metric-tile {
-    background: var(--canvas);
+    background: var(--surface-subtle);
     border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    padding: 0.55rem 0.65rem;
     display: grid;
-    gap: 0.15rem;
+    gap: 0.18rem;
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
+  }
+  .metric-tile:hover {
+    border-color: var(--line-strong);
   }
   .metric-label {
     font-size: 0.72rem;
+    font-weight: 560;
     color: var(--muted);
   }
   .metric-value {
-    font-size: 0.98rem;
+    color: var(--ink);
+    font-size: 1.02rem;
+    font-weight: 720;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
   .metric-detail {
     font-size: 0.7rem;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   .bars-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.5rem;
+    gap: 0.55rem;
   }
   .bar-meta {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 0.5rem;
     font-size: 0.78rem;
-    margin-block-end: 0.2rem;
+    margin-block-end: 0.25rem;
   }
   .bar-label {
-    font-weight: 550;
+    color: var(--ink);
+    font-weight: 560;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .bar-value {
     color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 580;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .bar-track {
-    block-size: 0.45rem;
+    block-size: 0.5rem;
     border-radius: 999px;
-    background: var(--canvas);
+    background: var(--surface-sunken);
+    border: 1px solid color-mix(in oklab, var(--line) 75%, transparent);
     overflow: hidden;
   }
   .bar-fill {
     block-size: 100%;
     border-radius: 999px;
     background: var(--primary);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar-fill {
+      transition: inline-size 260ms var(--ease-out);
+    }
   }
 </style>

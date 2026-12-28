@@ -620,9 +620,18 @@
     flex-direction: column;
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
     min-width: 0;
-    padding: clamp(1rem, 2vw, 1.4rem);
+    padding: clamp(1.1rem, 2.2vw, 1.5rem);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .intake-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
   .choice-heading {
     align-items: start;
@@ -645,9 +654,16 @@
   }
   .dropzone {
     align-items: center;
-    background: var(--soft);
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        color-mix(in oklab, var(--primary) 6%, transparent),
+        transparent 62%
+      ),
+      var(--surface-subtle);
     border: 1.5px dashed var(--line-strong);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -656,33 +672,37 @@
     padding: 2rem;
     text-align: center;
     transition:
-      background-color 0.18s ease,
-      border-color 0.18s ease,
-      scale 0.18s ease;
+      background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      scale 180ms var(--ease-out);
   }
   .dropzone:has(:global(.secondary-action:hover)),
   .dropzone:has(:global(.secondary-action:focus-visible)) {
     border-color: var(--primary);
     background: var(--accent-soft);
+    box-shadow: var(--shadow-sm);
   }
   .dropzone.dragging {
     background: var(--accent-soft);
     border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--ring);
     scale: 1.01;
   }
   .drop-icon {
     align-items: center;
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
+    border: 1px solid color-mix(in oklab, var(--primary) 26%, var(--line));
+    border-radius: var(--radius-md);
     corner-shape: squircle;
     color: var(--accent-text);
     background: var(--paper);
+    box-shadow: var(--shadow-xs);
     display: grid;
     font-size: 1.8rem;
     font-weight: 500;
-    height: 48px;
+    height: 52px;
     margin-block-end: 1rem;
-    width: 48px;
+    width: 52px;
   }
   .dropzone h3 {
     font-size: 1.2rem;
@@ -737,11 +757,13 @@
   .start-options {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
     display: grid;
-    gap: 0.5rem;
+    gap: 0.65rem;
     justify-items: start;
-    padding: 1rem 1.1rem;
+    padding: 1.1rem 1.25rem;
   }
   .start-options h2 {
     font-size: 0.98rem;
@@ -760,15 +782,27 @@
     gap: 0.35rem;
   }
   .start-empty select {
-    background: var(--canvas);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--ink);
     font: inherit;
     font-size: 0.85rem;
-    min-height: 42px;
+    min-height: 40px;
     padding-block: 0.5rem;
     padding-inline-start: 0.75rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .start-empty select:hover {
+    border-color: var(--line-strong);
+  }
+  .start-empty select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .start-hint {
     color: var(--muted);
@@ -896,14 +930,26 @@
     list-style: none;
     margin: 1rem 0 0;
     padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+    overflow: clip;
   }
   .inventory-row {
     align-items: center;
-    border-block-start: 1px solid var(--line);
     display: flex;
     gap: 0.85rem;
     min-height: 68px;
-    padding: 0.8rem 0.25rem;
+    padding: 0.85rem 1.1rem;
+    transition: background-color 140ms var(--ease-out);
+  }
+  .inventory-row + .inventory-row {
+    border-block-start: 1px solid var(--line);
+  }
+  .inventory-row:hover {
+    background: color-mix(in oklab, var(--secondary) 55%, var(--paper));
   }
   .inventory-name {
     display: flex;
@@ -951,30 +997,39 @@
   }
   .service-mark {
     align-items: center;
-    background: var(--secondary);
-    border-radius: 9px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    corner-shape: squircle;
     color: var(--ink);
     display: grid;
-    flex: 0 0 38px;
+    flex: 0 0 40px;
     font-size: 1rem;
     font-weight: 700;
-    height: 38px;
+    height: 40px;
     justify-content: center;
   }
   :global(.unload-action) {
-    background: transparent;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     color: var(--muted);
     cursor: pointer;
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     min-height: 36px;
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.8rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
   }
   :global(.unload-action:hover) {
-    border-color: var(--primary);
-    color: var(--ink);
+    border-color: var(--danger);
+    color: var(--danger);
+    background: color-mix(in oklab, var(--danger) 8%, var(--paper));
   }
   .empty-state {
     align-items: center;

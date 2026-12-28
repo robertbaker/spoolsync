@@ -1,13 +1,16 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
+  import {
+    PwaController,
+    type InstallPromptEvent,
+  } from "@spoolsync/web-shared/features/offline/install-controller";
   import { onMount } from "svelte";
-  import { PwaController, type InstallPromptEvent } from "@spoolsync/web-shared/features/offline/install-controller";
 
-  import { registerServiceWorker, shouldRegisterServiceWorker } from "./register";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import { APP_VERSION, takeUpdateNotice } from "../settings/changelog";
   import { revealSection } from "../shell/reveal";
   import { pwaActions, shell } from "../shell/shell-state.svelte";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { registerServiceWorker, shouldRegisterServiceWorker } from "./register";
 
   let updatedTo = $state<string | null>(null);
 
@@ -27,7 +30,8 @@
     pwaActions.install = () => void controller.install();
     pwaActions.update = () => void controller.applyUpdate();
 
-    const beforeInstall = (event: Event) => controller.beforeInstallPrompt(event as InstallPromptEvent);
+    const beforeInstall = (event: Event) =>
+      controller.beforeInstallPrompt(event as InstallPromptEvent);
     const installed = () => controller.installed();
     const online = () => controller.setOnline(true);
     const offline = () => controller.setOnline(false);
@@ -63,14 +67,26 @@
   {#if updatedTo}
     <div class="pwa-pill pwa-update">
       <span>{tr("app.pwa.updated", { version: updatedTo })}</span>
-      <ButtonRoot class="button" onclick={() => { updatedTo = null; revealSection("settings", "changelog-title"); }}>{tr("app.pwa.whatsNew")}</ButtonRoot>
-      <ButtonRoot class="button secondary" onclick={() => (updatedTo = null)}>{tr("app.common.close")}</ButtonRoot>
+      <ButtonRoot
+        class="button"
+        onclick={() => {
+          updatedTo = null;
+          revealSection("settings", "changelog-title");
+        }}
+      >
+        {tr("app.pwa.whatsNew")}
+      </ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => (updatedTo = null)}>
+        {tr("app.common.close")}
+      </ButtonRoot>
     </div>
   {/if}
   {#if shell.updateWaiting}
     <div class="pwa-pill pwa-update">
       <span>{tr("app.pwa.ready")}</span>
-      <ButtonRoot class="button" onclick={() => pwaActions.update()}>{tr("app.pwa.reload")}</ButtonRoot>
+      <ButtonRoot class="button" onclick={() => pwaActions.update()}>
+        {tr("app.pwa.reload")}
+      </ButtonRoot>
     </div>
   {/if}
 </div>
@@ -93,18 +109,20 @@
     margin: 0;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: var(--paper);
-    padding: 0.375rem 0.875rem;
+    background: color-mix(in oklab, var(--surface-elevated) 94%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+    padding: 0.4rem 0.9rem;
     color: var(--ink);
     font-size: 12.5px;
-    font-weight: 560;
-    box-shadow: 0 8px 24px color-mix(in oklab, var(--ink) 14%, transparent);
+    font-weight: 580;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-md);
     pointer-events: auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .pwa-pill {
-      animation: pwa-pill-in 0.22s var(--ease-out, ease-out);
+      animation: pwa-pill-in 0.22s var(--ease-out);
     }
   }
 
@@ -112,6 +130,7 @@
     from {
       opacity: 0;
       translate: 0 0.5rem;
+      scale: 0.98;
     }
   }
 
@@ -119,13 +138,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    border-radius: 0.875rem;
-    padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+    gap: 0.7rem;
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--line-strong));
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+    box-shadow: var(--shadow-lg);
   }
 
   .pwa-update :global(.button) {
-    min-block-size: 36px;
+    min-block-size: 34px;
     padding-inline: 0.75rem;
   }
 

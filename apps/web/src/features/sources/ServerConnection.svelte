@@ -1,14 +1,20 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import { onDestroy, onMount } from "svelte";
   import type { LoadResult } from "@spoolsync/core/core/model";
+  import { onDestroy, onMount } from "svelte";
+
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { ToggleRoot } from "../../components/starwind-primitives/toggle";
+  import { tr } from "../../i18n";
   import { announceConnectionChange } from "./connection-events";
   import { announceChange } from "./load-state";
   import { normalizeServerUrl, type ServerConnectionService } from "./server-connections";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { ToggleRoot } from "../../components/starwind-primitives/toggle";
 
-  let { service, onFetchStart, onLoaded, autoFetch = false }: {
+  let {
+    service,
+    onFetchStart,
+    onLoaded,
+    autoFetch = false,
+  }: {
     service: ServerConnectionService;
     onFetchStart: () => number;
     onLoaded: (result: LoadResult, revision: number) => boolean;
@@ -74,7 +80,10 @@
       }
       status = stored
         ? result.warnings.length
-          ? tr("app.conn.server.loadedNotes", { count: result.spools.length, notes: result.warnings.length })
+          ? tr("app.conn.server.loadedNotes", {
+              count: result.spools.length,
+              notes: result.warnings.length,
+            })
           : tr("app.conn.server.loaded", { count: result.spools.length })
         : tr("app.conn.changedDuring");
     } catch (error) {
@@ -129,7 +138,11 @@
       />
     </div>
     <div class="field">
-      <label for={`${id}-secret`}>{service.secretLabel}{#if !service.secretRequired} <small>{tr("app.conn.optional")}</small>{/if}</label>
+      <label for={`${id}-secret`}>
+        {service.secretLabel}{#if !service.secretRequired}
+          <small>{tr("app.conn.optional")}</small>
+        {/if}
+      </label>
       <div class="secret-field">
         <input
           id={`${id}-secret`}
@@ -144,9 +157,13 @@
         <ToggleRoot
           class="secret-toggle"
           pressed={showSecret}
-          aria-label={tr(showSecret ? "app.conn.hideSecret" : "app.conn.showSecret", { label: service.secretLabel })}
+          aria-label={tr(showSecret ? "app.conn.hideSecret" : "app.conn.showSecret", {
+            label: service.secretLabel,
+          })}
           disabled={fetching}
-          onPressedChange={(next) => { showSecret = next; }}
+          onPressedChange={(next) => {
+            showSecret = next;
+          }}
         >
           {showSecret ? tr("app.conn.hide") : tr("app.conn.show")}
         </ToggleRoot>
@@ -158,31 +175,160 @@
         {fetching ? tr("app.conn.fetching") : tr("app.conn.fetch")}
       </ButtonRoot>
       {#if hasSaved}
-        <ButtonRoot class="secondary-button" disabled={fetching} onclick={forget}>{tr("app.conn.forget")}</ButtonRoot>
+        <ButtonRoot class="secondary-button" disabled={fetching} onclick={forget}>
+          {tr("app.conn.forget")}
+        </ButtonRoot>
       {/if}
     </div>
   </form>
-  <p class="status" class:error={failed} class:busy={fetching} role="status" aria-live="polite">{status}</p>
+  <p class="status" class:error={failed} class:busy={fetching} role="status" aria-live="polite">
+    {status}
+  </p>
 </section>
 
 <style>
-  .server-connection { color: var(--ink); display: grid; gap: .9rem; }
-  h2, p { margin: 0; }
-  h2 { font-size: 1.05rem; font-weight: 680; letter-spacing: -.02em; }
-  header p { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-block-start: .3rem; }
-  form { display: grid; gap: .85rem; }
-  .field { display: grid; font-size: .82rem; font-weight: 640; gap: .35rem; }
-  .field small { color: var(--muted); font-size: .73rem; font-weight: 400; line-height: 1.45; }
-  input { background: var(--canvas); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font: inherit; font-size: .85rem; min-height: 43px; padding: .6rem .75rem; width: 100%; }
-  input:disabled { opacity: .65; }
-  input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .secret-field { align-items: stretch; display: flex; gap: .45rem; }
-  .secret-field input { flex: 1; min-width: 0; }
-  .secret-field :global(.secret-toggle) { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 620; min-height: 43px; padding: 0 .8rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
-  .status { color: var(--muted); font-size: .8rem; min-height: 1.25rem; overflow-wrap: anywhere; }
-  .status.error { color: var(--danger); }
-  .status.busy::after { animation: slide 1.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, var(--primary), transparent); block-size: 2px; border-radius: 1px; content: ""; display: block; inline-size: 40%; margin-block-start: .35rem; }
-  @keyframes slide { from { translate: -100% 0; } to { translate: 250% 0; } }
-  @media (prefers-reduced-motion: reduce) { .status.busy::after { animation: none; inline-size: 100%; opacity: .5; } }
+  .server-connection {
+    color: var(--ink);
+    display: grid;
+    gap: 0.95rem;
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-block-start: 0.25rem;
+  }
+  form {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .field {
+    display: grid;
+    font-size: 0.82rem;
+    font-weight: 640;
+    gap: 0.38rem;
+  }
+  .field small {
+    color: var(--muted);
+    font-size: 0.73rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  input {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xs);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    min-height: 42px;
+    padding: 0.55rem 0.78rem;
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+    width: 100%;
+  }
+  input:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+  input:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+  }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .secret-field {
+    align-items: stretch;
+    display: flex;
+    gap: 0.45rem;
+  }
+  .secret-field input {
+    flex: 1;
+    min-width: 0;
+  }
+  .secret-field :global(.secret-toggle) {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xs);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 640;
+    min-height: 42px;
+    padding: 0 0.85rem;
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      color 140ms var(--ease-out);
+    white-space: nowrap;
+  }
+  .secret-field :global(.secret-toggle:hover:not(:disabled)) {
+    background: var(--accent-soft);
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
+    color: var(--accent-text);
+  }
+  .secret-field :global(.secret-toggle[aria-pressed="true"]) {
+    background: var(--accent-soft);
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--line));
+    color: var(--accent-text);
+  }
+  .secret-field :global(.secret-toggle:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .status {
+    color: var(--muted);
+    font-size: 0.8rem;
+    min-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .status.error {
+    color: var(--danger);
+    font-weight: 560;
+  }
+  .status.busy::after {
+    animation: slide 1.2s ease-in-out infinite;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    block-size: 2px;
+    border-radius: 1px;
+    content: "";
+    display: block;
+    inline-size: 40%;
+    margin-block-start: 0.35rem;
+  }
+  @keyframes slide {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status.busy::after {
+      animation: none;
+      inline-size: 100%;
+      opacity: 0.5;
+    }
+  }
 </style>

@@ -165,11 +165,19 @@
 <style>
   .workshop-card {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
     min-inline-size: 0;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .workshop-card:hover {
+    border-color: var(--line-strong);
   }
 
   .intro,
@@ -178,37 +186,60 @@
     margin: 6px 0 0;
     color: var(--muted);
     font-size: 13.5px;
-    line-height: 1.5;
+    line-height: 1.55;
+  }
+
+  .intro code {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    padding: 1px 6px;
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
   }
 
   .summary {
-    margin-block-start: 14px;
+    margin-block-start: 16px;
+    border: 1px solid color-mix(in oklab, var(--primary) 24%, var(--line));
     border-inline-start: 3px solid var(--primary);
-    border-radius: 4px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     background: var(--accent-soft);
-    padding: 8px 12px;
+    padding: 10px 14px;
     color: var(--ink);
+    font-size: 13px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
   }
 
   .label-options {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px 32px;
-    margin-block-start: 14px;
+    gap: 16px 28px;
+    margin-block-start: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 14px 16px;
   }
 
   fieldset {
     margin: 0;
     border: 0;
     padding: 0;
+    min-inline-size: 0;
   }
 
   legend,
   .size-field > label:first-child {
     display: block;
     margin-block-end: 6px;
-    font-size: 13.5px;
-    font-weight: 650;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 660;
+    letter-spacing: -0.005em;
   }
 
   .choice {
@@ -216,7 +247,8 @@
     align-items: center;
     gap: 8px;
     margin-block-start: 6px;
-    font-size: 13.5px;
+    color: var(--ink);
+    font-size: 13px;
     cursor: pointer;
   }
 
@@ -238,11 +270,26 @@
   select {
     min-block-size: 40px;
     border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     background: var(--paper);
     padding-block: 0.45rem;
     padding-inline-start: 12px;
     color: var(--ink);
+    font-size: 13.5px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+
+  select:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--line-strong));
+  }
+
+  select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   .label-preview {
@@ -250,11 +297,21 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-block-start: 12px;
+    margin-block-start: 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-sunken);
+    padding: 14px;
+  }
+
+  .more {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
   }
 
   .actions {
-    margin-block-start: 12px;
+    margin-block-start: 14px;
   }
 
   .workshop-label-sheet {

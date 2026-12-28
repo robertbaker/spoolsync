@@ -1,30 +1,54 @@
 <script lang="ts">
-  import { fieldLabel, tr } from "../../i18n";
-  import { onMount, tick, untrack } from "svelte";
   import { changeParts } from "@spoolsync/core/core/compare";
-  import { formatHistoryTime } from "./history-storage";
-  import { confirmDialog } from "../../components/confirm-dialog";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import {
-    changeRollbackSelection, latestRollbackFailures, newRollbackSelection,
-    prepareRollbackRetry, restoreRollbackSelection, rollbackSelectionConflicts,
-    selectedRollbackChanges, verifyRollbackAttempt, type RollbackReview, type RollbackSelectionState,
+    changeRollbackSelection,
+    latestRollbackFailures,
+    newRollbackSelection,
+    prepareRollbackRetry,
+    restoreRollbackSelection,
+    rollbackSelectionConflicts,
+    selectedRollbackChanges,
+    verifyRollbackAttempt,
+    type RollbackReview,
+    type RollbackSelectionState,
     type SelectionDirection,
   } from "@spoolsync/core/workflow";
-  import { executeHistoryRollback, loadHistoryRollbackPreview, type HistoryRollback } from "./history-rollback";
-  import { readRollbackSelection, saveRollbackSelection } from "./rollback-selection-history";
-  import { describeRollbackAttempt, rollbackConfirmationDetails } from "./rollback-presentation";
-  import { describeSelectionRestore } from "../selection/describe-restore";
-  import { readRollbackReport, saveRollbackAttempt, type RollbackAttempt, type RollbackReport } from "./rollback-report-storage";
-  import RollbackSelection from "./RollbackSelection.svelte";
+  import { onMount, tick, untrack } from "svelte";
+
+  import { confirmDialog } from "../../components/confirm-dialog";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
-  import RollbackResults from "./RollbackResults.svelte";
+  import ToggleButton from "../../components/ToggleButton.svelte";
+  import { fieldLabel, tr } from "../../i18n";
+  import { describeSelectionRestore } from "../selection/describe-restore";
+  import {
+    executeHistoryRollback,
+    loadHistoryRollbackPreview,
+    type HistoryRollback,
+  } from "./history-rollback";
+  import { formatHistoryTime } from "./history-storage";
+  import { describeRollbackAttempt, rollbackConfirmationDetails } from "./rollback-presentation";
+  import {
+    readRollbackReport,
+    saveRollbackAttempt,
+    type RollbackAttempt,
+    type RollbackReport,
+  } from "./rollback-report-storage";
+  import { readRollbackSelection, saveRollbackSelection } from "./rollback-selection-history";
   import RollbackAttemptComparison from "./RollbackAttemptComparison.svelte";
   import RollbackReportDownload from "./RollbackReportDownload.svelte";
-  import ToggleButton from "../../components/ToggleButton.svelte";
+  import RollbackResults from "./RollbackResults.svelte";
+  import RollbackSelection from "./RollbackSelection.svelte";
 
-  let { rollback, session, initialReport, onApplied, onReportSaved, onClose }: {
+  let {
+    rollback,
+    session,
+    initialReport,
+    onApplied,
+    onReportSaved,
+    onClose,
+  }: {
     rollback: HistoryRollback;
     session: SyncSession;
     initialReport?: RollbackReport;
@@ -44,11 +68,19 @@
   const activeSelection = $derived(retryReview?.selection ?? selectionState);
   const selected = $derived(activeSelection?.selected);
   const reviewableChanges = $derived(retryReview?.retry.changes ?? preview?.plan.changes ?? []);
-  const reviewableCount = $derived(reviewableChanges.reduce((count, change) => count + change.changes.length, 0));
-  const selectedChanges = $derived(selected ? selectedRollbackChanges(reviewableChanges, selected) : []);
-  const selectedFieldCount = $derived(selectedChanges.reduce((count, change) => count + change.changes.length, 0));
+  const reviewableCount = $derived(
+    reviewableChanges.reduce((count, change) => count + change.changes.length, 0),
+  );
+  const selectedChanges = $derived(
+    selected ? selectedRollbackChanges(reviewableChanges, selected) : [],
+  );
+  const selectedFieldCount = $derived(
+    selectedChanges.reduce((count, change) => count + change.changes.length, 0),
+  );
   const conflicts = $derived(rollbackSelectionConflicts(selectedChanges));
-  const ineligibleRetryRows = $derived(retryReview?.retry.results.filter(({ status }) => status === "skipped") ?? []);
+  const ineligibleRetryRows = $derived(
+    retryReview?.retry.results.filter(({ status }) => status === "skipped") ?? [],
+  );
   const saved = untrack(() => initialReport);
   let busy = $state(!saved);
   let message = $state("");
@@ -63,8 +95,12 @@
   const finished = $derived(Boolean(viewedAttempt));
   const isLatest = $derived(viewedAttempt?.id === latestAttempt?.id);
   const failed = $derived(latestRollbackFailures(attempts));
-  const canReviewRetry = $derived(!comparing && isLatest && !latestAttempt?.pending && failed.length > 0);
-  const hasUnverified = $derived(!comparing && isLatest && viewedAttempt?.outcomes.some(({ status }) => status === "unverified"));
+  const canReviewRetry = $derived(
+    !comparing && isLatest && !latestAttempt?.pending && failed.length > 0,
+  );
+  const hasUnverified = $derived(
+    !comparing && isLatest && viewedAttempt?.outcomes.some(({ status }) => status === "unverified"),
+  );
   let statusArea = $state<HTMLDivElement>();
   let heading = $state<HTMLHeadingElement>();
   let retryHeading = $state<HTMLHeadingElement>();
@@ -79,7 +115,9 @@
       heading?.focus();
       void refresh();
     }
-    return () => { disposed = true; };
+    return () => {
+      disposed = true;
+    };
   });
 
   function select(keys: readonly string[], include: boolean): void {
@@ -114,8 +152,9 @@
     message = tr("app.rb.checking");
     try {
       preview = await loadHistoryRollbackPreview(rollback);
-      selectionState ??= readRollbackSelection(rollback.id)
-        ?? newRollbackSelection(preview.plan.changes.flatMap(changeParts).map(({ key }) => key));
+      selectionState ??=
+        readRollbackSelection(rollback.id) ??
+        newRollbackSelection(preview.plan.changes.flatMap(changeParts).map(({ key }) => key));
       message = "";
     } catch (error) {
       preview = undefined;
@@ -126,7 +165,16 @@
   }
 
   async function restore(): Promise<void> {
-    if (!preview || !selected || !selectedFieldCount || conflicts.length || !statusArea || busy || finished) return;
+    if (
+      !preview ||
+      !selected ||
+      !selectedFieldCount ||
+      conflicts.length ||
+      !statusArea ||
+      busy ||
+      finished
+    )
+      return;
     await runRestore(preview, selected);
   }
 
@@ -186,7 +234,9 @@
         message = "";
         return;
       }
-      recordAttempt(verifyRollbackAttempt(attempt, fresh.inventory, new Date().toISOString(), automatic));
+      recordAttempt(
+        verifyRollbackAttempt(attempt, fresh.inventory, new Date().toISOString(), automatic),
+      );
       message = "";
     } catch (error) {
       message = error instanceof Error ? error.message : tr("app.rb.checkResultsFailed");
@@ -197,55 +247,71 @@
 
   function recordAttempt(attempt: RollbackAttempt): void {
     const next = attempts.some(({ id }) => id === attempt.id)
-      ? attempts.map((item) => item.id === attempt.id ? attempt : item)
+      ? attempts.map((item) => (item.id === attempt.id ? attempt : item))
       : [...attempts, attempt];
     reportSaved = saveRollbackAttempt(rollback, attempt);
-    attempts = reportSaved ? readRollbackReport(rollback.id)?.report.attempts ?? next : next;
+    attempts = reportSaved ? (readRollbackReport(rollback.id)?.report.attempts ?? next) : next;
     viewedId = attempt.id;
     if (reportSaved) onReportSaved();
   }
 
-  async function runRestore(reviewed: RollbackReview, selection: ReadonlySet<string>, retry = false): Promise<void> {
+  async function runRestore(
+    reviewed: RollbackReview,
+    selection: ReadonlySet<string>,
+    retry = false,
+  ): Promise<void> {
     if (!statusArea) return;
     const status = statusArea;
     busy = true;
     message = "";
     try {
-      const result = await executeHistoryRollback(rollback, reviewed, selection, {
-        session,
-        status,
-        onApplied,
-        isActive: () => !disposed,
-        record(attempt) {
-          if (attempt.pending) retryReview = undefined;
-          recordAttempt(attempt);
+      const result = await executeHistoryRollback(
+        rollback,
+        reviewed,
+        selection,
+        {
+          session,
+          status,
+          onApplied,
+          isActive: () => !disposed,
+          record(attempt) {
+            if (attempt.pending) retryReview = undefined;
+            recordAttempt(attempt);
+          },
+          confirm: (details, changes) => {
+            const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
+            const spoolCount = changes.length;
+            return confirmDialog({
+              title: tr("app.rb.confirmTitle"),
+              body: [
+                tr("app.rb.confirmBody", {
+                  fields: fieldCount,
+                  spools: spoolCount,
+                  target: details.target,
+                }),
+                ...(details.rollback ? [tr("app.rb.confirmFile")] : []),
+              ],
+              details: rollbackConfirmationDetails(changes),
+              confirmLabel: tr("app.rb.confirmLabel"),
+              tone: "danger",
+            });
+          },
         },
-        confirm: (details, changes) => {
-          const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
-          const spoolCount = changes.length;
-          return confirmDialog({
-            title: tr("app.rb.confirmTitle"),
-            body: [
-              tr("app.rb.confirmBody", { fields: fieldCount, spools: spoolCount, target: details.target }),
-              ...(details.rollback ? [tr("app.rb.confirmFile")] : []),
-            ],
-            details: rollbackConfirmationDetails(changes),
-            confirmLabel: tr("app.rb.confirmLabel"),
-            tone: "danger",
-          });
-        },
-      }, retry ? failed : undefined);
+        retry ? failed : undefined,
+      );
 
       if (result.kind === "changed") {
         if (retryReview) {
           const fresh = result.review;
-          retryReview = { ...retryReview, checked: fresh, retry: prepareRollbackRetry(failed, fresh.plan) };
+          retryReview = {
+            ...retryReview,
+            checked: fresh,
+            retry: prepareRollbackRetry(failed, fresh.plan),
+          };
         } else {
           preview = result.review;
         }
-        message = retry
-          ? tr("app.rb.changedRetry")
-          : tr("app.rb.changed");
+        message = retry ? tr("app.rb.changedRetry") : tr("app.rb.changed");
       } else if (result.kind === "recheck-failed") {
         if (!retryReview) preview = undefined;
         message = result.error instanceof Error ? result.error.message : tr("app.rb.recheckFailed");
@@ -264,7 +330,9 @@
 </script>
 
 <section class="rollback-preview" aria-labelledby="rollback-preview-heading">
-  <h3 id="rollback-preview-heading" tabindex="-1" bind:this={heading}>{saved ? tr("app.rb.resultsTitle") : tr("app.rb.previewTitle")}</h3>
+  <h3 id="rollback-preview-heading" tabindex="-1" bind:this={heading}>
+    {saved ? tr("app.rb.resultsTitle") : tr("app.rb.previewTitle")}
+  </h3>
   <p role="status">{message}</p>
   {#if viewedAttempt && !retryReview}
     {#if !reportSaved}
@@ -272,8 +340,12 @@
     {/if}
     <div class="button-row">
       {#if attempts.length > 1}
-        <ToggleButton label={tr("app.rb.compareToggle")} pressed={comparing} disabled={busy}
-          onclick={() => comparing = !comparing} />
+        <ToggleButton
+          label={tr("app.rb.compareToggle")}
+          pressed={comparing}
+          disabled={busy}
+          onclick={() => (comparing = !comparing)}
+        />
       {/if}
       <RollbackReportDownload rollbackId={rollback.id} {attempts} />
     </div>
@@ -282,13 +354,22 @@
     {:else}
       <label class="attempt-picker">
         {tr("app.rb.attemptPicker")}
-        <select value={viewedAttempt.id} onchange={(event) => viewedId = event.currentTarget.value} disabled={busy}>
+        <select
+          value={viewedAttempt.id}
+          onchange={(event) => (viewedId = event.currentTarget.value)}
+          disabled={busy}
+        >
           {#each attempts.toReversed() as attempt, index (attempt.id)}
-            <option value={attempt.id}>{describeRollbackAttempt(attempt, attempts.length - index)}</option>
+            <option value={attempt.id}>
+              {describeRollbackAttempt(attempt, attempts.length - index)}
+            </option>
           {/each}
         </select>
       </label>
-      <p class="report-time">{tr("app.rb.lastChecked")} <time datetime={viewedAttempt.updatedAt}>{formatHistoryTime(viewedAttempt.updatedAt)}</time></p>
+      <p class="report-time">
+        {tr("app.rb.lastChecked")}
+        <time datetime={viewedAttempt.updatedAt}>{formatHistoryTime(viewedAttempt.updatedAt)}</time>
+      </p>
       {#if viewedAttempt.pending}
         <p class="report-time">{tr("app.rb.pending")}</p>
       {/if}
@@ -300,7 +381,13 @@
   {:else if selected && (retryReview || preview)}
     {#if retryReview}<h4 tabindex="-1" bind:this={retryHeading}>{tr("app.rb.chooseRetry")}</h4>{/if}
     {#if reviewableCount || !retryReview}
-      <p role="status">{tr("app.rb.selectedCount", { selected: selectedFieldCount, total: reviewableCount, count: selectedChanges.length })}</p>
+      <p role="status">
+        {tr("app.rb.selectedCount", {
+          selected: selectedFieldCount,
+          total: reviewableCount,
+          count: selectedChanges.length,
+        })}
+      </p>
     {/if}
     {#if selectionStorage === "selection"}
       <p role="status">{tr("app.rb.selSaved")}</p>
@@ -328,7 +415,9 @@
     {/if}
     {#if retryReview && ineligibleRetryRows.length}
       <Collapsible.Root defaultOpen>
-        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.unavailable", { count: ineligibleRetryRows.length })}</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">
+          {tr("app.rb.unavailable", { count: ineligibleRetryRows.length })}
+        </Collapsible.Trigger>
         <Collapsible.Panel>
           <ul>
             {#each ineligibleRetryRows as row (JSON.stringify([row.sourceId, row.field]))}
@@ -340,7 +429,9 @@
     {/if}
     {#if !retryReview && preview?.plan.skipped.length}
       <Collapsible.Root defaultOpen>
-        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.skippedCount", { count: preview.plan.skipped.length })}</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">
+          {tr("app.rb.skippedCount", { count: preview.plan.skipped.length })}
+        </Collapsible.Trigger>
         <Collapsible.Panel>
           <ul>
             {#each preview.plan.skipped as skip}
@@ -352,9 +443,13 @@
     {/if}
     {#if !retryReview && preview?.plan.creations.length}
       <Collapsible.Root>
-        <Collapsible.Trigger class="rollback-trigger">{tr("app.rb.kept", { count: preview.plan.creations.length })}</Collapsible.Trigger>
+        <Collapsible.Trigger class="rollback-trigger">
+          {tr("app.rb.kept", { count: preview.plan.creations.length })}
+        </Collapsible.Trigger>
         <Collapsible.Panel>
-          <ul>{#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}</ul>
+          <ul>
+            {#each preview.plan.creations as creation}<li>{creation.label}</li>{/each}
+          </ul>
         </Collapsible.Panel>
       </Collapsible.Root>
     {/if}
@@ -363,39 +458,207 @@
   <div class="button-row">
     {#if retryReview}
       {#if reviewableCount}
-        <ButtonRoot class="button rollback-confirm" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restoreRetry}>{tr("app.rb.confirmRetry")}</ButtonRoot>
+        <ButtonRoot
+          class="button rollback-confirm"
+          disabled={busy || !selectedFieldCount || conflicts.length > 0}
+          onclick={restoreRetry}
+        >
+          {tr("app.rb.confirmRetry")}
+        </ButtonRoot>
       {/if}
-      <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>{tr("app.rb.backResults")}</ButtonRoot>
+      <ButtonRoot class="button secondary" disabled={busy} onclick={closeRetry}>
+        {tr("app.rb.backResults")}
+      </ButtonRoot>
     {:else}
       {#if canReviewRetry}
-        <ButtonRoot class="button" disabled={busy} onclick={reviewRetry}>{tr("app.rb.retryFailed")}</ButtonRoot>
+        <ButtonRoot class="button" disabled={busy} onclick={reviewRetry}>
+          {tr("app.rb.retryFailed")}
+        </ButtonRoot>
       {/if}
       {#if hasUnverified}
-        <ButtonRoot class="button secondary" disabled={busy} onclick={() => checkResults()}>{tr("app.rb.checkAgain")}</ButtonRoot>
+        <ButtonRoot class="button secondary" disabled={busy} onclick={() => checkResults()}>
+          {tr("app.rb.checkAgain")}
+        </ButtonRoot>
       {/if}
     {/if}
     {#if !finished && preview?.plan.fields}
-      <ButtonRoot class="button rollback-confirm" disabled={busy || !selectedFieldCount || conflicts.length > 0} onclick={restore}>{tr("app.rb.confirmRestore")}</ButtonRoot>
+      <ButtonRoot
+        class="button rollback-confirm"
+        disabled={busy || !selectedFieldCount || conflicts.length > 0}
+        onclick={restore}
+      >
+        {tr("app.rb.confirmRestore")}
+      </ButtonRoot>
     {:else if !finished && !preview && !busy}
-      <ButtonRoot class="button secondary" onclick={refresh}>{tr("app.rb.retryPreview")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={refresh}>
+        {tr("app.rb.retryPreview")}
+      </ButtonRoot>
     {/if}
-    <ButtonRoot class="button secondary" disabled={busy} onclick={onClose}>{tr("app.rb.closePreview")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={busy} onclick={onClose}>
+      {tr("app.rb.closePreview")}
+    </ButtonRoot>
   </div>
 </section>
 
 <style>
-  .rollback-preview { display: grid; gap: 8px; margin-block: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
-  .rollback-preview h3, .rollback-preview p { margin: 0; }
-  .rollback-preview h4 { margin-block: 4px; font-weight: 650; }
-  .result-panel { display: grid; gap: 8px; }
-  .report-time { color: var(--muted); font-size: 13px; }
-  .attempt-picker { display: grid; gap: 4px; max-inline-size: 26rem; font-size: 13px; font-weight: 650; }
-  .attempt-picker select { min-block-size: 42px; min-inline-size: 0; padding-block: 0.45rem; padding-inline-start: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); }
-  .attempt-picker select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-  .rollback-preview .button-row { flex-wrap: wrap; }
-  :global(.rollback-confirm:not(:disabled)) { background: var(--danger); border-color: var(--danger); color: var(--paper); }
-  :global(.rollback-confirm:not(:disabled):hover) { background: color-mix(in oklab, var(--danger) 85%, black); }
-  :global(.rollback-confirm:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }
-  :global(.rollback-trigger:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
-  :global(.rollback-trigger) { display: inline-flex; align-items: center; min-block-size: 36px; border: 0; background: transparent; padding: 0; color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 650; }
+  .rollback-preview {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 0.75rem;
+    padding: 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+  .rollback-preview h3,
+  .rollback-preview p {
+    margin: 0;
+  }
+  .rollback-preview h3 {
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .rollback-preview h4 {
+    margin: 0.25rem 0 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 660;
+    letter-spacing: -0.015em;
+  }
+  .rollback-preview p {
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .rollback-preview p[role="status"]:empty {
+    margin-block-start: -0.5rem;
+  }
+  .rollback-preview ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem 0.625rem 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .rollback-preview ul[role="status"] {
+    border-color: color-mix(in oklab, var(--danger) 35%, var(--line));
+    background: color-mix(in oklab, var(--danger) 8%, var(--paper));
+    color: var(--danger);
+  }
+  .result-panel {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .report-time {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .attempt-picker {
+    display: grid;
+    gap: 0.375rem;
+    max-inline-size: 28rem;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 640;
+  }
+  .attempt-picker select {
+    min-block-size: 2.625rem;
+    min-inline-size: 0;
+    padding-block: 0.45rem;
+    padding-inline-start: 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    corner-shape: squircle;
+    background-color: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .attempt-picker select:hover {
+    border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong));
+    background-color: var(--paper);
+  }
+  .attempt-picker select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    background-color: var(--paper);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .rollback-preview .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  :global(.rollback-confirm:not(:disabled)) {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--paper);
+    box-shadow: var(--shadow-xs);
+    transition:
+      filter 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  :global(.rollback-confirm:not(:disabled):hover) {
+    filter: brightness(0.92);
+    box-shadow: var(--shadow-sm);
+  }
+  :global(.rollback-confirm:focus-visible) {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 24%, transparent);
+  }
+  :global(.rollback-trigger) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    corner-shape: squircle;
+    background: transparent;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    color: var(--accent-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 640;
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out);
+  }
+  :global(.rollback-trigger:hover) {
+    background: var(--accent-soft);
+    border-color: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  :global(.rollback-trigger:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--ring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .attempt-picker select,
+    :global(.rollback-confirm:not(:disabled)),
+    :global(.rollback-trigger) {
+      transition: none;
+    }
+  }
 </style>

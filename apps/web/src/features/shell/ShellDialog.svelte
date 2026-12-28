@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount, untrack, type Snippet } from "svelte";
   import { enableBackdropDismiss } from "@spoolsync/web-shared/browser/dialog-dismiss";
+  import { onMount, untrack, type Snippet } from "svelte";
 
   let {
     open = $bindable(false),
@@ -76,16 +76,16 @@
     max-block-size: calc(100dvh - 2rem);
     margin: auto;
     border: 1px solid var(--line);
-    border-radius: 1rem;
+    border-radius: var(--radius-xl);
     corner-shape: squircle;
     background: var(--paper);
     padding: 0;
     color: var(--ink);
-    box-shadow: 0 24px 60px color-mix(in oklab, var(--ink) 22%, transparent);
+    box-shadow: var(--shadow-lg);
     overflow: clip;
     opacity: 0;
     transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.18s;
+    transition-duration: 0.2s;
     transition-timing-function: var(--ease-out, ease-out);
     transition-behavior: allow-discrete;
   }
@@ -120,15 +120,15 @@
 
   .shell-dialog::backdrop {
     background: rgb(0 0 0 / 0);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(5px);
     transition-property: background-color, display, overlay;
-    transition-duration: 0.18s;
+    transition-duration: 0.2s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
   }
 
   .shell-dialog[open]::backdrop {
-    background: rgb(0 0 0 / 0.28);
+    background: rgb(0 0 0 / 0.36);
   }
 
   @starting-style {

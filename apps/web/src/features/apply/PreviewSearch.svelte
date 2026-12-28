@@ -1,6 +1,10 @@
 <script lang="ts">
   import { tr } from "../../i18n";
-  let { label, value, onSearch }: {
+  let {
+    label,
+    value,
+    onSearch,
+  }: {
     label: string;
     value: string;
     onSearch: (value: string) => void;
@@ -35,19 +39,38 @@
     onkeydown={handleKeydown}
   />
   {#if value}
-    <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={clear}>×</button>
+    <button type="button" class="clear-search" aria-label={tr("app.ws.clear")} onclick={clear}>
+      ×
+    </button>
   {/if}
 </label>
 
 <style>
-  .preview-search { position: relative; display: block; min-inline-size: 0; }
+  .preview-search {
+    position: relative;
+    display: block;
+    min-inline-size: 0;
+  }
   input {
     background: var(--paper);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: 40px;
     padding-inline: 12px 36px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  input:hover {
+    border-color: var(--line-strong);
+  }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .clear-search {
     position: absolute;

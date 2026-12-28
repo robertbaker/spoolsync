@@ -254,15 +254,28 @@
   .palette-search input {
     flex: 1;
     min-inline-size: 0;
-    min-block-size: 44px;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: var(--canvas);
-    padding: 0 0.875rem;
+    min-block-size: 46px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 0 0.95rem;
     color: var(--ink);
     font: inherit;
     font-size: 16px;
     text-overflow: ellipsis;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+
+  .palette-search input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   :global(.palette-close) {
@@ -272,11 +285,16 @@
     inline-size: 44px;
     block-size: 44px;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: transparent;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--paper);
     color: var(--muted);
     cursor: pointer;
     font-size: 1.25rem;
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out);
   }
 
   :global(.palette-close:hover) {
@@ -378,13 +396,16 @@
 
   kbd {
     display: inline-block;
-    min-inline-size: 1.25rem;
-    margin-inline-end: 0.125rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 0 0.25rem;
+    min-inline-size: 1.35rem;
+    margin-inline-end: 0.2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    box-shadow: 0 1px 0 var(--line);
+    padding: 1px 0.3rem;
     font-family: ui-monospace, monospace;
     font-size: 11px;
+    font-weight: 600;
     text-align: center;
   }
 

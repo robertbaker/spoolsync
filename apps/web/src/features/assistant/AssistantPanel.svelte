@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
   import { ASSISTANT_PROVIDERS } from "@spoolsync/core/assistant";
+  import { onMount, tick } from "svelte";
 
   import { tr } from "../../i18n";
   import { assistantChat } from "./assistant-chat.svelte";
@@ -103,7 +103,17 @@
         title={tr("app.ai.quick")}
         onclick={() => (showSettings = !showSettings)}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" />
         </svg>
       </button>
@@ -115,7 +125,17 @@
         disabled={!assistantChat.entries.length}
         onclick={() => assistantChat.clear()}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
         </svg>
       </button>
@@ -126,7 +146,17 @@
         title={tr("app.ai.closeEsc")}
         onclick={onClose}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M18 6 6 18M6 6l12 12" />
         </svg>
       </button>
@@ -252,12 +282,7 @@
         {tr("app.ai.stop")}
       </button>
     {:else}
-      <button
-        type="button"
-        class="primary-btn"
-        disabled={!draft.trim()}
-        onclick={sendDraft}
-      >
+      <button type="button" class="primary-btn" disabled={!draft.trim()} onclick={sendDraft}>
         {tr("app.ai.send")}
       </button>
     {/if}
@@ -577,11 +602,13 @@
   }
   .confirm-card {
     background: var(--paper);
-    border: 1px solid var(--primary);
-    border-radius: 12px;
-    padding: 0.7rem;
+    border: 1px solid color-mix(in oklab, var(--primary) 45%, var(--line));
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
+    padding: 0.8rem;
     display: grid;
-    gap: 0.55rem;
+    gap: 0.6rem;
     font-size: 0.82rem;
   }
   .confirm-card p {
@@ -655,24 +682,41 @@
     field-sizing: content;
     max-block-size: 7rem;
     min-block-size: 2.35rem;
-    background: var(--canvas);
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
     color: var(--ink);
     font: inherit;
     font-size: 0.86rem;
-    padding: 0.45rem 0.65rem;
+    padding: 0.5rem 0.75rem;
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .composer textarea:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .primary-btn,
   .secondary-btn {
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     corner-shape: squircle;
     cursor: pointer;
     font: inherit;
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 620;
     min-block-size: 36px;
-    padding: 0 0.85rem;
+    padding: 0 0.9rem;
+    box-shadow: var(--shadow-xs);
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
   }
   .primary-btn {
     background: var(--primary);

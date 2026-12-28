@@ -56,18 +56,28 @@
 <style>
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
     gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   li {
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 15px 17px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  li:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
   p {
     margin: 0;
@@ -80,36 +90,51 @@
     text-transform: uppercase;
   }
   .count {
-    margin-block-start: 4px;
-    font-size: 25px;
-    font-weight: 760;
+    margin-block-start: 6px;
+    color: var(--ink);
+    font-size: 28px;
+    font-weight: 780;
+    line-height: 1.1;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
   }
   .count span {
+    margin-inline-start: 3px;
     color: var(--muted);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 550;
     letter-spacing: 0;
   }
   .detail {
-    margin-block-start: 2px;
+    margin-block-start: 4px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
   }
   .low {
-    margin-block-start: 6px;
-    color: color-mix(in oklab, var(--warning) 72%, var(--ink));
-    font-size: 12px;
-    font-weight: 650;
+    display: inline-flex;
+    align-self: flex-start;
+    margin-block-start: 8px;
+    border: 1px solid color-mix(in oklab, var(--warning) 30%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--warning) 10%, var(--paper));
+    padding: 2px 9px;
+    color: color-mix(in oklab, var(--warning) 80%, var(--ink));
+    font-size: 11.5px;
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
   }
   @media (max-width: 40rem) {
     .stats {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
       gap: 8px;
     }
     li {
-      padding: 12px 14px;
+      padding: 13px 14px;
+    }
+    .count {
+      font-size: 24px;
     }
   }
 </style>

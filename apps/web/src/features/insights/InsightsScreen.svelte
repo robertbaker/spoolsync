@@ -281,20 +281,26 @@
     gap: 6px;
   }
   .jump button {
-    min-block-size: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--line-strong);
+    min-block-size: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--paper);
     color: var(--ink);
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 620;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
   .jump button:hover {
-    border-color: var(--primary);
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--line));
     background: var(--accent-soft);
+    box-shadow: var(--shadow-sm);
   }
   .jump button:focus-visible {
     outline: 2px solid var(--primary);
@@ -328,11 +334,19 @@
   .card {
     min-inline-size: 0;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
     scroll-margin-block-start: 80px;
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
   .card-title {
     margin: 0;

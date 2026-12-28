@@ -25,12 +25,40 @@
       <li><a href={link.href} target="_blank" rel="noopener noreferrer">{tr(link.label)}</a></li>
     {/each}
   </ul>
-  <p>{tr("app.about.independent", { services: allServiceNames(undefined, "or", ["Bambu Lab"]) })}</p>
+  <p>
+    {tr("app.about.independent", { services: allServiceNames(undefined, "or", ["Bambu Lab"]) })}
+  </p>
 </section>
 
 <style>
-  .settings-section { border-block-start: 1px solid var(--line); padding-block: 1.5rem; }
-  ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .5rem 0; padding: 0; list-style: none; }
-  a { display: inline-flex; min-block-size: 36px; align-items: center; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-  p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
+  .settings-section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    box-shadow: var(--shadow-xs);
+    padding: clamp(1.1rem, 2.4vw, 1.5rem);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-flex;
+    min-block-size: 36px;
+    align-items: center;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
 </style>

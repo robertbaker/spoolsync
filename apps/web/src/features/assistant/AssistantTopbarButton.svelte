@@ -23,18 +23,32 @@
     display: none;
     flex: none;
     place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border: 1px solid var(--primary);
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border: 1px solid color-mix(in oklab, var(--primary) 85%, black);
     border-radius: 999px;
     background: var(--primary);
     color: var(--primary-foreground);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition:
+      background-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out),
+      scale 140ms var(--ease-out);
+  }
+  .assistant-topbar:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 4px 14px -2px color-mix(in oklab, var(--primary) 36%, transparent);
   }
   .assistant-topbar:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .assistant-topbar:active {
+      scale: 0.94;
+    }
   }
   @media (max-width: 767.98px) {
     .assistant-topbar {

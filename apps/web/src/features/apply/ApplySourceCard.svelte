@@ -1,14 +1,32 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import type { Snippet } from "svelte";
   import type { PlannedChange } from "@spoolsync/core/core/compare";
   import type { WritableSourceId } from "@spoolsync/core/core/model";
-  import type { ExtraDownloadAction } from "./source-actions";
-  import PlanDetails from "./PlanDetails.svelte";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import type { Snippet } from "svelte";
 
-  let { source, label, changes, excluded, updates, creations, action, remote, disabled, selectionDisabled,
-    corrections, options, extraActions = [], note = "", onAction, onExtraDownload, onSelection }: {
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
+  import PlanDetails from "./PlanDetails.svelte";
+  import type { ExtraDownloadAction } from "./source-actions";
+
+  let {
+    source,
+    label,
+    changes,
+    excluded,
+    updates,
+    creations,
+    action,
+    remote,
+    disabled,
+    selectionDisabled,
+    corrections,
+    options,
+    extraActions = [],
+    note = "",
+    onAction,
+    onExtraDownload,
+    onSelection,
+  }: {
     source: WritableSourceId;
     label: string;
     changes: readonly PlannedChange[];
@@ -32,19 +50,34 @@
 <article>
   <header>
     <h3>{label}</h3>
-    <p>{tr("app.card.updates", { count: updates })}{#if !corrections}<span aria-hidden="true">{" · "}</span>{tr("app.card.creations", { count: creations })}{/if}</p>
+    <p>
+      {tr("app.card.updates", { count: updates })}{#if !corrections}
+        <span aria-hidden="true">{" · "}</span>{tr("app.card.creations", { count: creations })}
+      {/if}
+    </p>
   </header>
-  <PlanDetails sourceLabel={label} {changes} {excluded} disabled={selectionDisabled} {onSelection} startOpen={corrections} />
+  <PlanDetails
+    sourceLabel={label}
+    {changes}
+    {excluded}
+    disabled={selectionDisabled}
+    {onSelection}
+    startOpen={corrections}
+  />
   {#if options}{@render options(source)}{/if}
   <footer>
     <div class="button-row">
-      <ButtonRoot class={`button${remote ? " write" : ""}`} {disabled} onclick={onAction}>{action}</ButtonRoot>
+      <ButtonRoot class={`button${remote ? " write" : ""}`} {disabled} onclick={onAction}>
+        {action}
+      </ButtonRoot>
       {#each extraActions as extra (extra.label)}
         <ButtonRoot
           class="button secondary"
           disabled={extra.disabled}
           onclick={() => onExtraDownload?.(extra.alternateIndex)}
-        >{extra.label}</ButtonRoot>
+        >
+          {extra.label}
+        </ButtonRoot>
       {/each}
     </div>
     {#if note}
@@ -54,20 +87,87 @@
 </article>
 
 <style>
-  article { min-inline-size: 0; border: 1px solid var(--line); border-radius: 14px; corner-shape: squircle; background: var(--paper); padding: clamp(14px, 3vw, 20px); }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
-  h3, p { margin: 0; }
-  h3 { font-size: 16px; }
-  p { color: var(--muted); font-size: 13px; }
-  footer { margin-block-start: 10px; }
-  .source-note { margin-block-start: 8px; font-size: 12px; line-height: 1.5; }
-  :global(.button.write) { background: var(--danger); color: var(--paper); }
-  :global(.button.write:hover:not(:disabled)) { opacity: .9; }
+  article {
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    background: var(--paper);
+    box-shadow: var(--shadow-xs);
+    padding: clamp(16px, 3vw, 22px);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  article:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    justify-content: space-between;
+    padding-block-end: 10px;
+    border-block-end: 1px solid var(--line);
+  }
+  h3,
+  p {
+    margin: 0;
+  }
+  h3 {
+    font-size: 16.5px;
+    font-weight: 720;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    padding: 3px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+  }
+  p {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer {
+    margin-block-start: 14px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--line);
+  }
+  .source-note {
+    margin-block-start: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  :global(.button.write) {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: var(--paper);
+  }
+  :global(.button.write:hover:not(:disabled)) {
+    filter: brightness(1.06);
+    box-shadow: 0 4px 14px -2px color-mix(in oklab, var(--danger) 32%, transparent);
+  }
   @media (max-width: 600px) {
-    footer :global(.button) { inline-size: 100%; }
+    footer :global(.button) {
+      inline-size: 100%;
+    }
   }
   @media print {
-    article { break-inside: avoid-page; background: none; }
-    footer { display: none; }
+    article {
+      break-inside: avoid-page;
+      background: none;
+    }
+    footer {
+      display: none;
+    }
   }
 </style>

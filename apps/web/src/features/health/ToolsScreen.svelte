@@ -106,11 +106,24 @@
       <article class="stat-card">
         <span>{tr("app.tools.inventories")}</span><strong>{inventories.length}</strong>
       </article>
-      <article class="stat-card"><span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong></article>
-      <button type="button" class="stat" class:stat-alert={health.affected > 0} class:stat-good={health.affected === 0} onclick={() => jumpTo("health-title")}>
+      <article class="stat-card">
+        <span>{tr("app.tools.checked")}</span><strong>{totalSpools}</strong>
+      </article>
+      <button
+        type="button"
+        class="stat"
+        class:stat-alert={health.affected > 0}
+        class:stat-good={health.affected === 0}
+        onclick={() => jumpTo("health-title")}
+      >
         <span>{tr("app.tools.needCheck")}</span><strong>{health.affected}</strong>
       </button>
-      <button type="button" class="stat" class:stat-alert={reorder.length > 0} onclick={() => jumpTo("reorder-title")}>
+      <button
+        type="button"
+        class="stat"
+        class:stat-alert={reorder.length > 0}
+        onclick={() => jumpTo("reorder-title")}
+      >
         <span>{tr("app.tools.runningLow")}</span><strong>{reorder.length}</strong>
       </button>
     </section>
@@ -257,10 +270,18 @@
   .tool-card {
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .tool-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
   }
   .tool-heading {
     display: flex;
@@ -272,27 +293,26 @@
     min-height: 42px;
     margin: 10px 0 16px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1.55;
   }
   .health-pill {
     display: inline-flex;
     min-height: 28px;
     align-items: center;
+    border: 1px solid color-mix(in oklab, var(--warning) 30%, transparent);
     border-radius: 999px;
-    background: var(--secondary);
-    padding: 0 10px;
-    color: var(--muted);
+    background: var(--orange-soft);
+    padding: 0 11px;
+    color: var(--orange-dark);
     font-size: 12px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .health-pill {
-    background: var(--orange-soft);
-    color: var(--orange-dark);
-  }
   .health-pill.good {
-    background: color-mix(in oklab, var(--green) 14%, var(--paper));
+    border-color: color-mix(in oklab, var(--green) 30%, transparent);
+    background: color-mix(in oklab, var(--green) 12%, var(--paper));
     color: var(--green);
   }
   .metric-list {
@@ -304,12 +324,19 @@
   }
   .metric-list li {
     display: flex;
-    min-height: 43px;
+    min-height: 44px;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     border-top: 1px solid var(--line);
-    font-size: 13px;
+    padding-inline: 6px;
+    margin-inline: -6px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    transition: background-color 120ms var(--ease-out);
+  }
+  .metric-list li:hover {
+    background: color-mix(in oklab, var(--secondary) 55%, var(--paper));
   }
   .metric-list a {
     color: var(--accent-text);
@@ -341,8 +368,10 @@
     text-decoration-thickness: 2px;
   }
   .tool-empty-note {
-    border-radius: 9px;
-    background: var(--secondary);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
     padding: 16px;
     color: var(--muted);
     font-size: 13px;

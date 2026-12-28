@@ -220,10 +220,18 @@
 <style>
   .workshop-card {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     corner-shape: squircle;
     background: var(--paper);
-    padding: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+
+  .workshop-card:hover {
+    border-color: var(--line-strong);
   }
 
   .intro,
@@ -234,42 +242,74 @@
     line-height: 1.5;
   }
 
+  .note:empty {
+    margin: 0;
+  }
+
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-    gap: 14px 20px;
-    max-inline-size: 26rem;
-    margin-block-start: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 14px 18px;
+    max-inline-size: 28rem;
+    margin-block-start: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 14px 16px;
   }
 
   .fields label {
     display: grid;
     gap: 6px;
-    font-size: 13.5px;
-    font-weight: 650;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 660;
+    letter-spacing: -0.005em;
   }
 
   .fields input {
     inline-size: 100%;
     min-block-size: 42px;
     border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     background: var(--paper);
     padding: 0 12px;
     color: var(--ink);
+    font-size: 15px;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+
+  .fields input:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--line-strong));
+  }
+
+  .fields input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
   }
 
   .fields input[aria-invalid="true"] {
     border-color: var(--danger);
   }
 
+  .fields input[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 28%, transparent);
+  }
+
   .button-row {
-    margin-block-start: 12px;
+    margin-block-start: 14px;
   }
 
   .button-row.small :global(.button) {
     min-block-size: 36px;
+    border-radius: var(--radius-sm);
     font-size: 12.5px;
   }
 
@@ -282,8 +322,9 @@
   .result {
     min-block-size: 1.5em;
     margin: 14px 0 0;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.5;
+    font-variant-numeric: tabular-nums;
   }
 
   .result:empty {
@@ -294,45 +335,55 @@
   .result:not(:empty) {
     border: 1px solid var(--line);
     border-inline-start-width: 3px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    corner-shape: squircle;
+    background: var(--surface-subtle);
+    padding: 11px 14px;
+    box-shadow: var(--shadow-xs);
   }
 
   .result.ok {
+    border-color: color-mix(in oklab, var(--primary) 26%, var(--line));
     border-inline-start-color: var(--primary);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-weight: 650;
   }
 
   .result.warning {
+    border-color: color-mix(in oklab, var(--warning) 30%, var(--line));
     border-inline-start-color: var(--warning);
+    background: color-mix(in oklab, var(--warning) 9%, var(--paper));
+    color: color-mix(in oklab, var(--warning) 85%, var(--ink));
+    font-weight: 650;
   }
 
   .result.error {
+    border-color: color-mix(in oklab, var(--danger) 30%, var(--line));
     border-inline-start-color: var(--danger);
-  }
-
-  .result.ok {
-    font-weight: 650;
-  }
-
-  .result.warning {
-    color: var(--warning);
-    font-weight: 650;
-  }
-
-  .result.error {
+    background: color-mix(in oklab, var(--danger) 9%, var(--paper));
     color: var(--danger);
+    font-weight: 600;
   }
 
   .outcome {
     min-block-size: 1.5em;
-    margin: 8px 0 0;
+    margin: 10px 0 0;
+    color: var(--ink);
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .outcome:empty {
+    min-block-size: 0;
+    margin: 0;
   }
 
   .outcome a {
     color: var(--accent-text);
     font-weight: 650;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .outcome a:hover {

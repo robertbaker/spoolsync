@@ -12,7 +12,11 @@
 <!-- Colors are fixed (black on white) so the code scans whatever the app theme is. -->
 <article
   class="spool-label"
-  aria-label={tr("app.labels.card", { brand: label.brand, material: label.material, color: label.color })}
+  aria-label={tr("app.labels.card", {
+    brand: label.brand,
+    material: label.material,
+    color: label.color,
+  })}
   style:--label-w={`${preset.widthMm}mm`}
   style:--label-h={`${preset.heightMm}mm`}
   style:--label-qr={`${preset.qrMm}mm`}
@@ -96,11 +100,18 @@
     color: #000;
     font-size: 3.2mm;
     font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text .weight {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .text .id {
-    font-family: ui-monospace, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 2.2mm;
+    font-variant-numeric: tabular-nums;
   }
 
   .qr {
