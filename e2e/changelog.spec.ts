@@ -122,6 +122,9 @@ test("the first visit after an update says so once, but a first-ever visit does 
   expect(headerBox).not.toBeNull();
   expect(toastBox).not.toBeNull();
   expect(toastBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+  await page.getByRole("button", { name: "See what's new" }).click();
+  await expect(page.getByRole("dialog", { name: "What's new" })).toBeVisible();
+  await expect(page.getByText(/SpoolSync updated to/)).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("spoolsync:last-seen-version"))).toBe(
     version,
   );

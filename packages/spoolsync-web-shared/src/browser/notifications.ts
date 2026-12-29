@@ -30,6 +30,8 @@ export function showToast(
   tone: Tone = "info",
   // Errors stay longer (WCAG 2.2.1): people need time to read what went wrong.
   durationMs = tone === "error" ? 8000 : 2800,
+  // A link-styled button after the message; using it also dismisses the toast.
+  action?: { label: string; run: () => void },
 ): HTMLElement {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -43,13 +45,25 @@ export function showToast(
     document.body.append(container);
   }
 
+  const actionButton =
+    action &&
+    h(
+      "button",
+      {
+        type: "button",
+        class:
+          "rounded font-semibold underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+      },
+      action.label,
+    );
+
   const toast = h(
     "div",
     {
       class: `pointer-events-auto flex items-center justify-between gap-3 rounded-xl border p-3.5 text-sm shadow-lg backdrop-blur-md transition-all duration-200 motion-reduce:transition-none opacity-0 translate-y-2 bg-card ${TONES[tone]}`,
       role: tone === "error" ? "alert" : "status",
     },
-    h("span", { class: "font-medium leading-snug" }, message),
+    h("span", { class: "font-medium leading-snug" }, message, actionButton && " ", actionButton),
     h(
       "button",
       {
@@ -57,6 +71,7 @@ export function showToast(
         class:
           "ml-2 inline-flex size-7 shrink-0 items-center justify-center rounded text-xs opacity-70 hover:opacity-100 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         "aria-label": t("app.toast.dismiss"),
+        "data-toast-dismiss": "",
       },
       h("span", { "aria-hidden": "true" }, "✕"),
     ),
@@ -87,7 +102,11 @@ export function showToast(
     if (!toast.contains(event.relatedTarget as Node | null)) arm();
   });
 
-  toast.querySelector("button")?.addEventListener("click", () => dismiss(true));
+  toast.querySelector("[data-toast-dismiss]")?.addEventListener("click", () => dismiss(true));
+  actionButton?.addEventListener("click", () => {
+    dismiss(true);
+    action?.run();
+  });
   container.append(toast);
   requestAnimationFrame(() => {
     toast.classList.remove("opacity-0", "translate-y-2");
