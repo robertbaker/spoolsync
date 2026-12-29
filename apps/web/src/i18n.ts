@@ -14,6 +14,8 @@ import {
 } from "@spoolsync/web-shared/i18n";
 import { createSubscriber } from "svelte/reactivity";
 
+import type { SavedGroupId } from "./features/settings/groups";
+
 /**
  * Redraws whatever read text through these helpers when the language changes. The shared module
  * fires `LOCALE_CHANGED` only once the new catalogue has downloaded, so a template never shows a
@@ -51,14 +53,13 @@ export function trDate(
   return formatDate(value, options);
 }
 
-/** A health check's short name, such as "No brand". */
 /** A saved-data group's name and description, by its id (`app.saved.<id>`). */
-export function savedGroupLabel(id: string): string {
-  return tr(`app.saved.${id}` as MessageKey);
+export function savedGroupLabel(id: SavedGroupId): string {
+  return tr(`app.saved.${id}`);
 }
 
-export function savedGroupDescription(id: string): string {
-  return tr(`app.saved.${id}.desc` as MessageKey);
+export function savedGroupDescription(id: SavedGroupId): string {
+  return tr(`app.saved.${id}.desc`);
 }
 
 /** A comparable field's label, such as "Remaining (g)". */
@@ -66,6 +67,7 @@ export function fieldLabel(field: ComparableField): string {
   return tr(`app.field.${field}`);
 }
 
+/** A health check's short name, such as "No brand". */
 export function healthIssueLabel(issue: HealthIssue): string {
   return tr(`health.factor.${issue}`);
 }

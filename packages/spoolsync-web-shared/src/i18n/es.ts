@@ -946,6 +946,17 @@ export const es: Catalogue = {
   "app.set.saved.forgotAll":
     "Se olvidó todo lo que SpoolSync guardó en este navegador ({count, plural, one {# entrada} other {# entradas}}).",
   "app.saved.organize": "Revisión del almacenamiento",
+  "app.saved.assistant": "Asistente de IA",
+  "app.saved.assistant.desc":
+    "La configuración del proveedor, la clave API guardada y las preferencias del asistente. Se quedan en este dispositivo y se excluyen de las exportaciones.",
+  "app.saved.assistant-chat": "Chat del asistente de IA (solo esta pestaña)",
+  "app.saved.assistant-chat.desc":
+    "Tu conversación con el asistente. Se borra al cerrar la pestaña.",
+  "app.saved.drying-log": "Registro de secado",
+  "app.saved.drying-log.desc": "Cuándo marcaste cada bobina como seca, con su servicio e ID.",
+  "app.saved.recent-commands": "Comandos recientes",
+  "app.saved.recent-commands.desc":
+    "Los comandos que usaste más recientemente en la paleta de comandos.",
   "app.saved.organize.desc":
     "Tus respuestas de Organizar y el plan de almacenamiento que cargaste.",
   "app.saved.connections": "Conexiones",
@@ -2388,6 +2399,7 @@ export const es: Catalogue = {
   "app.share.badLink": "No se pudo leer este enlace",
   "app.share.badLinkText": "Puede estar incompleto. Pide que lo copien de nuevo.",
   "app.share.makeOwnCard": "Crea tu propia tarjeta",
+  "app.share.missingSpool": "La bobina enlazada no está cargada.",
   "app.share.noSpools": "No hay bobinas cargadas",
   "app.share.noSpoolsText":
     "Añade primero un inventario y luego comparte cualquier bobina o tus totales.",

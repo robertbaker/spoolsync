@@ -74,9 +74,11 @@ test("the connections group still clears the legacy Filament DB browser connecti
 test("forgetting everything clears all spoolsync keys, including ones no group names", () => {
   localStorage.setItem("spoolsync:prefs", "{}");
   localStorage.setItem("spoolsync:future-setting", "1");
+  localStorage.setItem("color-theme", "dark");
   sessionStorage.setItem("spoolsync:load:spoolio", "{}");
   localStorage.setItem("other-app", "x");
-  expect(forgetEverything()).toBe(3);
+  expect(forgetEverything()).toBe(4);
+  expect(localStorage.getItem("color-theme")).toBeNull();
   expect(localStorage.getItem("other-app")).toBe("x");
   expect(listSavedData()).toEqual([]);
 });

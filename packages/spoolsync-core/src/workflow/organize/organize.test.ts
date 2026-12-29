@@ -104,6 +104,28 @@ describe("organize", () => {
     const cards = organizeCards([spool("1"), spool("2", { name: "Blue" })], emptyOrganizeState());
     expect(findOrganizeCards(cards, "pla blue").map((card) => card.spool.sourceId)).toEqual(["2"]);
   });
+
+  test("rejects a malformed quoted location without swallowing the next spool", () => {
+    expect(() => parseOrganizePlan('ID,Location\n1,"Shelf A\n2,Shelf B')).toThrow(
+      "malformed quoting",
+    );
+    expect(parseOrganizePlan('ID,Location\n1,"Shelf A\nTier 1"\n2,Shelf B')).toEqual({
+      "1": "Shelf A\nTier 1",
+      "2": "Shelf B",
+    });
+  });
+
+  test("uses only saved plan entries for spool IDs that match object properties", () => {
+    const spools = [spool("constructor", { location: "Existing shelf" }), spool("__proto__")];
+    const state = emptyOrganizeState();
+    expect(organizeCards(spools, state).map((card) => card.target)).toEqual(["Existing shelf", ""]);
+
+    const plan = parseOrganizePlan("ID,Location\nconstructor,Shelf A\n__proto__,Shelf B");
+    expect(organizeCards(spools, { ...state, plan }).map((card) => card.target)).toEqual([
+      "Shelf A",
+      "Shelf B",
+    ]);
+  });
 });
 
 test("draws shelves, and a move leaves the saved storage alone", () => {

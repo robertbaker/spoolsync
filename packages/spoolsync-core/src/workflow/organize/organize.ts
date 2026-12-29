@@ -148,26 +148,28 @@ const LOCATION_HEADERS = ["suggested spoolman location", "target location", "loc
  * has a current location means the arrange step cleared it, and stays cleared.
  */
 export function parseOrganizePlan(text: string): Record<string, string> {
-  const { data, meta } = Papa.parse<Record<string, string>>(text.replace(/^﻿/, ""), {
+  const { data, errors, meta } = Papa.parse<Record<string, string>>(text.replace(/^﻿/, ""), {
     header: true,
     skipEmptyLines: true,
     transformHeader: (header) => header.trim().toLowerCase(),
   });
+  if (errors.some((error) => error.type === "Quotes"))
+    throw new Error("The plan CSV has malformed quoting.");
   const fields = meta.fields ?? [];
   const idField = ID_HEADERS.find((name) => fields.includes(name));
   const locationField = LOCATION_HEADERS.find((name) => fields.includes(name));
   if (!idField || !locationField)
     throw new Error("The plan needs an ID column and a Location column.");
-  const plan: Record<string, string> = {};
+  const plan = new Map<string, string>();
   for (const row of data) {
     const id = unguardFormula(row[idField])?.trim();
     const location = unguardFormula(row[locationField])?.trim();
     const cleared = locationField === "target location" && Boolean(row["current location"]?.trim());
     if (!id || (!location && !cleared)) continue;
     const service = row["service"]?.trim().toLowerCase();
-    plan[service ? `${service}:${id}` : id] = location ?? "";
+    plan.set(service ? `${service}:${id}` : id, location ?? "");
   }
-  return plan;
+  return Object.fromEntries(plan);
 }
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -181,7 +183,12 @@ export function organizeCards(
     .filter((spool) => !spool.archived)
     .map((spool): OrganizeCard => {
       const key = spoolKey(spool);
-      const target = state.plan[key] ?? state.plan[spool.sourceId] ?? spool.location?.trim() ?? "";
+      const id = spool.sourceId;
+      const target =
+        (Object.hasOwn(state.plan, key) ? state.plan[key] : undefined) ??
+        (Object.hasOwn(state.plan, id) ? state.plan[id] : undefined) ??
+        spool.location?.trim() ??
+        "";
       const decision = state.decisions[key];
       return {
         key,

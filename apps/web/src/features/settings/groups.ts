@@ -1,6 +1,7 @@
 import { AI_CHAT_FORGOTTEN_EVENT, AI_SETTINGS_CHANGED_EVENT } from "../assistant/ai-settings";
 import { browserCatalogBodies } from "../reference/catalog-db";
 import { invalidateApiInventory } from "../sources/invalidate-inventory";
+import { THEME_STORAGE_KEY } from "./theme-settings";
 
 /**
  * What SpoolSync keeps in this browser, grouped in plain words, so the visitor can see it and take
@@ -15,7 +16,7 @@ export interface SavedGroup {
   storage: "local" | "session";
 }
 
-export const SAVED_GROUPS: readonly SavedGroup[] = [
+const groups = [
   {
     id: "organize",
     label: "Storage check",
@@ -48,7 +49,7 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
     keys: [
       "spoolsync:prefs",
       "spoolsync:palette",
-      "color-theme",
+      THEME_STORAGE_KEY,
       "spoolsync:low-stock-percent",
       "spoolsync:low-stock-rules",
       "spoolsync:open-panels",
@@ -194,10 +195,15 @@ export const SAVED_GROUPS: readonly SavedGroup[] = [
     ],
     storage: "session",
   },
-];
+] as const satisfies readonly SavedGroup[];
+
+export type SavedGroupId = (typeof groups)[number]["id"];
+type KnownSavedGroup = SavedGroup & { id: SavedGroupId };
+
+export const SAVED_GROUPS: readonly KnownSavedGroup[] = groups;
 
 export interface SavedItem {
-  group: SavedGroup;
+  group: KnownSavedGroup;
   /** Keys that currently hold something. */
   keys: string[];
   bytes: number;
@@ -294,7 +300,8 @@ export function forgetEverything(): number {
     const keys: string[] = [];
     for (let index = 0; index < storage.length; index++) {
       const key = storage.key(index);
-      if (key?.startsWith("spoolsync:")) keys.push(key);
+      if (key?.startsWith("spoolsync:") || (kind === "local" && key === THEME_STORAGE_KEY))
+        keys.push(key);
     }
     for (const key of keys) storage.removeItem(key);
     removed += keys.length;

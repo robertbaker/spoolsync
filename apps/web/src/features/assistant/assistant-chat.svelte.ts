@@ -245,6 +245,9 @@ export class AssistantChatStore {
       return;
     }
 
+    const config = { ...this.config };
+    const apiKey = this.apiKey;
+    const modelOverride = this.prefs.model;
     const userMsg: AssistantMessage = { role: "user", content: text };
     const generation = this.chatGeneration;
     this.transcript = [...this.transcript, userMsg];
@@ -273,9 +276,9 @@ export class AssistantChatStore {
             weightUnit: readDisplaySettings().weightUnit,
           });
           return await requestAiCompletion({
-            config: this.config,
-            apiKey: this.apiKey,
-            modelOverride: this.prefs.model,
+            config,
+            apiKey,
+            modelOverride,
             system,
             messages,
             tools: ASSISTANT_TOOLS,

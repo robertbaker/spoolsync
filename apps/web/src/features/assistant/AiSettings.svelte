@@ -77,6 +77,8 @@
   }
 
   function onModelInput(event: Event): void {
+    testAttempt += 1;
+    testing = false;
     const model = (event.currentTarget as HTMLInputElement).value;
     config = saveAiConfig({ ...config, model });
     testStatus = null;

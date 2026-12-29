@@ -956,6 +956,18 @@ export const fr: Catalogue = {
   "app.set.saved.forgotAll":
     "Tout ce que SpoolSync avait enregistré dans ce navigateur a été oublié ({count, plural, one {# entrée} other {# entrées}}).",
   "app.saved.organize": "Vérification du rangement",
+  "app.saved.assistant": "Assistant IA",
+  "app.saved.assistant.desc":
+    "Les réglages du fournisseur, la clé API enregistrée et les préférences de l’assistant. Ils restent sur cet appareil et sont exclus des exports.",
+  "app.saved.assistant-chat": "Conversation avec l’assistant IA (cet onglet uniquement)",
+  "app.saved.assistant-chat.desc":
+    "Votre conversation avec l’assistant. Elle est effacée à la fermeture de l’onglet.",
+  "app.saved.drying-log": "Journal de séchage",
+  "app.saved.drying-log.desc":
+    "Les dates auxquelles vous avez marqué chaque bobine comme séchée, avec son service et son identifiant.",
+  "app.saved.recent-commands": "Commandes récentes",
+  "app.saved.recent-commands.desc":
+    "Les dernières commandes utilisées dans la palette de commandes.",
   "app.saved.organize.desc": "Vos réponses d’Organisation et le plan de rangement chargé.",
   "app.saved.connections": "Connexions",
   "app.saved.connections.desc":
@@ -2411,6 +2423,7 @@ export const fr: Catalogue = {
   "app.share.badLink": "Ce lien n’a pas pu être lu",
   "app.share.badLinkText": "Il est peut-être incomplet. Demandez à ce qu’il soit copié à nouveau.",
   "app.share.makeOwnCard": "Créer votre propre carte",
+  "app.share.missingSpool": "La bobine liée n’est pas chargée.",
   "app.share.noSpools": "Aucune bobine chargée",
   "app.share.noSpoolsText":
     "Ajoutez d’abord un inventaire, puis partagez une bobine ou vos totaux.",

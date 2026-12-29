@@ -154,6 +154,8 @@ floating button, or the top bar button on phones) backed by `@spoolsync/core/ass
 Settings; API keys stay in `localStorage` and are excluded from settings exports. Mutating
 assistant tools (staging health fixes, updating settings, loading samples, accepting sync
 suggestions, clearing inventories) always prompt for explicit user confirmation before executing.
+Each assistant turn uses the provider, endpoint, key, and model selected when it starts.
+Editing the model invalidates a pending connection test so its result applies to the tested model.
 
 Some browser controllers the app uses live outside `apps/web`. `LoadState`
 (`apps/web/src/features/sources/load-state.ts`) receives an `InventoryStorage` implementation and owns per-source
@@ -528,6 +530,7 @@ data; unavailable browser storage remains safe to access.
 `groups.ts` lists and forgets what is stored (including the AI assistant settings and chat, the drying log and
 recent commands, which are never exported), `portable.ts` holds the rules for what may move between
 browsers, and `settings-transfer.ts` and `backup.ts` are the two file formats built on those rules.
+Forgetting everything also clears the saved light or dark theme and returns the app to the system preference.
 Settings search stays fixed alongside its shortcuts. On narrow screens the shortcut row scrolls
 horizontally while the search field and match count stay visible. Jumping to a section moves
 keyboard focus to its heading and scrolls it into view below the sticky bar.
@@ -1255,7 +1258,8 @@ The loaded-spools table gained three things, all in the browser and none changin
 `packages/spoolsync-core/src/workflow/organize/organize.ts` holds the flashcard rules shared by the web
 app's Organize screen and `spoolsync organize`: card order (by target location), answers
 (in place or not available), search, and the progress file both read and write. A target comes from
-an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. An answer is
+an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. Plans with
+malformed quoting are rejected before replacing the current plan. An answer is
 asked again when the target changes. `OrganizeShelfMap.svelte` draws the room by reading target names
 ("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
 web app's shelf map; the progress file keeps the slot counts of the storage the user added, so its
@@ -1292,4 +1296,5 @@ one stats layout) as a self-contained SVG with all text escaped; the screen show
 `<img>` with a text description, and `card-export.ts` turns it into a PNG to download, copy or pass
 to the system share sheet.
 Workshop links preselect the requested spool on the Share screen, even in inventories larger
-than the picker's 200-option display limit.
+than the picker's 200-option display limit. If the requested spool is missing, Share shows a
+message and a link back to the card builder.

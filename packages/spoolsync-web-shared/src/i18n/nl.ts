@@ -942,6 +942,18 @@ export const nl: Catalogue = {
   "app.set.saved.forgotAll":
     "Alles vergeten wat SpoolSync in deze browser had opgeslagen ({count, plural, one {# item} other {# items}}).",
   "app.saved.organize": "Opslagcontrole",
+  "app.saved.assistant": "AI-assistent",
+  "app.saved.assistant.desc":
+    "De providerinstellingen, opgeslagen API-sleutel en voorkeuren van de assistent. Ze blijven op dit apparaat en worden niet geëxporteerd.",
+  "app.saved.assistant-chat": "Chat met de AI-assistent (alleen dit tabblad)",
+  "app.saved.assistant-chat.desc":
+    "Je gesprek met de assistent. Het wordt gewist als je het tabblad sluit.",
+  "app.saved.drying-log": "Drooglogboek",
+  "app.saved.drying-log.desc":
+    "Wanneer je elke spoel als gedroogd hebt gemarkeerd, met de dienst en ID.",
+  "app.saved.recent-commands": "Recente opdrachten",
+  "app.saved.recent-commands.desc":
+    "De opdrachten die je het laatst in het opdrachtenpalet hebt gebruikt.",
   "app.saved.organize.desc": "Je antwoorden bij Ordenen en het opslagplan dat je hebt geladen.",
   "app.saved.connections": "Verbindingen",
   "app.saved.connections.desc":
@@ -2371,6 +2383,7 @@ export const nl: Catalogue = {
   "app.share.badLink": "Deze link kon niet worden gelezen",
   "app.share.badLinkText": "Hij is misschien onvolledig. Vraag of hij opnieuw wordt gekopieerd.",
   "app.share.makeOwnCard": "Maak je eigen kaart",
+  "app.share.missingSpool": "De gekoppelde spoel is niet geladen.",
   "app.share.noSpools": "Geen spoelen geladen",
   "app.share.noSpoolsText": "Voeg eerst een voorraad toe en deel daarna een spoel of je totalen.",
   "app.share.addSources": "Bronnen toevoegen",

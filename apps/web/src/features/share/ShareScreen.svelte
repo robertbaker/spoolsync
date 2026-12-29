@@ -57,6 +57,9 @@
   const style = $derived((linked ? null : pickedStyle) ?? cardStyle(params.get("s")));
   const spools = $derived(inventories.flatMap((inventory) => inventory.spools));
   const requestedSpool = $derived(params.get("spool"));
+  const missingRequestedSpool = $derived(
+    requestedSpool !== null && !spools.some((spool) => spoolKey(spool) === requestedSpool),
+  );
   const matchingSpools = $derived.by(() => {
     const query = search.trim().toLocaleLowerCase();
     return query ? spools.filter((spool) => matchesSpoolSearch(spool, query)) : spools;
@@ -75,7 +78,7 @@
 
   const data = $derived.by((): ShareData | null => {
     if (linked) return received;
-    if (!spools.length) return null;
+    if (missingRequestedSpool || !spools.length) return null;
     if (kind === "filament") {
       if (!chosen) return null;
       const price = showPrice && chosen.price !== null ? formatMoney(chosen.price) : null;
@@ -151,6 +154,11 @@
     <div class="empty-state" role="alert">
       <strong>{tr("app.share.badLink")}</strong>
       <p>{tr("app.share.badLinkText")}</p>
+      <a class="button" href="#/share">{tr("app.share.makeOwnCard")}</a>
+    </div>
+  {:else if !linked && missingRequestedSpool}
+    <div class="empty-state" role="status">
+      <strong>{tr("app.share.missingSpool")}</strong>
       <a class="button" href="#/share">{tr("app.share.makeOwnCard")}</a>
     </div>
   {:else if !linked && !spools.length}

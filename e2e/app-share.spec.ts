@@ -82,4 +82,10 @@ test("Share opens the requested spool beyond the picker limit", async ({ page })
   await page.goto(`${APP_URL}#/share?spool=spoolio%3A201`);
   await expect(picker).toHaveValue("spoolio:201");
   await expect(preview).toHaveAttribute("alt", /Example spool 201/);
+
+  await page.goto(`${APP_URL}#/share?spool=spoolio%3A999`);
+  await expect(page.getByText("The linked spool is not loaded.")).toBeVisible();
+  await expect(preview).toHaveCount(0);
+  await page.getByRole("link", { name: "Make your own card" }).click();
+  await expect(preview).toHaveAttribute("alt", /Example spool 1\b/);
 });

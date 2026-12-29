@@ -957,6 +957,17 @@ export const de: Catalogue = {
   "app.set.saved.forgotAll":
     "Alles vergessen, was SpoolSync in diesem Browser gespeichert hat ({count, plural, one {# Eintrag} other {# Einträge}}).",
   "app.saved.organize": "Lagerprüfung",
+  "app.saved.assistant": "KI-Assistent",
+  "app.saved.assistant.desc":
+    "Anbietereinstellungen, gespeicherter API-Schlüssel und Assistenteneinstellungen. Sie bleiben auf diesem Gerät und werden nicht exportiert.",
+  "app.saved.assistant-chat": "KI-Assistentenchat (nur dieser Tab)",
+  "app.saved.assistant-chat.desc":
+    "Ihre Unterhaltung mit dem Assistenten. Sie wird beim Schließen des Tabs gelöscht.",
+  "app.saved.drying-log": "Trocknungsprotokoll",
+  "app.saved.drying-log.desc":
+    "Wann Sie eine Spule als getrocknet markiert haben, mit Dienst und ID.",
+  "app.saved.recent-commands": "Letzte Befehle",
+  "app.saved.recent-commands.desc": "Die zuletzt verwendeten Befehle aus der Befehlspalette.",
   "app.saved.organize.desc": "Ihre Antworten aus Organisieren und der geladene Lagerplan.",
   "app.saved.connections": "Verbindungen",
   "app.saved.connections.desc":
@@ -2404,6 +2415,7 @@ export const de: Catalogue = {
   "app.share.badLinkText":
     "Er ist womöglich unvollständig. Bitten Sie darum, ihn erneut zu kopieren.",
   "app.share.makeOwnCard": "Eigene Karte erstellen",
+  "app.share.missingSpool": "Die verlinkte Spule ist nicht geladen.",
   "app.share.noSpools": "Keine Spulen geladen",
   "app.share.noSpoolsText":
     "Fügen Sie zuerst ein Inventar hinzu und teilen Sie dann eine Spule oder Ihre Summen.",

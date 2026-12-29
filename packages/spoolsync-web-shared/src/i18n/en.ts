@@ -949,6 +949,16 @@ export const en = {
   "app.set.saved.forgotAll":
     "Forgot everything SpoolSync saved in this browser ({count, plural, one {# entry} other {# entries}}).",
   "app.saved.organize": "Storage check",
+  "app.saved.assistant": "AI assistant",
+  "app.saved.assistant.desc":
+    "Your provider settings, saved API key, and assistant preferences. Kept on this device and excluded from exports.",
+  "app.saved.assistant-chat": "AI assistant chat (this tab only)",
+  "app.saved.assistant-chat.desc":
+    "Your conversation with the assistant. It clears when the tab closes.",
+  "app.saved.drying-log": "Drying log",
+  "app.saved.drying-log.desc": "When you marked each spool as dried, with its service and ID.",
+  "app.saved.recent-commands": "Recent commands",
+  "app.saved.recent-commands.desc": "The commands you used most recently in the command palette.",
   "app.saved.organize.desc": "Your Organize answers and the storage plan you loaded.",
   "app.saved.connections": "Connections",
   "app.saved.connections.desc":
@@ -2360,6 +2370,7 @@ export const en = {
   "app.share.badLink": "This link could not be read",
   "app.share.badLinkText": "It may be incomplete. Ask for it to be copied again.",
   "app.share.makeOwnCard": "Make your own card",
+  "app.share.missingSpool": "The linked spool is not loaded.",
   "app.share.noSpools": "No spools loaded",
   "app.share.noSpoolsText": "Add an inventory first, then share any spool or your totals.",
   "app.share.addSources": "Add sources",

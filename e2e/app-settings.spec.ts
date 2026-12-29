@@ -96,6 +96,7 @@ test("saved data lists groups and forgets one group or everything", async ({ pag
   await page.evaluate(() => {
     localStorage.setItem("spoolsync:prefs", JSON.stringify({ lowOnly: true }));
     localStorage.setItem("spoolsync:match-decisions", JSON.stringify({}));
+    localStorage.setItem("color-theme", "dark");
   });
   await page.reload();
   const saved = page.getByRole("region", { name: "Saved in this browser" });
@@ -119,6 +120,7 @@ test("saved data lists groups and forgets one group or everything", async ({ pag
   await page.getByRole("alertdialog").getByRole("button", { name: "Forget everything" }).click();
   await expect(saved.getByText("Nothing is saved.")).toBeVisible();
   expect(await storageValue(page, "spoolsync:prefs")).toBeNull();
+  expect(await storageValue(page, "color-theme")).toBeNull();
 });
 
 test("a backup downloads, is reviewed before restoring, and never restores tokens", async ({
