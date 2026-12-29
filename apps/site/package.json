@@ -12,11 +12,11 @@
     "check": "astro sync && tsc --noEmit --runExternalCode"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/cloudflare": "^15.0.1",
     "@astrojs/mdx": "^8.2.1",
     "@iconify-json/material-symbols": "^1.2.103",
-    "@iconify-json/simple-icons": "^1.2.107",
-    "@iconify-json/tabler": "^1.2.54",
+    "@iconify-json/simple-icons": "^1.2.108",
+    "@iconify-json/tabler": "^1.2.55",
     "@spoolsync/core": "workspace:*",
     "@spoolsync/web-shared": "workspace:*",
     "astro-icon": "^1.2.0",

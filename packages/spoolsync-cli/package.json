@@ -38,7 +38,7 @@
     "test:dist": "bun run build && SPOOLSYNC_CLI_PATH=./dist/cli.js bun test ./src/cli.test.ts"
   },
   "dependencies": {
-    "@clack/prompts": "^1.9.0",
+    "@clack/prompts": "^1.9.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "papaparse": "^5.7.2",
     "picocolors": "^1.1.1",
