@@ -111,6 +111,7 @@ interface Props extends ClassesProps<Part>, LabelsProps<Labels> {
   index?: number;
   priority?: boolean;
   maxTags?: number;
+  /** Shown over the cover only when set (or when the `badge` slot is filled). */
   badge?: string;
   readingMinutes?: number;
 }
@@ -128,7 +129,7 @@ const {
   index = 0,
   priority = false,
   maxTags = 3,
-  badge = "Studio Note",
+  badge,
   readingMinutes,
   classes,
   labels: labelOverrides,
@@ -184,15 +185,17 @@ const hasReadingTime = typeof readingMinutes === "number" && Number.isFinite(rea
       )}
       aria-hidden="true"
     ></div>
-    <OverlayBadge
-      position="top-left"
-      variant="glass"
-      tracking="wider"
-      icon="material-symbols:check-circle"
-      class={cls("badge")}
-    >
-      <slot name="badge">{badge}</slot>
-    </OverlayBadge>
+    {(badge || Astro.slots.has("badge")) && (
+      <OverlayBadge
+        position="top-left"
+        variant="glass"
+        tracking="wider"
+        icon="material-symbols:check-circle"
+        class={cls("badge")}
+      >
+        <slot name="badge">{badge}</slot>
+      </OverlayBadge>
+    )}
   </div>
 
   <div class={cls("body", "flex flex-1 flex-col gap-5")}>
