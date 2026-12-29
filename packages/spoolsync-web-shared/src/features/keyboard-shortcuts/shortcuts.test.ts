@@ -71,6 +71,32 @@ test("a missing field is ignored", () => {
   expect(() => wireEscapeClear(null)).not.toThrow();
 });
 
+test("slash is left alone when the field cannot receive focus", () => {
+  document.body.replaceChildren();
+  const wrapper = document.createElement("div");
+  const input = document.createElement("input");
+  wrapper.append(input);
+  document.body.append(wrapper);
+  Object.defineProperty(input, "offsetParent", { value: document.body });
+  const dispose = wireSlashFocus(input);
+
+  input.disabled = true;
+  expect(press("/").defaultPrevented).toBe(false);
+  input.disabled = false;
+  wrapper.setAttribute("inert", "");
+  expect(press("/").defaultPrevented).toBe(false);
+  wrapper.removeAttribute("inert");
+  expect(press("/", { isComposing: true }).defaultPrevented).toBe(false);
+
+  // Browsers also make fields outside a modal inert without an explicit attribute.
+  const focus = input.focus;
+  input.focus = () => {};
+  expect(press("/").defaultPrevented).toBe(false);
+  input.focus = focus;
+  expect(press("/").defaultPrevented).toBe(true);
+  dispose();
+});
+
 test("escape clears a non-empty search input and notifies listeners", () => {
   document.body.replaceChildren();
   const input = document.createElement("input");

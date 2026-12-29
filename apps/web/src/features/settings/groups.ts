@@ -110,7 +110,7 @@ const groups = [
     id: "reference-cache",
     label: "Reference data cache",
     description:
-      "A catalog from a reference service (such as the Open Filament Database or FilamentColors) with its credit line, kept so it is not downloaded again; the records are in this browser's database and a short description is listed here. Kept on this device only and never exported.",
+      "Cached reference catalogs (such as Open Filament Database or FilamentColors) and their credit lines, stored locally so they don't re-download. Never exported.",
     keys: ["spoolsync:reference-cache"],
     storage: "local",
   },
@@ -126,7 +126,7 @@ const groups = [
     id: "snapshots",
     label: "Previous inventory summaries",
     description:
-      "For each service, the id, remaining weight, and name of every spool in the last file you loaded, so the next load can show what changed, plus a short copy of that comparison for the Since your last visit panel. Kept on this device only and never exported.",
+      "Each spool's ID, name, and remaining weight from the last load, used to show changes on the next load. Stored on this device only and never exported.",
     keys: ["spoolsync:inventory-snapshots", "spoolsync:since-visit"],
     storage: "local",
   },
@@ -149,7 +149,7 @@ const groups = [
     id: "sync-history",
     label: "Sync history",
     description:
-      "When each apply or download happened, with counts per service and any error text. Never spool details. Kept on this device only and never exported.",
+      "Timestamps, per-service counts, and errors for past applies and downloads. No spool details. Stored on this device only and never exported.",
     keys: [
       "spoolsync:sync-history",
       // Rollback records and attempt reports are cleared with the history they belong to.
@@ -162,7 +162,7 @@ const groups = [
     id: "reference-ruled-out",
     label: "Reference matches ruled out",
     description:
-      "Spools you said no reference record fits, by service and id only, so the question is not asked again. Kept on this device only and never exported.",
+      "Spools marked as having no matching reference record (service and ID only). Stored on this device only and never exported.",
     keys: ["spoolsync:reference-ruled-out"],
     storage: "local",
   },

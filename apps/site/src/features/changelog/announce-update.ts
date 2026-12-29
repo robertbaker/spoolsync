@@ -19,7 +19,7 @@ export function announceUpdate(current: string): void {
   // The version they had before the update is the baseline for "new since you last looked".
   if (seen && read(local, READ_KEY) === null) write(local, READ_KEY, seen);
   if (seen)
-    showToast(`SpoolSync updated to v${current}.`, "info", 9000, {
+    showToast(`SpoolSync updated to v${current}.`, "info", 0, {
       label: "See what's new",
       // Goes through the header's changelog button, so the dialog still loads on demand and the badge clears.
       run: () => document.querySelector<HTMLElement>("[data-open-changelog]")?.click(),

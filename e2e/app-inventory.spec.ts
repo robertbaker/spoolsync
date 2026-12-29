@@ -281,7 +281,7 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
   await page.getByRole("button", { name: "Save as new view" }).click();
   await expect(page.getByText('Saved "PLA only".')).toBeVisible();
 
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.locator(".views").getByRole("button", { name: "Clear filters" }).click();
   await expect(bodyRows(page)).toHaveCount(3);
   await page
     .getByRole("combobox", { name: "View", exact: true })
@@ -312,6 +312,21 @@ test("saved views, custom low-stock rules and the reorder list", async ({ page, 
   await expect(page.getByText("Copied 2 spools to reorder.")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("Running low (2):");
+});
+
+test("weight filters apply the current input and can be cleared outside saved views", async ({
+  page,
+}) => {
+  await loadInventory(page);
+  await page.getByRole("combobox", { name: "Filter by source" }).selectOption("spoolio");
+  await page.getByText("Saved views and more filters", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Left at least (g)" }).fill("500");
+  await expect(bodyRows(page)).toHaveCount(1);
+  await expect(bodyRows(page).first()).toContainText("Blue");
+  await page.getByText("Saved views and more filters", { exact: true }).click();
+  await page.locator(".summary-row").getByRole("button", { name: "Clear filters" }).click();
+  await expect(bodyRows(page)).toHaveCount(3);
+  await expect(page.getByRole("combobox", { name: "Filter by source" })).toHaveValue("");
 });
 
 test("the inventory tools fit a narrow phone screen", async ({ page }) => {

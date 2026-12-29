@@ -46,7 +46,7 @@
     loadLowStockPolicy,
     saveLowStockPercent,
   } from "./low-stock-storage";
-  import { sanitizeSettings, VIEW_PARAM, type ViewSettings } from "./saved-views";
+  import { EMPTY_VIEW, sanitizeSettings, VIEW_PARAM, type ViewSettings } from "./saved-views";
   import SpoolDrawer from "./SpoolDrawer.svelte";
   import { readColumns, saveColumns, type TableColumn } from "./table-columns";
   import { WINDOW_STEP, nextLimit, windowSections } from "./table-window";
@@ -218,6 +218,11 @@
       minGrams: null,
       maxGrams: null,
     });
+  }
+
+  function resetView(): void {
+    source = "";
+    applySettings(EMPTY_VIEW);
   }
 
   function toggleSort(key: SortKey, label: string): void {
@@ -541,16 +546,29 @@
           <span class="views-chevron" aria-hidden="true">▾</span>
         </Collapsible.Trigger>
         <Collapsible.Panel class="views-panel">
-          <InventoryViews bind:this={viewsPanel} current={settings} onApply={applySettings} />
+          <InventoryViews
+            bind:this={viewsPanel}
+            current={settings}
+            onApply={applySettings}
+            onClear={resetView}
+            canClear={hasActiveFilters}
+          />
         </Collapsible.Panel>
       </Collapsible.Root>
 
       <p class="message" role="status">{message}</p>
-      <p class="summary">
-        {hasActiveFilters
-          ? tr("app.inv.showingOf", { shown: view.spools.length, total: rows.length, counts })
-          : counts}
-      </p>
+      <div class="summary-row">
+        <p class="summary" role="status">
+          {hasActiveFilters
+            ? tr("app.inv.showingOf", { shown: view.spools.length, total: rows.length, counts })
+            : counts}
+        </p>
+        {#if hasActiveFilters}
+          <ButtonRoot class="tool-button" onclick={clearFilters}>
+            {tr("app.inv.clearFilters")}
+          </ButtonRoot>
+        {/if}
+      </div>
 
       {#if view.spools.length}
         <InventoryTable
@@ -572,11 +590,6 @@
       {:else}
         <div class="spool-empty" role="status">
           <p>{tr("app.inv.noMatch")}</p>
-          {#if hasActiveFilters}
-            <ButtonRoot class="button secondary" onclick={clearFilters}>
-              {tr("app.inv.clearFilters")}
-            </ButtonRoot>
-          {/if}
         </div>
       {/if}
     </div>
@@ -1025,6 +1038,13 @@
   }
   .message:empty {
     display: none;
+  }
+  .summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .summary {
     margin: 0;

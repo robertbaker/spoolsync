@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { APP_URL } from "./app-url";
 import { waitForAnimations } from "./wait-for-animations";
 
 async function violations(page: Page) {
@@ -32,7 +33,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         }),
       );
       await page.goto("/");
-      await page.getByRole("button", { name: /show what is new/ }).click();
+      await page.getByRole("button", { name: /show what['’]s new/i }).click();
       await expect(page.getByRole("dialog", { name: "What's new" })).toContainText("retain logs");
       expect(await violations(page)).toEqual([]);
     });
@@ -61,6 +62,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/resources");
       expect(await violations(page)).toEqual([]);
       await page.goto("/resources/introducing-the-cli");
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("app inventory and source selection have no detectable violations", async ({ page }) => {
+      await page.goto(APP_URL);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await page.goto(`${APP_URL}#/load`);
+      await expect(page.getByLabel("Choose inventory export files")).toBeAttached();
       expect(await violations(page)).toEqual([]);
     });
   });

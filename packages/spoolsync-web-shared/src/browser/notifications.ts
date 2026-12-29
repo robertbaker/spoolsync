@@ -79,7 +79,12 @@ export function showToast(
 
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let hovered = false;
+  let focused = false;
+  let dismissed = false;
   const dismiss = (restoreFocus = false) => {
+    if (dismissed) return;
+    dismissed = true;
     clearTimeout(timer);
     if (restoreFocus && toast.contains(document.activeElement)) {
       const sibling = toast.nextElementSibling ?? toast.previousElementSibling;
@@ -87,19 +92,34 @@ export function showToast(
       if (nextButton) nextButton.focus();
       else if (opener?.isConnected) opener.focus();
     }
+    // The fade-out should not leave invisible controls in the tab order.
+    toast.inert = true;
     toast.classList.add("opacity-0", "translate-y-2");
     setTimeout(() => toast.remove(), 200);
   };
   const arm = () => {
     clearTimeout(timer);
-    if (durationMs > 0) timer = setTimeout(() => dismiss(false), durationMs);
+    if (!dismissed && !hovered && !focused && durationMs > 0)
+      timer = setTimeout(() => dismiss(false), durationMs);
   };
-  // Hovering or focusing a toast pauses its timer, so it can be read at any pace.
-  toast.addEventListener("pointerenter", () => clearTimeout(timer));
-  toast.addEventListener("pointerleave", arm);
-  toast.addEventListener("focusin", () => clearTimeout(timer));
+  // Keep the timer paused until both pointer and keyboard focus have left the toast.
+  toast.addEventListener("pointerenter", () => {
+    hovered = true;
+    clearTimeout(timer);
+  });
+  toast.addEventListener("pointerleave", () => {
+    hovered = false;
+    arm();
+  });
+  toast.addEventListener("focusin", () => {
+    focused = true;
+    clearTimeout(timer);
+  });
   toast.addEventListener("focusout", (event) => {
-    if (!toast.contains(event.relatedTarget as Node | null)) arm();
+    if (!toast.contains(event.relatedTarget as Node | null)) {
+      focused = false;
+      arm();
+    }
   });
 
   toast.querySelector("[data-toast-dismiss]")?.addEventListener("click", () => dismiss(true));

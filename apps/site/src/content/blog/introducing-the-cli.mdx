@@ -39,7 +39,7 @@ You get a summary of updates, creates, unresolved field conflicts, and match sug
 
 ## Write the result
 
-Add `--output-dir` to generate updated import files for every writable source, or `--apply` with `--spoolman-url`, `--filamentdb-url`, or `--filadex-url` to update Spoolman, FilamentDB, or Filadex directly over the network. Everything is staged before anything is written, and output paths that would overwrite an input file are rejected.
+Add `--output-dir` to generate updated import files for every writable source, or `--apply` with `--spoolman-url`, `--filamentdb-url`, or `--filadex-url` to update Spoolman, FilamentDB, or Filadex directly over the network. Exports are staged before anything is written, and output paths that would overwrite an input file are rejected.
 
 ```sh
 spoolsync --spoolman spoolman.json --spoolstock spoolstock.csv --spoolio spoolio.json \
@@ -48,7 +48,7 @@ spoolsync --spoolman spoolman.json --spoolstock spoolstock.csv --spoolio spoolio
 
 ## Start a new inventory
 
-Need a brand-new target? `--empty` starts a blank inventory so you can copy spools into it:
+To copy spools into a fresh inventory, start a blank target with `--empty`:
 
 ```sh
 spoolsync --spoolio spoolio.json --empty filameter --create-in filameter --output-dir ./updated

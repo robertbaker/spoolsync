@@ -65,7 +65,7 @@ test("an unreachable GitHub is explained, and a saved copy is used when there is
 }) => {
   await page.route(RAW, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: /show what is new/ }).click();
+  await page.getByRole("button", { name: /show what's new/ }).click();
   const dialog = page.getByRole("dialog", { name: "What's new" });
   await expect(dialog.locator("#changelog-error")).toContainText("Could not load the changelog");
   await expect(dialog.getByRole("link", { name: "Open it on GitHub" })).toBeVisible();
@@ -74,12 +74,12 @@ test("an unreachable GitHub is explained, and a saved copy is used when there is
   // One successful load saves a copy; later failures fall back to it.
   await page.unroute(RAW);
   await serveChangelog(page);
-  await page.getByRole("button", { name: /show what is new/ }).click();
+  await page.getByRole("button", { name: /show what's new/ }).click();
   await expect(dialog).toContainText("brand new thing");
   await page.keyboard.press("Escape");
   await page.unroute(RAW);
   await page.route(RAW, (route) => route.abort());
-  await page.getByRole("button", { name: /show what is new/ }).click();
+  await page.getByRole("button", { name: /show what's new/ }).click();
   await expect(dialog).toContainText("Could not reach GitHub");
   await expect(dialog).toContainText("Showing the copy saved on");
   await expect(dialog).toContainText("brand new thing");
@@ -91,7 +91,7 @@ test("a changelog cannot inject markup or non-https links", async ({ page }) => 
     `## [${version}](javascript:void) (2026-10-28)\n\n### Features\n\n* <img src=x onerror=window.__pwned=1> ([abcdef1](javascript:void))\n`,
   );
   await page.goto("/");
-  await page.getByRole("button", { name: /show what is new/ }).click();
+  await page.getByRole("button", { name: /show what's new/ }).click();
   const dialog = page.getByRole("dialog", { name: "What's new" });
   await expect(dialog).toContainText("<img src=x onerror=window.__pwned=1>");
   await expect(dialog.locator("img")).toHaveCount(0);

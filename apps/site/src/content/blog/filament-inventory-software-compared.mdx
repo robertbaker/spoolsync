@@ -12,21 +12,21 @@ tags:
 
 import { SERVICE_COUNT_WORD } from "@spoolsync/web-shared/features/services/services";
 
-Filament trackers differ mostly in where your data lives and what they do with it. Some run on your home server and talk to your printer. Some run on your phone. One is mainly a database of filaments other people have measured.
+Filament trackers mostly differ in where your data lives and how usage gets deducted. Some run on a home server and talk directly to your printer; others live on your phone, and one is primarily a filament database with a personal shelf bolted on.
 
-[SpoolSync](https://app.spoolsync.com/#/load) reads from {SERVICE_COUNT_WORD} tools, and the [supported tools matrix](/#supported-tools) lists them all. This post covers seven of the most widely used: what each does well, where it falls short, and who it suits. Filadex, FilamentDB, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are supported too, but are not compared here. It also covers two things SpoolSync does not read: the tracking built into Bambu Lab, Creality and Prusa printers, which is where many people start, and SimplyPrint, the largest hosted option. It is based on each project's own documentation and on the export formats we handle in SpoolSync's adapters. Features and prices change, so check a project's site before committing to it. Prices below are in US dollars and were last checked in December 2026.
+[SpoolSync](https://app.spoolsync.com/#/load) reads from {SERVICE_COUNT_WORD} tools, all listed in the [supported tools matrix](/#supported-tools). This post compares seven of the most common ones. Filadex, FilamentDB, SpoolMaster, Spool Hoarder, Spool, and SpoolKeep are supported too, just not reviewed here. It also covers two things SpoolSync doesn't read: the built-in tracking in Bambu Lab, Creality, and Prusa printers, where many people start, and SimplyPrint, the largest hosted platform. Everything below comes from each project's documentation and the export formats SpoolSync's adapters handle. Features and pricing change, so double-check a project's site before committing. Prices are in US dollars, last checked in December 2026.
 
 ## What your printer already tracks
 
-Before adding any app, check what your printer does on its own. The printer makers' tools work best with the maker's own RFID-tagged spools, and they track what is loaded rather than what is on your shelf.
+Before installing another app, see what your printer does out of the box. Built-in tracking mostly works with each maker's own RFID-tagged spools, and it focuses on what's loaded rather than what's sitting on your shelf.
 
 - **Bambu Lab.** Bambu Studio added a Filament Manager tab in mid-2026. It reads Bambu's RFID spools in the AMS and links each one to a filament profile. Users on the [Bambu Lab forum](https://forum.bambulab.com/t/did-you-know-bambu-studio-can-track-all-your-spools-in-one-place/263837?page=2) report that it does not deduct usage for third-party filament and cannot tell two identical spools apart, and [another thread](https://forum.bambulab.com/t/add-basic-inventory-functions-to-filament-manager/260943) asks for a way to add spools before they go into the AMS.
-- **Creality.** The CFS reads color, material, and remaining amount from Creality's RFID spools, according to [Creality's CFS guide](https://www.creality.com/help/help-guide-to-using-cfs-on-the-creality-print?type=help). Other spools are set up by hand, and the guide describes no inventory of spools that are not loaded.
-- **Prusa.** [OpenPrintTag](https://help.prusa3d.com/article/openprinttag_978161) is Prusa's open NFC tag standard, which any brand can use. The CORE One family can read it with an [NFC reader upgrade](https://www.prusa3d.com/product/openprinttag-upgrade/) that the page lists at $19.44 and as not yet compatible with the MMU3 or INDX.
+- **Creality.** The CFS reads color, material, and remaining amount from Creality's RFID spools, according to [Creality's CFS guide](https://www.creality.com/help/help-guide-to-using-cfs-on-the-creality-print?type=help). Other spools are set up by hand, and the guide mentions no inventory for unloaded spools.
+- **Prusa.** [OpenPrintTag](https://help.prusa3d.com/article/openprinttag_978161) is Prusa's open NFC tag standard, which any brand can use. The CORE One family can read it with an [NFC reader upgrade](https://www.prusa3d.com/product/openprinttag-upgrade/), listed at $19.44 and not yet compatible with the MMU3 or INDX.
 
 <Callout variant="success" title="Enough on its own if">
 
-You use one printer brand, buy that brand's tagged spools, and only need to know what is loaded. Once third-party spools or a shelf of unopened ones come in, you need one of the tools below.
+You stick to one printer brand, buy that brand's tagged spools, and only care about what's loaded. Once third-party spools or a shelf of unopened ones show up, you'll want one of the tools below.
 
 </Callout>
 
@@ -39,22 +39,22 @@ You run it yourself. The [recommended install](https://github.com/Donkie/Spoolma
 <ProsCons>
 <Fragment slot="pros">
 
-- Free and open source, with no subscription, account, or cloud. Your inventory stays yours.
+- Free and open source, with no subscription, account, or cloud service.
 - Integrates with Moonraker and the common Klipper front-ends (Fluidd, Mainsail, KlipperScreen), so usage is [tracked automatically](https://github.com/Donkie/Spoolman/wiki/Automatic-Filament-Usage-Tracking) as you print. One Spoolman can serve several printers.
-- Third-party integrations exist for OctoPrint and Home Assistant, plus an MCP server for AI assistants.
+- There are also third-party integrations for OctoPrint and Home Assistant, plus an MCP server for AI assistants.
 - The Snapmaker U1 can report to Spoolman through Paxx12's custom firmware.
 - Includes a label designer for QR-code labels, custom fields, and a community filament database (SpoolmanDB).
 - Runs on SQLite, PostgreSQL, MySQL, or CockroachDB, and handles several printers updating at once.
-- It is widely used in the 3D printing community, so guides, forum threads, and people who can help are easy to find.
+- Large community, so setup guides and troubleshooting threads are easy to find.
 - Forks such as Spoolman-NG add more features if the original is missing something you need.
 
 </Fragment>
 <Fragment slot="cons">
 
-- It takes more technical skill than an app. You need to be comfortable with Docker (or a Linux command line) to install, update, and back it up.
+- Needs Docker or Linux command-line comfort to install, update, and back up.
 - You have to host it yourself, on a Raspberry Pi, NAS, or home server that stays on.
-- It lives on your home network. Reaching it away from home means setting up a VPN such as WireGuard or Tailscale, or a Cloudflare Tunnel.
-- It is a spare-time project, so releases are irregular.
+- Lives on your home network. Reaching it away from home means setting up a VPN such as WireGuard or Tailscale, or a Cloudflare Tunnel.
+- Maintained in spare time, so releases are irregular.
 
 </Fragment>
 </ProsCons>
@@ -79,9 +79,9 @@ You run Klipper (or a Snapmaker U1 on Paxx12 firmware), are comfortable with Doc
 </Fragment>
 <Fragment slot="cons">
 
-- It targets Bambu printers. Without one, most of it is of little use.
+- Built for Bambu printers. Not much use without one.
 - Printers must be in LAN Only mode with Developer Mode on, and reachable on your local network.
-- It is a full platform, which is a lot to run if you only want a spool list.
+- Heavy if you only want a spool list.
 - Its CSV importer only creates spools, so updating existing ones means using the API.
 
 </Fragment>
@@ -136,7 +136,7 @@ You want a simple, private tracker for a handful of spools and no server to run.
 
 - Paid beyond the free tier. Per its FAQ, the first 20 filaments, spools, and prints are free, then it costs $1.99 a month or $19.99 a year.
 - The web version is still labeled beta.
-- SpoolSync can only read from it. You can export a CSV, but Spoolstock has no import, so changes made elsewhere cannot be pushed back.
+- SpoolSync can only read from it. You can export a CSV, but Spoolstock has no import, so changes made elsewhere can't be pushed back.
 
 </Fragment>
 </ProsCons>
@@ -154,16 +154,16 @@ You do most of your tracking from your phone and do not need a server.
 <ProsCons>
 <Fragment slot="pros">
 
-- An AI label scanner reads the brand, material, color, and recommended temperatures from a photo of a spool, and it reads barcodes and UPCs.
+- An AI label scanner reads the brand, material, color, and recommended temperatures from a photo of the spool, plus barcodes and UPCs.
 - Tracks moisture exposure and drying profiles, low-stock alerts, multi-color spools, and warnings for abrasive filaments.
-- Pro adds Slicer-Link, a Python post-processing script that sends each job from PrusaSlicer, OrcaSlicer, Bambu Studio, SuperSlicer, or Cura to your dashboard. You then only pick the spool you used when the print finishes.
+- Pro adds Slicer-Link, a Python post-processing script that sends each job from PrusaSlicer, OrcaSlicer, Bambu Studio, SuperSlicer, or Cura to your dashboard. Once a print finishes, you pick which spool you used.
 - Pro also adds usage analytics and cost-per-print charts.
 - Full JSON export on every plan, and it can import a Spoolman database file or JSON export.
 
 </Fragment>
 <Fragment slot="cons">
 
-- It is a hosted service, so your inventory lives in their cloud. The export protects you from lock-in, but you have to run it.
+- Hosted service, so your inventory lives in their cloud. Export avoids lock-in, though you have to remember to run it.
 - The free tier is capped. Unlimited spools and printers, analytics, and Slicer-Link need Pro: $1.99 a month, or $29.99 once at the early-adopter rate. The site says that rate is limited to the first 500 members and rises to $2.99 a month or $49.99 after that.
 - Usage comes from your slicer's estimate rather than from the printer, so it is only as accurate as the slice.
 
@@ -208,9 +208,9 @@ You want usage deducted automatically across several printer brands and are happ
 
 ## TigerTag
 
-[TigerTag](https://tigersystem.io) started as an open RFID format and has grown into a small system around it. Filament data (brand, material, color, remaining grams) is written to a standard NTAG213 sticker (NTAG215 and 216 also work), so a reader or NFC phone can identify a spool without an account or internet connection. Spools from brands such as Rosa3D, eSun, Sunlu, Nanovia, and Filforme ship with chips already in them.
+[TigerTag](https://tigersystem.io) started as an open RFID format and now includes companion software and DIY hardware. Filament data (brand, material, color, remaining grams) is written to a standard NTAG213 sticker (NTAG215 and 216 also work), so a reader or NFC phone can identify a spool without an account or internet connection. Spools from brands such as Rosa3D, eSun, Sunlu, Nanovia, and Filforme ship with chips already in them.
 
-The pieces around the format are:
+The ecosystem around the tag includes:
 
 - **[TigerTag Studio Manager](https://github.com/TigerTag-Project/TigerTag-Studio-Manager)** (Tiger Studio) is a free, MIT-licensed desktop app for Windows, macOS, and Linux, with a browser version at studio.tigersystem.io. It handles inventory, racks, a searchable catalogue, chip reading and writing, and live printer telemetry for Bambu Lab, Creality, Elegoo, FlashForge, Snapmaker, Anycubic, and Prusa, plus Klipper and OctoPrint. Cloud sync needs a TigerTag account.
 - **Digital-only spools.** TigerData and TigerData+ track a spool in the app with no chip at all, and you can add a chip later.
@@ -223,7 +223,7 @@ The pieces around the format are:
 - The data travels with the spool, so it survives switching apps.
 - Open format and cheap tags. The software is free, and an inexpensive USB reader (an ACR122U) or your phone is enough to start.
 - Works across brands, and the Snapmaker U1 can read tags natively on community firmware.
-- Weighing is solved if you build the scale: remaining filament is measured, not estimated.
+- If you build the scale, remaining filament is weighed directly instead of estimated.
 - TigerTag+ chips add proof of origin, so you can check a spool is genuine.
 
 </Fragment>
@@ -233,7 +233,7 @@ The pieces around the format are:
 - Untagged spools are invisible to the chip side of it, so it is only as complete as your tagging.
 - Several printer connections in Studio Manager are still beta (Prusa, Klipper, OctoPrint), and the Windows build is not code-signed yet.
 - Studio Manager reads only TigerTag chips. Support for other RFID vendors is planned, not shipped.
-- Cloud features run on Firebase and need an account, so it is not fully offline.
+- Cloud features use Firebase and require an account, so it's not strictly offline.
 
 </Fragment>
 </ProsCons>
@@ -305,6 +305,6 @@ A few rules of thumb:
 
 ## When one tool is not enough
 
-Many people end up with several: Spoolman at home, a phone app for the shelf, a TigerTag chip on the spool, 3DFilamentProfiles for shopping. That is where the lists drift apart.
+Many people end up with several: Spoolman at home, a phone app for the shelf, a TigerTag chip on the spool, 3DFilamentProfiles for shopping. That's where the lists drift apart.
 
-[SpoolSync](/) is built for that case. It loads inventories from any of these services, matches spools across them using the IDs they already stamp on each other, shows the fields that disagree, and writes the result back to every service that accepts changes. It runs in your browser, or [on the command line](/cli) if you prefer to script it.
+[SpoolSync](/) is built for that case. It loads inventories from any of these services, matches spools across them using the IDs they already stamp on each other, shows the fields that disagree, and writes the result back to every service that accepts changes. It runs in your browser, or [on the command line](/cli) if you'd rather script it.

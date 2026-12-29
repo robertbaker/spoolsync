@@ -109,11 +109,11 @@ const filaments = [
     <div>
       <p class="text-primary-text text-xs font-bold tracking-wider uppercase">Inventory fields</p>
       <h2 class="text-foreground mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
-        Filament details in one view
+        What a spool record holds
       </h2>
       <p class="text-muted-foreground mt-2 max-w-2xl text-sm sm:text-base">
-        Select a sample spool to see the details SpoolSync can compare across inventory services.
-        Available fields vary by service.
+        Pick a sample spool to see the fields SpoolSync can compare. Which fields are available
+        depends on the service.
       </p>
     </div>
   </div>
@@ -130,7 +130,7 @@ const filaments = [
           />
           Sample spool rack
         </span>
-        <span class="text-muted-foreground">Select a spool to inspect</span>
+        <span class="text-muted-foreground">5 sample spools</span>
       </div>
 
       <div
@@ -247,19 +247,19 @@ const filaments = [
             <!-- Material Thermal & Physical Specs Grid -->
             <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs">
               <div class="border-border/70 bg-background/60 rounded-xl border p-3">
-                <span class="text-muted-foreground block text-[0.7rem]">Nozzle Printing Temp</span>
+                <span class="text-muted-foreground block text-[0.7rem]">Nozzle temp</span>
                 <span class="text-foreground mt-0.5 block text-sm font-bold">{f.nozzleTemp}</span>
               </div>
               <div class="border-border/70 bg-background/60 rounded-xl border p-3">
-                <span class="text-muted-foreground block text-[0.7rem]">Heated Bed Temp</span>
+                <span class="text-muted-foreground block text-[0.7rem]">Bed temp</span>
                 <span class="text-foreground mt-0.5 block text-sm font-bold">{f.bedTemp}</span>
               </div>
               <div class="border-border/70 bg-background/60 rounded-xl border p-3">
-                <span class="text-muted-foreground block text-[0.7rem]">Material Density</span>
+                <span class="text-muted-foreground block text-[0.7rem]">Density</span>
                 <span class="text-foreground mt-0.5 block text-sm font-bold">{f.density}</span>
               </div>
               <div class="border-border/70 bg-background/60 rounded-xl border p-3">
-                <span class="text-muted-foreground block text-[0.7rem]">Spool Capacity</span>
+                <span class="text-muted-foreground block text-[0.7rem]">Remaining / total</span>
                 <span class="text-foreground mt-0.5 block text-sm font-bold">
                   {f.remainingWeight} / {f.totalWeight}
                 </span>
@@ -268,7 +268,7 @@ const filaments = [
 
             <!-- Notes -->
             <p class="border-primary/20 bg-primary/5 text-foreground/90 mt-4 rounded-xl border p-3 text-xs leading-relaxed">
-              <strong class="text-primary-text font-bold">Material Profile:</strong> {f.notes}
+              <strong class="text-primary-text font-bold">Notes:</strong> {f.notes}
             </p>
           </div>
 

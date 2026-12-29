@@ -1,6 +1,9 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
   import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
+
+  import { AlertDialog } from "../../components/starwind-primitives/alert-dialog";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
   import {
     EMPTY_VIEW,
     MAX_VIEW_NAME,
@@ -23,13 +26,18 @@
     type ViewSettings,
   } from "./saved-views";
   import { insightLabel, inventoryShareUrl, supportedInsight } from "./view-routes";
-  import { AlertDialog } from "../../components/starwind-primitives/alert-dialog";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
 
-  let { current, onApply }: {
+  let {
+    current,
+    onApply,
+    onClear,
+    canClear,
+  }: {
     /** The table's filters, sort and grouping now. */
     current: ViewSettings;
     onApply: (settings: ViewSettings) => void;
+    onClear: () => void;
+    canClear: boolean;
   } = $props();
 
   let views = $state<SavedView[]>(readViews());
@@ -46,7 +54,7 @@
 
   const selected = $derived(views.find((view) => view.id === selectedId));
   const modified = $derived(selected !== undefined && !sameSettings(selected, current));
-  const isEmpty = $derived(sameSettings(current, EMPTY_VIEW));
+  const isEmpty = $derived(!canClear && sameSettings(current, EMPTY_VIEW));
   const minInvalid = $derived(parseGrams(minText) === "invalid");
   const maxInvalid = $derived(parseGrams(maxText) === "invalid");
 
@@ -82,7 +90,9 @@
   function apply(settings: ViewSettings, message: string): void {
     onApply(settings);
     const dropped = settings.insight !== null && !supportedInsight(settings);
-    status = dropped ? tr("views.dropped", { message, filter: insightLabel(settings.insight!) }) : message;
+    status = dropped
+      ? tr("views.dropped", { message, filter: insightLabel(settings.insight!) })
+      : message;
   }
 
   function finish(result: ViewResult, message: string): void {
@@ -107,7 +117,10 @@
       return;
     }
     name = view.name;
-    apply(view, tr("views.applied", { name: view.name, description: describeSettings(view, insightLabel) }));
+    apply(
+      view,
+      tr("views.applied", { name: view.name, description: describeSettings(view, insightLabel) }),
+    );
   }
 
   function applyRange(): void {
@@ -132,7 +145,7 @@
   }
 
   function clear(): void {
-    onApply(EMPTY_VIEW);
+    onClear();
     rangeError = "";
     status = tr("views.cleared");
   }
@@ -148,9 +161,11 @@
 
   // [ and ] step through the saved views (with "current filters" as one stop), outside text fields.
   function cycle(event: KeyboardEvent): void {
-    if ((event.key !== "[" && event.key !== "]") || event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.key !== "[" && event.key !== "]") || event.ctrlKey || event.metaKey || event.altKey)
+      return;
     if (event.defaultPrevented || isTypingTarget(document.activeElement)) return;
-    if (!views.length || document.querySelector("dialog[open], [data-sw-alert-dialog-popup]")) return;
+    if (!views.length || document.querySelector("dialog[open], [data-sw-alert-dialog-popup]"))
+      return;
     event.preventDefault();
     choose(cycleView(views, selectedId, event.key === "]" ? 1 : -1));
   }
@@ -160,7 +175,10 @@
     selectedId = "";
     name = "";
     rangeError = "";
-    apply(settings, tr("views.appliedShared", { description: describeSettings(settings, insightLabel) }));
+    apply(
+      settings,
+      tr("views.appliedShared", { description: describeSettings(settings, insightLabel) }),
+    );
   }
 </script>
 
@@ -171,7 +189,12 @@
   <div class="views-row">
     <label class="field">
       <span>{tr("views.view")}</span>
-      <select bind:this={select} value={selectedId} onchange={(event) => choose(event.currentTarget.value)} aria-keyshortcuts="[ ]">
+      <select
+        bind:this={select}
+        value={selectedId}
+        onchange={(event) => choose(event.currentTarget.value)}
+        aria-keyshortcuts="[ ]"
+      >
         <option value="">{views.length ? tr("views.current") : tr("views.none")}</option>
         {#each views as view (view.id)}
           <option value={view.id}>{view.name}</option>
@@ -180,24 +203,64 @@
     </label>
     <label class="field grow">
       <span>{tr("views.name")}</span>
-      <input bind:this={nameInput} type="text" maxlength={MAX_VIEW_NAME} placeholder={tr("views.namePlaceholder")} bind:value={name} />
+      <input
+        bind:this={nameInput}
+        type="text"
+        maxlength={MAX_VIEW_NAME}
+        placeholder={tr("views.namePlaceholder")}
+        bind:value={name}
+      />
     </label>
   </div>
   <div class="view-actions">
-    <ButtonRoot class="button secondary" onclick={() => finish(addView(fresh(), name, current), tr("views.saved", { name: name.trim() }))}>{tr("views.save")}</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected || !modified} onclick={() => selected && finish(updateView(fresh(), selected.id, current), tr("views.updated", { name: selected.name }))}>{tr("views.update")}</ButtonRoot>
-    <ButtonRoot class="button secondary" disabled={!selected} onclick={() => selected && finish(renameView(fresh(), selected.id, name), tr("views.renamed", { name: name.trim() }))}>{tr("views.rename")}</ButtonRoot>
+    <ButtonRoot
+      class="button secondary"
+      onclick={() =>
+        finish(addView(fresh(), name, current), tr("views.saved", { name: name.trim() }))
+      }
+    >
+      {tr("views.save")}
+    </ButtonRoot>
+    <ButtonRoot
+      class="button secondary"
+      disabled={!selected || !modified}
+      onclick={() =>
+        selected &&
+        finish(
+          updateView(fresh(), selected.id, current),
+          tr("views.updated", { name: selected.name }),
+        )
+      }
+    >
+      {tr("views.update")}
+    </ButtonRoot>
+    <ButtonRoot
+      class="button secondary"
+      disabled={!selected}
+      onclick={() =>
+        selected &&
+        finish(renameView(fresh(), selected.id, name), tr("views.renamed", { name: name.trim() }))
+      }
+    >
+      {tr("views.rename")}
+    </ButtonRoot>
     <AlertDialog.Root bind:open={confirmingDelete}>
-      <AlertDialog.Trigger class="button secondary" disabled={!selected}>{tr("views.delete")}</AlertDialog.Trigger>
+      <AlertDialog.Trigger class="button secondary" disabled={!selected}>
+        {tr("views.delete")}
+      </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop />
         <AlertDialog.Viewport>
           <AlertDialog.Popup>
-            <AlertDialog.Title>{tr("views.deleteTitle", { name: selected?.name ?? "" })}</AlertDialog.Title>
+            <AlertDialog.Title>
+              {tr("views.deleteTitle", { name: selected?.name ?? "" })}
+            </AlertDialog.Title>
             <AlertDialog.Description>{tr("views.deleteHint")}</AlertDialog.Description>
             <div class="alert-dialog-actions">
               <AlertDialog.Close class="button secondary">{tr("views.keep")}</AlertDialog.Close>
-              <AlertDialog.Close class="button" onclick={remove}>{tr("views.deleteConfirm")}</AlertDialog.Close>
+              <AlertDialog.Close class="button" onclick={remove}>
+                {tr("views.deleteConfirm")}
+              </AlertDialog.Close>
             </div>
           </AlertDialog.Popup>
         </AlertDialog.Viewport>
@@ -214,12 +277,15 @@
         class="grams"
         inputmode="decimal"
         placeholder={tr("views.min")}
-        bind:value={minText}
+        value={minText}
         aria-invalid={minInvalid}
         aria-describedby={minInvalid ? "view-range-error" : undefined}
-        oninput={applyRange}
-        onfocus={() => rangeFocused = true}
-        onblur={() => rangeFocused = false}
+        oninput={(event) => {
+          minText = event.currentTarget.value;
+          applyRange();
+        }}
+        onfocus={() => (rangeFocused = true)}
+        onblur={() => (rangeFocused = false)}
       />
     </label>
     <label class="field">
@@ -229,17 +295,23 @@
         class="grams"
         inputmode="decimal"
         placeholder={tr("views.max")}
-        bind:value={maxText}
+        value={maxText}
         aria-invalid={maxInvalid}
         aria-describedby={maxInvalid ? "view-range-error" : undefined}
-        oninput={applyRange}
-        onfocus={() => rangeFocused = true}
-        onblur={() => rangeFocused = false}
+        oninput={(event) => {
+          maxText = event.currentTarget.value;
+          applyRange();
+        }}
+        onfocus={() => (rangeFocused = true)}
+        onblur={() => (rangeFocused = false)}
       />
     </label>
     <label class="field">
       <span>{tr("views.group")}</span>
-      <select value={current.group} onchange={(event) => onApply({ ...current, group: event.currentTarget.value as ViewGroup })}>
+      <select
+        value={current.group}
+        onchange={(event) => onApply({ ...current, group: event.currentTarget.value as ViewGroup })}
+      >
         {#each VIEW_GROUPS as group (group)}
           <option value={group}>{viewGroupLabel(group)}</option>
         {/each}
@@ -248,34 +320,144 @@
   </fieldset>
   <p id="view-range-error" class="error" role="alert">{rangeError}</p>
   <div class="view-actions">
-    <ButtonRoot class="button secondary" disabled={isEmpty} onclick={clear}>{tr("app.inv.clearFilters")}</ButtonRoot>
+    <ButtonRoot class="button secondary" disabled={isEmpty} onclick={clear}>
+      {tr("app.inv.clearFilters")}
+    </ButtonRoot>
     <ButtonRoot class="button secondary" onclick={share}>{tr("views.copyLink")}</ButtonRoot>
   </div>
   <p class="status" role="status">{status}</p>
-  {#if selected && modified}<p class="status">{tr("views.unsaved", { name: selected.name })}</p>{/if}
-  <p class="hint">{tr("views.keysBefore")} <kbd>[</kbd> {tr("views.keysOr")} <kbd>]</kbd> {tr("views.keysAfter")}</p>
+  {#if selected && modified}
+    <p class="status">{tr("views.unsaved", { name: selected.name })}</p>
+  {/if}
+  <p class="hint">
+    {tr("views.keysBefore")} <kbd>[</kbd> {tr("views.keysOr")} <kbd>]</kbd> {tr("views.keysAfter")}
+  </p>
 </div>
 
 <style>
-  .views { display:grid; gap:12px; }
-  .views-row { display:flex; flex-wrap:wrap; align-items:end; gap:10px 12px; margin:0; padding:0; border:0; min-inline-size:0; }
-  .view-actions { display:grid; grid-template-columns:repeat(auto-fit, minmax(8.5rem, max-content)); gap:8px; }
-  .view-actions :global(.button) { justify-content:center; }
-  @media (max-width:540px) { .view-actions { grid-template-columns:1fr 1fr; } .view-actions :global(.button) { inline-size:100%; } }
-  .more-filters { margin-block-start:4px; }
-  @media (max-width:540px) { .grams { inline-size:100%; } .more-filters select { inline-size:100%; } .more-filters .field { flex:1 1 7rem; } }
-  legend { padding:0; margin-block-end:6px; font-size:13px; font-weight:650; color:var(--ink); }
-  .field { display:grid; gap:4px; color:var(--muted); font-size:12.5px; font-weight:600; min-inline-size:0; }
-  .field.grow { flex:1 1 220px; }
-  .field input, .field select { min-block-size:38px; max-inline-size:100%; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); color:var(--ink); padding-block:0.4rem; padding-inline-start:10px; font-size:13.5px; font-weight:400; box-shadow:var(--shadow-xs); transition:border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
-  .field input:hover, .field select:hover { border-color:var(--line-strong); }
-  .field input { padding-inline-end:10px; }
-  .grams { inline-size:9rem; font-variant-numeric:tabular-nums; }
-  .field.grow input { inline-size:100%; }
-  .field input:focus-visible, .field select:focus-visible { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--ring); }
-  .field input[aria-invalid="true"] { border-color:var(--danger); }
-  .error { margin:0; color:var(--danger); font-size:13px; }
-  .error:empty, .status:empty { display:none; }
-  .status, .hint { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
-  kbd { padding:0 5px; border:1px solid var(--line-strong); border-radius:4px; font-family:inherit; font-size:12px; }
+  .views {
+    display: grid;
+    gap: 12px;
+  }
+  .views-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .view-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, max-content));
+    gap: 8px;
+  }
+  .view-actions :global(.button) {
+    justify-content: center;
+  }
+  @media (max-width: 540px) {
+    .view-actions {
+      grid-template-columns: 1fr 1fr;
+    }
+    .view-actions :global(.button) {
+      inline-size: 100%;
+    }
+  }
+  .more-filters {
+    margin-block-start: 4px;
+  }
+  @media (max-width: 540px) {
+    .grams {
+      inline-size: 100%;
+    }
+    .more-filters select {
+      inline-size: 100%;
+    }
+    .more-filters .field {
+      flex: 1 1 7rem;
+    }
+  }
+  legend {
+    padding: 0;
+    margin-block-end: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    min-inline-size: 0;
+  }
+  .field.grow {
+    flex: 1 1 220px;
+  }
+  .field input,
+  .field select {
+    min-block-size: 38px;
+    max-inline-size: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    padding-block: 0.4rem;
+    padding-inline-start: 10px;
+    font-size: 13.5px;
+    font-weight: 400;
+    box-shadow: var(--shadow-xs);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
+  }
+  .field input:hover,
+  .field select:hover {
+    border-color: var(--line-strong);
+  }
+  .field input {
+    padding-inline-end: 10px;
+  }
+  .grams {
+    inline-size: 9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .field.grow input {
+    inline-size: 100%;
+  }
+  .field input:focus-visible,
+  .field select:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .field input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .error:empty,
+  .status:empty {
+    display: none;
+  }
+  .status,
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  kbd {
+    padding: 0 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+  }
 </style>

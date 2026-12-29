@@ -45,14 +45,16 @@ const link = "underline hover:text-foreground";
             What stays in your browser
           </h2>
           <p class="mt-2">
-            Settings and choices you make in the app are kept in your browser's storage on this
-            device: the chosen language and units, saved views, match decisions, cached reference
-            catalogs, and connection addresses. Connection tokens and passwords are kept only as the
-            connection form offers: for the session, or on this device if you choose to remember
-            them. SpoolSync sets no cookies and has no analytics or advertising scripts. The app's
-            Settings screen lists what it keeps and can export or erase it. This website keeps its
-            own, separate storage for display choices such as the theme and sidebar; clearing the
-            site's data in your browser erases it.
+            Settings and choices you make in the app stay in your browser on this device: language,
+            units, saved views, match decisions, cached reference catalogs, and connection
+            addresses. Connection tokens and passwords are kept only as the connection form offers:
+            for the session, or on this device if you choose to remember them.
+          </p>
+          <p class="mt-2">
+            SpoolSync sets no cookies and runs no analytics or advertising scripts. The app's
+            Settings screen lists what it stores and lets you export or erase it. This website keeps
+            separate browser storage for display choices like theme and sidebar; clearing site data
+            erases it.
           </p>
         </section>
 
@@ -96,9 +98,8 @@ const link = "underline hover:text-foreground";
             <li>GitHub, to read the public changelog.</li>
           </ul>
           <p class="mt-2">
-            The site itself is served by Cloudflare, which, like any host, may keep ordinary server
-            logs of requests (such as the address and time). SpoolSync does not add anything to
-            them.
+            Cloudflare hosts this site and, like any web host, may keep standard server logs (such
+            as IP address and request time). SpoolSync does not add anything to them.
           </p>
         </section>
 
@@ -111,17 +112,19 @@ const link = "underline hover:text-foreground";
           </h2>
           <p class="mt-2">
             The shop links in the reorder list ("Find to buy" and "Search this brand") are affiliate
-            links. If you buy after following one, the shop pays SpoolSync a commission at no extra
-            cost to you. Each link goes through a redirect on spoolsync.com, so the affiliate
-            tracking is added when you click rather than shown in the page. The redirect receives
-            only the brand, material and color being searched for (and your browser's language, to
-            pick an Amazon store), never your inventory, and nothing is sent until you click.
-            SpoolSync does not log them separately beyond the ordinary server logs above. The shop
-            then handles your visit under its own privacy notice. The links are marked&nbsp;
+            links, marked&nbsp;
             <code class="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-xs">
               rel="sponsored"
             </code>
-            .
+            . If you buy after following one, the shop pays SpoolSync a commission at no extra cost
+            to you.
+          </p>
+          <p class="mt-2">
+            Each link redirects through spoolsync.com so affiliate tracking is added on click rather
+            than embedded in the page. The redirect receives only the brand, material, and color
+            being searched for (plus your browser's language to pick an Amazon store), never your
+            inventory, and nothing is sent until you click. SpoolSync does not log clicks beyond the
+            standard server logs above. Once you land on the shop, its own privacy notice applies.
           </p>
           <ul role="list" class="mt-3 space-y-3">
             {AFFILIATE_PROGRAMS.map((program) => (
@@ -158,7 +161,7 @@ const link = "underline hover:text-foreground";
             Questions
           </h2>
           <p class="mt-2">
-            SpoolSync is open source. Questions about privacy can be raised as an&nbsp;
+            SpoolSync is open source. If you have questions about privacy, open an&nbsp;
             <a
               class={link}
               href="https://github.com/robertbaker/spoolsync/issues/new"

@@ -1,7 +1,7 @@
 # SpoolSync
 
 Compare filament spool inventories across <!-- services:list-inline:start -->**Spoolman / Spoolman-NG**, **Spoolstock**, **Spoolio**, **TigerTag**, **3DFilamentProfiles**, **Bambuddy**, **FilaMeter**, **Filadex**, **FilamentDB**, **Filament DB (hyiger/filament-db)**, **SpoolMaster**, **Spool Hoarder**, **Spool (Mac and iOS app)**, **SpoolKeep**, and **PrintStudio**<!-- services:list-inline:end -->, then sync changes to the services that accept them. The inventory app at
-<https://app.spoolsync.com/> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser communicates with that service directly.
+<https://app.spoolsync.com/> processes inventory in your browser. SpoolSync does not require an account or store your inventory on its servers; when you connect to a service, your browser talks to it directly.
 
 > ☕ **Enjoying SpoolSync?** It's free and open source. [Support development on Ko-fi](https://ko-fi.com/spool_sync).
 
@@ -15,8 +15,8 @@ SpoolSync supports <!-- services:count-inline:start -->fifteen<!-- services:coun
 
 New to SpoolSync? Open the [hosted app](https://app.spoolsync.com) and select **Take a tour** for a walkthrough of connecting, loading, matching, resolving conflicts, and applying updates.
 
-File imports accept UTF-8 byte-order marks and report empty files clearly. An unreadable replacement
-file leaves your previously loaded inventory available. Drop one file at a time onto its service card.
+File imports accept UTF-8 byte-order marks and report empty files. An unreadable replacement
+file keeps your previous inventory loaded. Drop one file at a time onto its service card.
 CSV imports also accept spreadsheet `sep=` declarations for comma, semicolon, tab, and pipe delimiters.
 Numbers may use a decimal comma ("12,99", "1,5"), thousands groups ("1,500", "1,234,567"), or
 "1.234,56" / "1,234.56". Anything ambiguous ("0,500", "1,5000", "$12,99") is read as unknown, not guessed.
@@ -72,7 +72,7 @@ initial weight must be resolved before export.
 SpoolSync can also export every loaded spool as one CSV (Load → Download all as CSV) and offers
 sample data for a first look at matching and syncing.
 
-SpoolSync remembers your settings in your browser so things are ready when you come back: panel
+SpoolSync saves your settings in the browser: panel
 layout, table sort and filters, the low-stock threshold, connections you chose to keep, which file
 you used last for each service (name and date only, never its contents), and your match answers. The
 app's Settings screen shows exactly what is stored and can forget any part of it. The CLI has an
@@ -95,7 +95,7 @@ Spoolman usually runs on your local network over plain `http://`. To let SpoolSy
    access devices on your local network, choose **Allow**. Firefox and Safari block `http://` calls
    from an `https://` page; to use them, serve Spoolman over `https://` instead.
 
-The Spoolman form on Add Sources tests your setup and pinpoints any missing step.
+The Spoolman form on Add Sources tests your setup and shows what is missing.
 When a CORS block is detected, the alert expands with setup commands for Docker Compose / Portainer, `docker run`,
 standalone Linux (`systemd`), and manual/source installs using your exact origin. Note that Docker Compose requires `docker compose up -d` to recreate the container—a plain `restart`
 does not apply new environment variables. Keep any `--env-file` and `-f` options your deployment uses.
@@ -167,7 +167,7 @@ For standalone Linux installs, update your `.env` file and restart the service
   - **FilaMeter** does not store diameter, density, temperatures, barcode, empty spool weight, purchase date, or archived status.
   - **Filadex** does not store density, bed temperatures, empty spool weight, notes, or archived status. It keeps weights in kg plus a remaining percentage, and one color per spool.
   - **FilamentDB** does not store price, location, purchase date, or archived status, and keeps one color per spool.
-    Unsupported fields for a given service are automatically skipped during comparison.
+    Unsupported fields are skipped during comparison.
 - TigerTag byte-only records cannot distinguish an absent secondary color from black (`#000000`), though an explicit
   `online_color_list` preserves black secondary colors.
 - Spoolio normalizes `PLA-Glow`, `PETG+`, and `PA6-CF` into base material types on import. SpoolSync preserves the exact material name
@@ -222,7 +222,7 @@ described in
 
 With local sample exports in `ref/`, run `bun tools/check-ref.ts` to check repeated round trips,
 edited fields, alternate CSV files, linked IDs, and matching CSV/JSON exports. This reads the
-reference files without changing them and exits unsuccessfully if a supported round trip loses data.
+reference files without changing them and exits with a non-zero status if a supported round trip loses data.
 
 ### CLI sync
 

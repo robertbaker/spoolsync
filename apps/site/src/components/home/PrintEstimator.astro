@@ -48,9 +48,8 @@ const polymers: readonly PolymerDensity[] = [
           </span>
         </h2>
         <p class="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-          Enter a print's estimated weight and choose a material. The calculator uses typical
-          density and price values, so treat the length, cost, and spool-capacity results as
-          estimates.
+          Enter your slicer's weight estimate and pick a material. Length, cost, and remaining
+          capacity use typical density and price defaults, so treat them as rough figures.
         </p>
 
         <!-- Polymer Selection -->
@@ -59,7 +58,7 @@ const polymers: readonly PolymerDensity[] = [
             id="label-polymer"
             class="text-foreground mb-2 block text-xs font-bold tracking-wider uppercase"
           >
-            1. Select material & density
+            1. Material &amp; density
           </span>
           <div
             class="flex flex-wrap gap-2"
@@ -91,6 +90,29 @@ const polymers: readonly PolymerDensity[] = [
               </button>
             ))}
           </div>
+        </div>
+
+        <div class="mt-5">
+          <label
+            for="price-per-kg"
+            class="text-foreground mb-2 block text-xs font-bold tracking-wider uppercase"
+          >
+            Filament price per kg (USD)
+          </label>
+          <input
+            id="price-per-kg"
+            type="number"
+            min="0"
+            max="10000"
+            step="0.01"
+            value="19.99"
+            class="field-input mt-0 w-full max-w-48 font-mono tabular-nums"
+            aria-describedby="price-help"
+          />
+          <p id="price-help" class="text-muted-foreground mt-1 text-xs">
+            Prefilled with a typical price for the selected material. Override it with what you
+            paid.
+          </p>
         </div>
 
         <!-- Print Parameters: Weight & Spool Remaining Sliders -->
@@ -156,7 +178,7 @@ const polymers: readonly PolymerDensity[] = [
             <span class="text-muted-foreground text-xs font-bold tracking-wider uppercase">
               Print job estimate
             </span>
-            <h3 class="text-foreground text-xl font-black">Job cost &amp; safety</h3>
+            <h3 class="text-foreground text-xl font-black">Cost &amp; margin</h3>
           </div>
           <span
             class="bg-primary/10 text-primary-text flex size-10 items-center justify-center rounded-xl"
@@ -199,7 +221,7 @@ const polymers: readonly PolymerDensity[] = [
           </div>
           <div class="border-border/60 bg-muted/30 rounded-xl border p-3">
             <span class="text-muted-foreground block text-[0.68rem] font-medium">
-              Benchy benchmark
+              Benchy equivalent
             </span>
             <span class="text-foreground mt-0.5 block font-mono text-base font-extrabold">
               ~<span id="out-benchy-count">7.0</span> prints
@@ -236,7 +258,7 @@ const polymers: readonly PolymerDensity[] = [
         <!-- Post-Print Spool Progress Bar -->
         <div class="mt-4">
           <div class="text-muted-foreground mb-1.5 flex justify-between text-xs">
-            <span>Spool capacity remaining after job</span>
+            <span>Remaining after print</span>
             <span class="text-foreground font-mono font-bold" id="out-remaining-percent">
               14.5%
             </span>
@@ -259,7 +281,7 @@ const polymers: readonly PolymerDensity[] = [
             iconPosition="right"
             class="w-full justify-center shadow-xs"
           >
-            Manage your spool inventory
+            Open SpoolSync
           </Button>
         </div>
       </div>
@@ -279,6 +301,7 @@ const polymers: readonly PolymerDensity[] = [
     const polyButtons = root.querySelectorAll<HTMLButtonElement>(".estimator-poly-btn");
     const weightSlider = root.querySelector<HTMLInputElement>("#input-print-weight");
     const spoolSlider = root.querySelector<HTMLInputElement>("#input-spool-remaining");
+    const priceInput = root.querySelector<HTMLInputElement>("#price-per-kg");
 
     const valPrintWeight = root.querySelector("#val-print-weight");
     const valSpoolRemaining = root.querySelector("#val-spool-remaining");
@@ -373,7 +396,7 @@ const polymers: readonly PolymerDensity[] = [
         safetyIconWarn?.classList.add("hidden");
         if (safetyTitle) safetyTitle.textContent = "Tight margin";
         if (safetyDesc)
-          safetyDesc.textContent = `Only ${remainingAfter} g remaining. Monitor print progress or prepare a backup spool.`;
+          safetyDesc.textContent = `About ${remainingAfter} g left. Keep a backup spool handy.`;
       } else {
         // Runout risk!
         const shortage = Math.abs(remainingAfter);
@@ -384,12 +407,16 @@ const polymers: readonly PolymerDensity[] = [
         safetyIconWarn?.classList.remove("hidden");
         if (safetyTitle) safetyTitle.textContent = "Estimated shortfall";
         if (safetyDesc)
-          safetyDesc.textContent = `The estimate is short by ${shortage} g. Check the slicer weight and spool amount before printing.`;
+          safetyDesc.textContent = `Short by ${shortage} g. Double-check the slicer weight and spool balance before starting.`;
       }
     }
 
     const polyList = Array.from(polyButtons);
     function selectPolymer(btn: HTMLButtonElement, moveFocus = false) {
+      if (btn.getAttribute("aria-checked") === "true") {
+        if (moveFocus) btn.focus();
+        return;
+      }
       polyList.forEach((b) => {
         const selected = b === btn;
         b.setAttribute("aria-checked", String(selected));
@@ -401,6 +428,7 @@ const polymers: readonly PolymerDensity[] = [
       if (moveFocus) btn.focus();
       currentDensity = Number(btn.dataset.density) || 1.24;
       currentPricePerKg = Number(btn.dataset.price) || 19.99;
+      if (priceInput) priceInput.value = currentPricePerKg.toFixed(2);
       currentBenchyGrams = Number(btn.dataset.benchy) || 13.5;
       calculate();
     }
@@ -427,6 +455,14 @@ const polymers: readonly PolymerDensity[] = [
 
     weightSlider?.addEventListener("input", calculate);
     spoolSlider?.addEventListener("input", calculate);
+    priceInput?.addEventListener("input", () => {
+      if (priceInput.value === "" || !priceInput.validity.valid) return;
+      currentPricePerKg = priceInput.valueAsNumber;
+      calculate();
+    });
+    priceInput?.addEventListener("blur", () => {
+      priceInput.value = currentPricePerKg.toFixed(2);
+    });
 
     calculate();
   }

@@ -29,8 +29,7 @@ const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
         {SERVICE_COUNT_WORD.charAt(0).toUpperCase() + SERVICE_COUNT_WORD.slice(1)} tools, one table
       </h2>
       <p class="text-muted-foreground mt-2">
-        Check what SpoolSync can read and where it can write changes back. Read-only tools can still
-        contribute inventory data.
+        What SpoolSync can read, where it can write back, and which tools offer a direct API.
       </p>
     </div>
   </div>
@@ -180,7 +179,7 @@ const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
       class="text-muted-foreground mt-4 flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center"
       hidden
     >
-      <p>No tool matches. Clear the search or choose another filter.</p>
+      <p>No matching tools. Clear the search or pick another filter.</p>
       <button
         type="button"
         id="matrix-empty-clear"

@@ -265,6 +265,8 @@ export const fr: Catalogue = {
   "app.shell.collapse": "Réduire la barre latérale",
   "app.shell.expand": "Développer la barre latérale",
   "app.shell.workspace": "Espace de travail",
+  "app.shell.screenLoadFailed": "Impossible de charger cet écran",
+  "app.shell.screenLoading": "Chargement…",
   "app.shell.sources":
     "{sources, plural, one {# source} other {# sources}} · {spools, plural, one {# bobine} other {# bobines}}",
   "app.shell.noSources": "Aucune source chargée",

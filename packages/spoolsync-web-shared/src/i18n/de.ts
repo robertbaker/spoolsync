@@ -269,6 +269,8 @@ export const de: Catalogue = {
   "app.shell.collapse": "Seitenleiste einklappen",
   "app.shell.expand": "Seitenleiste ausklappen",
   "app.shell.workspace": "Arbeitsbereich",
+  "app.shell.screenLoadFailed": "Diese Ansicht konnte nicht geladen werden",
+  "app.shell.screenLoading": "Wird geladen…",
   "app.shell.sources":
     "{sources, plural, one {# Quelle} other {# Quellen}} · {spools, plural, one {# Spule} other {# Spulen}}",
   "app.shell.noSources": "Keine Quellen geladen",

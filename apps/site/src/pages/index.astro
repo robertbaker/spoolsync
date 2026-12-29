@@ -28,7 +28,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
       <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div class="max-w-3xl" id="tour-overview">
           <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Bring your spool lists together.
+            Compare and update your spool lists.
           </h1>
           <p class="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed sm:text-xl">
             Compare filament inventories across {SERVICE_COUNT_WORD} tools, review every difference,
@@ -54,7 +54,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               iconPosition="left"
               class="border-primary/30 hover:border-primary/60 hover:bg-primary/5 transition-all motion-safe:hover:-translate-y-0.5"
             >
-              Explore sample inventories
+              Try sample data
             </Button>
           </div>
 
@@ -102,7 +102,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
           />
           <div>
             <p class="text-foreground text-sm font-bold">Your files stay in the browser</p>
-            <p class="text-muted-foreground mt-0.5 text-xs">They are read and compared locally.</p>
+            <p class="text-muted-foreground mt-0.5 text-xs">Read and compared locally.</p>
           </div>
         </li>
         <li class="flex items-start gap-3 sm:px-4 sm:first:pl-0 sm:last:pr-0">
@@ -134,9 +134,9 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
       <section class="mt-20 scroll-mt-20">
         <SectionHeader
           align="left"
-          eyebrow="The workflow"
+          eyebrow="Workflow"
           title="Review before anything changes"
-          subtitle="Step through loading, matching, resolving differences, and applying or exporting."
+          subtitle="Load inventories, match records, pick which values to keep, then write or export."
         />
         <SyncVisualizer />
       </section>
@@ -144,10 +144,10 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
       <div class="glass-surface border-primary/25 from-primary/10 via-primary/5 shadow-layered relative mt-12 overflow-hidden rounded-3xl border bg-gradient-to-br to-transparent p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-10">
         <div class="max-w-xl">
           <h2 class="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">
-            See the review flow with sample data
+            Try it with sample data
           </h2>
           <p class="text-muted-foreground mt-2 text-sm sm:text-base">
-            Try matching and conflict resolution with two sample inventories. Nothing leaves your
+            Match spools and resolve differences between two sample inventories. Nothing leaves your
             browser.
           </p>
         </div>
@@ -160,7 +160,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
             iconPosition="right"
             class="shadow-primary/25 hover:shadow-primary/35 shadow-md transition-all hover:shadow-lg motion-safe:hover:-translate-y-0.5"
           >
-            Explore sample inventories
+            Open sample inventories
           </Button>
         </div>
       </div>
@@ -170,9 +170,9 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
       <section class="mt-20 scroll-mt-20">
         <SectionHeader
           align="left"
-          eyebrow="For the workshop"
-          title="Useful tools for everyday printing"
-          subtitle="Check filament specs, estimate remaining weight, calculate print cost, and look up drying times."
+          eyebrow="Workshop"
+          title="Spool specs, weights, and drying times"
+          subtitle="Check filament fields, subtract empty-spool weight, estimate print cost, and look up drying temps."
         />
         <nav
           class="workshop-nav border-border/60 mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t pt-3 text-sm"

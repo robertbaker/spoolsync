@@ -61,7 +61,7 @@ export const inputs = [
   {
     flag: "--empty <sources>",
     copy: "--empty",
-    desc: "Start a new, empty inventory for writable sources (comma-separated; repeatable). Pair with --create-in to copy spools into it. Can't also be loaded from a file or API in the same run.",
+    desc: "Start a new, empty inventory for writable sources (comma-separated; repeatable). Pair with --create-in to copy spools into it. A source can't also be loaded from a file or API in the same run.",
   },
   {
     flag: "--spoolman-url <url>",
@@ -107,7 +107,7 @@ export const output = [
   {
     flag: "--config <file>",
     copy: "--config",
-    desc: "Read default options from a JSON file (paths are relative to the file). Command-line options replace the same option from the file. Tokens and passwords are refused; keep them in environment variables.",
+    desc: "Read default options from a JSON file (paths are relative to the file). Flags on the command line override the file. Tokens and passwords are refused; keep them in environment variables.",
   },
   {
     flag: "--completion <shell>",
@@ -122,17 +122,17 @@ export const output = [
   {
     flag: "--quiet",
     copy: "--quiet",
-    desc: "With --watch, print a run only when its output differs from the previous run. Errors that differ are still shown. Each --watch run after the first also lists what changed since the previous run: spools added or removed, remaining-weight changes, and new possible matches (a changesSinceLastRun object with --format json).",
+    desc: "With --watch, print output only when it changes from the previous run (new or changed errors still print). After the first --watch run, output also lists added or removed spools, remaining-weight changes, and new possible matches (changesSinceLastRun in --format json).",
   },
   {
     flag: "--save-config",
     copy: "--save-config",
-    desc: "Save the options you give, and your inventory file paths, as defaults in your per-user settings file (~/.config/spoolsync/config.json). Tokens, --apply and per-run choices are never saved.",
+    desc: "Save the options and inventory file paths you pass as defaults in your per-user settings file (~/.config/spoolsync/config.json). Tokens, --apply, and per-run choices are never saved.",
   },
   {
     flag: "--show-config",
     copy: "--show-config",
-    desc: "Show what the settings file, --config, and the command line each contribute, to see where an option's value comes from.",
+    desc: "Show what the settings file, --config, and the command line each contribute so you can see where each value comes from.",
   },
   {
     flag: "--export-settings <file>",
@@ -162,12 +162,12 @@ export const output = [
   {
     flag: "--low-threshold <pct>",
     copy: "--low-threshold",
-    desc: "With --summary or --reorder, the whole percent of full weight at or under which a spool counts as low (1 to 90, default 20). Also a numeric key in --config files.",
+    desc: "For --summary and --reorder, the whole percent of full weight that counts as low (1 to 90, default 20). Also a numeric key in --config files.",
   },
   {
     flag: "--reorder",
     copy: "--reorder",
-    desc: "Print a shopping list of spools that are running low (at or under a fifth of their full weight), each spool once. Works with a single inventory.",
+    desc: "Print a shopping list of low spools (at or under 20% of full weight by default; change with --low-threshold), listing each spool once. Works with a single inventory.",
   },
   {
     flag: "--summary",
@@ -177,22 +177,22 @@ export const output = [
   {
     flag: "--cleanup[=<rules>]",
     copy: "--cleanup",
-    desc: "Apply safe data cleanups (extra spaces, capitalization, color codes, number formats) as planned changes on the record they came from, before comparing. Anything that needs a look (aliases, unit conversions, moved finishes) is listed, not applied. Name rules with --cleanup=casing,whitespace, or leave one out with --cleanup=all,-casing. Also a config key (true, or text naming rules).",
+    desc: "Apply safe cleanups (extra spaces, capitalization, color codes, number formats) as planned changes on their source record before comparing. Riskier fixes (aliases, unit conversions, moved finishes) are only listed. Pick rules with --cleanup=casing,whitespace or exclude with --cleanup=all,-casing. Also a config key (true, or a rules string).",
   },
   {
     flag: "--cleanup-report[=<rules>]",
     copy: "--cleanup-report",
-    desc: "List every proposed cleanup and every value that looks wrong (negative weights, odd diameters, damaged barcodes) with the rule and a reason. On its own it changes and plans nothing and works with a single inventory; with --cleanup it adds the full list to the comparison.",
+    desc: "List every proposed cleanup and every value that looks wrong (negative weights, odd diameters, damaged barcodes) with the rule and a reason. On its own it makes no changes, plans nothing, and works with a single inventory; with --cleanup it adds the full list to the comparison.",
   },
   {
     flag: "--reference <file>",
     copy: "--reference",
-    desc: "Match spools to a reference file (JSON or CSV of filaments with a brand, color and optional temperatures, weights and barcode, or the Open Filament Database or FilamentColors snapshot downloaded from this site's /reference/ folder) and add the values your services are missing, from confident single matches only, to the plan. Overwrites, partial matches and ambiguous matches are listed, never applied. Needs two inventories. The CLI reads only the file you give it. Also a config key (a path).",
+    desc: "Fill missing values from a reference file using confident single matches only. Accepts JSON or CSV (brand, color, optional temperatures, weights, and barcode) or an Open Filament Database or FilamentColors snapshot from this site's /reference/ folder. Overwrites, partial matches, and ambiguous matches are only listed. Needs two inventories. Reads only the file you pass. Also a config key (path).",
   },
   {
     flag: "--reference-report <file>",
     copy: "--reference-report",
-    desc: "List every reference match, difference, ambiguous choice and color check (CIEDE2000) for the file. On its own it changes and plans nothing and works with a single inventory; with --reference it adds the full list to the comparison.",
+    desc: "List every reference match, difference, ambiguous choice and color check (CIEDE2000) for the file. On its own it makes no changes, plans nothing, and works with a single inventory; with --reference it adds the full list to the comparison.",
   },
   {
     flag: "--fail-on-mismatch",
@@ -202,7 +202,7 @@ export const output = [
   {
     flag: "--rollback-dir <dir>",
     copy: "--rollback-dir",
-    desc: "Where --apply saves the rollback file it makes before writing to a service. Defaults to a rollbacks folder beside the settings file. Also a config key (a path).",
+    desc: "Folder where --apply saves a rollback file before writing to a service. Defaults to a rollbacks folder beside the settings file. Also a config key (path).",
   },
   {
     flag: "--no-rollback",
@@ -212,7 +212,7 @@ export const output = [
   {
     flag: "--restore-rollback <file>",
     copy: "--restore-rollback",
-    desc: "Put back the values a rollback file recorded in the service named by --spoolman-url, --filamentdb-url, --filament-db-url, --bambuddy-url, --printstudio-url or --filadex-url. Fields changed since are left alone, and nothing is written without --apply.",
+    desc: "Restore values recorded in a rollback file to the service passed via --spoolman-url, --filamentdb-url, --filament-db-url, --bambuddy-url, --printstudio-url, or --filadex-url. Fields changed since the backup are skipped. Dry run unless you add --apply.",
   },
   {
     flag: "--export-csv <file>",
@@ -277,7 +277,7 @@ export const examples = [
     title: "Remember your setup",
     icon: "material-symbols:bookmark-outline",
     effect: { label: "Writes ~/.config/spoolsync", color: "info" },
-    body: "Save your inventory paths and usual options once; later runs need no arguments. Saved inventories are used only when you name none.",
+    body: "Save your inventory paths and usual options once; later runs need no arguments. Saved inventories are used only when you don't pass any.",
     file: "save-config",
     code: "spoolsync --spoolio ~/inv/spoolio.json --spoolkeep ~/inv/SpoolKeep.json --output-dir ~/inv/updated --save-config\nspoolsync --summary",
   },
@@ -389,7 +389,7 @@ export const quickSteps = [
   },
   {
     title: "Write",
-    body: "Pass --output-dir to generate updated import files, or --apply to update Spoolman over the network.",
+    body: `Pass --output-dir to write updated import files, or --apply to update a connected API service (${CLI_APPLY_NAMES}).`,
   },
 ];
 

@@ -279,6 +279,19 @@
   });
 </script>
 
+{#snippet screenLoading()}
+  <p class="notice" role="status">{tr("app.shell.screenLoading")}</p>
+{/snippet}
+
+{#snippet screenLoadFailed()}
+  <section class="notice" role="alert">
+    <h1>{tr("app.shell.screenLoadFailed")}</h1>
+    <button type="button" class="button" onclick={() => location.reload()}>
+      {tr("app.set.reload")}
+    </button>
+  </section>
+{/snippet}
+
 {#snippet navigation(mobile: boolean)}
   <nav
     id={mobile ? undefined : "rail-nav"}
@@ -496,32 +509,44 @@
             />
           {/key}
         {:else if route === "insights"}
-          {#await
-            import("./features/insights/InsightsScreen.svelte") then { default: InsightsScreen }
-          }
+          {#await import("./features/insights/InsightsScreen.svelte")}
+            {@render screenLoading()}
+          {:then { default: InsightsScreen }}
             <InsightsScreen {inventories} />
+          {:catch}
+            {@render screenLoadFailed()}
           {/await}
         {:else if route === "workshop"}
-          {#await
-            import("./features/workshop/WorkshopScreen.svelte") then { default: WorkshopScreen }
-          }
+          {#await import("./features/workshop/WorkshopScreen.svelte")}
+            {@render screenLoading()}
+          {:then { default: WorkshopScreen }}
             <WorkshopScreen {inventories} {session} initialSpool={targetSpool} />
+          {:catch}
+            {@render screenLoadFailed()}
           {/await}
         {:else if route === "organize"}
-          {#await
-            import("./features/organize/OrganizeScreen.svelte") then { default: OrganizeScreen }
-          }
+          {#await import("./features/organize/OrganizeScreen.svelte")}
+            {@render screenLoading()}
+          {:then { default: OrganizeScreen }}
             <OrganizeScreen {inventories} {session} onInventoryRefresh={refreshInventory} />
+          {:catch}
+            {@render screenLoadFailed()}
           {/await}
         {:else if route === "share"}
-          {#await import("./features/share/ShareScreen.svelte") then { default: ShareScreen }}
+          {#await import("./features/share/ShareScreen.svelte")}
+            {@render screenLoading()}
+          {:then { default: ShareScreen }}
             <ShareScreen {inventories} {params} />
+          {:catch}
+            {@render screenLoadFailed()}
           {/await}
         {:else if route === "settings"}
-          {#await
-            import("./features/settings/SettingsScreen.svelte") then { default: SettingsScreen }
-          }
+          {#await import("./features/settings/SettingsScreen.svelte")}
+            {@render screenLoading()}
+          {:then { default: SettingsScreen }}
             <SettingsScreen {session} onInventoryRefresh={refreshInventory} />
+          {:catch}
+            {@render screenLoadFailed()}
           {/await}
         {/if}
       {/key}

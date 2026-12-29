@@ -266,6 +266,8 @@ export const es: Catalogue = {
   "app.shell.collapse": "Contraer barra lateral",
   "app.shell.expand": "Expandir barra lateral",
   "app.shell.workspace": "Espacio de trabajo",
+  "app.shell.screenLoadFailed": "No se pudo cargar esta pantalla",
+  "app.shell.screenLoading": "Cargando…",
   "app.shell.sources":
     "{sources, plural, one {# fuente} other {# fuentes}} · {spools, plural, one {# bobina} other {# bobinas}}",
   "app.shell.noSources": "No hay fuentes cargadas",

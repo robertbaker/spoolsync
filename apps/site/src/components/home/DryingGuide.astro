@@ -89,7 +89,7 @@ const dryingData: readonly MaterialDryingInfo[] = [
     hours: 4,
     moisture: "low",
     description:
-      "Low moisture absorption. Prolonged humidity causes filament brittleness and spool snapping.",
+      "Low moisture absorption. Prolonged humidity makes filament brittle and prone to snapping.",
     symptoms: "Filament snaps inside reverse Bowden tubes or AMS feeders.",
   },
 ];
@@ -112,8 +112,8 @@ const dryingData: readonly MaterialDryingInfo[] = [
           Filament drying &amp; moisture guide
         </h2>
         <p class="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed sm:text-base">
-          SpoolSync flags hygroscopic spools that need drying in your loaded inventory. Filter by
-          moisture risk to check typical drying settings and signs of wet filament.
+          SpoolSync flags moisture-sensitive spools in your loaded inventory. Filter by risk level
+          to check typical dryer temperatures, times, and symptoms of wet filament.
         </p>
       </div>
 
@@ -235,10 +235,10 @@ const dryingData: readonly MaterialDryingInfo[] = [
           <Icon name="material-symbols:dry-cleaning" class="size-5" aria-hidden="true" />
         </div>
         <div>
-          <p class="text-foreground font-bold">Built into the app’s Workshop screen</p>
+          <p class="text-foreground font-bold">In the app's Workshop screen</p>
           <p class="text-muted-foreground text-[0.72rem]">
-            When you load spools, SpoolSync groups spools that need drying and remembers your last
-            drying dates.
+            Once your spools are loaded, SpoolSync groups the ones that need drying and remembers
+            when you last dried them.
           </p>
         </div>
       </div>
@@ -250,7 +250,7 @@ const dryingData: readonly MaterialDryingInfo[] = [
         iconPosition="right"
         class="shrink-0 shadow-xs"
       >
-        Open drying assistant
+        Open Workshop
       </Button>
     </div>
   </div>

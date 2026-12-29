@@ -491,7 +491,7 @@ dt {
 }
 
 .rail-nav a[aria-current="page"] .nav-badge {
-  background: var(--primary);
+  background: var(--primary-text);
   color: var(--primary-foreground);
 }
 
@@ -841,10 +841,10 @@ dt {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid color-mix(in oklab, var(--primary) 85%, black);
+  border: 1px solid color-mix(in oklab, var(--primary-text) 85%, black);
   border-radius: var(--radius-md);
   corner-shape: squircle;
-  background: var(--primary);
+  background: var(--primary-text);
   padding: 0 16px;
   color: var(--primary-foreground);
   cursor: pointer;
@@ -861,7 +861,7 @@ dt {
 }
 
 .button:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: color-mix(in oklab, var(--primary-text) 90%, var(--foreground));
   box-shadow: 0 4px 14px -2px color-mix(in oklab, var(--primary) 34%, transparent);
 }
 
@@ -917,6 +917,7 @@ dt {
 }
 
 .button.danger:hover:not(:disabled) {
+  background: var(--danger);
   filter: brightness(1.06);
   box-shadow: 0 4px 14px -2px color-mix(in oklab, var(--danger) 34%, transparent);
 }

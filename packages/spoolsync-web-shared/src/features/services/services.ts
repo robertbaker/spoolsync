@@ -41,14 +41,14 @@ export const SERVICE_WEB = {
   spoolman: {
     icon: "vendor/spoolman",
     kind: "API, JSON or CSV",
-    how: "Export from Spoolman (Settings → Export, JSON or CSV), then choose or drop the file here. Or skip the file and connect with the address where you open Spoolman or Spoolman-NG in your browser.",
+    how: "Export from Spoolman (Settings → Export, JSON or CSV), then choose or drop the file here. Or connect directly with the browser URL for Spoolman or Spoolman-NG.",
     summary: "Direct over your local network, or via export file",
     creditBy: "the open-source Spoolman project by Donkie",
   },
   spoolstock: {
     icon: "material-symbols:inventory-2-outline",
     kind: "CSV",
-    how: "Spoolstock is export-only. Open app.spoolstock.com/inventory and click the CSV button in the top right to download your inventory, then choose or drop the file here. SpoolSync compares its values against other services, though Spoolstock itself does not accept imports.",
+    how: "Spoolstock is export-only. Open app.spoolstock.com/inventory, click the CSV button in the top right, then choose or drop the file here. SpoolSync can compare it against other services, but Spoolstock does not accept imports.",
     summary: "CSV export from the app's Inventory tab",
     creditBy: "Spoolstock",
   },
@@ -103,14 +103,14 @@ export const SERVICE_WEB = {
   filamentDbApp: {
     icon: "vendor/filament-db",
     kind: "JSON snapshot or spool CSV",
-    how: "In Filament DB, open Settings → Backup and export a snapshot (JSON), or export Spools as CSV from Import/Export, then choose or drop the file here. Every spool loads as its own record. Either file can be updated: the snapshot keeps everything and replaces your data when restored, while a spool CSV is written back as just the changed spools, for Filament DB's spool importer (spool fields only). The command line can also read and update a Filament DB server directly. Weights, price (Filament DB stores cost per kilogram, so it is converted with the net weight), location, purchase date, retired flag and the spool label (as notes) are per spool; brand, material, color, diameter, density, temperatures and the net and empty-spool weights belong to the filament, so a change there applies to all of its spools. SpoolSync can also add a spool to an existing color variant.",
+    how: "In Filament DB, open Settings → Backup and export a JSON snapshot, or export Spools as CSV from Import/Export, then choose or drop the file here. Every spool loads as its own record. Both files can be updated: a snapshot keeps everything and replaces your data on restore, while a spool CSV outputs only changed spools (spool fields only) for Filament DB's spool importer. The CLI can also read and update a Filament DB server directly. Per-spool fields: weights, price (converted from Filament DB's cost per kilogram using net weight), location, purchase date, retired flag, and spool label (as notes). Per-filament fields (edits apply to every spool of that filament): brand, material, color, diameter, density, temperatures, net weight, and empty-spool weight. SpoolSync can also add a spool to an existing color variant.",
     summary: "JSON snapshot or spool CSV; the CLI can also use its API",
     creditBy: "the open-source Filament DB project by hyiger",
   },
   spoolmaster: {
     icon: "material-symbols:table-chart-outline",
     kind: "Excel (.xlsx)",
-    how: "SpoolMaster (Mac and iOS) is export-only here. Export your stock as an Excel workbook, then choose or drop the .xlsx file. The Stock sheet is read; the Shopping List sheet is ignored. SpoolMaster does not accept imports.",
+    how: "SpoolMaster (Mac and iOS) is export-only. Export your stock as an Excel workbook, then choose or drop the .xlsx file. SpoolSync reads the Stock sheet and ignores Shopping List. SpoolMaster does not accept imports.",
     summary: "Excel (.xlsx) export of the Stock sheet",
     creditBy: "SpoolMaster",
   },
@@ -138,7 +138,7 @@ export const SERVICE_WEB = {
   printstudio: {
     icon: "material-symbols:inventory-2-outline",
     kind: "JSON lots",
-    how: "Save the response of PrintStudio's GET /materials as JSON, then choose or drop the file here. Only filament lots counted in grams load as spools. Fetching and writing happen in the CLI (--printstudio-url), which creates and edits only lots made in PrintStudio.",
+    how: "Save the response of PrintStudio's GET /materials as JSON, then choose or drop the file here. Only filament lots counted in grams load as spools. The CLI (--printstudio-url) can fetch and write directly, creating and editing only lots made in PrintStudio.",
     summary: "Material lots JSON, or the CLI over the API",
   },
 } as const satisfies Record<SourceId, ServiceWeb>;

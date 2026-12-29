@@ -98,6 +98,7 @@ confirmation, and save a downloadable rollback file first by default. Settings r
 file against the loaded inventory and restores it through the same controller. Connections are saved in browser storage and requests
 go directly from the browser; Spoolman must allow the app's exact origin through CORS. Insights,
 Workshop and Settings load on demand. Screens never copy inventory rules into Svelte components.
+On-demand screens show a loading status and offer an app reload if their download fails.
 Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
 
 The core package owns health batch transitions, spool filtering, rollback selection and retries,
@@ -1252,6 +1253,7 @@ The loaded-spools table gained three things, all in the browser and none changin
   The window resets when the search, filters, sort or grouping change. Label printing, saved views
   and exports use the full list. The "loaded summary" line is now `aria-live`, so filter changes
   announce the new count.
+  Active filters can be cleared beside the count, even when saved views are collapsed.
 
 ## Organize (storage check)
 

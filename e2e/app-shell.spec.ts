@@ -22,6 +22,18 @@ test("the app serves its Inter font", async ({ page }) => {
   expect(faces).toEqual(["loaded"]);
 });
 
+test("a failed screen download offers a way to recover", async ({ page }) => {
+  const screenChunk = "**/InsightsScreen-*.js";
+  await page.route(screenChunk, (route) => route.abort());
+  await page.goto(`${APP_URL}#/insights`);
+  await expect(
+    page.getByRole("heading", { name: "This screen could not be loaded" }),
+  ).toBeVisible();
+  await page.unroute(screenChunk);
+  await page.getByRole("button", { name: "Reload the app" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Insights" })).toBeVisible();
+});
+
 test("the command palette navigates to screens and finds a loaded spool", async ({ page }) => {
   await page.goto(`${APP_URL}#/load`);
   await page.getByLabel("Choose inventory export files").setInputFiles(spoolio);

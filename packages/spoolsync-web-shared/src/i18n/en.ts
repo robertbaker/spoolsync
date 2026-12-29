@@ -190,7 +190,7 @@ export const en = {
   "reference.action.copyCorrections.count":
     "Copy catalog corrections ({count, plural, one {# record} other {# records}})",
   "reference.action.copyCorrections.title":
-    "Copies the differences from the catalog, with no spool names, ids or weights, to send to the catalog's maintainers",
+    "Copies catalog differences (no names, IDs, or weights) for sending to maintainers",
   "reference.action.accept": "Accept",
   "reference.action.reject": "Reject",
   "reference.action.more": "Show {shown} more ({rest} not shown)",
@@ -221,7 +221,7 @@ export const en = {
   "reference.status.noMatch": "No match",
   "reference.keyboard":
     "Keyboard: with focus inside a spool card, press A to accept or R to reject its suggestions.",
-  "reference.empty.clean": "Nothing to review: everything that matched agrees with the reference.",
+  "reference.empty.clean": "Nothing to review. All matched spools agree with the reference.",
   "reference.empty.filter": "No spools match this filter.",
   "reference.empty.load": "Load an inventory to compare it with the reference.",
   "reference.summary":
@@ -231,7 +231,7 @@ export const en = {
     "{count, plural, one {# color does} other {# colors do}} not match the reference.",
   "reference.colors.title": "Find similar colors",
   "reference.colors.help":
-    "Search the catalog for the colors nearest to a spool's color, or to one you type. Useful for a spool with no match, or a stand-in for a color that is out of stock. Multi-color filaments are not searched.",
+    "Find the closest catalog colors to a spool or a hex code. Multi-color filaments are skipped.",
   "reference.colors.spool": "A spool's color",
   "reference.colors.choose": "Choose a spool",
   "reference.colors.noneColored": "No spool has a single color",
@@ -274,6 +274,8 @@ export const en = {
   "app.shell.collapse": "Collapse sidebar",
   "app.shell.expand": "Expand sidebar",
   "app.shell.workspace": "Workspace",
+  "app.shell.screenLoadFailed": "This screen could not be loaded",
+  "app.shell.screenLoading": "Loading…",
   "app.shell.sources":
     "{sources, plural, one {# source} other {# sources}} · {spools, plural, one {# spool} other {# spools}}",
   "app.shell.noSources": "No sources loaded",
@@ -315,7 +317,7 @@ export const en = {
   "app.prefs.title": "Preferences",
   "app.prefs.intro": "Saved in this browser and included in settings exports and backups.",
   "app.prefs.languageHint":
-    "Every screen of the app follows this choice. Service names, messages from your services, rule and match reasons, report files and shared card images stay in English.",
+    "Applies to all screens. Service names, service messages, match reasons, reports, and shared card images stay in English.",
   "app.prefs.weights": "Show weights in",
   "app.prefs.weightsHint": "Stored weights stay in grams; only the display changes.",
   "app.prefs.autoFetch": "Fetch connected services when Load opens",
@@ -328,12 +330,11 @@ export const en = {
     "A spool counts as low once its remaining weight falls to this share of its net weight. Per-material rules can override it.",
 
   // App setup guide
-  "app.setup.chooseHint":
-    "Pick each app that holds part of your filament inventory, and the guide shows where to find its export.",
+  "app.setup.chooseHint": "Select the apps you use to see where to export from each.",
   "app.setup.spoolmanHint":
     "You can also connect to your Spoolman server directly from Add sources.",
   "app.setup.loadTitle": "Load your inventory",
-  "app.setup.loadSome": "Choose the export files from {apps}, several at once if you like.",
+  "app.setup.loadSome": "Choose export files from {apps} (multiple allowed).",
   "app.setup.loadNone":
     "Choose export files from any supported app, or connect to a service directly.",
   "app.setup.connections": "See connection options",
@@ -390,7 +391,7 @@ export const en = {
 
   // App column mapper
   "app.map.intro":
-    "Match each column in your file to a SpoolSync field. The converted file loads as a Spoolman file inventory, or you can download it as a Spoolman CSV. Nothing is loaded until you choose.",
+    "Map your columns to SpoolSync fields, then load as a Spoolman inventory or download as a Spoolman CSV.",
   "app.map.reading": "Reading {file}…",
   "app.map.suggested": "Suggested from the column names. Check each one before you continue.",
   "app.map.checking": "Checking the converted file…",
@@ -521,7 +522,7 @@ export const en = {
   "views.insight.missing-price": "no price",
   "app.rules.title": "Custom thresholds",
   "app.rules.hint":
-    "A spool rule overrides its material rule, which overrides its brand rule, then the global threshold. A percentage also sets the fallback for spools without a full weight. These rules stay in this browser unless you include them in a settings export.",
+    "Precedence: spool > material > brand > global. Percentages also apply when full weight is unknown. Stored in this browser unless exported.",
   "app.rules.scope": "Rule scope",
   "app.rules.byBrand": "By brand",
   "app.rules.byMaterial": "By material",
@@ -540,8 +541,7 @@ export const en = {
   "app.rules.removed": "Custom rule removed.",
 
   // App insights
-  "app.ins.intro":
-    "What is loaded, how it is changing, and what needs a look. Everything is worked out in this browser.",
+  "app.ins.intro": "Loaded stock, trends, and items to check. Calculated locally in this browser.",
   "app.ins.emptyTitle": "Load an inventory to see insights",
   "app.ins.emptyHint":
     "Charts, the data health score, duplicates, and the inventory report use the inventories loaded in this tab.",
@@ -553,7 +553,7 @@ export const en = {
   "app.ins.costTable": "View cost as table",
   "app.ins.costTitle": "Cost per kilogram",
   "app.ins.costEmpty":
-    "No loaded spool has both a price and a full weight, so there is nothing to show yet. Cost per kilogram appears for services that record what a spool cost.",
+    "No loaded spool has both a price and a full weight. Cost per kg appears when a service records spool prices.",
   "app.ins.trendCard": "Stock trend",
   "app.ins.table": "View as table",
   "app.chart.remaining.service": "Remaining filament by service",
@@ -634,8 +634,7 @@ export const en = {
   "app.ins.noDrop": "No drop",
   "app.ins.unwatchLabel": "Stop watching {spool}",
   "app.ins.unwatch": "Unwatch",
-  "app.ins.watch.hint":
-    "Pin spools with Watch in the lists on this screen. Pinned spools that lose weight are highlighted after you load their file again.",
+  "app.ins.watch.hint": "Click Watch on any spool below to flag weight drops on future loads.",
   "app.ins.watch.absent":
     "{count, plural, one {# pinned spool} other {# pinned spools}} not loaded right now.",
   "app.ins.dup.summary":
@@ -684,7 +683,7 @@ export const en = {
   "app.ins.changes.moreAdded": "and {count} more added",
   "app.ins.changes.moreRemoved": "and {count} more removed",
   "app.ins.changes.hint":
-    "Load a file again to compare it with the one you used last time. Only each spool's id, name, and remaining weight are remembered, in this browser.",
+    "Reload a file to see what changed since last time. Only each spool's ID, name, and remaining weight are stored in this browser.",
   "app.ins.changes.tooLarge":
     "This inventory is too large to remember, so later loads cannot be compared.",
   "app.ins.changes.first":
@@ -770,9 +769,9 @@ export const en = {
   "app.scan.unknown": "That is not a SpoolSync label code or a product barcode.",
   "app.weigh.title": "Weigh in",
   "app.weigh.intro.g":
-    "Put the spool on a scale and enter the reading in grams. The empty spool is subtracted for you, and the result can be staged as an edit you review in Sync.",
+    "Enter the scale reading in grams. SpoolSync subtracts the empty spool weight and lets you stage the result for Sync.",
   "app.weigh.intro.oz":
-    "Put the spool on a scale and enter the reading in ounces. The empty spool is subtracted for you, and the result can be staged as an edit you review in Sync.",
+    "Enter the scale reading in ounces. SpoolSync subtracts the empty spool weight and lets you stage the result for Sync.",
   "app.weigh.scale": "Scale reading",
   "app.weigh.empty": "Empty spool",
   "app.weigh.noBrand": "spools without a brand",
@@ -824,7 +823,7 @@ export const en = {
   "app.labels.qr": "QR code for {payload}",
   "app.dry.title": "Drying guide",
   "app.dry.intro":
-    "Spools of materials that absorb moisture, grouped so several can go in the dryer together, with the usual settings. Check the manufacturer's advice for the exact filament. Drying dates are remembered in this browser only.",
+    "Moisture-sensitive spools grouped by typical drying settings. Check manufacturer specs for the exact filament. Drying dates stay in this browser.",
   "app.dry.includeLow": "Also show materials that rarely need drying (PLA, ABS, ASA)",
   "app.dry.settings": "{temp} °C for {hours} h",
   "app.dry.catalog": "(from the catalog)",
@@ -968,13 +967,13 @@ export const en = {
     "Table sort, filters, low-stock threshold and rules, auto-fetch, open panels, chart views, label options, saved table views, cleanup and reference-data settings, recently used services, and accent color.",
   "app.saved.reference-cache": "Reference data cache",
   "app.saved.reference-cache.desc":
-    "A catalog from a reference service (such as the Open Filament Database or FilamentColors) with its credit line, kept so it is not downloaded again; the records are in this browser's database and a short description is listed here. Kept on this device only and never exported.",
+    "Cached reference catalogs (such as Open Filament Database or FilamentColors) and their credit lines, stored locally so they don't re-download. Never exported.",
   "app.saved.files": "File history",
   "app.saved.files.desc":
     "The name, size, and date of the last file used for each service. Never the contents.",
   "app.saved.snapshots": "Previous inventory summaries",
   "app.saved.snapshots.desc":
-    "For each service, the id, remaining weight, and name of every spool in the last file you loaded, so the next load can show what changed, plus a short copy of that comparison for the Since your last visit panel. Kept on this device only and never exported.",
+    "Each spool's ID, name, and remaining weight from the last load, used to show changes on the next load. Stored on this device only and never exported.",
   "app.saved.watchlist": "Watchlist",
   "app.saved.watchlist.desc":
     "The spools you pinned to watch for weight drops (service and id only).",
@@ -983,10 +982,10 @@ export const en = {
     "The total remaining weight and spool count of each service at each load, and the data health score at each load, for the trend charts. Never names or contents.",
   "app.saved.sync-history": "Sync history",
   "app.saved.sync-history.desc":
-    "When each apply or download happened, with counts per service and any error text. Never spool details. Kept on this device only and never exported.",
+    "Timestamps, per-service counts, and errors for past applies and downloads. No spool details. Stored on this device only and never exported.",
   "app.saved.reference-ruled-out": "Reference matches ruled out",
   "app.saved.reference-ruled-out.desc":
-    "Spools you said no reference record fits, by service and id only, so the question is not asked again. Kept on this device only and never exported.",
+    "Spools marked as having no matching reference record (service and ID only). Stored on this device only and never exported.",
   "app.saved.answers": "Match answers",
   "app.saved.answers.desc": "Which possible matches you confirmed or rejected.",
   "app.saved.inventories": "Loaded inventories (this tab only)",
@@ -1020,7 +1019,7 @@ export const en = {
   "app.log.kind.other": "Other",
   "app.log.title": "What’s new",
   "app.log.hint":
-    "You are running SpoolSync {version}. Release notes are read from SpoolSync’s changelog on GitHub, with a saved copy for when you are offline.",
+    "You are running SpoolSync {version}. Release notes load from GitHub, with a cached copy for offline use.",
   "app.log.hide": "Hide release notes",
   "app.log.again": "Check again",
   "app.log.show": "Show release notes",
@@ -1411,9 +1410,8 @@ export const en = {
   "app.match.skipped": "{count} skipped",
   "app.match.exit": "Exit review",
   "app.match.shortcuts":
-    "Shortcuts: S same spool, D different spools, N skip for now (it stays pending), Z undo, Esc exit. They are off while you type in a field.",
-  "app.match.swipe":
-    "On a touch screen you can also swipe the card: right for same spool, left to skip for now. The buttons do the same.",
+    "Shortcuts: S same, D different, N skip (stays pending), Z undo, Esc exit. Disabled while typing.",
+  "app.match.swipe": "On touch screens, swipe right for same spool or left to skip.",
   "app.match.cardLabel": "Possible match: {left} and {right}",
   "app.match.same": "Same spool",
   "app.match.different": "Different spools",
@@ -1453,7 +1451,7 @@ export const en = {
   "app.bulk.act.clear": "clearing all bulk edits",
   "app.bulk.title": "Bulk edit",
   "app.bulk.intro":
-    "Tick spools in the list, then set a location, a note, or a tag on all of them. Leave a box empty to leave that field alone. Edits appear in the plan preview, where you can leave them out.",
+    "Select spools to set a location, note, or tag. Blank fields stay unchanged. Edits appear in the plan preview.",
   "app.bulk.selection": "Bulk edit selection",
   "app.bulk.selectShown": "Select shown",
   "app.bulk.selectAll": "Select all matching",
@@ -1900,7 +1898,7 @@ export const en = {
   "app.clean.accepted": "Accepted {count, plural, one {# change} other {# changes}}.",
   "app.clean.rejected": "Rejected {count, plural, one {# change} other {# changes}}.",
   "app.clean.lead":
-    "Finds spacing, capitalization, naming, and number problems in what you loaded. Nothing changes until you accept it, and accepted changes are only planned: Apply lists each one before anything is written.",
+    "Finds spacing, capitalization, naming, and number issues. Accepted changes are queued for review in Apply before anything is written.",
   "app.clean.summary":
     "{count, plural, one {# suggestion} other {# suggestions}}: {safe} safe, {review} to review.",
   "app.clean.decisions": "{accepted} accepted, {rejected} rejected, {pending} undecided.",
@@ -1951,7 +1949,7 @@ export const en = {
   "app.ref.loadFailed":
     "The reference tools could not be loaded. Close and open the panel to try again.",
   "app.ref.lead":
-    "Matches your spools to a reference catalog of filaments, then shows what it could fill in (missing temperatures, weights, barcodes, colors) or correct, with colors compared side by side. Nothing changes until you accept it, and accepted changes are only planned: Apply lists each one before anything is written. Spools that fit several records are never matched for you.",
+    "Matches your spools to a filament catalog to fill gaps (temperatures, weights, barcodes, colors) or suggest fixes. Accepted changes are queued for review in Apply before anything is written. Ambiguous matches are never auto-selected.",
   "app.ref.comparison": "Comparison",
   "app.ref.downloaded": "Downloaded the reference comparison.",
   "app.ref.showAll": "Show all",
@@ -1964,7 +1962,7 @@ export const en = {
   "app.ref.file": "Reference file (JSON or CSV)",
   "app.ref.format": "File format",
   "app.ref.formatIntro":
-    "A JSON list of records (or an object holding one list, optionally with attribution and license text), or a CSV with a header row. Names are matched ignoring case, spacing and punctuation. Every record needs a brand (or a barcode) and at least a color, name or material.",
+    "Accepts a JSON array (or an object containing one, with optional attribution/license) or a CSV with headers. Name matching ignores case, spacing, and punctuation. Each record needs a brand or barcode plus a color, name, or material.",
   "app.ref.formatOutro":
     "Temperatures can also be a range (nozzle_temp 190-220). Weights of 10 or less are read as kilograms. The reference file stays in this tab; nothing is uploaded.",
   "app.ref.fmt.vendor": "Brand",
@@ -1996,7 +1994,7 @@ export const en = {
   "app.ref.cacheRemoved": "Cached copy removed.",
   "app.ref.needsTitle": "{service} needs an endpoint before it can be used",
   "app.ref.needsText":
-    "SpoolSync does not ship a built-in address or field mapping for {service}: its real response format is unverified, and nothing here is guessed. Enter the address and mapping below (see {docs}), or download its data and load the file instead.",
+    "No built-in endpoint or mapping ships for {service} because its response format is unverified. Enter the address and mapping below (see {docs}), or load a downloaded file instead.",
   "app.ref.itsDocs": "its documentation",
   "app.ref.fetch": "Fetch",
   "app.ref.fetchAgain": "Fetch again",
@@ -2055,7 +2053,7 @@ export const en = {
   "app.ref.viewOn": "View on {provider}",
   "app.ref.fields": "Fields ({used} used, {overwrite} may overwrite)",
   "app.ref.policyText":
-    "By default the reference only fills in values you are missing. Turn on Overwrite for a field to also be offered corrections where your value differs; you still accept each one. The brand is how spools are matched and the price is what you paid, so both are off.",
+    "By default, reference data only fills missing values. Enable Overwrite on a field to also suggest changes when values differ (still reviewed individually). Brand and price are off by default.",
   "app.ref.useFor": "Use the reference for {field}",
   "app.ref.use": "Use",
   "app.ref.overwriteFor": "Allow the reference to overwrite {field}",
@@ -2107,10 +2105,10 @@ export const en = {
     "Confirm possible matches, then pick which value to keep for each difference. Apply writes the plan to {services}, or downloads updated files for services that import them.",
   "app.tour.health.title": "Check inventory health",
   "app.tour.health.body":
-    "Health finds missing weights, odd values, and spools running low, and lets you stage fixes in bulk before previewing them like any other change.",
+    "Health flags missing weights, invalid values, and low stock, and lets you stage bulk fixes for preview.",
   "app.tour.insights.title": "Insights and Workshop",
   "app.tour.insights.body":
-    "Insights charts your stock; Workshop holds the everyday utilities. On a phone they sit under More.",
+    "Insights charts your stock; Workshop has labels, scanning, weigh-in, and drying. On phones, both are under More.",
   "app.tour.settings.title": "Settings stay in this browser",
   "app.tour.settings.body":
     "Review sync history, saved rollbacks, and where your data is stored, or move your preferences to another browser.",
@@ -2366,7 +2364,7 @@ export const en = {
   "app.share.receivedText":
     "Someone shared this with you. It is read from the link, in this browser.",
   "app.share.intro":
-    "Make a filament card or show off your shelf. Cards are drawn in this browser; nothing is uploaded.",
+    "Create shareable filament or inventory summary cards. Drawn locally in this browser; nothing is uploaded.",
   "app.share.badLink": "This link could not be read",
   "app.share.badLinkText": "It may be incomplete. Ask for it to be copied again.",
   "app.share.makeOwnCard": "Make your own card",
@@ -2469,7 +2467,7 @@ export const en = {
   "app.ai.resetFab": "Reset button position",
   "app.ai.openSettings": "Open Settings → AI Assistant",
   "app.ai.intro":
-    "Ask about your spools, check inventory health, chart remaining weight, or tell me to navigate and update settings.",
+    "Ask about your spools, check health, chart stock, or navigate and update settings.",
   "app.ai.configure": "Configure AI in Settings",
   "app.ai.copyMessage": "Copy message",
   "app.ai.copied": "Copied",
@@ -2537,7 +2535,7 @@ export const en = {
   "app.log.loading": "Loading release notes…",
   "app.log.newSince": "{count, plural, one {# release} other {# releases}} new since v{version}.",
   "app.ref.remoteNote":
-    "Built-in catalogs come from the copy on spoolsync.com when there is one, so the service is not contacted. Other fetches happen in this browser only, with no cookies and no sign-in, and a service must allow requests from other sites. If the browser blocks the request, download the data and load it as a file.",
+    "Built-in catalogs load from spoolsync.com when available. Other fetches run directly from this browser without cookies or sign-in and require CORS. If blocked, download the data and load it as a file.",
   "app.bulk.tagHint": "Services keep no separate tags, so it is stored in the note once.",
   "app.saved.reloadNote": "Reload the app so every screen forgets it too.",
   "app.dl.note.spoolman":

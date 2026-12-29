@@ -15,9 +15,9 @@ const faqs = [
       "SpoolSync keeps source data it does not edit when the target format allows it. Some formats cannot represent every field; when an export would omit supported data, SpoolSync reports a warning. Check the export warnings before importing a file.",
   },
   {
-    question: "Can I use SpoolSync offline in my workshop without internet?",
+    question: "Can I use SpoolSync offline?",
     answer:
-      "The SpoolSync app can be installed and reopened offline, so inventories you have already loaded stay usable. Loading the app for the first time, fetching an online catalog, or connecting to a service still needs a network connection.",
+      "Yes, once installed. Already-loaded inventories stay usable offline, though the first load, online catalog fetches, and live service connections still need a network.",
   },
   {
     question: `How does SpoolSync match spools across all ${SERVICE_COUNT_WORD} supported tools?`,
@@ -25,9 +25,9 @@ const faqs = [
       "SpoolSync links records with shared service IDs first. It can also suggest possible matches based on spool details; you review those suggestions before records are combined.",
   },
   {
-    question: "How does the empty spool tare calculator work?",
+    question: "How does the tare calculator work?",
     answer:
-      "Enter the scale reading and the empty-spool weight, then SpoolSync subtracts the tare. The brand values are typical estimates, so weigh an empty spool for a more accurate result. The homepage calculator is a demo; it does not change your inventory.",
+      "It subtracts the empty-spool weight from the scale reading. Brand presets are typical averages, so weigh an empty spool yourself for accuracy. The homepage calculator is a demo and does not edit your inventory.",
   },
 ];
 ---

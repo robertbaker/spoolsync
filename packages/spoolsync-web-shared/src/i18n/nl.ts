@@ -263,6 +263,8 @@ export const nl: Catalogue = {
   "app.shell.collapse": "Zijbalk inklappen",
   "app.shell.expand": "Zijbalk uitklappen",
   "app.shell.workspace": "Werkruimte",
+  "app.shell.screenLoadFailed": "Dit scherm kon niet worden geladen",
+  "app.shell.screenLoading": "Laden…",
   "app.shell.sources":
     "{sources, plural, one {# bron} other {# bronnen}} · {spools, plural, one {# spoel} other {# spoelen}}",
   "app.shell.noSources": "Geen bronnen geladen",

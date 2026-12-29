@@ -28,11 +28,16 @@ export function wireSlashFocus(
       dispose();
       return;
     }
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== "/" || event.isComposing || event.ctrlKey || event.metaKey || event.altKey)
+      return;
     if (event.defaultPrevented || isTypingTarget(document.activeElement) || !enabled()) return;
+    if (input.disabled || input.closest("[inert]")) return;
     if (input.offsetParent === null && getComputedStyle(input).position !== "fixed") return;
-    event.preventDefault();
     input.focus();
+    // A modal can make the field inert without an explicit [inert] ancestor. Leave the
+    // keystroke alone if the browser declined to focus the field.
+    if (document.activeElement !== input) return;
+    event.preventDefault();
     input.select();
   };
   const dispose = () => document.removeEventListener("keydown", onKeydown);

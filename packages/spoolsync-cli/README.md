@@ -52,7 +52,7 @@ across all groups. Possible matches stay separate until you confirm them. Apply 
 results list each operation as `OK` or `FAILED`, including completed work after a partial failure.
 Use `--json` for scripts; its report schema is independent of the text layout.
 Next steps distinguish file exports from direct API writes and name the eligible loaded sources.
-A CSV export reports the file it wrote without calling the run a dry run. Inventory summaries
+A CSV export reports the file it wrote (it is not labeled a dry run). Inventory summaries
 separate counts, known remaining weight, and low-stock counts, including the selected threshold.
 
 Provide at least two inventories (targets started with `--empty` count). Run a plan without writing
@@ -123,12 +123,11 @@ spoolsync --summary          # uses the saved inventories
   `password` or `auth`) is not saved, and `--save-config` stops with an error naming the option.
 - `--no-user-config` ignores the file for one run, and `--clear-config` deletes it.
 - **Share settings:** `--export-settings <file>` writes your saved settings to a file and
-  `--import-settings <file>` replaces them from one. The file uses the same format as the browser's
-  **Saved settings → Export settings**, so the two can exchange what they share (the low-stock
-  threshold); the CLI's own settings ride along in a `cli` section the browser ignores. Imports go
+  `--import-settings <file>` replaces them from one. The file matches the browser's
+  **Saved settings → Export settings** format, sharing the low-stock threshold; CLI-only settings
+  live in a `cli` section the browser ignores. Imports go
   through the same checks as a config file, so a secret or unknown key is refused.
-- `--show-config` prints what the settings file, `--config`, and the command line each contribute, to
-  see why an option has the value it has.
+- `--show-config` shows which layer (settings file, `--config`, or command line) sets each option.
 
 Keep your usual options in a config file. Keys are the long option names without dashes, paths are
 relative to the file, and command-line options replace the same option from the file:
@@ -152,9 +151,10 @@ reason a service URL with credentials in it (`http://user:pass@host`, or `?token
 and similar) is rejected, on the command line too. `"apply"` is rejected in any config, saved-settings
 or imported-settings file (the error names the file, so delete that key from it): writing to a service is turned on only by `--apply` on the command line.
 
-Keep a plan up to date while you edit an export. `--watch` re-runs whenever an input file changes,
-reports errors (a run that fails is printed as "Watch run failed" and the exit code becomes 1, even if a later run succeeds) and keeps going, and stops on Ctrl+C (or when you type `q` and press Enter, which
-also works where a signal cannot be sent, such as a Windows process started by another program). A run still going 5 seconds after you stop (including the first one) is given up on and the exit code is the last failure or 1. It only watches files, and it refuses `--apply`
+Keep a plan up to date while you edit an export. `--watch` re-runs whenever an input file changes and
+keeps going after errors. Any failed run prints "Watch run failed" and sets exit code 1, even if a
+later run succeeds. Press Ctrl+C (or type `q` and Enter, useful when signals cannot be sent) to stop.
+Any run still active 5 seconds after stopping is abandoned, exiting with the last failure or 1. It only watches files, and it refuses `--apply`
 so a service is never written on every save:
 
 ```sh
@@ -215,9 +215,9 @@ spoolsync --completion zsh > ~/.zfunc/_spoolsync   # zsh, with ~/.zfunc on your 
 - **`--reference <file>` and `--reference-report <file>`:** reference data, described in
   [Reference data](#reference-data). `--reference` needs two inventories; `--reference-report` also
   works with one.
-- **Helpful errors:** a misspelled option suggests the closest real one, a missing input file says so,
-  and a file passed to the wrong service flag names the service it looks like (for example
-  `--spoolio` given a SpoolKeep backup suggests `--spoolkeep`).
+- **Error hints:** misspelled options suggest the closest match, and a file passed to the wrong
+  service flag names the service it looks like (for example, `--spoolio` with a SpoolKeep backup
+  suggests `--spoolkeep`).
 - **Windows:** output names that Windows treats specially (`NUL`, `COM1`, `name:stream`, trailing
   dots) are refused, and differently cased spellings of an input are recognised as the same file.
 
@@ -271,8 +271,8 @@ public filament database) to fill in what is missing and to check colors. The CL
 file you give it and never contacts a reference service. The web app publishes ready-made files of
 the Open Filament Database and FilamentColors (`/reference/openfilamentdatabase.json` and
 `/reference/filamentcolors.json`, rebuilt with each deploy); download one and pass it as
-`--reference` and the CLI reads it directly. The in-browser fetching and update checks are a browser
-feature (see `docs/architecture.md`).
+`--reference` and the CLI reads it directly. Automatic fetching and update checks only run in the
+browser (see `docs/architecture.md`).
 
 ```sh
 spoolsync --spoolman spoolman.json --spoolio spoolio.json --reference filaments.json --output-dir updated
@@ -493,8 +493,8 @@ do not move. Only the saved storage is used: an old location on a tier or slot t
 not have is never a destination. Add `--map` to see the result. `--arrange` cannot be combined with
 `--write-locations`; arrange, check the spools, then write.
 
-Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`; the
-blank slate forgets planned places, but keeps a `--plan` given in the same run), or
+Swap it with `--template` (`room`, `shelf`, `shelves-dryboxes`, `printer`, `tubs` or `blank`;
+`blank` clears planned places, but keeps a `--plan` passed in the same run), or
 define storage to match your own, then see it with `--map`:
 
 ```sh

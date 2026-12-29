@@ -18,9 +18,9 @@ Run commands from the repository root so Bun resolves both workspace packages. U
 or later for the built CLI and its integration tests. Dependency versions are recorded in
 `bun.lock`; use `bun install --frozen-lockfile` to reproduce the locked installation.
 
-The development site runs at `http://localhost:4321`. For the built site, run `bun run build`
-followed by `bun run preview`, which serves the built site with `astro preview` at `http://127.0.0.1:4324`, and
-`bun run preview:app` for the inventory app at `http://127.0.0.1:4325`. Set `PUBLIC_APP_URL` when
+The development site runs at `http://localhost:4321`. After `bun run build`, run `bun run preview`
+to serve the built site at `http://127.0.0.1:4324` (`astro preview`) and `bun run preview:app` to
+serve the inventory app at `http://127.0.0.1:4325`. Set `PUBLIC_APP_URL` when
 building the site to point its app links somewhere other than `https://app.spoolsync.com/`.
 Deployment targets the maintainer's Cloudflare domain (`apps/site/cloudflare.config.ts` for the site,
 `apps/web/cloudflare.config.ts` for the app) and needs
@@ -64,9 +64,8 @@ fix any reported violation rather than excluding rules.
 Playwright writes its HTML report and traces to the git-ignored `.artifacts/` folder
 (`.artifacts/playwright-report/`, `.artifacts/test-results/`); open the report with
 `bunx playwright show-report .artifacts/playwright-report`.
-With the current Bun runtime, `expect(promise).rejects` matchers wait internally and return
-`void`; omit an extra `await` on those assertions. Continue awaiting asynchronous operations
-and Playwright assertions normally.
+In Bun, `expect(promise).rejects` waits internally and returns `void`, so omit the extra `await`
+on those assertions. Keep awaiting normal async calls and Playwright assertions.
 On Linux, CI installs Chromium with `bunx playwright install --with-deps chromium`.
 `bun run ci` runs the services-docs check, package and app type checks, lint, unit tests, built CLI integration tests,
 and end-to-end tests. It requires the browser installation above.
