@@ -57,12 +57,7 @@
       "tagName": "spoolsync-cli-v${version}",
       "tagMatch": "spoolsync-cli-v[0-9]*",
       "commitMessage": "chore(spoolsync-cli): release v${version} [skip ci]",
-      "requireCleanWorkingDir": true,
-      "assets": [
-        "package.json",
-        "CHANGELOG.md",
-        "../../bun.lock"
-      ]
+      "requireCleanWorkingDir": true
     },
     "github": {
       "release": true
@@ -75,7 +70,7 @@
       ]
     },
     "hooks": {
-      "after:bump": "bun install --lockfile-only && bun run build"
+      "after:bump": "bun install --lockfile-only && git add ../../bun.lock && bun run build"
     },
     "plugins": {
       "@release-it/conventional-changelog": {
