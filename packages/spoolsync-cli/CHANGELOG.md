@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.1](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.0...spoolsync-cli-v1.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* saved-data text, assistant turn settings, Organize plan and Share links ([924a562](https://github.com/robertbaker/spoolsync/commit/924a56280843aac054e2df79e3fff3cd482a6960)), closes [#2](https://github.com/robertbaker/spoolsync/issues/2)
+
 ## [1.4.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.3.2...spoolsync-cli-v1.4.0) (2026-12-24)
 
 ### Features
