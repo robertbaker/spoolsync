@@ -1,0 +1,67 @@
+---
+/** Discount codes and shop links from the affiliate programs; the codes come first. */
+import { AFFILIATE_PROGRAMS, redirectPath } from "@spoolsync/web-shared/features/affiliates";
+import { Icon } from "astro-icon/components";
+
+import SectionHeader from "~/components/starwind/controls/SectionHeader/SectionHeader.astro";
+
+// Programs come from the one registry, so codes and shops here never drift from the reorder links.
+// A maker's own store links to its brand; a general shop (Amazon) links to a plain filament search.
+const shops = AFFILIATE_PROGRAMS.map((program) => ({
+  id: program.id,
+  name: program.name,
+  coupon: program.coupon ?? null,
+  disclosure: program.disclosure,
+  href: redirectPath(program.id, {
+    brand: program.brands === "any" ? "3D printing" : (program.brands[0] ?? ""),
+    material: "",
+    color: "",
+    languages: [],
+  }),
+})).toSorted((a, b) => Number(b.coupon !== null) - Number(a.coupon !== null));
+---
+
+<section class="mt-20 scroll-mt-20" id="deals">
+  <SectionHeader
+    align="left"
+    eyebrow="Deals"
+    title="Discount codes and shop links"
+    subtitle="Use our codes at checkout, or shop through our links. It costs you nothing extra and helps keep SpoolSync free."
+  />
+
+  <ul role="list" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {shops.map((shop) => (
+      <li class="glass-surface border-border/60 flex items-center justify-between gap-3 rounded-xl border p-4">
+        <div class="min-w-0">
+          <p class="text-foreground font-bold">{shop.name}</p>
+          {shop.coupon ? (
+            <p class="text-muted-foreground mt-1 text-xs">
+              {shop.coupon.offer ?? "Discount"} with code{" "}
+              <code class="bg-primary/10 text-primary-text rounded px-1.5 py-0.5 font-mono font-semibold">
+                {shop.coupon.code}
+              </code>
+            </p>
+          ) : (
+            <p class="text-muted-foreground mt-1 text-xs">No code needed</p>
+          )}
+        </div>
+        <a
+          href={shop.href}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          class="text-primary-text focus-visible:outline-primary inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Visit
+          <Icon name="material-symbols:arrow-outward" class="size-4" aria-hidden="true" />
+          <span class="sr-only">{shop.name} (affiliate link)</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="text-muted-foreground mt-5 space-y-1 text-xs">
+    {shops.map((shop) => (
+      <li>{shop.disclosure}</li>
+    ))}
+  </ul>
+</section>

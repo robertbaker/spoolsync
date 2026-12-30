@@ -3,6 +3,7 @@ import { APP_URL } from "@spoolsync/web-shared/config/site";
 import { SERVICE_COUNT_WORD } from "@spoolsync/web-shared/features/services/services";
 import { Icon } from "astro-icon/components";
 
+import DealsSection from "~/components/home/DealsSection.astro";
 import DryingGuide from "~/components/home/DryingGuide.astro";
 import FaqSection from "~/components/home/FaqSection.astro";
 import FilamentPalette from "~/components/home/FilamentPalette.astro";
@@ -210,6 +211,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
         <DryingGuide />
       </section>
 
+      <DealsSection />
       <FaqSection />
       <SupportSection />
     </Container>
