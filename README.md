@@ -352,10 +352,10 @@ SpoolSync is free and maintained in spare time. If it saves you effort, you can
 
 ## License
 
-SpoolSync is open source under the GNU AGPL version 3; see [LICENSE](LICENSE) for the full terms. The
-Starwind components include MIT-licensed code; see
-[apps/site/src/components/starwind/UPSTREAM.md](apps/site/src/components/starwind/UPSTREAM.md). Third-party asset credits
-and icon attributions are listed in [CREDITS](CREDITS.md).
+SpoolSync is open source under the GNU AGPL version 3; see [LICENSE](LICENSE) for the full terms. The web
+app's Starwind primitives include MIT-licensed code; see
+[apps/web/src/components/starwind-primitives/UPSTREAM.md](apps/web/src/components/starwind-primitives/UPSTREAM.md).
+Third-party asset credits and icon attributions are listed in [CREDITS](CREDITS.md).
 
 ## Trademarks
 

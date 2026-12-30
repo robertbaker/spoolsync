@@ -9,7 +9,8 @@
     "build": "bun run --cwd ../.. snapshot:reference && astro build",
     "preview": "astro preview --port 4324 --host 127.0.0.1",
     "deploy": "cf deploy",
-    "check": "astro sync && tsc --noEmit --runExternalCode"
+    "sources": "r5i-tailwind-sources",
+    "check": "r5i-tailwind-sources --check && astro sync && r5-typecheck"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.1",
@@ -17,6 +18,7 @@
     "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/simple-icons": "^1.2.108",
     "@iconify-json/tabler": "^1.2.55",
+    "@r5industries/starwind-ui": "3.14.0",
     "@spoolsync/core": "workspace:*",
     "@spoolsync/web-shared": "workspace:*",
     "astro-icon": "^1.2.0",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/ts-content-mapper": "^0.2.1",
+    "@r5industries/astro-kit": "0.2.1",
     "cf": "^1.4.0",
     "typescript": "7.1.2"
   }

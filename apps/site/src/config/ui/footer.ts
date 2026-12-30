@@ -1,6 +1,5 @@
+import type { SiteFooterConfig } from "@r5industries/starwind-ui/types";
 import { APP_URL } from "@spoolsync/web-shared/config/site";
-
-import type { SiteFooterConfig } from "~/components/starwind/types";
 
 export const FOOTER_UI_CONFIG: SiteFooterConfig = {
   copyrightText: "Robert Baker and the contributors of SpoolSync · Open source under AGPL-3.0",

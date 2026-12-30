@@ -2,10 +2,11 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
-import BlogPostCard from "~/components/starwind/blocks/blog/PostCard/BlogPostCard.astro";
-import Badge from "~/components/starwind/controls/Badge/Badge.astro";
-import Button from "~/components/starwind/controls/Button/Button.astro";
-import { getReadingTime } from "~/components/starwind/lib/format";
+import PostCardGrid from "@r5industries/starwind-ui/blocks/blog/PostCard/PostCardGrid.astro";
+import Badge from "@r5industries/starwind-ui/controls/Badge/Badge.astro";
+import Button from "@r5industries/starwind-ui/controls/Button/Button.astro";
+import { getReadingTime } from "@r5industries/starwind-ui/lib/format";
+import { COVER_CLASSES } from "~/features/blog/cover";
 import { newestFirst } from "~/features/blog/order";
 import { tagPages } from "~/features/blog/tag-pages";
 
@@ -94,17 +95,19 @@ const tagArchiveDescription = `${articleCountLabel} tagged ${tag} on SpoolSync.`
           </div>
           <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
             {posts.map((post, index) => (
-              <BlogPostCard
+              <PostCardGrid
                 title={post.data.title}
                 description={post.data.description}
                 id={post.id}
-                coverImage={post.data.coverImage}
+                image={post.data.coverImage}
                 coverAlt={post.data.coverAlt}
                 pubDate={new Date(post.data.pubDate)}
                 author={post.data.author}
                 tags={post.data.tags ?? []}
-                index={index}
                 readingMinutes={getReadingTime(post.body ?? "")}
+                basePath="/resources"
+                kicker={index < 3 ? "New" : "Guide"}
+                classes={{ image: COVER_CLASSES }}
               />
             ))}
           </div>
