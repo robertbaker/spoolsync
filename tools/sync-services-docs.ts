@@ -14,6 +14,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+import { SOURCE_FIELDS } from "@spoolsync/core/core/comparison/fields";
+import type { ComparableField } from "@spoolsync/core/core/model";
 import { SERVICE_COUNT_WORD, formatLabel } from "@spoolsync/core/core/services";
 import {
   SERVICE_VIEWS,
@@ -33,7 +35,7 @@ const cell = (text: string) => text.replaceAll("|", "\\|");
 
 function table(header: readonly string[], rows: readonly (readonly string[])[]): string {
   const widths = header.map((title, column) =>
-    Math.max(title.length, ...rows.map((row) => row[column]!.length)),
+    Math.max(3, title.length, ...rows.map((row) => row[column]!.length)),
   );
   const line = (cells: readonly string[]) =>
     `| ${cells.map((text, column) => text.padEnd(widths[column]!)).join(" | ")} |`;
@@ -44,9 +46,33 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
   ].join("\n");
 }
 
-function writeText(service: ServiceView): string {
-  if (!service.canWrite) return "Read-only (does not accept imports)";
-  return service.writeNote ? `${service.write} (${service.writeNote})` : service.write;
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+const linked = (service: ServiceView) =>
+  service.vendorUrl ? `[${service.fullName}](${service.vendorUrl})` : service.fullName;
+
+/** Columns of the field matrix. Two fields make a min/max range. */
+const FIELD_COLUMNS: readonly (readonly [string, ComparableField, ComparableField?])[] = [
+  ["Diameter", "diameter"],
+  ["Density", "density"],
+  ["Nozzle", "nozzleTempMin", "nozzleTempMax"],
+  ["Bed", "bedTempMin", "bedTempMax"],
+  ["Barcode", "upc"],
+  ["Empty spool", "emptySpoolWeight"],
+  ["Location", "location"],
+  ["Price", "price"],
+  ["Purchased", "purchasedOn"],
+  ["Lot", "lotNr"],
+  ["Finish", "finish"],
+  ["TD", "td"],
+  ["Notes", "comment"],
+  ["Archived", "archived"],
+];
+
+function fieldMark(service: ServiceView, min: ComparableField, max?: ComparableField): string {
+  const fields = SOURCE_FIELDS[service.id];
+  if (!fields.has(min)) return "–";
+  return max && !fields.has(max) ? "min" : "✓";
 }
 
 function readOnly(): ServiceView[] {
@@ -59,13 +85,29 @@ const names = (views: readonly ServiceView[]) => views.map((service) => service.
 export const GENERATORS: Record<string, () => string> = {
   "": () =>
     table(
-      ["Service", "Platform", "Read", "Write back", "Export from"],
+      ["Service", "Platform", "Read", "Write back"],
       SERVICE_VIEWS.map((service) => [
-        cell(service.fullName),
+        cell(linked(service)),
         cell(service.platformLabels.join(", ")),
         cell(service.read),
-        cell(writeText(service)),
+        cell(service.canWrite ? service.write : "Read-only"),
+      ]),
+    ),
+  "export-notes": () =>
+    table(
+      ["Service", "Where the data comes from", "Writing back"],
+      SERVICE_VIEWS.map((service) => [
+        cell(service.name === "Filament DB" ? service.fullName : service.name),
         cell(service.summary),
+        cell(service.canWrite ? capitalized(service.writeNote ?? "–") : "Does not accept imports"),
+      ]),
+    ),
+  fields: () =>
+    table(
+      ["Service", ...FIELD_COLUMNS.map(([title]) => title)],
+      SERVICE_VIEWS.map((service) => [
+        cell(service.name === "Filament DB" ? service.fullName : service.name),
+        ...FIELD_COLUMNS.map(([, min, max]) => fieldMark(service, min, max)),
       ]),
     ),
   "list-inline": () => joinNames(bold(SERVICE_VIEWS.map((service) => service.fullName))),
@@ -129,7 +171,7 @@ export function renderRegions(text: string): { text: string; regions: string[] }
       regions.push(name || "table");
       const body = generate();
       // Markdown formatters put blank lines around a table, so emit them to stay formatter-stable.
-      const gap = name === "" ? "\n\n" : "\n";
+      const gap = ["", "export-notes", "fields"].includes(name) ? "\n\n" : "\n";
       return inline ? `${open}${body}${close}` : `${open}${gap}${body}${gap}${close}`;
     });
   }

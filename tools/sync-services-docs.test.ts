@@ -55,7 +55,7 @@ test("text without markers is left alone, and unknown markers are reported", () 
 
 test("generated names escape pipes so table cells stay intact", () => {
   for (const line of GENERATORS[""]!().split("\n")) {
-    expect(line.replace(/\\\|/g, "").split("|").length).toBe(7);
+    expect(line.replace(/\\\|/g, "").split("|").length).toBe(6);
   }
 });
 
