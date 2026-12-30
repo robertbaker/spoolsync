@@ -72,6 +72,8 @@ describe("lot, finish and TD fields", () => {
   test("an enabled field takes part in comparison, plans and created spools", () => {
     for (const source of ["spoolman", "spoolio"] as const)
       for (const field of NEW_FIELDS) {
+        // Only undo what this test added: some services already store these.
+        if (SOURCE_FIELDS[source].has(field)) continue;
         (SOURCE_FIELDS[source] as Set<ComparableField>).add(field);
         enabled.push([source, field]);
       }
@@ -104,7 +106,7 @@ describe("lot, finish and TD fields", () => {
     });
     const { proposals } = proposeCleanup([spool]);
     expect(proposals.map((p) => [p.field, p.after, p.applicable])).toEqual([
-      ["lotNr", "L-1", false],
+      ["lotNr", "L-1", true],
       ["finish", "Matte", false],
     ]);
   });
