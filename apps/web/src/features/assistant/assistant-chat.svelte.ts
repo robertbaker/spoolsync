@@ -1,3 +1,4 @@
+import { downloadBlob } from "@r5industries/shared/browser";
 import {
   ASSISTANT_TOOLS,
   AssistantAbortedError,
@@ -92,14 +93,7 @@ const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(seq+
 function triggerDownload(filename: string, content: string, mimeType: string): void {
   try {
     const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(blob, filename);
   } catch {
     // Ignore in non-DOM environments.
   }

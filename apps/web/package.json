@@ -10,6 +10,7 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
+    "@r5industries/shared": "^1.6.0",
     "@spoolsync/core": "workspace:*",
     "@spoolsync/web-shared": "workspace:*",
     "spoolsync": "workspace:*"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { downloadBlob } from "@r5industries/shared/browser";
   import {
     assistantTableFileName,
     assistantTableToCsv,
@@ -12,14 +13,7 @@
   function download(): void {
     const csv = assistantTableToCsv(table);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = assistantTableFileName(table.title);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(blob, assistantTableFileName(table.title));
   }
 </script>
 

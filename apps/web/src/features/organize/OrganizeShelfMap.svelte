@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
+  import { downloadBlob } from "@r5industries/shared/browser";
   import type { ColorFamily } from "@spoolsync/core/core/color";
+  import { spoolName } from "@spoolsync/core/core/spool-name";
   import {
     ARRANGE_GROUPINGS,
     ARRANGE_PRESETS,
@@ -28,13 +29,13 @@
     type OrganizeStatus,
     type StorageType,
   } from "@spoolsync/core/workflow";
-  import { spoolName } from "@spoolsync/core/core/spool-name";
-  import { diagonalSwatch } from "../inventory/inventory-table";
 
-  import OrganizeStorageSetup from "./OrganizeStorageSetup.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { Collapsible } from "../../components/starwind-primitives/collapsible";
   import { ToggleRoot } from "../../components/starwind-primitives/toggle";
+  import { tr } from "../../i18n";
+  import { diagonalSwatch } from "../inventory/inventory-table";
+  import OrganizeStorageSetup from "./OrganizeStorageSetup.svelte";
 
   let {
     cards,
@@ -210,7 +211,9 @@
     const grams = card.spool.remainingWeight;
     const meters = estimatedFilamentMeters(card.spool);
     if (grams == null) return base;
-    return meters != null ? `${base} · ${grams} g (${tr("app.org.metersLeft", { meters })})` : `${base} · ${grams} g`;
+    return meters != null
+      ? `${base} · ${grams} g (${tr("app.org.metersLeft", { meters })})`
+      : `${base} · ${grams} g`;
   }
 
   function drop(event: DragEvent, location: string, locked = false): void {
@@ -228,19 +231,12 @@
       popup.document.close();
       // The page's inline `onclick` is blocked by the app's content security policy, which a
       // popup inherits, so the button is wired from here.
-      popup.document
-        .querySelector(".print-btn")
-        ?.addEventListener("click", () => popup.print());
+      popup.document.querySelector(".print-btn")?.addEventListener("click", () => popup.print());
       popup.focus();
       return;
     }
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadBlob(blob, filename);
   }
 
   const printLabels = (): void =>
@@ -265,7 +261,10 @@
       onPressedChange={() => (selectedKey = selectedKey === card.key ? null : card.key)}
     >
       {#if pct === 0}
-        <span class="spool-fill spool-fill--depleted" style={`background: ${diagonalSwatch(card.spool.colors)};`}></span>
+        <span
+          class="spool-fill spool-fill--depleted"
+          style={`background: ${diagonalSwatch(card.spool.colors)};`}
+        ></span>
         <span class="spool-empty-tag" aria-hidden="true">0g</span>
       {:else}
         <span
@@ -290,7 +289,9 @@
     aria-label={location || tr("app.org.noLocation")}
     data-crowded={label && items.length > 1 ? "true" : undefined}
     data-locked={locked ? "true" : undefined}
-    ondragover={(event) => { if (!locked) event.preventDefault(); }}
+    ondragover={(event) => {
+      if (!locked) event.preventDefault();
+    }}
     ondrop={(event) => drop(event, location, locked)}
   >
     <span class="slot-label">
@@ -299,19 +300,37 @@
         <button
           type="button"
           class="slot-lock"
-          aria-label={locked ? tr("app.org.unlockSlotAria", { location }) : tr("app.org.lockSlotAria", { location })}
+          aria-label={
+            locked
+              ? tr("app.org.unlockSlotAria", { location })
+              : tr("app.org.lockSlotAria", { location })
+          }
           title={locked ? tr("app.org.unlockSlot") : tr("app.org.lockSlot")}
           onclick={() => onToggleLock(location)}
-        >{locked ? "🔒" : "🔓"}</button>
+        >
+          {locked ? "🔒" : "🔓"}
+        </button>
       {/if}
     </span>
     <div class="spools">{#each items as card (card.key)}{@render chip(card)}{/each}</div>
     {#if selected && !locked && selected.target !== location}
-      <ButtonRoot class="move" aria-label={tr("app.org.moveHereAria", { location: location || tr("app.org.noLocation") })}
-        onclick={() => selected && move(selected.key, location)}>{tr("app.org.moveHere")}</ButtonRoot>
+      <ButtonRoot
+        class="move"
+        aria-label={tr("app.org.moveHereAria", { location: location || tr("app.org.noLocation") })}
+        onclick={() => selected && move(selected.key, location)}
+      >
+        {tr("app.org.moveHere")}
+      </ButtonRoot>
       {#if label && items.length === 1 && items[0]!.key !== selected.key}
-        <ButtonRoot class="move" aria-label={tr("app.org.swapAria", { name: `${title(items[0]!)} #${items[0]!.spool.sourceId}` })}
-          onclick={() => selected && swap(selected, items[0]!)}>{tr("app.org.swap")}</ButtonRoot>
+        <ButtonRoot
+          class="move"
+          aria-label={tr("app.org.swapAria", {
+            name: `${title(items[0]!)} #${items[0]!.spool.sourceId}`,
+          })}
+          onclick={() => selected && swap(selected, items[0]!)}
+        >
+          {tr("app.org.swap")}
+        </ButtonRoot>
       {/if}
     {/if}
   </div>
@@ -335,7 +354,9 @@
       <span class="rack-stat">{tr("app.org.slotsLocked", { count: stats.lockedSlots })}</span>
     {/if}
     {#if stats.depletedCount > 0}
-      <span class="rack-stat rack-stat--warn">{tr("app.org.depletedCount", { count: stats.depletedCount })}</span>
+      <span class="rack-stat rack-stat--warn">
+        {tr("app.org.depletedCount", { count: stats.depletedCount })}
+      </span>
     {/if}
   </div>
 {/if}
@@ -348,7 +369,9 @@
         class="rack-chip"
         aria-pressed={highlightMaterial === mat}
         onclick={() => (highlightMaterial = highlightMaterial === mat ? null : mat)}
-      >{mat} · {count}</button>
+      >
+        {mat} · {count}
+      </button>
     {/each}
     {#each colorChips as [fam, count] (fam)}
       <button
@@ -368,7 +391,9 @@
         class="rack-chip"
         aria-pressed={highlightLow}
         onclick={() => (highlightLow = !highlightLow)}
-      >{tr("app.org.lowChip", { count: lowCount })}</button>
+      >
+        {tr("app.org.lowChip", { count: lowCount })}
+      </button>
     {/if}
     {#if cards.length > 0}
       <button
@@ -376,7 +401,9 @@
         class="rack-chip"
         aria-pressed={detailedTiles}
         onclick={() => (detailedTiles = !detailedTiles)}
-      >{tr("app.org.showLabels")}</button>
+      >
+        {tr("app.org.showLabels")}
+      </button>
     {/if}
   </div>
 {/if}
@@ -384,113 +411,208 @@
 {#if selected}
   {@const meters = estimatedFilamentMeters(selected.spool)}
   <div class="selected" role="status">
-    <span class="selected-swatch" style={`background: ${diagonalSwatch(selected.spool.colors)};`} aria-hidden="true"></span>
+    <span
+      class="selected-swatch"
+      style={`background: ${diagonalSwatch(selected.spool.colors)};`}
+      aria-hidden="true"
+    ></span>
     <strong>{title(selected)} #{selected.spool.sourceId}</strong>
     <span>{selected.target || tr("app.org.noLocation")}</span>
     {#if selected.spool.remainingWeight != null}
-      <span>{tr("app.org.left", { grams: selected.spool.remainingWeight })}{#if meters != null} · {tr("app.org.metersLeft", { meters })}{/if}</span>
+      <span>
+        {tr("app.org.left", { grams: selected.spool.remainingWeight })}{#if meters != null}
+          · {tr("app.org.metersLeft", { meters })}
+        {/if}
+      </span>
     {/if}
-    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>{tr("app.org.inPlace")}</ButtonRoot>
-    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>{tr("app.org.notAvailable")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "placed")}>
+      {tr("app.org.inPlace")}
+    </ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => selected && onDecide(selected, "missing")}>
+      {tr("app.org.notAvailable")}
+    </ButtonRoot>
     {#if selected.target}
-      <ButtonRoot class="button secondary" onclick={() => selected && move(selected.key, "")}>{tr("app.org.unplace")}</ButtonRoot>
+      <ButtonRoot class="button secondary" onclick={() => selected && move(selected.key, "")}>
+        {tr("app.org.unplace")}
+      </ButtonRoot>
     {/if}
-    <ButtonRoot class="button secondary" onclick={() => (selectedKey = null)}>{tr("app.org.close")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={() => (selectedKey = null)}>
+      {tr("app.org.close")}
+    </ButtonRoot>
   </div>
 {/if}
 
 <div class="shelves-board">
-{#if unplaced.length || selected}
-  <section class="shelf shelf--full" aria-label={tr("app.org.noLocation")}>
-    <h3>{tr("app.org.noLocationCount", { count: unplaced.length })}</h3>
-    {@render cell("", "", unplaced)}
-  </section>
-{/if}
+  {#if unplaced.length || selected}
+    <section class="shelf shelf--full" aria-label={tr("app.org.noLocation")}>
+      <h3>{tr("app.org.noLocationCount", { count: unplaced.length })}</h3>
+      {@render cell("", "", unplaced)}
+    </section>
+  {/if}
 
-{#each shelves as shelf, shelfIndex (shelf.unit)}
-  {@const unitCards = shelf.tiers.flatMap((tier) => tier.slots.flatMap((slot) => slot.cards))}
-  {@const unitStats = shelfStats([shelf], unitCards)}
-  {@const unitMats = unitMaterials(unitCards)}
-  {@const unitPending = unitCards.filter((card) => card.status === "pending")}
-  <section class="shelf" aria-label={shelf.unit}>
-    <header>
-      {#if renamingUnit === shelf.unit}
-        <form class="rename-form" onsubmit={submitRename}>
-          <input type="text" bind:value={renameDraft} aria-label={tr("app.org.storageName")} required />
-          <ButtonRoot type="submit" class="move">{tr("app.org.save")}</ButtonRoot>
-          <ButtonRoot type="button" class="move" onclick={() => (renamingUnit = null)}>{tr("app.org.close")}</ButtonRoot>
-        </form>
-      {:else}
-        <h3>{shelf.unit}</h3>
-      {/if}
-      {#if progress.unitTypes[shelf.unit]}<span class="tier-label">{progress.unitTypes[shelf.unit]}</span>{:else}<span class="tier-label">{tr("app.org.unmappedUnit")}</span>{/if}
-      {#if unitStats.usableSlots > 0}
-        <span class="tier-label">{unitStats.filledSlots} / {unitStats.usableSlots}</span>
-      {:else if unitCards.length}
-        <span class="tier-label">{tr("app.org.unitSpools", { count: unitCards.length })}</span>
-      {/if}
-      {#each unitMats as [mat, count] (mat)}
-        <span class="unit-mat">{mat} {count}</span>
-      {/each}
-      <div class="unit-actions">
-      {#if unitPending.length}
-        <ButtonRoot class="move" onclick={() => onDecideBatch(unitPending, "placed")}>{tr("app.org.markUnitPlaced", { count: unitPending.length })}</ButtonRoot>
-      {/if}
-      {#if onRenameStorage && renamingUnit !== shelf.unit && Object.hasOwn(progress.layout, shelf.unit)}
-        <ButtonRoot class="move" onclick={() => startRename(shelf.unit)}>{tr("app.org.rename")}</ButtonRoot>
-      {/if}
-      {#if onDuplicateStorage && Object.hasOwn(progress.layout, shelf.unit)}
-        <ButtonRoot class="move" onclick={() => onDuplicateStorage(shelf.unit)}>{tr("app.org.duplicateUnit")}</ButtonRoot>
-      {/if}
-      {#if onMoveUnit && shelves.length > 1}
-        {#if shelfIndex > 0}
-          <ButtonRoot class="move" aria-label={tr("app.org.moveUnitLeft", { name: shelf.unit })} onclick={() => onMoveUnit(shelf.unit, -1)}>←</ButtonRoot>
+  {#each shelves as shelf, shelfIndex (shelf.unit)}
+    {@const unitCards = shelf.tiers.flatMap((tier) => tier.slots.flatMap((slot) => slot.cards))}
+    {@const unitStats = shelfStats([shelf], unitCards)}
+    {@const unitMats = unitMaterials(unitCards)}
+    {@const unitPending = unitCards.filter((card) => card.status === "pending")}
+    <section class="shelf" aria-label={shelf.unit}>
+      <header>
+        {#if renamingUnit === shelf.unit}
+          <form class="rename-form" onsubmit={submitRename}>
+            <input
+              type="text"
+              bind:value={renameDraft}
+              aria-label={tr("app.org.storageName")}
+              required
+            />
+            <ButtonRoot type="submit" class="move">{tr("app.org.save")}</ButtonRoot>
+            <ButtonRoot type="button" class="move" onclick={() => (renamingUnit = null)}>
+              {tr("app.org.close")}
+            </ButtonRoot>
+          </form>
+        {:else}
+          <h3>{shelf.unit}</h3>
         {/if}
-        {#if shelfIndex < shelves.length - 1}
-          <ButtonRoot class="move" aria-label={tr("app.org.moveUnitRight", { name: shelf.unit })} onclick={() => onMoveUnit(shelf.unit, 1)}>→</ButtonRoot>
+        {#if progress.unitTypes[shelf.unit]}
+          <span class="tier-label">{progress.unitTypes[shelf.unit]}</span>
+        {:else}
+          <span class="tier-label">{tr("app.org.unmappedUnit")}</span>
         {/if}
-      {/if}
-      {#if unitCards.length}
-        <ButtonRoot class="move" onclick={() => onEmptyStorage(shelf.unit)}>{tr("app.org.emptyShelf")}</ButtonRoot>
-      {:else}
-        <ButtonRoot class="move" aria-label={tr("app.org.removeAria", { name: shelf.unit })} onclick={() => onRemoveStorage(shelf.unit)}>{tr("app.org.remove")}</ButtonRoot>
-      {/if}
-      </div>
-    </header>
-    {#each shelf.tiers as tier (tier.tier)}
-      {@const tierFilled = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && s.cards.length > 0).length}
-      {@const tierUsable = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && !(s.locked && s.cards.length === 0)).length}
-      {@const tierPending = tier.slots.flatMap((s) => s.cards).filter((c) => c.status === "pending")}
-      {@const tierToggleable = tier.slots.filter((s) => s.slot > 0 && !s.outsideLayout && (s.locked || s.cards.length === 0))}
-      {@const tierAllLocked = tierToggleable.length > 0 && tierToggleable.every((s) => s.locked)}
-      <div class="tier">
-        <div class="tier-head">
-          <span class="tier-label">
-            {tier.tier}{#if tier.capacity}{tier.tier ? " · " : ""}{tr("app.org.ofCapacity", { count: tier.slots[0]!.cards.length, capacity: tier.capacity })}{:else if tierUsable > 0}{" · "}{tierFilled} / {tierUsable}{/if}
-          </span>
-          {#if tierPending.length}
-            <ButtonRoot class="move" onclick={() => onDecideBatch(tierPending, "placed")}>{tr("app.org.markTierPlaced", { count: tierPending.length })}</ButtonRoot>
+        {#if unitStats.usableSlots > 0}
+          <span class="tier-label">{unitStats.filledSlots} / {unitStats.usableSlots}</span>
+        {:else if unitCards.length}
+          <span class="tier-label">{tr("app.org.unitSpools", { count: unitCards.length })}</span>
+        {/if}
+        {#each unitMats as [mat, count] (mat)}
+          <span class="unit-mat">{mat} {count}</span>
+        {/each}
+        <div class="unit-actions">
+          {#if unitPending.length}
+            <ButtonRoot class="move" onclick={() => onDecideBatch(unitPending, "placed")}>
+              {tr("app.org.markUnitPlaced", { count: unitPending.length })}
+            </ButtonRoot>
           {/if}
-          {#if onToggleLockTier && tierToggleable.length}
-            <ButtonRoot class="move" onclick={() => onToggleLockTier(tierToggleable.map((s) => s.location))}>
-              {tierAllLocked ? tr("app.org.unlockTier") : tr("app.org.lockTier")}
+          {#if
+            onRenameStorage &&
+            renamingUnit !== shelf.unit &&
+            Object.hasOwn(progress.layout, shelf.unit)
+          }
+            <ButtonRoot class="move" onclick={() => startRename(shelf.unit)}>
+              {tr("app.org.rename")}
+            </ButtonRoot>
+          {/if}
+          {#if onDuplicateStorage && Object.hasOwn(progress.layout, shelf.unit)}
+            <ButtonRoot class="move" onclick={() => onDuplicateStorage(shelf.unit)}>
+              {tr("app.org.duplicateUnit")}
+            </ButtonRoot>
+          {/if}
+          {#if onMoveUnit && shelves.length > 1}
+            {#if shelfIndex > 0}
+              <ButtonRoot
+                class="move"
+                aria-label={tr("app.org.moveUnitLeft", { name: shelf.unit })}
+                onclick={() => onMoveUnit(shelf.unit, -1)}
+              >
+                ←
+              </ButtonRoot>
+            {/if}
+            {#if shelfIndex < shelves.length - 1}
+              <ButtonRoot
+                class="move"
+                aria-label={tr("app.org.moveUnitRight", { name: shelf.unit })}
+                onclick={() => onMoveUnit(shelf.unit, 1)}
+              >
+                →
+              </ButtonRoot>
+            {/if}
+          {/if}
+          {#if unitCards.length}
+            <ButtonRoot class="move" onclick={() => onEmptyStorage(shelf.unit)}>
+              {tr("app.org.emptyShelf")}
+            </ButtonRoot>
+          {:else}
+            <ButtonRoot
+              class="move"
+              aria-label={tr("app.org.removeAria", { name: shelf.unit })}
+              onclick={() => onRemoveStorage(shelf.unit)}
+            >
+              {tr("app.org.remove")}
             </ButtonRoot>
           {/if}
         </div>
-        <div class="slots">
-          {#each tier.slots as slot (slot.slot)}
-            {@render cell(slot.location, slot.slot ? String(slot.slot) : "", slot.cards, Boolean(slot.locked))}
-          {/each}
+      </header>
+      {#each shelf.tiers as tier (tier.tier)}
+        {@const tierFilled = tier.slots.filter(
+          (s) => s.slot > 0 && !s.outsideLayout && s.cards.length > 0,
+        ).length}
+        {@const tierUsable = tier.slots.filter(
+          (s) => s.slot > 0 && !s.outsideLayout && !(s.locked && s.cards.length === 0),
+        ).length}
+        {@const tierPending = tier.slots
+          .flatMap((s) => s.cards)
+          .filter((c) => c.status === "pending")}
+        {@const tierToggleable = tier.slots.filter(
+          (s) => s.slot > 0 && !s.outsideLayout && (s.locked || s.cards.length === 0),
+        )}
+        {@const tierAllLocked = tierToggleable.length > 0 && tierToggleable.every((s) => s.locked)}
+        <div class="tier">
+          <div class="tier-head">
+            <span class="tier-label">
+              {tier.tier}{#if tier.capacity}
+                {tier.tier ? " · " : ""}{tr("app.org.ofCapacity", {
+                  count: tier.slots[0]!.cards.length,
+                  capacity: tier.capacity,
+                })}
+              {:else if tierUsable > 0}
+                {" · "}{tierFilled} / {tierUsable}
+              {/if}
+            </span>
+            {#if tierPending.length}
+              <ButtonRoot class="move" onclick={() => onDecideBatch(tierPending, "placed")}>
+                {tr("app.org.markTierPlaced", { count: tierPending.length })}
+              </ButtonRoot>
+            {/if}
+            {#if onToggleLockTier && tierToggleable.length}
+              <ButtonRoot
+                class="move"
+                onclick={() => onToggleLockTier(tierToggleable.map((s) => s.location))}
+              >
+                {tierAllLocked ? tr("app.org.unlockTier") : tr("app.org.lockTier")}
+              </ButtonRoot>
+            {/if}
+          </div>
+          <div class="slots">
+            {#each tier.slots as slot (slot.slot)}
+              {@render cell(
+                slot.location,
+                slot.slot ? String(slot.slot) : "",
+                slot.cards,
+                Boolean(slot.locked),
+              )}
+            {/each}
+          </div>
         </div>
-      </div>
-    {/each}
-  </section>
-{/each}
+      {/each}
+    </section>
+  {/each}
 </div>
 
-
 <p class="arrange">
-  <ButtonRoot class="button secondary" onclick={() => onArrange({ skipEmpty, keepPlaced, grouping: arrangeConfig.grouping, sortBy: arrangeConfig.sortBy, neutralsBack: Boolean(arrangeConfig.neutralsBack), smallSpoolsToBins: Boolean(arrangeConfig.smallSpoolsToBins) })}>{tr("app.org.arrange")}</ButtonRoot>
+  <ButtonRoot
+    class="button secondary"
+    onclick={() =>
+      onArrange({
+        skipEmpty,
+        keepPlaced,
+        grouping: arrangeConfig.grouping,
+        sortBy: arrangeConfig.sortBy,
+        neutralsBack: Boolean(arrangeConfig.neutralsBack),
+        smallSpoolsToBins: Boolean(arrangeConfig.smallSpoolsToBins),
+      })
+    }
+  >
+    {tr("app.org.arrange")}
+  </ButtonRoot>
   <label class="arrange-opt">
     <span>{tr("app.org.arrangeStrategy")}</span>
     <select
@@ -537,10 +659,14 @@
     </label>
   {/if}
   {#if shelves.length > 0}
-    <ButtonRoot class="button secondary" onclick={printLabels}>{tr("app.org.printLabels")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={printLabels}>
+      {tr("app.org.printLabels")}
+    </ButtonRoot>
   {/if}
   {#if cards.length > 0}
-    <ButtonRoot class="button secondary" onclick={printStickers}>{tr("app.org.printStickers")}</ButtonRoot>
+    <ButtonRoot class="button secondary" onclick={printStickers}>
+      {tr("app.org.printStickers")}
+    </ButtonRoot>
   {/if}
   {#if tigertagRacksCount > 0 && onImportTigertagRacks}
     <ButtonRoot class="button secondary" onclick={onImportTigertagRacks}>
@@ -551,7 +677,9 @@
 </p>
 
 <Collapsible.Root class="arrange-custom">
-  <Collapsible.Trigger class="arrange-custom-trigger">{tr("app.org.customRules")}</Collapsible.Trigger>
+  <Collapsible.Trigger class="arrange-custom-trigger">
+    {tr("app.org.customRules")}
+  </Collapsible.Trigger>
   <Collapsible.Panel>
     <div class="arrange-custom-grid">
       <label class="arrange-opt">
@@ -559,7 +687,9 @@
         <select
           class="arrange-select"
           value={arrangeConfig.grouping}
-          onchange={(event) => updateConfig({ grouping: event.currentTarget.value as ArrangeGrouping })}
+          onchange={(event) =>
+            updateConfig({ grouping: event.currentTarget.value as ArrangeGrouping })
+          }
         >
           {#each ARRANGE_GROUPINGS as group (group)}
             <option value={group}>{tr(GROUPING_LABELS[group])}</option>
