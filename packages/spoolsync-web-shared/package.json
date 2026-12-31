@@ -9,6 +9,7 @@
     "./*": "./src/*.ts"
   },
   "dependencies": {
+    "@r5industries/shared": "^1.3.0",
     "@spoolsync/core": "workspace:*"
   }
 }
