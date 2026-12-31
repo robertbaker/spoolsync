@@ -38,7 +38,7 @@ jobs:
               - 'apps/**'
               - 'turbo.json'
               - 'tsconfig*.json'
-              - 'oxlint.json'
+              - 'oxlint.config.ts'
               - '.oxlintignore'
               - 'bunfig.toml'
               - 'playwright.config.ts'
