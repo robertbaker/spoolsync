@@ -5,7 +5,7 @@ import {
   AI_KEY_STORAGE_KEY,
   AI_SETTINGS_CHANGED_EVENT,
   ASSISTANT_PREFS_STORAGE_KEY,
-} from "../apps/web/src/features/assistant/ai-settings";
+} from "../apps/web/src/features/assistant/ai-storage";
 import { APP_URL } from "./app-url";
 
 test("editing the default model invalidates an in-flight connection test", async ({ page }) => {

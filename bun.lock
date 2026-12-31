@@ -103,7 +103,7 @@
       "name": "@spoolsync/core",
       "version": "0.1.0",
       "dependencies": {
-        "@r5industries/assistant-core": "0.1.1",
+        "@r5industries/assistant-core": "0.2.0",
         "papaparse": "^5.7.2",
         "zod": "^4.6.7",
       },
@@ -496,7 +496,7 @@
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
 
-    "@r5industries/assistant-core": ["@r5industries/assistant-core@0.1.1", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.1.1/652535217193603b2f48955e7e22c17d0b9e9954", {}, "sha512-DGT00NKUgFCPw8x/tlGHo7mVoDGe8I/ZnAmAShI78Y3Wq706Si2hoHHkDASnN43eDJIPY5uA0daO+AECrzQlNQ=="],
+    "@r5industries/assistant-core": ["@r5industries/assistant-core@0.2.0", "https://npm.pkg.github.com/download/@r5industries/assistant-core/0.2.0/384c7b0718191c7837d148a3dcd41e0d57ab7181", {}, "sha512-LCtIV0lXXdq/GniERnL4HjniyAG2R59/+uZdL41dJzORujSITpL8P8MjoUg6VawweEv6bAz7vadcp/mVt1oWQg=="],
 
     "@r5industries/astro-kit": ["@r5industries/astro-kit@0.2.1", "https://npm.pkg.github.com/download/@r5industries/astro-kit/0.2.1/205c52132c2c036fafb7c0451e5010453a616a97", { "peerDependencies": { "@happy-dom/global-registrator": ">=21.0.4", "@playwright/test": "^1.66.0", "@sindresorhus/slugify": ">=4.0.1", "astro": ">=7.5.5 <8", "date-fns": ">=4.4.0" }, "bin": { "r5-build-worker": "bin/build-worker.ts", "r5-typecheck": "bin/typecheck.ts" } }, "sha512-GP6mRf+6yOwqsLd0mfv6LKIWO/r0Rkw4f7pIlUN8qnn+TlYS9qcL3pLz6V33V4SrL+nwjti933SN6LS0Mb2X3w=="],
 

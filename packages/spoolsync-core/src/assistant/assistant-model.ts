@@ -13,7 +13,12 @@ import {
  * storage, or network dependencies.
  */
 
-export { assistantTableToCsv, normalizeAssistantFabDock } from "@r5industries/assistant-core";
+export {
+  assistantPanelPlacement,
+  assistantTableToCsv,
+  normalizeAssistantFabDock,
+  snapAssistantFabDock,
+} from "@r5industries/assistant-core";
 export type {
   AssistantCell,
   AssistantCompletion,

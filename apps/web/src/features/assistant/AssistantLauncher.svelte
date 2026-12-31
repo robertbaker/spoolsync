@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { AssistantFabDock } from "@spoolsync/core/assistant";
+  import {
+    assistantPanelPlacement,
+    snapAssistantFabDock,
+    type AssistantFabDock,
+  } from "@spoolsync/core/assistant";
 
   import { tr } from "../../i18n";
   import { assistantChat } from "./assistant-chat.svelte";
@@ -60,34 +64,22 @@
   const panelStyle = $derived.by(() => {
     const dock = assistantChat.prefs.showFab ? assistantChat.prefs.fabDock : null;
     if (!dock) return "";
-    const vertical = dock.edge === "left" || dock.edge === "right";
-    const leftSide = dock.edge === "left" || (!vertical && dock.offset < 0.5);
-    const topSide = dock.edge === "top" || (vertical && dock.offset < 0.5);
-    const sideGap = vertical ? FAB_CLEARANCE : FAB_INSET;
-    const endGap = vertical ? FAB_INSET : FAB_CLEARANCE;
+    const { left, right, top, bottom } = assistantPanelPlacement(dock, {
+      inset: FAB_INSET,
+      clearance: FAB_CLEARANCE,
+    });
     return [
-      leftSide ? `left:${sideGap}px;right:auto;` : `right:${sideGap}px;left:auto;`,
-      topSide ? `top:${endGap}px;bottom:auto;` : `bottom:${endGap}px;top:auto;`,
+      left === null ? `right:${right}px;left:auto;` : `left:${left}px;right:auto;`,
+      top === null ? `bottom:${bottom}px;top:auto;` : `top:${top}px;bottom:auto;`,
     ].join("");
   });
 
   function snapToEdge(x: number, y: number): AssistantFabDock {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const cx = x + FAB_SIZE / 2;
-    const cy = y + FAB_SIZE / 2;
-    const distances: Array<{ edge: AssistantFabDock["edge"]; dist: number; offset: number }> = [
-      { edge: "left", dist: cx, offset: (cy - FAB_INSET) / Math.max(1, vh - FAB_INSET * 2) },
-      { edge: "right", dist: vw - cx, offset: (cy - FAB_INSET) / Math.max(1, vh - FAB_INSET * 2) },
-      { edge: "top", dist: cy, offset: (cx - FAB_INSET) / Math.max(1, vw - FAB_INSET * 2) },
-      { edge: "bottom", dist: vh - cy, offset: (cx - FAB_INSET) / Math.max(1, vw - FAB_INSET * 2) },
-    ];
-    distances.sort((a, b) => a.dist - b.dist);
-    const nearest = distances[0]!;
-    return {
-      edge: nearest.edge,
-      offset: Math.min(1, Math.max(0, nearest.offset)),
-    };
+    return snapAssistantFabDock(
+      { x: x + FAB_SIZE / 2, y: y + FAB_SIZE / 2 },
+      { width: window.innerWidth, height: window.innerHeight },
+      FAB_INSET,
+    );
   }
 
   function onPointerDown(event: PointerEvent): void {
