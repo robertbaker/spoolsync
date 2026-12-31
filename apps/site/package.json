@@ -27,7 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/ts-content-mapper": "^0.2.1",
-    "@r5industries/astro-kit": "0.2.1",
+    "@r5industries/astro-kit": "0.6.0",
     "cf": "^1.4.0",
     "typescript": "7.1.2"
   }

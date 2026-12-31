@@ -3,6 +3,14 @@ import { fileURLToPath } from "node:url";
 
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
+import {
+  astroViteDefaults,
+  excludeTestsFromOptimizeDeps,
+  NATIVE_EXTERNALS,
+  skipWindowsAstroClientEntryCheck,
+  stripHtmlInputForSsr,
+  WATCH_IGNORED,
+} from "@r5industries/astro-kit/vite";
 import { SITE_URL } from "@spoolsync/web-shared/config/site";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
@@ -15,79 +23,7 @@ const IS_DEV = process.env["NODE_ENV"] === "development";
 const DISABLE_TOOLBAR = process.env["DISABLE_ASTRO_TOOLBAR"] === "true";
 const targets = browserslistToTargets(browserslist());
 
-/** Guard against plugins forcing an HTML entry during SSR build. */
-function stripHtmlInputForSsr() {
-  return {
-    name: "strip-html-input-for-ssr",
-    apply: "build",
-    enforce: "post",
-    configResolved(config) {
-      if (!config.build?.ssr) return;
-
-      const isHtmlInput = (input) => {
-        if (!input) return false;
-        if (typeof input === "string" && input.endsWith(".html")) return true;
-        if (
-          Array.isArray(input) &&
-          input.some((e) => typeof e === "string" && e.endsWith(".html"))
-        ) {
-          return true;
-        }
-        if (typeof input === "object" && !Array.isArray(input)) {
-          return Object.values(input).some((e) => typeof e === "string" && e.endsWith(".html"));
-        }
-        return false;
-      };
-
-      if (config.build?.rollupOptions?.input && isHtmlInput(config.build.rollupOptions.input)) {
-        delete config.build.rollupOptions.input;
-      }
-      if (config.build?.rolldownOptions?.input && isHtmlInput(config.build.rolldownOptions.input)) {
-        delete config.build.rolldownOptions.input;
-      }
-    },
-  };
-}
-
-/** Astro 7 prerendering client-entry check workaround for static builds. */
-function skipWindowsAstroClientEntryCheck() {
-  return {
-    name: "skip-windows-astro-client-entry-check",
-    apply: "build",
-    enforce: "post",
-    generateBundle(_options, bundle) {
-      for (const output of Object.values(bundle)) {
-        if (output.type !== "chunk") continue;
-        if (!output.fileName.includes("_virtual_astro_middleware")) continue;
-        if (!output.code.includes("testCaseInsensitiveFS();")) continue;
-
-        output.code = output.code.replace(
-          "testCaseInsensitiveFS();",
-          "/* skip Astro client-entry check */",
-        );
-      }
-    },
-  };
-}
-
-/** Exclude test files and bun runtime imports from Vite / Rolldown pre-bundling scanner. */
-function excludeTestsFromOptimizeDeps() {
-  return {
-    name: "exclude-tests-from-optimizedeps",
-    enforce: "post",
-    configEnvironment(_environmentName, options) {
-      if (options.optimizeDeps?.entries) {
-        return {
-          optimizeDeps: {
-            rolldownOptions: {
-              external: [/\.test\.[tj]sx?$/, /\.spec\.[tj]sx?$/, "bun:test", /^bun:/],
-            },
-          },
-        };
-      }
-    },
-  };
-}
+const viteDefaults = astroViteDefaults({ isDev: IS_DEV, targets });
 
 export default defineConfig({
   site: SITE_URL,
@@ -166,16 +102,7 @@ export default defineConfig({
         strict: true,
         allow: [__dirname],
       },
-      watch: {
-        ignored: [
-          "**/node_modules/**",
-          "**/.git/**",
-          "**/.astro/**",
-          "**/dist/**",
-          "**/coverage/**",
-          "**/.artifacts/**",
-        ],
-      },
+      watch: { ignored: [...WATCH_IGNORED, "**/.artifacts/**"] },
     },
     optimizeDeps: {
       include: ["astro-icon"],
@@ -184,38 +111,11 @@ export default defineConfig({
       holdUntilCrawlEnd: true,
     },
     build: {
-      target: "esnext",
-      sourcemap: IS_DEV,
-      assetsInlineLimit: 5 * 1024,
-      chunkSizeWarningLimit: 500,
-      minify: !IS_DEV,
-      cssMinify: "lightningcss",
-      cssCodeSplit: !IS_DEV,
-      rollupOptions: {
-        external: ["fsevents", /\/fsevents(?:\/|$)/, /\.node$/, "@bruits/satteri-wasm32-wasi"],
-      },
+      ...viteDefaults.build,
+      rollupOptions: { external: [...NATIVE_EXTERNALS, "@bruits/satteri-wasm32-wasi"] },
     },
-    esbuild: {
-      target: "esnext",
-      keepNames: false,
-      legalComments: "none",
-      drop: IS_DEV ? [] : ["console", "debugger"],
-    },
+    esbuild: viteDefaults.esbuild,
     cacheDir: "node_modules/.vite",
-    css: {
-      devSourcemap: IS_DEV,
-      transformer: "lightningcss",
-      lightningcss: {
-        targets,
-        sourceMap: IS_DEV,
-        errorRecovery: true,
-        unusedSymbols: [],
-        customAtRules: {
-          property: { prelude: null, body: "declaration-list" },
-          "starting-style": { prelude: null, body: "style-block" },
-          theme: { prelude: null, body: "style-block" },
-        },
-      },
-    },
+    css: { devSourcemap: IS_DEV, ...viteDefaults.css },
   },
 });
