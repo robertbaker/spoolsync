@@ -18,7 +18,7 @@
     "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/simple-icons": "^1.2.108",
     "@iconify-json/tabler": "^1.2.55",
-    "@r5industries/starwind-ui": "3.14.0",
+    "@r5industries/starwind-ui": "3.17.0",
     "@spoolsync/core": "workspace:*",
     "@spoolsync/web-shared": "workspace:*",
     "astro-icon": "^1.2.0",
