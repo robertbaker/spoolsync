@@ -1,7 +1,7 @@
 import { refreshSession } from "./auth";
 import { FIRESTORE } from "./cloud-config";
 import { TigertagCloudError, conflictError, googleError, isWriteConflict } from "./cloud-errors";
-import { decodeFields, encodeLike, type FirestoreValue } from "./firestore";
+import { decodeFields, encodeLike, structuralEqual, type FirestoreValue } from "./firestore";
 import type { TigertagInventoryClient } from "./inventory-client";
 import type { TigertagRack, TtagRecord } from "./schema";
 import { defaultFetch, type FetchLike, type TigertagSession } from "./session";
@@ -117,6 +117,7 @@ export class TigertagCloud implements TigertagInventoryClient {
           ...fields,
           uid: typeof fields["uid"] === "string" && fields["uid"] ? fields["uid"] : docId,
           __docId: docId,
+          ...(document.updateTime ? { __updateTime: document.updateTime } : {}),
         } as TtagRecord);
       }
       pageToken = body.nextPageToken;
@@ -216,16 +217,25 @@ export class TigertagCloud implements TigertagInventoryClient {
   async writeDocument(
     docId: string,
     fields: Record<string, unknown>,
-    options: { create?: boolean } = {},
+    options: Parameters<TigertagInventoryClient["writeDocument"]>[2] = {},
   ): Promise<void> {
     const create = options.create === true;
     const url = new URL(this.inventoryUrl(docId));
     for (const key of Object.keys(fields))
       url.searchParams.append("updateMask.fieldPaths", fieldPath(key));
     const before = this.loaded.get(docId);
+    if (options.expectedFields && before) {
+      const current = decodeFields(before.fields);
+      if (
+        Object.entries(options.expectedFields).some(
+          ([key, value]) => !structuralEqual(current[key], value),
+        )
+      )
+        throw conflictError(false);
+    }
+    const updateTime = options.expectedUpdateTime ?? before?.updateTime;
     if (create) url.searchParams.set("currentDocument.exists", "false");
-    else if (before?.updateTime)
-      url.searchParams.set("currentDocument.updateTime", before.updateTime);
+    else if (updateTime) url.searchParams.set("currentDocument.updateTime", updateTime);
     else url.searchParams.set("currentDocument.exists", "true");
     const encoded = Object.fromEntries(
       Object.entries(fields)

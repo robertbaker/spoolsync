@@ -701,6 +701,77 @@ test("refuses exports that would overwrite an input inventory", async () => {
   }
 });
 
+test("protects an Organize plan and an explicit config from being overwritten", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const inventory = path.join(directory, "inventory.json");
+    const plan = path.join(directory, "plan.csv");
+    const config = path.join(directory, "config.json");
+    const originalPlan = "ID,Location\n1,A\n";
+    const originalConfig = JSON.stringify({ spoolman: inventory });
+    await writeFile(inventory, JSON.stringify([spool(1, "A", "Red")]));
+    await writeFile(plan, originalPlan);
+    await writeFile(config, originalConfig);
+    const output: CliOutput = { log() {}, warn() {}, error() {}, setExitCode() {} };
+    for (const [flag, input] of [
+      ["--plan", plan],
+      ["--config", config],
+    ]) {
+      await expect(
+        runOrganize(
+          [
+            "--no-user-config",
+            "--spoolman",
+            inventory,
+            "--progress",
+            path.join(directory, "p.json"),
+            flag!,
+            input!,
+            "--export-labels",
+            input!,
+          ],
+          output,
+        ),
+      ).rejects.toThrow("Output would overwrite an input");
+    }
+    expect(await Bun.file(plan).text()).toBe(originalPlan);
+    expect(await Bun.file(config).text()).toBe(originalConfig);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("prints one versioned JSON document for a non-interactive Organize run", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
+  try {
+    const lines: unknown[] = [];
+    const output: CliOutput = {
+      log: (line) => lines.push(line),
+      warn() {},
+      error() {},
+      setExitCode() {},
+    };
+    await runOrganize(
+      [
+        "--no-user-config",
+        "--empty",
+        "spoolman",
+        "--progress",
+        path.join(directory, "p.json"),
+        "--find",
+        "PLA",
+        "--json",
+      ],
+      output,
+    );
+    expect(lines.map((line) => JSON.parse(String(line)))).toEqual([
+      { schemaVersion: 1, report: "organize", lines: ["0 spools"] },
+    ]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("a failed second service still reports the first one's rollback file and writes", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "organize-"));
   try {

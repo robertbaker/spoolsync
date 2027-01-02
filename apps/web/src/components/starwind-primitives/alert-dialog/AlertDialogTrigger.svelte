@@ -2,9 +2,11 @@
 <script module lang="ts">
   export type { ButtonChildProps, ButtonChildPayload } from "../button/ButtonRoot.svelte";
 </script>
+
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
   import { createAttachmentKey, type Attachment } from "svelte/attachments";
+
   import type { ButtonChildProps, ButtonChildPayload } from "../button/ButtonRoot.svelte";
   import { getDialogButtonContext } from "./AlertDialogRoot.svelte";
 
@@ -20,10 +22,21 @@
   let refCallback = $derived(allProps.ref);
   const dialog = getDialogButtonContext();
   let nativeProps = $derived.by(() => {
-    const { child: _child, children: _children, ref: _ref, targetId: _targetId, ...native } = allProps;
+    const {
+      child: _child,
+      children: _children,
+      ref: _ref,
+      targetId: _targetId,
+      ...native
+    } = allProps;
     return {
       ...native,
-      "data-sw-alert-dialog-trigger": "", type: "button", "aria-haspopup": "dialog", "data-sw-alert-dialog-target-id": allProps.targetId, "data-state": dialog?.open ? "open" : "closed", "data-sw-part": "trigger",
+      "data-sw-alert-dialog-trigger": "",
+      type: "button",
+      "aria-haspopup": "dialog",
+      "data-sw-alert-dialog-target-id": allProps.targetId,
+      "data-state": dialog?.open ? "open" : "closed",
+      "data-sw-part": "trigger",
     } as ButtonChildProps;
   });
   const attachControl: Attachment<HTMLButtonElement> = (button) => {

@@ -36,6 +36,16 @@ function inventoryCount(options: Options): number {
   );
 }
 
+export function isInventoryReportOnly(options: Options): boolean {
+  return (
+    options.summary ||
+    options.reorder ||
+    (!options.cleanup &&
+      !options.reference &&
+      (options.cleanupReport || options.referenceReport !== undefined))
+  );
+}
+
 /**
  * Removes defaults from a settings or `--config` file that this run has no use for. They were never
  * asked for here, so a saved `--low-threshold` must not stop a comparison the way typing it would.
@@ -60,7 +70,7 @@ export function dropUnusableDefaults(options: Options, fromFiles: ReadonlySet<st
   }
 
   const tooFew = inventoryCount(options) < 2;
-  if (saved("cleanup") && (restoring || countsLow || tooFew)) options.cleanup = false;
+  if (saved("cleanup") && (restoring || countsLow)) options.cleanup = false;
   if (saved("cleanup-report") && (restoring || countsLow)) options.cleanupReport = false;
   if (saved("reference") && (restoring || countsLow || tooFew)) delete options.reference;
   if (saved("reference-report") && (restoring || countsLow)) delete options.referenceReport;
@@ -68,15 +78,16 @@ export function dropUnusableDefaults(options: Options, fromFiles: ReadonlySet<st
   if (saved("fail-on-mismatch") && !options.reference && !options.referenceReport)
     options.failOnMismatch = false;
 
-  const reportOnly =
-    countsLow ||
-    (options.cleanupReport && !options.cleanup) ||
-    (options.referenceReport !== undefined && options.reference === undefined);
+  const reportOnly = isInventoryReportOnly(options);
   const plansNothing = restoring || reportOnly || tooFew;
   const canExport = [...options.inputs.keys(), ...options.empty].some((source) =>
     WRITABLE_SOURCE_IDS.includes(source as WritableSourceId),
   );
-  if (saved("output-dir") && (plansNothing || !canExport)) delete options.outputDir;
+  if (
+    saved("output-dir") &&
+    (restoring || reportOnly || (tooFew && !options.cleanup) || !canExport)
+  )
+    delete options.outputDir;
   if (saved("create-in"))
     options.createIn = plansNothing
       ? []
@@ -212,7 +223,7 @@ export function validateOptions(options: Options): void {
   if (interactive) {
     if (json) throw new Error("--interactive cannot be combined with --json or --format json.");
     if (watch) throw new Error("--interactive cannot be combined with --watch.");
-    if (summary || reorder || (cleanupReport && !cleanup) || (referenceReport && !reference))
+    if (isInventoryReportOnly(options))
       throw new Error("--interactive cannot be combined with report-only options.");
     if (restoreRollback)
       throw new Error("--interactive cannot be combined with --restore-rollback.");
@@ -294,8 +305,7 @@ export function validateOptions(options: Options): void {
   // `--cleanup-report` alone only lists proposals; with `--cleanup` it adds them to the comparison.
   const cleanupOnly = cleanupReport && !cleanup;
   // The same for `--reference-report` and `--reference`.
-  const referenceOnly = Boolean(referenceReport) && !reference;
-  const reportOnly = countsLow || cleanupOnly || referenceOnly;
+  const reportOnly = isInventoryReportOnly(options);
   if (saveConfig && (apply || watch || summary || reorder || exportCsv))
     throw new Error(
       "--save-config only saves defaults, so it cannot be combined with --apply, --watch, --summary, --reorder, or --export-csv.",

@@ -2,12 +2,18 @@
 <script module lang="ts">
   export type { ButtonChildProps, ButtonChildPayload } from "../button/ButtonRoot.svelte";
 </script>
+
 <script lang="ts">
-  import { getDisclosurePresenceContext } from "./CollapsibleRoot.svelte";
-  import { createAttachmentKey } from "svelte/attachments";
   import { type Snippet } from "svelte";
+  import { createAttachmentKey } from "svelte/attachments";
+
   import type { ButtonChildProps, ButtonChildPayload } from "../button/ButtonRoot.svelte";
-  type Props = ButtonChildProps & { child?: Snippet<[ButtonChildPayload]>; children?: Snippet; ref?: (element: HTMLButtonElement | null) => void };
+  import { getDisclosurePresenceContext } from "./CollapsibleRoot.svelte";
+  type Props = ButtonChildProps & {
+    child?: Snippet<[ButtonChildPayload]>;
+    children?: Snippet;
+    ref?: (element: HTMLButtonElement | null) => void;
+  };
   let allProps: Props = $props();
   let child = $derived(allProps.child);
   let children = $derived(allProps.children);
@@ -20,7 +26,7 @@
       "data-sw-collapsible-trigger": "",
       type: "button" as const,
       disabled: disclosure?.disabled || Boolean(native.disabled),
-      "data-disabled": (disclosure?.disabled || Boolean(native.disabled)) ? "" : undefined,
+      "data-disabled": disclosure?.disabled || Boolean(native.disabled) ? "" : undefined,
       "aria-expanded": false,
       "data-state": "closed",
     } satisfies ButtonChildProps;
@@ -30,6 +36,7 @@
   const refKey = createAttachmentKey();
   let buttonProps = $derived({ ...nativeProps, [refKey]: attachRef } as ButtonChildProps);
 </script>
+
 {#if child}
   {@render child({ props: buttonProps, children })}
 {:else}

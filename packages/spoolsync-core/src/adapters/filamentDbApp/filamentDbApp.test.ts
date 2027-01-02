@@ -535,6 +535,42 @@ test("spools of one filament that want different filament fields are refused, no
   expect(sent).toEqual([]);
 });
 
+test("an unrelated spool update cannot apply another spool's rejected tare", async () => {
+  const expanded = structuredClone(snapshot);
+  const spools = expanded.collections.filaments[1]!.spools as Array<{
+    _id?: string;
+    totalWeight?: number;
+  }>;
+  spools.push({ _id: "s3", totalWeight: 700 });
+  const loaded = await loadInventoryFile("filamentDbApp", JSON.stringify(expanded));
+  const third = {
+    ...(await planFor("s1", [["lotNr", null, "L9"]])),
+    spool: loaded.spools.find(({ sourceId }) => sourceId === "s3")!,
+  };
+  const a = await planFor("s1", [["emptySpoolWeight", 200, 250]]);
+  const b = await planFor("s2", [["emptySpoolWeight", 200, 300]]);
+  const { client, sent } = recordingClient({ snapshot: async () => expanded });
+  const log = await applyToFilamentDbApp(client, [a, b, third]);
+  expect(log.map(({ ok }) => ok)).toEqual([false, false, true]);
+  expect(sent).toEqual([["spool", "s3", { lotNumber: "L9" }]]);
+});
+
+test("snapshot export leaves skipped entries untouched and uses inherited tare on clear", async () => {
+  const expanded = structuredClone(snapshot);
+  const variant = expanded.collections.filaments[1]! as Record<string, unknown>;
+  variant["spoolWeight"] = 250;
+  const input = [null, ...expanded.collections.filaments];
+  const loaded = await loadInventoryFile("filamentDbApp", JSON.stringify(input));
+  const change = {
+    ...(await planFor("s1", [["emptySpoolWeight", 250, null]])),
+    spool: loaded.spools[0]!,
+  };
+  const result = exportFilamentDbApp(loaded as never, [change]);
+  expect(JSON.parse(result.json)[0]).toBeNull();
+  const reloaded = await loadInventoryFile("filamentDbApp", result.json);
+  expect(reloaded.spools[0]).toMatchObject({ emptySpoolWeight: 200, remainingWeight: 450 });
+});
+
 test("spools of one filament that agree write the shared fields once", async () => {
   const a = await planFor("s1", [
     ["material", "PLA", "PETG"],

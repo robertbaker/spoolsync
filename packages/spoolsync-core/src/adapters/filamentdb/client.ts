@@ -152,8 +152,15 @@ export class FilamentDbClient {
 
   private async verifySignIn(): Promise<void> {
     const config = await this.send("/api/config/auth", "GET");
-    const settings = config.ok ? ((await config.json().catch(() => null)) as unknown) : null;
-    if ((settings as { enabled?: unknown } | null)?.enabled !== true) return;
+    if (config.status === 404) return; // Older servers have no auth configuration route.
+    if (!config.ok)
+      throw new Error(
+        `Could not check FilamentDB user management: the server answered ${config.status}.`,
+      );
+    const settings = (await config.json().catch(() => null)) as { enabled?: unknown } | null;
+    if (typeof settings?.enabled !== "boolean")
+      throw new Error("FilamentDB did not return a valid user management setting.");
+    if (!settings.enabled) return;
     if (!this.token)
       throw new Error(
         "FilamentDB has user management on and hides private spools without a session token. Add the token and try again.",

@@ -78,6 +78,8 @@ export interface RollbackHook {
 
 export interface ApplyContext {
   loaded: Map<SourceId, LoadResult>;
+  /** Detects changes made by another screen with its own session object. */
+  storedInventoryVersion?(source: SourceId): string | null;
   onApplied(): void;
   /**
    * Drops the stored API snapshot and plan choices for a source whose written changes can no longer
@@ -114,6 +116,9 @@ function completedWrites(
     return fields?.length ? [{ ...change, changes: fields }] : [];
   });
 }
+
+/** A write stays in flight if the user leaves the screen that started it. */
+const applyingSources = new Set<SourceId>();
 
 export class ApplyController {
   readonly logs = new Map<SourceId, ApplyLogEntry[]>();
@@ -192,6 +197,10 @@ export class ApplyController {
 
   async run(source: SourceId, changes: PlannedChange[], status: HTMLElement): Promise<void> {
     if (this.applying) return;
+    if (applyingSources.has(source)) {
+      status.replaceChildren(notice("info", t("sync.write.alreadyApplying")));
+      return;
+    }
     const service = this.services[source];
     const target = service?.connect();
     if (!service || !target) return;
@@ -200,21 +209,37 @@ export class ApplyController {
       status.replaceChildren(notice("error", service.changedMessage));
       return;
     }
-    this.reloadRequired.delete(source);
-    const updates = changes.filter((change) => change.kind === "update").length;
-    const confirmed = await this.confirmWrite(
-      t("sync.write.title", { count: changes.length, target: target.description }),
-      {
-        target: target.description,
-        updates,
-        creations: changes.length - updates,
-        rollback: Boolean(this.rollback?.enabled() && isWritableSource(source)),
-        ...(this.rollback?.historyRecord ? { historyRollback: true } : {}),
-      },
-    );
-    if (!confirmed || this.applying) return;
+    const storedVersion = this.context.storedInventoryVersion?.(source);
+    const currentTarget = () => {
+      if (
+        this.context.loaded.get(source) !== inventory ||
+        this.context.storedInventoryVersion?.(source) !== storedVersion
+      )
+        return null;
+      const current = service.connect();
+      return current?.identity === target.identity ? current : null;
+    };
     this.applying = true;
+    applyingSources.add(source);
     try {
+      this.reloadRequired.delete(source);
+      const updates = changes.filter((change) => change.kind === "update").length;
+      const confirmed = await this.confirmWrite(
+        t("sync.write.title", { count: changes.length, target: target.description }),
+        {
+          target: target.description,
+          updates,
+          creations: changes.length - updates,
+          rollback: Boolean(this.rollback?.enabled() && isWritableSource(source)),
+          ...(this.rollback?.historyRecord ? { historyRollback: true } : {}),
+        },
+      );
+      if (!confirmed) return;
+      const activeTarget = currentTarget();
+      if (!activeTarget) {
+        status.replaceChildren(notice("error", service.changedMessage));
+        return;
+      }
       if (this.rollback?.enabled() && isWritableSource(source)) {
         const document = this.rollback.build(source, changes, target.description);
         if (document.updates.length || document.creations.length) {
@@ -233,13 +258,17 @@ export class ApplyController {
       let completedLog: ApplyLogEntry[] | undefined;
       try {
         this.beforeWrite?.();
-        const result = await target.apply(changes, (done, total) => {
+        const result = await activeTarget.apply(changes, (done, total) => {
           status.replaceChildren(notice("info", t("sync.write.progress", { done, total })));
         });
         completedLog = result.log;
         this.logs.set(source, result.log);
-        this.context.loaded.set(source, result.inventory);
+        if (!currentTarget()) {
+          this.remember(source, changes, result.log, undefined, target.identity);
+          return;
+        }
         this.saveInventory(result.inventory);
+        this.context.loaded.set(source, result.inventory);
         this.remember(source, changes, result.log, undefined, target.identity);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -250,6 +279,7 @@ export class ApplyController {
         this.logs.set(source, log);
         // A refresh failure after writes keeps the writes' counts; the extra entry is the error.
         this.remember(source, changes, log, message, target.identity);
+        if (!completedLog && !currentTarget()) return;
         if (
           error instanceof ApplyReloadError &&
           this.context.loaded.get(source)?.origin === "api"
@@ -264,6 +294,7 @@ export class ApplyController {
       }
       this.context.onApplied();
     } finally {
+      applyingSources.delete(source);
       this.applying = false;
     }
   }

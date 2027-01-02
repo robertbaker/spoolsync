@@ -40,7 +40,9 @@ import {
 
 import { parseArgs } from "./args";
 import { ExecutionError } from "./execution";
+import { explicitConfigPath } from "./flag-positions";
 import { loadInputs } from "./inputs";
+import { REPORT_SCHEMA_VERSION, type OrganizeReport } from "./json-report";
 import type { Options } from "./options";
 import { applyResults, createPalette } from "./presentation";
 import { saveRollbackBeforeWrite } from "./rollback";
@@ -120,6 +122,7 @@ or --spoolman-url <url>.
   --write-locations   Preview saving locations of in-place spools to the inventory
   --apply             With --write-locations, write them (a rollback file is saved first)
   --rollback-dir <dir>  Where to save that rollback file
+  --json             Print a JSON report for non-interactive actions
 
 Keys: right or y = in place, left or n = not available, down or s = skip,
 u = undo, q = quit. Every answer is saved as you go.`;
@@ -360,7 +363,35 @@ export async function runOrganize(
     userConfig: { path: settings },
     onNote: (message) => output.error(message),
   });
-  // Exports and the progress file must never replace an inventory, reference or settings file.
+  if (!inputs.json) {
+    await runOrganizeWorkflow(options, inputs, settings, output, dependencies);
+    return;
+  }
+  const lines: string[] = [];
+  await runOrganizeWorkflow(
+    options,
+    inputs,
+    settings,
+    { ...output, isTTY: false, log: (...values) => lines.push(values.join(" ")) },
+    { ...dependencies, interactive: false },
+  );
+  const report: OrganizeReport = {
+    schemaVersion: REPORT_SCHEMA_VERSION,
+    report: "organize",
+    lines,
+  };
+  output.log(JSON.stringify(report, null, 2));
+}
+
+async function runOrganizeWorkflow(
+  options: OrganizeOptions,
+  inputs: Options,
+  settings: string,
+  output: CliOutput,
+  dependencies: OrganizeDependencies,
+): Promise<void> {
+  // Exports and progress must not replace any input file.
+  const explicitConfig = explicitConfigPath(options.rest);
   const outputs = [
     options.exportPlan,
     options.exportMoves,
@@ -370,7 +401,9 @@ export async function runOrganize(
   await dependencies.cli.validateOutputPaths(
     [
       settings,
+      ...(explicitConfig ? [explicitConfig] : []),
       ...inputs.inputs.values(),
+      ...(options.plan ? [options.plan] : []),
       ...(inputs.reference ? [inputs.reference] : []),
       ...(inputs.referenceReport ? [inputs.referenceReport] : []),
     ],

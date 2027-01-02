@@ -46,6 +46,7 @@
 
   let {
     session,
+    inventoryRevision,
     healthBatch,
     draftScope,
     legacyHealthExcluded,
@@ -57,6 +58,7 @@
     onInventoryRefresh,
   }: {
     session: SyncSession;
+    inventoryRevision: number;
     healthBatch: HealthBatchSnapshot | null;
     draftScope: string;
     legacyHealthExcluded: ReadonlySet<string>;
@@ -82,10 +84,12 @@
   // Accepted cleanups and reference values join the plan, as on the website's Sync page.
   const recordEdits = $derived.by(() => {
     void revision;
+    void inventoryRevision;
     return acceptedRecordEdits(session.loaded.values());
   });
   const fullPlan = $derived.by(() => {
     void revision;
+    void inventoryRevision;
     return buildWorkspacePlan(
       session,
       healthCorrections,
@@ -117,12 +121,14 @@
   /** Sources loaded from a server that this app can write back to. */
   const remoteSources = $derived.by((): ReadonlySet<WritableSourceId> => {
     void revision;
+    void inventoryRevision;
     return new Set(
       WRITABLE_API_SOURCES.filter((source) => session.loaded.get(source)?.origin === "api"),
     );
   });
   const counts = $derived.by(() => {
     void revision;
+    void inventoryRevision;
     return healthCorrections ? null : reviewCounts(session);
   });
   const unresolvedSuggestions = $derived(counts?.suggestionCount ?? 0);

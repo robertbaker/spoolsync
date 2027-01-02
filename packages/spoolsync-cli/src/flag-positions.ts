@@ -22,3 +22,13 @@ export function hasFlagAtPosition(args: readonly string[], flag: string): boolea
   const positions = flagPositions(args);
   return args.some((arg, index) => positions.has(index) && arg === flag);
 }
+
+export function explicitConfigPath(args: readonly string[]): string | undefined {
+  const positions = flagPositions(args);
+  const index = args.findIndex(
+    (arg, index) => positions.has(index) && (arg === "--config" || arg.startsWith("--config=")),
+  );
+  if (index < 0) return undefined;
+  const flag = args[index]!;
+  return flag === "--config" ? args[index + 1] : flag.slice("--config=".length);
+}

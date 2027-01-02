@@ -247,7 +247,8 @@ spoolsync --spoolman a.json --spoolio b.json --cleanup=all,-vendor-alias
   Matching still uses the values as loaded.
 - **`--cleanup-report[=rules]`** prints every proposal (with its rule, confidence and reason) and
   every warning. On its own it plans and writes nothing and works with a single inventory; it
-  cannot be combined with `--summary`, `--reorder`, or options that change something.
+  cannot be combined with `--summary` or `--reorder`. Pair it with `--cleanup` or `--reference` to
+  include the cleanup report alongside that plan.
 - **Rules** are `whitespace`, `casing`, `vendor-alias`, `material`, `material-variant`,
   `diameter`, `color-hex`, `price`, `weight`, `temperature`, `barcode`, and `date`. Name some
   (`--cleanup=casing,whitespace`), say `all`, or leave one out (`all,-casing` or `-casing`). With
@@ -439,9 +440,11 @@ inventory and read-only inputs alone do not produce file exports.
 - `"compare"` for two or more inventories: `inventories`, `groups`, `suggestions`, `pendingMatches`
   (each `{ pair, answerWith, score, reasons }`, where `answerWith` is the value for `--confirm` or
   `--reject`), `problems`, `unresolved`, `changes`, `plannedChanges`, `applied`, `written`, and
-  `exportWarnings`.
+  `exportWarnings`. Pass `answerWith` as one argument. It uses a JSON array when an ID contains
+  characters that would make the comma-separated form ambiguous.
 - `"inventory"` for `--summary`, `--reorder`, and `--export-csv` with a single inventory:
   `inventories` (summary), `reorder` (emptiest first), `spools`, `csvExport`, and `written`.
+- `"organize"` for non-interactive `spoolsync organize` actions: `lines` contains the displayed results.
 
 Lists have a fixed order (inventories in source order, changes and pending matches by record key),
 and nothing in a report is a credential. `schemaVersion` changes only when a field is removed,

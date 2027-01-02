@@ -25,8 +25,10 @@ test("only an https page calling a plain-http server needs the exemption", () =>
 test("FilamentDB and Bambuddy requests from the https site are flagged", async () => {
   onPage("https:");
   const seen: Array<RequestInit & { targetAddressSpace?: string }> = [];
-  const respond = async (_input: unknown, init?: RequestInit) => {
+  const respond = async (input: unknown, init?: RequestInit) => {
     seen.push(init ?? {});
+    if (new URL(String(input)).pathname === "/api/config/auth")
+      return Response.json({ enabled: false });
     return Response.json([]);
   };
   await new FilamentDbClient({

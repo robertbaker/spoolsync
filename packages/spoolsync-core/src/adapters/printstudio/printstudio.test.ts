@@ -171,7 +171,7 @@ test("updates to a local lot keep its other fields and adjust stock for the new 
       message: "Updated lot local-aa: brand, color, remaining (g)",
     },
   ]);
-  expect(server.requests.slice(1)).toEqual([
+  expect(server.requests.filter(({ method }) => method !== "GET")).toEqual([
     {
       method: "PUT",
       path: "/api/materials/local-aa",
@@ -378,6 +378,23 @@ test("the stock delta is rounded so float residue is not sent", async () => {
   ]);
   const adjust = server.requests.find((request) => request.path.endsWith("/adjust-stock"));
   expect((adjust!.body as { quantityDelta: number }).quantityDelta).toBe(0.1);
+});
+
+test("a stock delta uses stock left after the lot detail write", async () => {
+  const server = fakeServer();
+  const client = new PrintStudioClient(connection, async (input, init) => {
+    const reply = await server.fetchImpl(input, init);
+    if (init?.method === "PUT") server.store.get("local-aa")!["quantityOnHand"] = 880;
+    return reply;
+  });
+  const log = await applyToPrintStudio(client, [
+    update("local-aa", [
+      { field: "vendor", from: "Prusa", to: "Prusament" },
+      { field: "remainingWeight", from: 900, to: 750 },
+    ]),
+  ]);
+  expect(log[0]?.ok).toBe(true);
+  expect(server.store.get("local-aa")?.quantityOnHand).toBe(750);
 });
 
 test("PrintStudio refuses a redirect to another server, which would receive the operator id", async () => {

@@ -1,6 +1,7 @@
 import {
   REMOTE_PROVIDERS,
   buildFetchConfig,
+  cacheKey,
   decodeSnapshot,
   encodeSnapshot,
   fetchReferenceCatalog,
@@ -73,6 +74,7 @@ export async function buildSnapshots(
   for (const provider of options.providers ?? REMOTE_PROVIDERS) {
     const id = provider.info.id;
     if (!provider.defaults) continue;
+    const configKey = cacheKey(provider.defaults);
     const path = `${options.outDir}/${snapshotPath(id)}`;
     const done = (status: SnapshotStatus, records: number, message: string) => {
       deps.log(`${provider.info.label}: ${message}`);
@@ -91,7 +93,12 @@ export async function buildSnapshots(
       }
       try {
         const { records, token } = await source();
-        if (!options.force && existing && token !== null && token === existing.sourceToken) {
+        if (
+          !options.force &&
+          existing?.configKey === configKey &&
+          token !== null &&
+          token === existing.sourceToken
+        ) {
           done(
             "unchanged",
             existing.filaments.length,
@@ -105,6 +112,7 @@ export async function buildSnapshots(
           attribution: provider.info.attribution,
           license: provider.info.license,
         });
+        if (!catalog.filaments.length) throw new Error("The source returned no usable records.");
         if (
           !options.force &&
           existing &&
@@ -123,6 +131,7 @@ export async function buildSnapshots(
             providerId: id,
             generatedAt: deps.now(),
             sourceToken: token,
+            configKey,
             source: provider.defaults.urlTemplate,
             attribution: provider.info.attribution,
             license: provider.info.license,
@@ -147,7 +156,12 @@ export async function buildSnapshots(
     }
     // Taken before the download: if the service changes while it runs, the next check differs.
     const token = await probeFreshness(provider, deps.io);
-    if (!options.force && existing && token !== null && token === existing.sourceToken) {
+    if (
+      !options.force &&
+      existing?.configKey === configKey &&
+      token !== null &&
+      token === existing.sourceToken
+    ) {
       done(
         "unchanged",
         existing.filaments.length,
@@ -163,9 +177,14 @@ export async function buildSnapshots(
     try {
       const catalog = await fetchReferenceCatalog(
         provider,
-        { ...built.config, minIntervalMs: options.minIntervalMs ?? built.config.minIntervalMs },
+        {
+          ...built.config,
+          ...provider.defaults,
+          minIntervalMs: options.minIntervalMs ?? provider.defaults.minIntervalMs,
+        },
         deps.io,
       );
+      if (!catalog.filaments.length) throw new Error("The source returned no usable records.");
       if (
         !options.force &&
         existing &&
@@ -184,7 +203,8 @@ export async function buildSnapshots(
           providerId: id,
           generatedAt: deps.now(),
           sourceToken: token,
-          source: built.config.urlTemplate,
+          configKey,
+          source: provider.defaults.urlTemplate,
           attribution: catalog.attribution,
           license: catalog.license,
           skipped: catalog.skipped,

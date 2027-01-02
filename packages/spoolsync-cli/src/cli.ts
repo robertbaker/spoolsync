@@ -6,7 +6,7 @@ import path from "node:path";
 import { version } from "../package.json";
 import { parseArgs } from "./args";
 import { checkConfig, expandConfig } from "./config";
-import { flagPositions, hasFlagAtPosition } from "./flag-positions";
+import { explicitConfigPath, hasFlagAtPosition } from "./flag-positions";
 import { help } from "./help";
 import { requestsJson } from "./json-report";
 import { runOrganize } from "./organize";
@@ -226,16 +226,7 @@ try {
         onNote: (message) => output.error(message),
       });
       jsonMode = options.json;
-      const positions = flagPositions(args);
-      const configIndex = args.findIndex(
-        (arg, index) => positions.has(index) && (arg === "--config" || arg.startsWith("--config=")),
-      );
-      const explicitConfig =
-        configIndex < 0
-          ? undefined
-          : args[configIndex] === "--config"
-            ? args[configIndex + 1]
-            : args[configIndex]!.slice("--config=".length);
+      const explicitConfig = explicitConfigPath(args);
       const workflowDependencies = {
         ...defaultDependencies,
         protectedPaths: [configFile, ...(explicitConfig ? [explicitConfig] : [])],

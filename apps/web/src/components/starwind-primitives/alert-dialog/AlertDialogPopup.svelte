@@ -3,7 +3,10 @@
   import { type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
 
-  type Props = Omit<HTMLAttributes<HTMLDialogElement>, "children"> & { children?: Snippet;  ref?: (element: HTMLDialogElement | null) => void };
+  type Props = Omit<HTMLAttributes<HTMLDialogElement>, "children"> & {
+    children?: Snippet;
+    ref?: (element: HTMLDialogElement | null) => void;
+  };
   let { children, ref, ...rest }: Props = $props();
   import { createRefAttachment as createAttachRef } from "../_internal/ref-attachment.js";
   const attachRef = createAttachRef<HTMLDialogElement>(() => ref);

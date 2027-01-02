@@ -2,53 +2,12 @@ import path from "node:path";
 
 import { isLowStockPercent } from "@spoolsync/core/core/stock";
 
-import { checkConfig } from "./config";
+import { CONFIG_PATH_KEYS, checkConfig } from "./config";
 
 /** The document the browser's "Export settings" writes, so the two can exchange what they share. */
 const FORMAT = "spoolsync-settings";
 const VERSION = 1;
 const LOW_STOCK_KEY = "spoolsync:low-stock-percent";
-
-const SAVABLE_PATH_KEYS = new Set([
-  "spoolman",
-  "spoolstock",
-  "spoolio",
-  "tigertag",
-  "three-dfp",
-  "bambuddy",
-  "printstudio",
-  "filameter",
-  "filadex",
-  "filamentdb",
-  "filament-db",
-  "spoolmaster",
-  "spoolhoarder",
-  "spool",
-  "spoolkeep",
-  "output-dir",
-  "reference",
-  "rollback-dir",
-]);
-
-const SAVABLE_KEYS = new Set([
-  ...SAVABLE_PATH_KEYS,
-  "empty",
-  "create-in",
-  "resolve",
-  "format",
-  "json",
-  "low-threshold",
-  "cleanup",
-  "fail-on-mismatch",
-  "no-rollback",
-  "spoolman-url",
-  "filamentdb-url",
-  "filament-db-url",
-  "bambuddy-url",
-  "printstudio-url",
-  "filadex-url",
-  "filadex-user",
-]);
 
 /**
  * A settings export from the CLI. Its `entries` use the browser's keys for what both understand
@@ -63,7 +22,7 @@ export function buildExportDocument(
   if (settings && base !== undefined) {
     // An imported file resolves relative paths against itself, so write them out in full.
     settings = { ...settings };
-    for (const key of SAVABLE_PATH_KEYS) {
+    for (const key of CONFIG_PATH_KEYS) {
       const value = settings[key];
       if (typeof value === "string" && value && !path.isAbsolute(value))
         settings[key] = path.join(base, value);
@@ -129,9 +88,7 @@ export function parseImportDocument(text: string, source = "the settings file"):
     checkConfig(source, settings);
     const base = path.dirname(path.resolve(source));
     for (const [key, value] of Object.entries(settings)) {
-      if (!SAVABLE_KEYS.has(key))
-        throw new Error(`Config file "${source}": "${key}" cannot be saved as a default setting.`);
-      if (SAVABLE_PATH_KEYS.has(key) && typeof value === "string" && !path.isAbsolute(value))
+      if (CONFIG_PATH_KEYS.has(key) && typeof value === "string" && !path.isAbsolute(value))
         settings[key] = path.join(base, value);
     }
   }

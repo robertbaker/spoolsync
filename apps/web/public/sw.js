@@ -69,8 +69,20 @@ function cacheable(request, response) {
 
 async function put(key, request, response) {
   if (!cacheable(request, response)) return;
-  const cache = await caches.open(CACHE);
-  await cache.put(key, response.clone());
+  try {
+    const cache = await caches.open(CACHE);
+    await cache.put(key, response.clone());
+  } catch {
+    // Storage is optional when the network returned a usable response.
+  }
+}
+
+async function cached(key) {
+  try {
+    return await (await caches.open(CACHE)).match(key);
+  } catch {
+    return undefined;
+  }
 }
 
 function timeout(ms) {
@@ -81,21 +93,20 @@ function timeout(ms) {
 async function shell(request) {
   try {
     const response = await Promise.race([fetch(request), timeout(NETWORK_TIMEOUT_MS)]);
+    if (response.status >= 500) return (await cached(SHELL_URL)) || response;
     // Only the scope's own document replaces the saved shell; an error page never does.
     const url = new URL(request.url);
     if (url.origin + url.pathname === SHELL_URL || url.pathname.endsWith("/index.html"))
       await put(SHELL_URL, request, response);
     return response;
   } catch {
-    const cache = await caches.open(CACHE);
-    return (await cache.match(SHELL_URL)) || Response.error();
+    return (await cached(SHELL_URL)) || Response.error();
   }
 }
 
 /** Hashed build files never change under the same name: saved copy first. */
 async function immutable(request) {
-  const cache = await caches.open(CACHE);
-  const saved = await cache.match(request);
+  const saved = await cached(request);
   if (saved) return saved;
   const response = await fetch(request);
   await put(request, request, response);
@@ -109,7 +120,7 @@ async function other(request) {
     await put(request, request, response);
     return response;
   } catch (error) {
-    const saved = await (await caches.open(CACHE)).match(request);
+    const saved = await cached(request);
     if (saved) return saved;
     throw error;
   }

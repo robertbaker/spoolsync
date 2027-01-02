@@ -994,7 +994,7 @@ export const de: Catalogue = {
     "Gesamtes Restgewicht und Spulenzahl jedes Dienstes bei jedem Laden sowie der Datenqualitätswert bei jedem Laden, für die Verlaufsdiagramme. Nie Namen oder Inhalte.",
   "app.saved.sync-history": "Sync-Verlauf",
   "app.saved.sync-history.desc":
-    "Wann jedes Anwenden oder Herunterladen stattfand, mit Anzahlen je Dienst und etwaigen Fehlertexten. Nie Spulendetails. Nur auf diesem Gerät, nie exportiert.",
+    "Zeitpunkte, Anzahl und Fehler vergangener Schreibvorgänge und Downloads. Neuere Spoolman-Rückgängig-Einträge enthalten auch die Serveradresse, Spulendetails und Feldwerte vor und nach der Änderung. Bleibt auf diesem Gerät und ist nicht in Sicherungen enthalten.",
   "app.saved.reference-ruled-out": "Ausgeschlossene Referenztreffer",
   "app.saved.reference-ruled-out.desc":
     "Spulen, zu denen laut Ihnen kein Referenzeintrag passt, nur nach Dienst und ID, damit die Frage nicht erneut kommt. Nur auf diesem Gerät, nie exportiert.",
@@ -1623,6 +1623,7 @@ export const de: Catalogue = {
   "sync.write.rollbackFailed":
     "Die Rücksetzdatei konnte nicht gespeichert werden. Schalten Sie „Rücksetzdatei speichern“ aus, um ohne zu schreiben.",
   "sync.write.applying": "Wird angewendet…",
+  "sync.write.alreadyApplying": "Für diesen Dienst läuft bereits ein Schreibvorgang.",
   "sync.write.progress": "Wird angewendet… {done} von {total}",
   "sync.write.serverChanged":
     "Verbindung geändert. Rufen Sie das Inventar dieses Servers vor dem Anwenden erneut ab.",
@@ -1763,6 +1764,8 @@ export const de: Catalogue = {
     "Die fehlgeschlagenen Gewichtsfelder können nicht sicher gemeinsam wiederhergestellt werden.",
   "app.rb.resultsTitle": "Rücksetzergebnisse",
   "app.rb.previewTitle": "Rücksetzvorschau",
+  "app.rb.checkpointFailed":
+    "Der Rückgängig-Versuch konnte in diesem Browser nicht gespeichert werden. Es wurde nichts an Spoolman gesendet.",
   "app.rb.notSaved":
     "Der Browser konnte die neuesten Rücksetzergebnisse nicht speichern. Lassen Sie diese Ansicht offen, um sie zu behalten.",
   "app.rb.compareToggle": "Versuche vergleichen",

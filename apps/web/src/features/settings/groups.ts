@@ -149,7 +149,7 @@ const groups = [
     id: "sync-history",
     label: "Sync history",
     description:
-      "Timestamps, per-service counts, and errors for past applies and downloads. No spool details. Stored on this device only and never exported.",
+      "Timestamps, counts, and errors for past writes and downloads. Recent Spoolman rollback records also store the server address, spool details, and before and after field values. Kept on this device and excluded from backups.",
     keys: [
       "spoolsync:sync-history",
       // Rollback records and attempt reports are cleared with the history they belong to.

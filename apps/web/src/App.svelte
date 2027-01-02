@@ -186,7 +186,10 @@
   }
 
   function refreshInventory(appliedSession: SyncSession): void {
-    if (session !== appliedSession) return;
+    if (session !== appliedSession) {
+      refreshSession();
+      return;
+    }
     inventoryRevision++;
     draftScope = healthDraftScope(appliedSession.loaded.values());
     batch.reconcile([...appliedSession.loaded.values()]);
@@ -483,6 +486,7 @@
             {#key healthPreview}
               <ApplyScreen
                 {session}
+                {inventoryRevision}
                 healthBatch={healthPreview ? healthBatch : null}
                 {draftScope}
                 legacyHealthExcluded={healthExcluded}

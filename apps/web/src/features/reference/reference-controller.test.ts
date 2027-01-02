@@ -841,6 +841,20 @@ describe("ReferenceController snapshot and update checks", () => {
     expect(state.probes + state.downloads).toBe(0);
   });
 
+  test("a newly deployed snapshot wins over older records confirmed after the snapshot was built", async () => {
+    const options = {
+      snapshot: { ...snapshotOf(3, 95 * HOUR, "abcdef1"), providerId: "openprinttag" },
+    };
+    const { controller, memory } = world(options);
+    await controller.fetchProvider("openprinttag");
+    memory.store.touchCache("openprinttag", 99 * HOUR);
+    options.snapshot = { ...snapshotOf(5, 98 * HOUR, "abcdef2"), providerId: "openprinttag" };
+    expect(await controller.fetchProvider("openprinttag")).toMatchObject({
+      kind: "ok",
+      info: { origin: "snapshot", usable: 5 },
+    });
+  });
+
   test("asking for updates checks the source even while the copy is fresh", async () => {
     const { state, controller } = world({
       snapshot: snapshotOf(5, 99 * HOUR, "5:5:d"),

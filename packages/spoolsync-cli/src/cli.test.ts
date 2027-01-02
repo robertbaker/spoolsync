@@ -1200,6 +1200,27 @@ test("terminal match suggestions include pairs that can be confirmed", async () 
   expect(confirmed.code).toBe(0);
   expect(JSON.parse(confirmed.stdout).groups).toBe(1);
   expect(JSON.parse(confirmed.stdout).suggestions).toEqual([]);
+
+  await writeFile(
+    path.join(directory, "spoolio.json"),
+    JSON.stringify({
+      version: 1,
+      filaments: [
+        {
+          id: "donor,spoolman:9",
+          brand: "Example",
+          type: "PLA",
+          colorName: "Blue",
+          colorHex: "0000FF",
+        },
+      ],
+    }),
+  );
+  const withSeparator = await run("--json");
+  const answer = JSON.parse(withSeparator.stdout).pendingMatches[0].answerWith;
+  const linked = await run("--json", "--confirm", answer);
+  expect(linked.code).toBe(0);
+  expect(JSON.parse(linked.stdout).groups).toBe(1);
 });
 
 test("load failures identify the source and filename", async () => {

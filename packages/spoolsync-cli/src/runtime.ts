@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 
+import type { SourceId } from "@spoolsync/core/core/model";
 import {
   createEmptyInventory,
   exportInventory,
@@ -34,7 +35,7 @@ export interface CliDependencies {
   stageOutputFiles: typeof stageOutputFiles;
   /** Config files in use by this invocation; exports must not replace them. */
   protectedPaths?: readonly string[];
-  remoteServices(options: Options): Iterable<RemoteService>;
+  remoteServices(options: Options, target?: SourceId): Iterable<RemoteService>;
   /** Saves a rollback file before a write and returns where it went. */
   saveRollback(document: RollbackDocument, options: Options): Promise<string>;
   now(): Date;
@@ -51,7 +52,7 @@ export const defaultDependencies: CliDependencies = {
   exportInventory,
   validateOutputPaths,
   stageOutputFiles,
-  remoteServices: (options) => remoteServices(options, process.env),
+  remoteServices: (options, target) => remoteServices(options, process.env, target),
   saveRollback: writeRollbackFile,
   now: () => new Date(),
   prompts: clackPrompts,

@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { tick } from "svelte";
-  import { healthIssueLabel, tr, trNumber } from "../../i18n";
   import { BULK_EDIT_LIMITS } from "@spoolsync/core/core/compare";
   import { SOURCE_LABELS, type CommonSpool } from "@spoolsync/core/core/model";
   import {
@@ -11,10 +9,18 @@
     type HealthCorrection,
     type StagedHealthFix,
   } from "@spoolsync/core/workflow";
-  import { ButtonRoot } from "../../components/starwind-primitives/button";
-  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
+  import { tick } from "svelte";
 
-  let { spool, correctionOptions, fixes, onStage }: {
+  import { syncUserInvalidAria } from "../../browser/user-invalid-aria";
+  import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { healthIssueLabel, tr, trNumber } from "../../i18n";
+
+  let {
+    spool,
+    correctionOptions,
+    fixes,
+    onStage,
+  }: {
     spool: CommonSpool;
     correctionOptions: ReadonlyMap<CorrectableHealthIssue, readonly CommonSpool[]>;
     fixes: readonly StagedHealthFix[];
@@ -25,7 +31,9 @@
   const weightLimit = $derived(healthCorrectionWeightLimit([spool]));
   const fields = ["remainingWeight", "location"] as const;
   const eligible = $derived(
-    [...correctionOptions].filter(([, candidates]) => candidates.some((candidate) => spoolKey(candidate) === key)),
+    [...correctionOptions].filter(([, candidates]) =>
+      candidates.some((candidate) => spoolKey(candidate) === key),
+    ),
   );
   const recordFixes = $derived(fixes.filter((fix) => fix.spoolKeys.has(key)));
   let preview = $state<HTMLAnchorElement>();
@@ -40,7 +48,10 @@
       return;
     }
     const value = HEALTH_CORRECTION_FIELDS[issue] === "remainingWeight" ? Number(text) : text;
-    if (typeof value === "number" && (!Number.isFinite(value) || value < 0 || value > weightLimit)) {
+    if (
+      typeof value === "number" &&
+      (!Number.isFinite(value) || value < 0 || value > weightLimit)
+    ) {
       status = tr("app.recordFix.weightRange", { limit: trNumber(weightLimit) });
       return;
     }
@@ -59,14 +70,19 @@
     <h3 id="record-fixes-heading">{tr("app.recordFix.title")}</h3>
     <p>{tr("app.recordFix.hint", { service: SOURCE_LABELS[spool.source] })}</p>
     {#each fields as field (field)}
-      {@const issue = eligible.find(([candidate]) => HEALTH_CORRECTION_FIELDS[candidate] === field)?.[0]}
-      {@const fix = recordFixes.find((candidate) => HEALTH_CORRECTION_FIELDS[candidate.issue] === field)}
+      {@const issue = eligible.find(
+        ([candidate]) => HEALTH_CORRECTION_FIELDS[candidate] === field,
+      )?.[0]}
+      {@const fix = recordFixes.find(
+        (candidate) => HEALTH_CORRECTION_FIELDS[candidate.issue] === field,
+      )}
       {@const weight = field === "remainingWeight"}
       {@const label = tr(weight ? "app.recordFix.weight" : "col.location")}
       {#if fix}
-        {@const value = typeof fix.value === "number"
-          ? trNumber(fix.value, { style: "unit", unit: "gram", maximumFractionDigits: 1 })
-          : fix.value}
+        {@const value =
+          typeof fix.value === "number"
+            ? trNumber(fix.value, { style: "unit", unit: "gram", maximumFractionDigits: 1 })
+            : fix.value}
         <p class="staged">{tr("app.recordFix.staged", { field: label, value })}</p>
       {:else if issue}
         <form onsubmit={(event) => stage(event, issue)}>
@@ -84,13 +100,17 @@
               {@attach syncUserInvalidAria}
             />
           </label>
-          <ButtonRoot class="button secondary" type="submit">{tr(weight ? "app.recordFix.stageWeight" : "app.recordFix.stageLocation")}</ButtonRoot>
+          <ButtonRoot class="button secondary" type="submit">
+            {tr(weight ? "app.recordFix.stageWeight" : "app.recordFix.stageLocation")}
+          </ButtonRoot>
           <small id={"record-issue-" + field}>{healthIssueLabel(issue)}</small>
         </form>
       {/if}
     {/each}
     {#if recordFixes.length}
-      <a class="button outline preview" bind:this={preview} href="#/apply?from=health">{tr("app.inv.previewFixes")}</a>
+      <a class="button preview outline" bind:this={preview} href="#/apply?from=health">
+        {tr("app.inv.previewFixes")}
+      </a>
     {/if}
     <p class="status" role="status">{status}</p>
   </section>
@@ -107,11 +127,34 @@
     background: var(--paper);
     box-shadow: var(--shadow-xs);
   }
-  h3, p { margin: 0; }
-  h3 { font-size: 15.5px; font-weight: 710; letter-spacing: -0.015em; }
-  p, small { color: var(--muted); font-size: 13px; line-height: 1.45; }
-  form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 10px; }
-  label { display: grid; flex: 1 1 10rem; gap: 5px; font-size: 12.5px; font-weight: 650; }
+  h3,
+  p {
+    margin: 0;
+  }
+  h3 {
+    font-size: 15.5px;
+    font-weight: 710;
+    letter-spacing: -0.015em;
+  }
+  p,
+  small {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 6px 10px;
+  }
+  label {
+    display: grid;
+    flex: 1 1 10rem;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 650;
+  }
   input {
     inline-size: 100%;
     min-block-size: 40px;
@@ -120,12 +163,24 @@
     border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink);
-    transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    transition:
+      border-color 140ms var(--ease-out),
+      box-shadow 140ms var(--ease-out);
   }
-  input:hover:not(:disabled) { border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong)); }
-  input:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
-  input:user-invalid { border-color: var(--danger); }
-  small { flex-basis: 100%; }
+  input:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--primary) 50%, var(--line-strong));
+  }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  input:user-invalid {
+    border-color: var(--danger);
+  }
+  small {
+    flex-basis: 100%;
+  }
   .staged {
     border: 1px solid color-mix(in oklab, var(--success) 26%, transparent);
     border-radius: var(--radius-sm);
@@ -134,6 +189,10 @@
     color: var(--ink);
     font-weight: 650;
   }
-  .preview { justify-self: start; }
-  .status:empty { margin-block-end: -10px; }
+  .preview {
+    justify-self: start;
+  }
+  .status:empty {
+    margin-block-end: -10px;
+  }
 </style>

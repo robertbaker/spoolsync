@@ -96,7 +96,7 @@ export function saveLoadResult(result: LoadResult): boolean {
 }
 
 export function readLoadResult(source: SourceId): LoadResult | null {
-  const raw = read(session, LOAD_KEY_PREFIX + source);
+  const raw = storedInventoryVersion(source);
   if (!raw) return null;
   try {
     const value: unknown = JSON.parse(raw);
@@ -107,6 +107,10 @@ export function readLoadResult(source: SourceId): LoadResult | null {
   clearLoadResult(source);
   return null;
 }
+
+/** Identifies the exact tab snapshot while asynchronous work is in flight. */
+export const storedInventoryVersion = (source: SourceId): string | null =>
+  read(session, LOAD_KEY_PREFIX + source);
 
 /** Whether a valid inventory is stored for this source. Damaged entries are cleared on read. */
 export function hasLoadResult(source: SourceId): boolean {

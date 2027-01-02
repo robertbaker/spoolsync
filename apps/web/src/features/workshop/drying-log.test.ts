@@ -5,6 +5,7 @@ import {
   MAX_DRYING_LOG,
   daysSince,
   driedText,
+  dryingSpoolKey,
   forgetDried,
   isoDay,
   markDried,
@@ -31,6 +32,19 @@ test("drying text reads naturally", () => {
   expect(driedText("2026-12-11", now)).toBe("Dried today");
   expect(driedText("2026-12-10", now)).toBe("Dried yesterday");
   expect(driedText("2026-11-11", now)).toBe("Dried 30 days ago");
+});
+
+test("two servers reusing the same native spool ID keep separate drying records", () => {
+  const spool = { source: "spoolman", sourceId: "1" } as const;
+  const main = dryingSpoolKey(spool, { origin: "api", connectionId: "https://main.test" });
+  const other = dryingSpoolKey(spool, { origin: "api", connectionId: "https://other.test" });
+  const file = dryingSpoolKey(spool, { origin: "file" });
+  expect(file).toBe("spoolman:1");
+  markDried(file, "2026-12-01");
+  markDried(main, "2026-12-11");
+  expect(readDryingLog().get(main)).toBe("2026-12-11");
+  expect(readDryingLog().get(other)).toBeUndefined();
+  expect(readDryingLog().get(file)).toBe("2026-12-01");
 });
 
 test("damaged storage keeps only well-formed entries, within the limit", () => {

@@ -167,7 +167,8 @@ describe("arrangeOrganizeSpools strategies", () => {
     const result = arrangeOrganizeSpools(state, cards);
 
     expect(result.unplaced).toBe(3);
-    expect(result.unplacedBreakdown).toEqual({ dry: 2, open: 1 });
+    expect(result.unplacedBreakdown).toEqual({ dry: 1, open: 2 });
+    expect(result.state.plan["spoolman:petg-1"]).toBe("Drybox - Box 1");
   });
 
   test("material-az sorts materials alphabetically regardless of count", () => {

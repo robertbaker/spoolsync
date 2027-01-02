@@ -1,22 +1,39 @@
 <!-- Vendored by the Starwind CLI. You own this file in your project. -->
 <script lang="ts">
-  import { createPortalPlacement } from "../_internal/portal-placement.js";
   import { reportPortalPlacement, resolvePortalPlacement } from "@starwind-ui/runtime/alert-dialog";
   import { type Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import type { HTMLAttributes } from "svelte/elements";
+
+  import { createPortalPlacement } from "../_internal/portal-placement.js";
   import { getDialogButtonContext } from "./AlertDialogRoot.svelte";
-  type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & { children?: Snippet; container?: string | HTMLElement; disabled?: boolean; ref?: (element: HTMLDivElement | null) => void };
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+    children?: Snippet;
+    container?: string | HTMLElement;
+    disabled?: boolean;
+    ref?: (element: HTMLDivElement | null) => void;
+  };
   let { children, container, disabled = false, ref, ...rest }: Props = $props();
   const select = getDialogButtonContext()!;
   const owner = Symbol("AlertDialogPortalOwner");
   import { createRefAttachment as createAttachRef } from "../_internal/ref-attachment.js";
   const attachRef = createAttachRef<HTMLDivElement>(() => ref);
   const attachPortal: Attachment<HTMLDivElement> = (element) => {
-    const placement = createPortalPlacement(element, element.closest<HTMLElement>("[data-sw-alert-dialog]") ?? element, {
-      reportPortalPlacement, resolvePortalPlacement,
-    }, false);
-    select.registerPortal(owner, element, placement.authoredParent as HTMLElement, placement.prepare);
+    const placement = createPortalPlacement(
+      element,
+      element.closest<HTMLElement>("[data-sw-alert-dialog]") ?? element,
+      {
+        reportPortalPlacement,
+        resolvePortalPlacement,
+      },
+      false,
+    );
+    select.registerPortal(
+      owner,
+      element,
+      placement.authoredParent as HTMLElement,
+      placement.prepare,
+    );
     $effect(() => placement.update(select.mounted && !disabled, container));
     $effect(() => attachRef(element));
     return () => {
@@ -28,4 +45,15 @@
     };
   };
 </script>
-<div {...rest} data-sw-alert-dialog-portal="" data-sw-part="portal" data-placement="pending" data-sw-portal-placement="framework" data-disabled={disabled ? "" : undefined} {@attach attachPortal}>{@render children?.()}</div>
+
+<div
+  {...rest}
+  data-sw-alert-dialog-portal=""
+  data-sw-part="portal"
+  data-placement="pending"
+  data-sw-portal-placement="framework"
+  data-disabled={disabled ? "" : undefined}
+  {@attach attachPortal}
+>
+  {@render children?.()}
+</div>

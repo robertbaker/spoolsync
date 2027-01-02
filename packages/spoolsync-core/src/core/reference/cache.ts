@@ -31,6 +31,10 @@ export interface ReferenceCacheMeta {
   key: string;
   /** Milliseconds since the epoch of the last time the data was fetched or confirmed current. */
   fetchedAt: number;
+  /** When these records were obtained, before later freshness confirmations. */
+  catalogAt?: number;
+  /** Matches the record body in browser storage. */
+  catalogId?: string;
   ttlMs: number;
   attribution: string;
   license: string | null;
@@ -183,6 +187,8 @@ export function sanitizeReferenceCacheMeta(raw: unknown): Record<string, Referen
     if (!isProviderId(providerId) || !isObject(value)) continue;
     const key = str(value["key"], 40);
     const fetchedAt = num(value["fetchedAt"]);
+    const catalogAt = num(value["catalogAt"]);
+    const catalogId = str(value["catalogId"], 40);
     const ttl = num(value["ttlMs"]);
     const count = num(value["count"]);
     if (!key || fetchedAt === null || ttl === null || ttl < 0 || count === null || count <= 0)
@@ -191,6 +197,8 @@ export function sanitizeReferenceCacheMeta(raw: unknown): Record<string, Referen
       providerId,
       key,
       fetchedAt,
+      ...(catalogAt !== null ? { catalogAt } : {}),
+      ...(catalogId ? { catalogId } : {}),
       ttlMs: Math.min(ttl, ttlMs(MAX_TTL_HOURS)),
       attribution: str(value["attribution"], 500) ?? "",
       license: str(value["license"], 500),

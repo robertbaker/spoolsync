@@ -138,10 +138,42 @@ test("auto-fetch reloads a connected service on open and skips a loaded one", as
   expect(requests).toBeGreaterThan(afterManual);
 });
 
-test("Unload all services clears multiple loaded inventories from Load", async ({ page }) => {
+test("Unload all services clears loaded inventories and rejects an unfinished fetch", async ({
+  page,
+}) => {
+  const started = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const cors = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "*",
+  };
+  await page.route("http://bambuddy.test:8000/**", async (route) => {
+    if (route.request().method() === "OPTIONS")
+      return route.fulfill({ status: 204, headers: cors });
+    if (new URL(route.request().url()).pathname === "/api/v1/spoolman/inventory/spools")
+      return route.fulfill({ status: 400, headers: cors });
+    started.resolve();
+    await release.promise;
+    await route.fulfill({
+      headers: cors,
+      json: { items: [{ id: 41, material: "PETG", brand: "Example", label_weight: 1000 }] },
+    });
+  });
   await page.goto(`${APP_URL}#/load?sample=1`);
   await expect(page.getByText("Loaded two sample inventories.")).toBeVisible();
-  await page.getByRole("button", { name: "Unload all services" }).click();
+  await page.getByRole("button", { name: "Bambuddy", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Connect to Bambuddy" });
+  await panel.getByLabel("Bambuddy server address").fill("http://bambuddy.test:8000");
+  await panel.getByLabel("API key", { exact: true }).fill("test-key");
+  await panel.getByRole("button", { name: "Fetch spools" }).click();
+  try {
+    await started.promise;
+    await page.getByRole("button", { name: "Unload all services" }).click();
+  } finally {
+    release.resolve();
+  }
+  await expect(panel.getByRole("status")).toContainText("The inventory changed during this fetch.");
   await expect(page.getByText("0 services · 0 spools")).toBeVisible();
 });
 

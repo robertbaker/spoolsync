@@ -980,7 +980,7 @@ export const nl: Catalogue = {
     "Het totale resterende gewicht en aantal spoelen per dienst bij elke keer laden, en de kwaliteitsscore bij elke keer laden, voor de trendgrafieken. Nooit namen of inhoud.",
   "app.saved.sync-history": "Synchronisatiegeschiedenis",
   "app.saved.sync-history.desc":
-    "Wanneer elke toepassing of download plaatsvond, met aantallen per dienst en eventuele fouttekst. Nooit spoeldetails. Alleen op dit apparaat, nooit geëxporteerd.",
+    "Datums, aantallen en fouten van eerdere schrijfbewerkingen en downloads. Recente herstelgegevens voor Spoolman bevatten ook het serveradres, spoeldetails en waarden vóór en na de wijziging. Deze gegevens blijven op dit apparaat en ontbreken in back-ups.",
   "app.saved.reference-ruled-out": "Uitgesloten referentiekoppelingen",
   "app.saved.reference-ruled-out.desc":
     "Spoelen waarvan je zei dat geen referentierecord past, alleen op dienst en id, zodat de vraag niet opnieuw komt. Alleen op dit apparaat, nooit geëxporteerd.",
@@ -1597,6 +1597,7 @@ export const nl: Catalogue = {
   "sync.write.rollbackFailed":
     "Het terugdraaibestand kon niet worden opgeslagen. Zet ‘Terugdraaibestand opslaan’ uit om zonder te schrijven.",
   "sync.write.applying": "Toepassen…",
+  "sync.write.alreadyApplying": "Er wordt al naar deze dienst geschreven.",
   "sync.write.progress": "Toepassen… {done} van {total}",
   "sync.write.serverChanged":
     "Verbinding gewijzigd. Haal de voorraad van deze server opnieuw op voordat je toepast.",
@@ -1732,6 +1733,8 @@ export const nl: Catalogue = {
   "app.rb.blocked": "De mislukte gewichtsvelden kunnen niet veilig samen worden teruggezet.",
   "app.rb.resultsTitle": "Terugdraairesultaten",
   "app.rb.previewTitle": "Terugdraaioverzicht",
+  "app.rb.checkpointFailed":
+    "De herstelpoging kon niet in deze browser worden opgeslagen. Er is niets naar Spoolman gestuurd.",
   "app.rb.notSaved":
     "De browser kon de laatste terugdraairesultaten niet opslaan. Houd deze weergave open om ze te behouden.",
   "app.rb.compareToggle": "Pogingen vergelijken",

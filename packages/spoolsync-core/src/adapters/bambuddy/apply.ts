@@ -4,7 +4,7 @@ import { validateTargetChanges } from "../../core/plan";
 import { applyEachChange, changedFieldNames } from "../../remote-access/apply-loop";
 import { assertBuiltInInventory } from "./api";
 import type { BambuddyWriteClient } from "./client";
-import { numericId } from "./map";
+import { mapSpool, numericId } from "./map";
 import { createPayload, updatePayload, type BambuddyWritePlan } from "./payload";
 import type { BambuddySpool, BambuddySpoolPayload } from "./types";
 
@@ -75,7 +75,7 @@ export async function applyToBambuddy(
               `Spool ${id} no longer exists. Reload the inventory before applying this change.`,
             );
           const label = `Bambuddy spool ${id}`;
-          const plan = updatePayload(change.spool, change.changes, label, current);
+          const plan = updatePayload(mapSpool(current, 0), change.changes, label, current);
           const payload = moved(plan.payload, current);
           // Bambuddy locks the weight on any `weight_used` write unless told otherwise, which would
           // silently stop AMS weight sync for this spool.

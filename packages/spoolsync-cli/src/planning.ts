@@ -60,7 +60,8 @@ export function createCliPlan(
   }
   const resolutions = resolutionsFromChoices(matches.groups, options.resolves, options.createIn);
   // Safe cleanups become planned updates on the record they came from; nothing else is applied.
-  const cleanup = options.cleanup ? runCleanup(options, loaded) : undefined;
+  const cleanup =
+    options.cleanup || options.cleanupReport ? runCleanup(options, loaded) : undefined;
   const plan = planSync(
     matches.groups,
     resolutions,

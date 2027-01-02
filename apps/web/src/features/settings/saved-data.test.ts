@@ -429,6 +429,50 @@ test("a restore that storage keeps refusing leaves untouched settings in place",
   }
 });
 
+test("a quota failure restores changed settings in reverse order", () => {
+  const watchlist = "spoolsync:watchlist";
+  const savedViews = "spoolsync:saved-views";
+  const beforeWatch = JSON.stringify(Array.from({ length: 8 }, (_, i) => `spoolman:filament-${i}`));
+  const beforeViews = JSON.stringify([{ id: "a", name: "A" }]);
+  const afterWatch = JSON.stringify(["spoolman:filament-0"]);
+  const afterViews = JSON.stringify([
+    { id: "a", name: "A", search: "long".repeat(25) },
+    { id: "b", name: "B", material: "filtered".repeat(10) },
+  ]);
+  const backup = JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    entries: { [watchlist]: afterWatch, [savedViews]: afterViews, "spoolsync:sidebar": "expanded" },
+  });
+  const stored = new Map([
+    [watchlist, beforeWatch],
+    [savedViews, beforeViews],
+  ]);
+  const quota = afterWatch.length + afterViews.length + 2;
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem(key: string, value: string) {
+        const occupied = [...stored.values()].reduce((size, entry) => size + entry.length, 0);
+        if (occupied - (stored.get(key)?.length ?? 0) + value.length > quota)
+          throw new DOMException("Storage is full", "QuotaExceededError");
+        stored.set(key, value);
+      },
+      removeItem: (key: string) => stored.delete(key),
+    },
+  });
+  try {
+    expect(inspectBackup(backup).accepted).toHaveLength(3);
+    expect(() => restoreBackup(backup)).toThrow("No settings were changed");
+    expect(stored.get(watchlist)).toBe(beforeWatch);
+    expect(stored.get(savedViews)).toBe(beforeViews);
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", descriptor);
+  }
+});
+
 test("backups round trip, and the older settings export is accepted too", () => {
   localStorage.setItem("spoolsync:weigh-in", '{"tares":{"esun":240}}');
   const text = createBackup();

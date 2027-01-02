@@ -111,6 +111,25 @@ describe("endpoint validation", () => {
 });
 
 describe("fetching a catalog", () => {
+  test("different records sharing an ID across pages are kept and pagination continues", async () => {
+    const { io, urls } = fakeIO([
+      response({ items: [{ ...record(1), id: "same" }], next: "?page=2" }),
+      response({ items: [{ ...record(2), id: "same" }], next: "?page=3" }),
+      response({ items: [{ ...record(3), id: "third" }] }),
+    ]);
+    const result = await fetchReferenceCatalog(
+      provider,
+      config({ pagination: { kind: "next-link", path: "next" } }),
+      io,
+    );
+    expect(urls).toHaveLength(3);
+    expect(result.filaments.map(({ id, colorName }) => [id, colorName])).toEqual([
+      ["same", "Color 1"],
+      ["same#2", "Color 2"],
+      ["third", "Color 3"],
+    ]);
+  });
+
   test("reads one page, keeps the attribution, and sends only an Accept header", async () => {
     const seen: Array<Record<string, string>> = [];
     const { io, urls } = fakeIO([response({ items: [record(1), record(2)] })]);

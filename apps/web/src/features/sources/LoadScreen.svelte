@@ -202,9 +202,7 @@
   }
 
   function unloadAll(): void {
-    for (const inventory of inventories) {
-      loads.unload(inventory.source);
-    }
+    loads.unloadAll();
     void focusHeading("loaded-title");
   }
 

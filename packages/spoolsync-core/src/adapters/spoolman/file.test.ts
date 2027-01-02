@@ -45,6 +45,29 @@ const flatSpool = {
   "extra.spoolstock_short_id": JSON.stringify("dup00001"),
 };
 
+test("exporting a brand change preserves the spool's inherited tare", () => {
+  const loaded = loadSpoolmanFile(
+    JSON.stringify([
+      { id: 1, filament: { id: 10, vendor: { id: 11, name: "Brand A", empty_spool_weight: 200 } } },
+      { id: 2, filament: { id: 20, vendor: { id: 22, name: "Brand B", empty_spool_weight: 400 } } },
+    ]),
+  );
+  const file = exportSpoolmanJson(loaded, [
+    {
+      kind: "update",
+      source: "spoolman",
+      groupId: "group",
+      spool: loaded.spools[0]!,
+      links: {},
+      changes: [{ field: "vendor", from: "Brand A", to: "Brand B" }],
+    },
+  ]);
+  expect(loadSpoolmanFile(file.json).spools[0]).toMatchObject({
+    vendor: "Brand B",
+    emptySpoolWeight: 200,
+  });
+});
+
 test("unflatten does not mutate nested objects supplied by the caller", () => {
   const row = { filament: { id: 10 }, "filament.name": "Blue" };
   expect(unflatten(row)).toMatchObject({ filament: { id: 10, name: "Blue" } });

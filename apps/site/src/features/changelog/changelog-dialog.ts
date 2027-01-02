@@ -293,6 +293,8 @@ function showError(reason: string): void {
 function show(text: string, note: string | null): void {
   if (!view) return;
   view.releases = parseChangelog(text);
+  const { current } = view;
+  if (view.releases.some((release) => release.version === current)) write(local, READ_KEY, current);
   view.note = note;
   renderChips(view.releases.slice(0, MAX_RELEASES));
   renderList();
@@ -472,6 +474,5 @@ export async function openChangelog(current: string): Promise<void> {
   if (!parts.dialog.open) parts.dialog.showModal();
   parts.title.focus({ preventScroll: true });
   write(local, SEEN_KEY, current);
-  write(local, READ_KEY, current);
   await load();
 }

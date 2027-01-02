@@ -9,6 +9,49 @@ const cors = {
   "access-control-allow-methods": "*",
 };
 
+test("Organize keeps the newest chosen plan when an older file is still reading", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/load?sample=1`);
+  await expect(page.getByText("Loaded two sample inventories.")).toBeVisible();
+  await page.goto(`${APP_URL}#/organize`);
+  await page.evaluate(() => {
+    const read = File.prototype.text;
+    File.prototype.text = async function () {
+      const text = await read.call(this);
+      if (this.name === "older.csv") {
+        document.documentElement.dataset.pendingOrganizeRead = this.name;
+        await new Promise<void>((resolve) =>
+          window.addEventListener("release-older-plan", () => resolve(), { once: true }),
+        );
+      }
+      return text;
+    };
+  });
+  const input = page.getByLabel("Storage plan (CSV)");
+  await input.setInputFiles({
+    name: "older.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("ID,Location\n1,Older shelf\n"),
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-pending-organize-read", "older.csv");
+  await input.setInputFiles({
+    name: "newest.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("ID,Location\n1,New shelf\n2,New bin\n"),
+  });
+  await expect(page.getByText("Loaded locations for 2 spools.")).toBeVisible();
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event("release-older-plan"));
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await page.reload();
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("spoolsync:organize") ?? "{}").plan),
+  ).toEqual({ "1": "New shelf", "2": "New bin" });
+});
+
 test("Organize remembers answers and writes in-place locations after a rollback file", async ({
   page,
 }) => {

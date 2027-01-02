@@ -20,6 +20,12 @@ function entriesOf(parsed: unknown): unknown[] {
 }
 
 function result(records: FilamentDbSpool[], warnings: string[]): FilamentDbLoadResult {
+  const serials = new Set<unknown>();
+  for (const record of records) {
+    const serial = record["serial"];
+    if (serials.has(serial)) throw new Error(`Duplicate FilamentDB spool serial "${serial}".`);
+    serials.add(serial);
+  }
   return {
     source: "filamentdb",
     origin: "file",

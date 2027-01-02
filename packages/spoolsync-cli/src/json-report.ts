@@ -92,7 +92,12 @@ export interface InventoryReport extends ReportBase {
   written: string[];
 }
 
-export type CliReport = CompareReport | InventoryReport | RestoreReport;
+export interface OrganizeReport extends ReportBase {
+  report: "organize";
+  lines: string[];
+}
+
+export type CliReport = CompareReport | InventoryReport | RestoreReport | OrganizeReport;
 
 /** The CLI's versioned JSON report exposes status, while write receipts belong to Sync history. */
 export function publicApplyLog(entries: readonly ApplyLogEntry[] | undefined) {

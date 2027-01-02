@@ -31,6 +31,15 @@ const ounces: ReportFormat = {
 
 const now = new Date("2026-11-03T12:00:00Z");
 
+test("the low-stock row uses the linked record that triggered the warning", () => {
+  const spool = makeSpool("spoolman", "1", { remainingWeight: 900 });
+  const other = makeSpool("spoolio", "2", { remainingWeight: 100 });
+  const report = buildInventoryReport([{ spool, members: [spool, other] }], DEFAULT_LOW_STOCK, now);
+  expect(report.low).toEqual([
+    expect.objectContaining({ service: "Spoolio", remainingGrams: 100, percent: 10 }),
+  ]);
+});
+
 const spools = unique(
   makeSpool("spoolman", "1", {
     vendor: "Polymaker",

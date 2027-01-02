@@ -120,6 +120,34 @@ test("execution refuses dispatch when the confirmed selection no longer matches 
   expect(result).toEqual({ kind: "changed", review: fresh });
 });
 
+test("execution stops before dispatch if saving the pending attempt fails", async () => {
+  const review = { inventory: inventory(afterWrite), plan: initialPlan };
+  const storageError = new Error("Rollback history storage is full");
+  let dispatched = false;
+  const result = await executeRollback(document, review, selection, {
+    load: async () => review,
+    isActive: () => true,
+    now: () => "2026-12-11T00:01:00.000Z",
+    createId: () => "failed-save",
+    record: () => {
+      throw storageError;
+    },
+    async write({ recheck, checkpoint }) {
+      expect(await recheck()).toBe(true);
+      try {
+        checkpoint();
+        dispatched = true;
+        return { log: [{ groupId: "rollback:41", ok: true, message: "Restored" }] };
+      } catch (error) {
+        expect(error).toBe(storageError);
+        return { log: [{ groupId: "", ok: false, message: storageError.message }] };
+      }
+    },
+  });
+  expect(dispatched).toBe(false);
+  expect(result).toEqual({ kind: "checkpoint-failed", error: storageError });
+});
+
 test("pending rollback readback verifies changes that landed without assuming an in-flight field failed", () => {
   const pending = pendingRollbackOutcomes(outcomes, allAttempted);
   expect(pending.map(({ status }) => status)).toEqual(["unverified", "unverified", "unverified"]);

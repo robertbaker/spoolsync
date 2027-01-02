@@ -76,6 +76,10 @@ export function exportSpoolmanJson(
           `Spoolman spool ${change.spool.sourceId} is missing. Reload the inventory and try again.`,
         );
       target = existing;
+      const priorTare =
+        target["spool_weight"] ??
+        target.filament["spool_weight"] ??
+        target.filament.vendor?.["empty_spool_weight"];
       // A file must not contain different filament definitions under one shared ID.
       const oldFilamentId = target.filament["id"];
       if (
@@ -118,6 +122,17 @@ export function exportSpoolmanJson(
       }
       for (const { field, to } of change.changes)
         if (!(field === "vendor" && sharedVendor)) setField(target, field, to);
+      const nextTare =
+        target["spool_weight"] ??
+        target.filament["spool_weight"] ??
+        target.filament.vendor?.["empty_spool_weight"];
+      if (
+        vendorChange &&
+        priorTare != null &&
+        priorTare !== nextTare &&
+        !change.changes.some(({ field }) => field === "emptySpoolWeight")
+      )
+        target["spool_weight"] = priorTare;
       // Keep the lookup to vendors still in the file: drop a name nobody uses any more.
       if ((vendorUses.get(oldVendorId) ?? 0) <= 0 || target.filament.vendor?.["id"] === oldVendorId)
         for (const [key, entry] of vendorsByName)

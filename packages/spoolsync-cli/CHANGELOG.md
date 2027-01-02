@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.5.0...spoolsync-cli-v1.6.0) (2027-01-02)
+
+### Features
+
+* **rollback:** add checkpoint failure handling and corresponding tests ([7474418](https://github.com/robertbaker/spoolsync/commit/7474418daaad33a4b3b4adfd9da4bfc8ab7182b8))
+
 ## [1.5.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.2...spoolsync-cli-v1.5.0) (2026-12-30)
 
 ## [1.4.2](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.1...spoolsync-cli-v1.4.2) (2026-12-29)

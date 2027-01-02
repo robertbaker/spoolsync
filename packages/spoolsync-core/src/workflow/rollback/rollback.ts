@@ -336,7 +336,9 @@ export function planRollback(
       groupId: `rollback:${update.sourceId}`,
       spool,
       changes: restore,
-      ...(document.source === "spoolman" ? { requireUnchanged: true } : {}),
+      ...(document.source === "spoolman" || document.source === "filamentdb"
+        ? { requireUnchanged: true }
+        : {}),
       links: {},
     });
   }

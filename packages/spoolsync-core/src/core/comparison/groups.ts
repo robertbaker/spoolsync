@@ -97,7 +97,16 @@ function compareMembers(group: SpoolGroup, sources: SourceId[]): FieldComparison
     present.forEach(({ source, value }, index) => {
       const option = clusters
         ? byCluster.get(clusters[index]!)
-        : options.find((candidate) => valuesEqual(field, candidate.value, value));
+        : options.find((candidate) =>
+            candidate.sources.every((other) =>
+              valuesEqual(
+                field,
+                group.members[other]![field],
+                value,
+                other === "spoolman" ? other : source,
+              ),
+            ),
+          );
       if (option) {
         option.sources.push(source);
         return;

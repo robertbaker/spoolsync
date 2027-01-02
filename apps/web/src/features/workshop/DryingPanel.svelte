@@ -6,7 +6,14 @@
 
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { tr, trNumber } from "../../i18n";
-  import { driedText, forgetDried, isoDay, markDried, readDryingLog } from "./drying-log";
+  import {
+    driedText,
+    dryingSpoolKey,
+    forgetDried,
+    isoDay,
+    markDried,
+    readDryingLog,
+  } from "./drying-log";
   import { spoolLabel } from "./scan-messages";
 
   let {
@@ -31,12 +38,15 @@
     ),
   );
   const groups = $derived(groupDrying(entries));
+  const inventoryBySource = $derived(new Map(inventories.map((item) => [item.source, item])));
+  const dryingKey = (spool: CommonSpool) =>
+    dryingSpoolKey(spool, inventoryBySource.get(spool.source));
 
   const settings = (advice: DryingAdvice) =>
     `${tr("app.dry.settings", { temp: trNumber(advice.tempC), hours: trNumber(advice.hours, { maximumFractionDigits: 1 }) })} ${tr(advice.origin === "catalog" ? "app.dry.catalog" : "app.dry.typical")}`;
 
   function dried(spool: CommonSpool): void {
-    const next = markDried(spoolKey(spool), isoDay(new Date()));
+    const next = markDried(dryingKey(spool), isoDay(new Date()));
     if (!next) {
       status = tr("app.dry.saveFailed");
       return;
@@ -46,7 +56,7 @@
   }
 
   function forget(spool: CommonSpool): void {
-    const next = forgetDried(spoolKey(spool));
+    const next = forgetDried(dryingKey(spool));
     if (!next) {
       status = tr("app.dry.updateFailed");
       return;
@@ -81,7 +91,7 @@
               } (spoolKey(spool))
             }
               {@const key = spoolKey(spool)}
-              {@const day = log.get(key)}
+              {@const day = log.get(dryingKey(spool))}
               <li data-spool={key}>
                 <div class="spool">
                   <ButtonRoot class="link" onclick={() => onChoose(spool)}>

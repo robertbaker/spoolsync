@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 
 import { SOURCE_FIELDS } from "../../core/comparison/fields";
+import { applyToFilamentDb } from "./apply";
 import { FilamentDbClient } from "./client";
+import { loadFilamentDbRecords } from "./load";
 import { createRecord, updateRecord } from "./records";
 import type { FilamentDbSpool } from "./types";
 
@@ -45,6 +47,79 @@ test("the spool list is read directly when user management is off", async () => 
 test("a server without the auth config route is read as before", async () => {
   const { client } = clientFor(undefined, false);
   expect(await client.listSpools()).toHaveLength(1);
+});
+
+test("failed auth settings do not expose a public-only inventory as complete", async () => {
+  const paths: string[] = [];
+  const client = new FilamentDbClient({
+    baseUrl: "http://filamentdb.test",
+    token: "stale",
+    fetchImpl: async (input) => {
+      paths.push(new URL(String(input)).pathname);
+      return json({}, 503);
+    },
+  });
+  await expect(client.listSpools()).rejects.toThrow("Could not check FilamentDB user management");
+  expect(paths).toEqual(["/api/config/auth"]);
+});
+
+test("duplicate serials are rejected before loading or replacing a spool", async () => {
+  const records = [
+    { serial: "a", type: "PLA" },
+    { serial: "a", type: "TPU" },
+  ];
+  expect(() => loadFilamentDbRecords(records)).toThrow('Duplicate FilamentDB spool serial "a"');
+  const [spool] = loadFilamentDbRecords([records[0]]).spools;
+  let saves = 0;
+  await expect(
+    applyToFilamentDb(
+      {
+        listSpools: async () => records,
+        saveSpool: async () => {
+          saves++;
+        },
+      },
+      [
+        {
+          kind: "update",
+          source: "filamentdb",
+          groupId: "group",
+          links: {},
+          spool: spool!,
+          changes: [{ field: "material", from: "PLA", to: "PETG" }],
+        },
+      ],
+    ),
+  ).rejects.toThrow('Duplicate FilamentDB spool serial "a"');
+  expect(saves).toBe(0);
+});
+
+test("guarded rollback rechecks selected fields at the FilamentDB write boundary", async () => {
+  const record = { serial: "a", type: "PLA", weightRemaining: 500 };
+  const [spool] = loadFilamentDbRecords([record]).spools;
+  let reads = 0;
+  let saves = 0;
+  const log = await applyToFilamentDb(
+    {
+      listSpools: async () => [{ ...record, weightRemaining: ++reads === 1 ? 500 : 450 }],
+      saveSpool: async () => {
+        saves++;
+      },
+    },
+    [
+      {
+        kind: "update",
+        source: "filamentdb",
+        groupId: "group",
+        links: {},
+        spool: spool!,
+        requireUnchanged: true,
+        changes: [{ field: "remainingWeight", from: 500, to: 600 }],
+      },
+    ],
+  );
+  expect(log[0]).toMatchObject({ ok: false, message: expect.stringContaining("changed after") });
+  expect(saves).toBe(0);
 });
 
 test("a partial list is refused when no token is set", async () => {
