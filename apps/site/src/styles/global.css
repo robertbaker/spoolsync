@@ -1,12 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 /* Starwind token contract: semantic seeds, derived foregrounds, `.dark`, and the Tailwind mapping. */
-@import "../components/starwind/styles/tokens.css";
-/*
- * Starwind source copied into this project. Tailwind can scan it directly without depending on a
- * package in node_modules.
- */
-@source "../components/starwind/**/*.{astro,ts}";
+@import "@r5industries/starwind-ui/styles/tokens.css";
+/* Utilities for the library components the site renders; `bun run sources` regenerates it. */
+@import "./library-sources.css";
 @source "../../node_modules/@spoolsync/web-shared/src/browser/notifications.ts";
 @plugin "tailwindcss-motion";
 @plugin "tailwindcss-intersect";

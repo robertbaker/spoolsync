@@ -8,4 +8,4 @@
 - [MCP server](mcp.md): `spoolsync mcp`, documentation resources and CLI previews and runs.
 - [Shared sync package](../packages/spoolsync-core/README.md): workflow functions, adapters, and package checks.
 - [Shared browser package](../packages/spoolsync-web-shared/README.md): i18n, storage helpers, and features the website and the app both import.
-- [Starwind components](../apps/site/src/components/starwind/UPSTREAM.md): license notice for the MIT-licensed Starwind UI code.
+- [Starwind primitives](../apps/web/src/components/starwind-primitives/UPSTREAM.md): license notice for the MIT-licensed Starwind UI code.

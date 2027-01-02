@@ -6,7 +6,7 @@ import type { CollectionEntry } from "astro:content";
 import cliPackage from "spoolsync/package.json";
 
 import AccentPicker from "~/components/AccentPicker.astro";
-import SiteBaseLayout from "~/components/starwind/layouts/SiteBaseLayout.astro";
+import SiteBaseLayout from "@r5industries/starwind-ui/layouts/SiteBaseLayout.astro";
 import {
   SITE_URL,
   TWITTER_HANDLE,
@@ -138,6 +138,11 @@ const resolvedRobots = robots ?? (shouldNoindexPath(normalizedPath) ? NOINDEX_RO
   </Fragment>
   <Fragment slot="head">
     <meta name="color-scheme" content="light dark" />
+    {/* Restores the saved accent before first paint. */}
+    <script
+      is:inline
+      set:html={`try{var p=localStorage.getItem("spoolsync:palette");if(p&&/^[a-z]+$/.test(p))document.documentElement.setAttribute("data-palette",p)}catch{}`}
+    />
     <link
       rel="preload"
       href="/fonts/inter-latin-variable-wghtOnly-normal.woff2"

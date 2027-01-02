@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { downloadBlob } from "@r5industries/shared/browser";
   import type { ColorFamily } from "@spoolsync/core/core/color";
   import { spoolName } from "@spoolsync/core/core/spool-name";
   import {
@@ -235,12 +236,7 @@
       return;
     }
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadBlob(blob, filename);
   }
 
   const printLabels = (): void =>

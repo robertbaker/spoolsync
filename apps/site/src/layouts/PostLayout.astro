@@ -5,13 +5,17 @@ import { getImage } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 
 import { mdxComponents } from "~/components/mdx";
-import { BlogPostCard, PostHero, PostTopics } from "~/components/starwind/blocks/blog";
-import Badge from "~/components/starwind/controls/Badge/Badge.astro";
-import Button from "~/components/starwind/controls/Button/Button.astro";
-import OptimizedImage from "~/components/starwind/controls/OptimizedImage/OptimizedImage.astro";
-import ReadingProgress from "~/components/starwind/controls/ReadingProgress/ReadingProgress.astro";
-import { formatDate, formatReadingTime, getReadingTime } from "~/components/starwind/lib/format";
-import { slugify } from "~/components/starwind/lib/string";
+import PostCardGrid from "@r5industries/starwind-ui/blocks/blog/PostCard/PostCardGrid.astro";
+import PostHero from "@r5industries/starwind-ui/blocks/blog/PostHero/PostHero.astro";
+import PostTopics from "@r5industries/starwind-ui/blocks/blog/PostTopics/PostTopics.astro";
+import Badge from "@r5industries/starwind-ui/controls/Badge/Badge.astro";
+import Button from "@r5industries/starwind-ui/controls/Button/Button.astro";
+import OptimizedImage from "@r5industries/starwind-ui/controls/OptimizedImage/OptimizedImage.astro";
+import ReadingProgress from "@r5industries/starwind-ui/controls/ReadingProgress/ReadingProgress.astro";
+import { formatDate, formatReadingTime, getReadingTime } from "@r5industries/starwind-ui/lib/format";
+import { slugify } from "@r5industries/starwind-ui/lib/string";
+import { serializeJsonLd } from "@r5industries/starwind-ui/lib/structured-data";
+import { COVER_CLASSES } from "~/features/blog/cover";
 import { postMetadata } from "~/features/blog/post-metadata";
 
 import BaseLayout from "./BaseLayout.astro";
@@ -64,7 +68,7 @@ const ctaTopics = postTopics.slice(0, 5);
     <script
       type="application/ld+json"
       is:inline
-      set:html={JSON.stringify(articleStructuredData).replace(/</g, "\\u003c")}
+      set:html={serializeJsonLd(articleStructuredData)}
     />
   </Fragment>
 
@@ -87,6 +91,7 @@ const ctaTopics = postTopics.slice(0, 5);
       readingTime={formatReadingTime(readingMinutes)}
       author={post.data.author}
       topics={postTopics.slice(0, 3)}
+      variant="plain"
     />
 
     <section class="relative mx-auto -mt-6 grid max-w-5xl gap-10 px-4 sm:-mt-8 lg:px-8">
@@ -154,17 +159,19 @@ const ctaTopics = postTopics.slice(0, 5);
         <p class="text-muted-foreground mt-3 max-w-3xl text-base">Other posts on similar topics.</p>
         <div class="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {relatedPosts.map((relatedPost, index) => (
-            <BlogPostCard
+            <PostCardGrid
               title={relatedPost.data.title}
               description={relatedPost.data.description}
               id={relatedPost.id}
-              coverImage={relatedPost.data.coverImage}
+              image={relatedPost.data.coverImage}
               coverAlt={relatedPost.data.coverAlt}
               pubDate={new Date(relatedPost.data.pubDate)}
               author={relatedPost.data.author}
               tags={relatedPost.data.tags ?? []}
               readingMinutes={getReadingTime(relatedPost.body ?? "")}
-              index={index}
+              basePath="/resources"
+              kicker={index < 3 ? "New" : "Guide"}
+              classes={{ image: COVER_CLASSES }}
             />
           ))}
         </div>

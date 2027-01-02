@@ -4,6 +4,15 @@
  * ZIP64 archives, encryption, and multi-disk archives are rejected with a clear message.
  */
 
+import {
+  crc32,
+  inflateRaw,
+  writeStoredZip,
+  ZipLimitError,
+  ZipUnsupportedError,
+  type ZipFile,
+} from "@r5industries/zip";
+
 const EOCD_SIGNATURE = 0x06054b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
 const LOCAL_SIGNATURE = 0x04034b50;
@@ -74,51 +83,20 @@ export function listZipEntries(bytes: Uint8Array): ZipEntry[] {
   return entries;
 }
 
-async function inflateRaw(data: Uint8Array, expectedSize: number): Promise<Uint8Array> {
-  if (typeof DecompressionStream === "undefined")
-    throw new ZipError("This browser cannot decompress spreadsheets. Use a current browser.");
-  const stream = new Blob([data as BlobPart])
-    .stream()
-    .pipeThrough(new DecompressionStream("deflate-raw"));
-  const reader = stream.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
+async function inflateEntry(data: Uint8Array, expectedSize: number): Promise<Uint8Array> {
+  let out: Uint8Array;
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_ENTRY_BYTES) {
-        await reader.cancel();
-        throw new ZipError("A file inside this spreadsheet is too large to read.");
-      }
-      chunks.push(value);
-    }
+    out = await inflateRaw(data, MAX_ENTRY_BYTES);
   } catch (error) {
-    if (error instanceof ZipError) throw error;
+    if (error instanceof ZipUnsupportedError)
+      throw new ZipError("This browser cannot decompress spreadsheets. Use a current browser.");
+    if (error instanceof ZipLimitError)
+      throw new ZipError("A file inside this spreadsheet is too large to read.");
     throw new ZipError("This file is not a valid spreadsheet: its contents are damaged.");
   }
-  if (total !== expectedSize)
+  if (out.byteLength !== expectedSize)
     throw new ZipError("This file is not a valid spreadsheet: its contents are damaged.");
-  const out = new Uint8Array(total);
-  let position = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, position);
-    position += chunk.byteLength;
-  }
   return out;
-}
-
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(data: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (const byte of data) crc = CRC_TABLE[(crc ^ byte) & 0xff]! ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
 }
 
 /** Returns the decompressed bytes of one entry, verified against its stored CRC-32. */
@@ -144,7 +122,7 @@ async function readZipEntryUnchecked(bytes: Uint8Array, entry: ZipEntry): Promis
     throw new ZipError("This file is not a valid spreadsheet: the ZIP contents are truncated.");
   const data = bytes.subarray(start, end);
   if (entry.method === 0) return data.slice();
-  if (entry.method === 8) return inflateRaw(data, entry.uncompressedSize);
+  if (entry.method === 8) return inflateEntry(data, entry.uncompressedSize);
   throw new ZipError(`Unsupported ZIP compression method ${entry.method}.`);
 }
 
@@ -159,74 +137,12 @@ export async function readZipText(
   return new TextDecoder().decode(await readZipEntry(bytes, entry)).replace(/^﻿/, "");
 }
 
-export interface ZipFile {
-  name: string;
-  data: Uint8Array;
-}
+export type { ZipFile };
 
 /**
  * Builds a ZIP archive of stored (uncompressed) UTF-8 entries. Stored entries need no compressor,
  * so this runs unchanged in browsers, Bun, and Node, and every ZIP reader accepts them.
  */
 export function writeZip(files: readonly ZipFile[], modified: Date = new Date()): Uint8Array {
-  const encoder = new TextEncoder();
-  const year = Math.min(2107, Math.max(1980, modified.getUTCFullYear()));
-  const dosTime =
-    (modified.getUTCHours() << 11) |
-    (modified.getUTCMinutes() << 5) |
-    Math.floor(modified.getUTCSeconds() / 2);
-  const dosDate =
-    ((year - 1980) << 9) | ((modified.getUTCMonth() + 1) << 5) | modified.getUTCDate();
-  const locals: Uint8Array[] = [];
-  const centrals: Uint8Array[] = [];
-  let offset = 0;
-  for (const file of files) {
-    const name = encoder.encode(file.name);
-    const checksum = crc32(file.data);
-    const local = new Uint8Array(30 + name.length + file.data.length);
-    const localView = new DataView(local.buffer);
-    localView.setUint32(0, LOCAL_SIGNATURE, true);
-    localView.setUint16(4, 20, true);
-    localView.setUint16(6, 0x0800, true);
-    localView.setUint16(10, dosTime, true);
-    localView.setUint16(12, dosDate, true);
-    localView.setUint32(14, checksum, true);
-    localView.setUint32(18, file.data.length, true);
-    localView.setUint32(22, file.data.length, true);
-    localView.setUint16(26, name.length, true);
-    local.set(name, 30);
-    local.set(file.data, 30 + name.length);
-    const central = new Uint8Array(46 + name.length);
-    const centralView = new DataView(central.buffer);
-    centralView.setUint32(0, CENTRAL_SIGNATURE, true);
-    centralView.setUint16(4, 20, true);
-    centralView.setUint16(6, 20, true);
-    centralView.setUint16(8, 0x0800, true);
-    centralView.setUint16(12, dosTime, true);
-    centralView.setUint16(14, dosDate, true);
-    centralView.setUint32(16, checksum, true);
-    centralView.setUint32(20, file.data.length, true);
-    centralView.setUint32(24, file.data.length, true);
-    centralView.setUint16(28, name.length, true);
-    centralView.setUint32(42, offset, true);
-    central.set(name, 46);
-    locals.push(local);
-    centrals.push(central);
-    offset += local.length;
-  }
-  const directorySize = centrals.reduce((sum, entry) => sum + entry.length, 0);
-  const end = new Uint8Array(22);
-  const endView = new DataView(end.buffer);
-  endView.setUint32(0, EOCD_SIGNATURE, true);
-  endView.setUint16(8, files.length, true);
-  endView.setUint16(10, files.length, true);
-  endView.setUint32(12, directorySize, true);
-  endView.setUint32(16, offset, true);
-  const out = new Uint8Array(offset + directorySize + end.length);
-  let position = 0;
-  for (const part of [...locals, ...centrals, end]) {
-    out.set(part, position);
-    position += part.length;
-  }
-  return out;
+  return writeStoredZip(files, modified);
 }

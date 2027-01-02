@@ -69,6 +69,8 @@ jobs:
           fi
 
       - uses: ./.github/actions/setup
+        with:
+          packages-token: ${{ secrets.R5I_PACKAGES_TOKEN }}
         if: steps.gate.outputs.deploy == 'true'
 
       # Turborepo builds the app with Vite, then `cf deploy` ships it (apps/web/cloudflare.config.ts).

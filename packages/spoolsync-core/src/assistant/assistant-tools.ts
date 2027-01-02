@@ -1,3 +1,9 @@
+import {
+  assistantSchema,
+  assistantToolNeedsConfirmation,
+  findAssistantTool as findTool,
+} from "@r5industries/assistant-core/tools";
+
 import type { AssistantToolCall } from "./assistant-model";
 import {
   SPOOLSYNC_ASSISTANT_SETTINGS,
@@ -13,21 +19,7 @@ export interface AssistantToolSpec {
   effect: AssistantToolEffect;
 }
 
-const str = (description: string) => ({ type: "string", description });
-const num = (description: string) => ({ type: "number", description });
-const int = (description: string) => ({ type: "integer", description });
-const bool = (description: string) => ({ type: "boolean", description });
-const strList = (description: string) => ({
-  type: "array",
-  items: { type: "string" },
-  description,
-});
-const object = (properties: Record<string, unknown>, required: string[] = []) => ({
-  type: "object",
-  properties,
-  ...(required.length ? { required } : {}),
-  additionalProperties: false,
-});
+const { str, num, int, bool, strList, object } = assistantSchema;
 
 export const ASSISTANT_APP_ROUTES = [
   "inventory",
@@ -383,12 +375,10 @@ export const ASSISTANT_TOOLS: readonly AssistantToolSpec[] = Object.freeze([
 ]);
 
 export function findAssistantTool(name: string): AssistantToolSpec | undefined {
-  return ASSISTANT_TOOLS.find((tool) => tool.name === name);
+  return findTool(ASSISTANT_TOOLS, name);
 }
 
-export function assistantToolNeedsConfirmation(tool: AssistantToolSpec): boolean {
-  return tool.effect !== "read";
-}
+export { assistantToolNeedsConfirmation };
 
 export function describeAssistantToolCall(call: AssistantToolCall): string {
   switch (call.name) {

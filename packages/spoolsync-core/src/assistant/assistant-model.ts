@@ -1,36 +1,34 @@
+import {
+  assistantTableFileName as tableFileName,
+  normalizeAssistantFabDock,
+  type AssistantFabDock,
+  type AssistantProviderMeta as AssistantCoreProviderMeta,
+  type AssistantTable,
+  type AssistantToolResult as AssistantCoreToolResult,
+} from "@r5industries/assistant-core";
+
 /**
- * Shared types and normalization helpers for SpoolSync's in-app AI assistant. Pure TypeScript with
- * no DOM, storage, or network dependencies.
+ * SpoolSync's provider table, preferences and visuals for the in-app AI assistant; the
+ * provider-neutral parts come from `@r5industries/assistant-core`. Pure TypeScript with no DOM,
+ * storage, or network dependencies.
  */
 
-export type AssistantRole = "user" | "assistant" | "tool";
-
-export interface AssistantToolCall {
-  id: string;
-  name: string;
-  arguments: Record<string, unknown>;
-}
-
-export interface AssistantMessage {
-  role: AssistantRole;
-  content: string;
-  toolCalls?: AssistantToolCall[];
-  toolCallId?: string;
-  toolName?: string;
-  /**
-   * The provider's own content blocks, kept when they hold reasoning that has to be sent back
-   * unchanged while the turn's tool calls are answered (Anthropic thinking blocks).
-   */
-  providerContent?: unknown[];
-}
-
-export type AssistantCell = string | number | boolean | null;
-
-export interface AssistantTable {
-  title: string;
-  columns: string[];
-  rows: AssistantCell[][];
-}
+export {
+  assistantPanelPlacement,
+  assistantTableToCsv,
+  normalizeAssistantFabDock,
+  snapAssistantFabDock,
+} from "@r5industries/assistant-core";
+export type {
+  AssistantCell,
+  AssistantCompletion,
+  AssistantFabDock,
+  AssistantMessage,
+  AssistantRole,
+  AssistantTable,
+  AssistantToolCall,
+  AssistantWireFormat,
+} from "@r5industries/assistant-core";
 
 export interface AssistantVisualMetric {
   label: string;
@@ -59,23 +57,7 @@ export type AssistantVisual =
       bars: AssistantVisualBar[];
     };
 
-export interface AssistantToolResult {
-  ok: boolean;
-  content?: unknown;
-  error?: string;
-  table?: AssistantTable;
-  visual?: AssistantVisual;
-  download?: { filename: string; content: string; mimeType: string };
-}
-
-export interface AssistantCompletion {
-  text: string;
-  toolCalls: AssistantToolCall[];
-  model?: string;
-  providerContent?: unknown[];
-}
-
-export type AssistantWireFormat = "openai" | "anthropic" | "ollama";
+export type AssistantToolResult = AssistantCoreToolResult<AssistantVisual>;
 
 export type AssistantProviderId =
   | "none"
@@ -86,11 +68,9 @@ export type AssistantProviderId =
   | "ollama"
   | "custom";
 
-export interface AssistantProviderMeta {
+export interface AssistantProviderMeta extends AssistantCoreProviderMeta {
   id: AssistantProviderId;
   label: string;
-  wireFormat: AssistantWireFormat;
-  defaultBaseUrl: string;
   defaultModel: string;
   requiresApiKey: boolean;
   allowsCustomBaseUrl: boolean;
@@ -102,6 +82,7 @@ export const ASSISTANT_PROVIDERS = {
     id: "none",
     label: "Off",
     wireFormat: "openai",
+    openAiMaxTokensField: "max_tokens",
     defaultBaseUrl: "",
     defaultModel: "",
     requiresApiKey: false,
@@ -112,6 +93,7 @@ export const ASSISTANT_PROVIDERS = {
     id: "openai",
     label: "OpenAI",
     wireFormat: "openai",
+    openAiMaxTokensField: "max_tokens",
     defaultBaseUrl: "https://api.openai.com/v1",
     defaultModel: "gpt-4.1-mini",
     requiresApiKey: true,
@@ -132,6 +114,7 @@ export const ASSISTANT_PROVIDERS = {
     id: "gemini",
     label: "Google Gemini",
     wireFormat: "openai",
+    openAiMaxTokensField: "max_tokens",
     defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     defaultModel: "gemini-2.5-flash",
     requiresApiKey: true,
@@ -142,11 +125,13 @@ export const ASSISTANT_PROVIDERS = {
     id: "openrouter",
     label: "OpenRouter",
     wireFormat: "openai",
+    openAiMaxTokensField: "max_tokens",
     defaultBaseUrl: "https://openrouter.ai/api/v1",
     defaultModel: "openai/gpt-4.1-mini",
     requiresApiKey: true,
     allowsCustomBaseUrl: true,
     modelPlaceholder: "openai/gpt-4.1-mini",
+    headers: { "X-Title": "SpoolSync" },
   },
   ollama: {
     id: "ollama",
@@ -162,6 +147,7 @@ export const ASSISTANT_PROVIDERS = {
     id: "custom",
     label: "Custom OpenAI-compatible",
     wireFormat: "openai",
+    openAiMaxTokensField: "max_tokens",
     defaultBaseUrl: "http://127.0.0.1:1234/v1",
     defaultModel: "",
     requiresApiKey: false,
@@ -176,11 +162,6 @@ export interface AssistantConnectionConfig {
   provider: AssistantProviderId;
   baseUrl: string;
   model: string;
-}
-
-export interface AssistantFabDock {
-  edge: "left" | "right" | "top" | "bottom";
-  offset: number;
 }
 
 export interface AssistantPrefs {
@@ -228,22 +209,6 @@ export function normalizeAssistantConnectionConfig(raw: unknown): AssistantConne
       ? value.baseUrl.trim().slice(0, 500)
       : meta.defaultBaseUrl;
   return { provider, baseUrl, model: savedModel(value.model) };
-}
-
-export function normalizeAssistantFabDock(raw: unknown): AssistantFabDock | null {
-  const value = (raw && typeof raw === "object" ? raw : {}) as Partial<AssistantFabDock>;
-  const edges = ["left", "right", "top", "bottom"] as const;
-  if (!edges.includes(value.edge as AssistantFabDock["edge"])) return null;
-  // `Number(null)` and `Number("")` are 0, which would pin a missing offset to the start edge.
-  const given: unknown = value.offset;
-  const offset =
-    typeof given === "number" || (typeof given === "string" && given.trim())
-      ? Number(given)
-      : Number.NaN;
-  return {
-    edge: value.edge as AssistantFabDock["edge"],
-    offset: Number.isFinite(offset) ? Math.min(1, Math.max(0, offset)) : 1,
-  };
 }
 
 export function normalizeAssistantPrefs(raw: unknown): AssistantPrefs {
@@ -329,12 +294,6 @@ export function normalizeAssistantVisual(
   return { ok: false, error: 'Visual kind must be "metrics" or "bars".' };
 }
 
-export function serializeAssistantToolContent(payload: unknown): string {
-  if (typeof payload === "string") return payload.slice(0, 32_000);
-  const text = JSON.stringify(payload ?? null);
-  return text.length > 32_000 ? `${text.slice(0, 31_980)}…(truncated)` : text;
-}
-
 export function summarizeAssistantTableForModel(table: AssistantTable): Record<string, unknown> {
   return {
     shownToUser: true,
@@ -354,27 +313,6 @@ export function summarizeAssistantVisualForModel(visual: AssistantVisual): Recor
   };
 }
 
-function escapeCsvCell(cell: AssistantCell): string {
-  const raw = cell === null || cell === undefined ? "" : String(cell);
-  // Table text can come from untrusted inventory files; keep spreadsheets from reading it as a
-  // formula, as the other CSV exports do. Numbers keep their sign.
-  const text = typeof cell === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
-export function assistantTableToCsv(table: AssistantTable): string {
-  const lines = [table.columns.map(escapeCsvCell).join(",")];
-  for (const row of table.rows) {
-    lines.push(table.columns.map((_, index) => escapeCsvCell(row[index] ?? null)).join(","));
-  }
-  return lines.join("\r\n");
-}
-
 export function assistantTableFileName(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
-  return `${slug || "spoolsync-table"}.csv`;
+  return tableFileName(title, { fallback: "spoolsync-table", maxLength: 48, extension: "csv" });
 }

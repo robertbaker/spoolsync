@@ -1,6 +1,5 @@
+import type { SiteHeaderConfig } from "@r5industries/starwind-ui/types";
 import { SITE_BRAND_NAME } from "@spoolsync/web-shared/config/site";
-
-import type { SiteHeaderConfig } from "~/components/starwind/types";
 
 export const HEADER_UI_CONFIG: SiteHeaderConfig = {
   sticky: "fixed",

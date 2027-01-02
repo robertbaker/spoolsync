@@ -13,16 +13,7 @@
     "tsBuildInfoFile": "../../node_modules/.cache/spoolsync-site.tsbuildinfo"
   },
   "include": [".astro/types.d.ts", "src"],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "src/components/starwind/blocks/site/Footer/FooterNav.astro",
-    "src/components/starwind/blocks/site/Footer/SocialLinks.astro",
-    "src/components/starwind/blocks/site/SiteHeader/DesktopMegaNav.astro",
-    "src/components/starwind/blocks/site/SiteHeader/HeaderLogo.astro",
-    "src/components/starwind/controls/SEO/SEO.astro",
-    "src/components/starwind/layouts/SiteBaseLayout.astro"
-  ],
+  "exclude": ["dist", "node_modules"],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",

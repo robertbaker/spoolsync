@@ -1,3 +1,4 @@
+import { downloadBlob } from "@r5industries/shared/browser";
 import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
 import { combinedInventoryCsv } from "@spoolsync/core/workflow";
 import { asLoadResult, viewFilename, viewJson } from "@spoolsync/core/workflow";
@@ -45,13 +46,5 @@ export function combinedCsvFile(inventories: readonly LoadResult[], now: Date): 
 
 /** Saves a text file through a temporary object URL. */
 export function downloadTextFile(file: TextFile): void {
-  const url = URL.createObjectURL(new Blob([file.text], { type: `${file.type};charset=utf-8` }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = file.filename;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  downloadBlob(new Blob([file.text], { type: `${file.type};charset=utf-8` }), file.filename);
 }

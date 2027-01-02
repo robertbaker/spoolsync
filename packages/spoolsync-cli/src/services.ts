@@ -44,7 +44,11 @@ export function filamentDbApiKey(
   );
 }
 
-/** Resolve each connection when its turn is reached, preserving service load/error order. */
+/**
+ * Resolve each connection when its turn is reached, preserving service load/error order.
+ *
+ * @yields Each configured remote service.
+ */
 export function* remoteServices(
   options: Options,
   environment: Readonly<Record<string, string | undefined>>,

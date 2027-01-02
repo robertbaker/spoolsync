@@ -83,7 +83,15 @@ jobs:
 
       - name: Install dependencies
         if: steps.gate.outputs.release == 'true'
-        run: bun install --frozen-lockfile
+        env:
+          R5I_PACKAGES_TOKEN: ${{ secrets.R5I_PACKAGES_TOKEN }}
+        run: |
+          if [ -n "$R5I_PACKAGES_TOKEN" ]; then
+            printf '%s\n' '@r5industries:registry=https://npm.pkg.github.com/' \
+              "//npm.pkg.github.com/:_authToken=$R5I_PACKAGES_TOKEN" > "$HOME/.npmrc"
+            trap 'rm -f "$HOME/.npmrc"' EXIT
+          fi
+          bun install --frozen-lockfile
 
       - name: Release
         if: steps.gate.outputs.release == 'true'

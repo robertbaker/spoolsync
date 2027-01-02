@@ -11,7 +11,11 @@ const TABLES = {
   packages: /^data\/material-packages\/[^/]+\/[^/]+\.ya?ml$/,
 } as const;
 
-/** Regular files of a ustar archive, with the leading `<repo>-<ref>/` directory removed. */
+/**
+ * Regular files of a ustar archive, with the leading `<repo>-<ref>/` directory removed.
+ *
+ * @yields The path and text of each file.
+ */
 export function* tarFiles(archive: Uint8Array): Generator<{ path: string; text: string }> {
   const decoder = new TextDecoder();
   const field = (offset: number, length: number, header: Uint8Array) =>

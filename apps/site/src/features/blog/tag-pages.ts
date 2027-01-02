@@ -1,4 +1,4 @@
-import { slugify } from "~/components/starwind/lib/string";
+import { slugify } from "@r5industries/starwind-ui/lib/string";
 
 export interface TagPage<Post> {
   slug: string;

@@ -15,7 +15,7 @@ import {
 import { Icon } from "astro-icon/components";
 
 import ServiceMark from "~/components/ServiceMark.astro";
-import Badge from "~/components/starwind/controls/Badge/Badge.astro";
+import Badge from "@r5industries/starwind-ui/controls/Badge/Badge.astro";
 
 const apiLabel = (service: (typeof SERVICE_VIEWS)[number]) =>
   service.apiInBrowser ? "Browser and CLI" : service.apiCliOnly ? "CLI only" : "None";

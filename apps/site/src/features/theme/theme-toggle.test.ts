@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { toggleTheme } from "~/components/starwind/controls/ThemeToggle/themeToggleVariants.ts";
+import { toggleTheme } from "@r5industries/starwind-ui/controls/ThemeToggle/themeToggleVariants.ts";
 
 test("an interrupted theme transition still commits the theme and cleans up without rejected chains", async () => {
   const original = document.startViewTransition;

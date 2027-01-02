@@ -1,6 +1,7 @@
+import { formatDate } from "@r5industries/starwind-ui/lib/format";
+import { blogPostingStructuredData } from "@r5industries/starwind-ui/lib/structured-data";
 import type { CollectionEntry } from "astro:content";
 
-import { formatDate } from "~/components/starwind/lib/format";
 import { SITE_TITLE, SITE_URL } from "~/config";
 
 export function postMetadata(post: CollectionEntry<"blog">, coverImageSrc: string) {
@@ -10,24 +11,15 @@ export function postMetadata(post: CollectionEntry<"blog">, coverImageSrc: strin
   const postTopics = Array.from(new Set(post.data.tags ?? [])).filter(
     (tag): tag is string => typeof tag === "string" && tag.length > 0,
   );
-  const articleStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
+  const articleStructuredData = blogPostingStructuredData({
     headline: post.data.title,
     description: post.data.description,
     datePublished: publishDateIso,
-    dateModified: publishDateIso,
-    mainEntityOfPage: canonicalUrl,
-    image: new URL(coverImageSrc, siteBaseUrl).toString(),
-    author: {
-      "@type": "Person",
-      name: post.data.author,
-    },
-    publisher: {
-      "@type": "Person",
-      name: SITE_TITLE,
-    },
-    ...(postTopics.length ? { keywords: postTopics.join(", ") } : {}),
-  };
+    url: canonicalUrl,
+    image: new URL(coverImageSrc, siteBaseUrl),
+    author: post.data.author,
+    publisher: { "@type": "Person", name: SITE_TITLE },
+    keywords: postTopics,
+  });
   return { articleStructuredData, publishDateIso, postTopics };
 }

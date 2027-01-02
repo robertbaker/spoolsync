@@ -1,10 +1,7 @@
 import {
   ASSISTANT_PROVIDERS,
-  assistantEndpointUrl,
-  assistantRequestHeaders,
-  assistantWireFormatFor,
-  buildAssistantRequestBody,
-  parseAssistantResponse,
+  AssistantHttpError,
+  assistantProviders,
   type AssistantCompletion,
   type AssistantConnectionConfig,
   type AssistantMessage,
@@ -57,55 +54,56 @@ export async function requestAiCompletion(
 
   const provider = request.config.provider;
   const meta = ASSISTANT_PROVIDERS[provider];
-  const format = assistantWireFormatFor(provider);
-  const url = assistantEndpointUrl(provider, request.config.baseUrl);
-  const headers = assistantRequestHeaders(provider, request.apiKey);
-  const body = buildAssistantRequestBody(format, {
-    model,
-    system: request.system,
-    messages: request.messages,
-    tools: request.tools,
-  });
-
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   const signal = request.signal ? AbortSignal.any([request.signal, timeout]) : timeout;
 
-  let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
+    return await assistantProviders.complete(provider, {
+      apiKey: request.apiKey,
+      baseUrl: request.config.baseUrl,
+      model,
+      system: request.system,
+      messages: request.messages,
+      tools: request.tools,
       signal,
+      send: async ({ url, method, headers, body, signal }) => {
+        let response: Response;
+        try {
+          response = await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            signal: signal ?? null,
+          });
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "TimeoutError") {
+            throw new Error(`${meta.label} timed out after ${REQUEST_TIMEOUT_MS / 1000}s.`);
+          }
+          if (request.signal?.aborted) throw error;
+          if (provider === "ollama") {
+            throw new Error(
+              `Could not reach Ollama at ${request.config.baseUrl}. Make sure Ollama is running and allows this origin (OLLAMA_ORIGINS).`,
+            );
+          }
+          throw new Error(
+            `Network error reaching ${meta.label}: ${error instanceof Error ? error.message : String(error)}`,
+            { cause: error },
+          );
+        }
+
+        let data: unknown = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+        return { status: response.status, data };
+      },
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new Error(`${meta.label} timed out after ${REQUEST_TIMEOUT_MS / 1000}s.`);
-    }
-    if (request.signal?.aborted) throw error;
-    if (provider === "ollama") {
-      throw new Error(
-        `Could not reach Ollama at ${request.config.baseUrl}. Make sure Ollama is running and allows this origin (OLLAMA_ORIGINS).`,
-      );
-    }
-    throw new Error(
-      `Network error reaching ${meta.label}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
+    if (!(error instanceof AssistantHttpError)) throw error;
+    throw new Error(extractErrorMessage(error.data, error.status, meta.label), { cause: error });
   }
-
-  let data: unknown = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    throw new Error(extractErrorMessage(data, response.status, meta.label));
-  }
-
-  return parseAssistantResponse(format, data);
 }
 
 export interface AiModelOption {

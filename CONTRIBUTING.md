@@ -4,7 +4,7 @@ Thanks for considering a contribution. For a large change, open an issue first s
 
 ## Development setup
 
-SpoolSync uses Bun (version 1.2 or later), Astro, TypeScript, and Tailwind. Starwind UI components are vendored in `apps/site/src/components/starwind/`; dependencies install from the package manifests without a GitHub Packages token.
+SpoolSync uses Bun (version 1.2 or later), Astro, TypeScript, and Tailwind. The site's components come from `@r5industries/starwind-ui`, and the assistant's provider-neutral core from `@r5industries/assistant-core`. Until both are on the public npm registry, installing them needs a GitHub Packages token with `read:packages`, set up for the `@r5industries` scope in your `~/.npmrc`. After changing which library components a page renders, run `bun run --cwd apps/site sources`.
 
 ```sh
 bun install

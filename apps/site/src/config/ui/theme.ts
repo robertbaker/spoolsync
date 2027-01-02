@@ -4,7 +4,7 @@
  * @module config/ui/theme
  */
 
-import type { SiteThemeConfig } from "~/components/starwind/types";
+import type { SiteThemeConfig } from "@r5industries/starwind-ui/types";
 
 export const THEME_UI_CONFIG: SiteThemeConfig = {
   storageKey: "color-theme",

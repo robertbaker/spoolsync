@@ -562,6 +562,19 @@
     padding: 0;
     font-size: inherit;
   }
+  .msg-assistant :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0.35rem 0;
+    font-size: 0.78rem;
+  }
+  .msg-assistant :global(th),
+  .msg-assistant :global(td) {
+    border: 1px solid var(--line);
+    padding: 0.2rem 0.45rem;
+    text-align: start;
+  }
   .msg-assistant :global(h3),
   .msg-assistant :global(h4),
   .msg-assistant :global(h5) {

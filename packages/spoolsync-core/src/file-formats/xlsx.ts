@@ -52,6 +52,8 @@ function attribute(attributes: string, name: string): string | undefined {
  * Walks the elements named `name` (any namespace prefix) with `indexOf` scans instead of lazy
  * regexes, so an unterminated tag in a hostile file ends the walk rather than rescanning the rest
  * of the document once per tag. Self-closing tags such as `<c/>` have an undefined body.
+ *
+ * @yields Each element's attribute text and body.
  */
 function* elements(
   xml: string,
@@ -77,7 +79,11 @@ function* elements(
   }
 }
 
-/** Walks the start tags named `name`, yielding their attributes, for attribute-only elements. */
+/**
+ * Walks the start tags named `name`, for attribute-only elements.
+ *
+ * @yields The attribute text of each tag.
+ */
 function* startTags(xml: string, name: string): Generator<string> {
   const open = new RegExp(`<(?:\\w+:)?${name}\\b`, "g");
   while (open.exec(xml)) {

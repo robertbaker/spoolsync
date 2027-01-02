@@ -5,13 +5,14 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
 import ArchiveHero from "~/components/resources/ArchiveHero.astro";
-import BlogPostCard from "~/components/starwind/blocks/blog/PostCard/BlogPostCard.astro";
-import CompactPostCard from "~/components/starwind/blocks/blog/PostCard/CompactPostCard.astro";
-import FeaturedPostCard from "~/components/starwind/blocks/blog/PostCard/FeaturedPostCard.astro";
-import Button from "~/components/starwind/controls/Button/Button.astro";
-import Pagination from "~/components/starwind/controls/Pagination/Pagination.astro";
-import { getReadingTime } from "~/components/starwind/lib/format";
+import PostCardGrid from "@r5industries/starwind-ui/blocks/blog/PostCard/PostCardGrid.astro";
+import PostCardCompact from "@r5industries/starwind-ui/blocks/blog/PostCard/PostCardCompact.astro";
+import PostCardFeatured from "@r5industries/starwind-ui/blocks/blog/PostCard/PostCardFeatured.astro";
+import Button from "@r5industries/starwind-ui/controls/Button/Button.astro";
+import Pagination from "@r5industries/starwind-ui/controls/Pagination/Pagination.astro";
+import { getReadingTime } from "@r5industries/starwind-ui/lib/format";
 import { BLOG_PAGE_SIZE } from "~/config/blog-pagination";
+import { COVER_CLASSES } from "~/features/blog/cover";
 import { newestFirst } from "~/features/blog/order";
 
 const BLOG_META = {
@@ -92,26 +93,30 @@ const archiveDescription =
         ]}
       >
         <h2 class="sr-only">Featured posts</h2>
-        <FeaturedPostCard
+        <PostCardFeatured
           title={featuredPost.data.title}
           description={featuredPost.data.description}
           id={featuredPost.id}
-          coverImage={featuredPost.data.coverImage}
+          image={featuredPost.data.coverImage}
           coverAlt={featuredPost.data.coverAlt}
           pubDate={new Date(featuredPost.data.pubDate)}
           author={featuredPost.data.author}
           tags={featuredPost.data.tags ?? []}
           readingMinutes={getReadingTime(featuredPost.body ?? "")}
+          basePath="/resources"
+          authorTitle="Every spool, in sync"
+          classes={{ image: COVER_CLASSES }}
         />
         {compactPosts.length > 0 && (
           <div class="flex flex-col gap-6">
             {compactPosts.map((post: CollectionEntry<"blog">) => (
-              <CompactPostCard
+              <PostCardCompact
                 title={post.data.title}
                 id={post.id}
-                coverImage={post.data.coverImage}
+                image={post.data.coverImage}
                 coverAlt={post.data.coverAlt}
                 tags={post.data.tags ?? []}
+                basePath="/resources"
               />
             ))}
           </div>
@@ -149,17 +154,19 @@ const archiveDescription =
 
         <div class="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
           {gridPosts.map((post: CollectionEntry<"blog">, index: number) => (
-            <BlogPostCard
+            <PostCardGrid
               title={post.data.title}
               description={post.data.description}
               id={post.id}
-              coverImage={post.data.coverImage}
+              image={post.data.coverImage}
               coverAlt={post.data.coverAlt}
               pubDate={new Date(post.data.pubDate)}
               author={post.data.author}
               tags={post.data.tags ?? []}
-              index={index}
               readingMinutes={getReadingTime(post.body ?? "")}
+              basePath="/resources"
+              kicker={index < 3 ? "New" : "Guide"}
+              classes={{ image: COVER_CLASSES }}
             />
           ))}
         </div>

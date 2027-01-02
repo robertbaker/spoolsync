@@ -1,3 +1,4 @@
+import type { SimpleSiteConfig } from "@r5industries/starwind-ui/types";
 import {
   CONTACT_FORM_URL,
   SITE_BRAND_NAME,
@@ -5,8 +6,6 @@ import {
   SITE_URL,
   SOCIAL_LINKS,
 } from "@spoolsync/web-shared/config/site";
-
-import type { SimpleSiteConfig } from "~/components/starwind/types";
 
 import { FOOTER_UI_CONFIG } from "./ui/footer";
 import { HEADER_UI_CONFIG } from "./ui/header";

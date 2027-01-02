@@ -6,11 +6,21 @@ import {
   type AssistantPrefs,
 } from "@spoolsync/core/assistant";
 
-export const AI_CONFIG_STORAGE_KEY = "spoolsync:ai:config";
-export const AI_KEY_STORAGE_KEY = "spoolsync:ai:key";
-export const ASSISTANT_PREFS_STORAGE_KEY = "spoolsync:ai:prefs";
-export const AI_SETTINGS_CHANGED_EVENT = "spoolsync:ai-settings-changed";
-export const AI_CHAT_FORGOTTEN_EVENT = "spoolsync:ai-chat-forgotten";
+import {
+  AI_CONFIG_STORAGE_KEY,
+  AI_KEY_STORAGE_KEY,
+  AI_SETTINGS_CHANGED_EVENT,
+  ASSISTANT_PREFS_STORAGE_KEY,
+  AI_CHAT_FORGOTTEN_EVENT,
+} from "./ai-storage";
+
+export {
+  AI_CHAT_FORGOTTEN_EVENT,
+  AI_CONFIG_STORAGE_KEY,
+  AI_KEY_STORAGE_KEY,
+  AI_SETTINGS_CHANGED_EVENT,
+  ASSISTANT_PREFS_STORAGE_KEY,
+};
 
 function getStorage(): Storage | null {
   try {
