@@ -160,7 +160,15 @@ test("health preview adds, edits, and removes staged fixes while keeping other c
   await expect(add).toBeFocused();
   await expect(downloadFile).toBeEnabled();
   await add.click();
-  await page.getByRole("button", { name: "Select all 1 available" }).click();
+  const selectFixSpools = page.getByRole("button", { name: "Select all 1 available" });
+  await selectFixSpools.click();
+  const eligible = page.getByRole("list", { name: "Eligible spools" });
+  await expect(eligible.getByRole("checkbox", { name: /Green/ })).toBeChecked();
+  await selectFixSpools.press("Control+z");
+  await expect(eligible.getByRole("checkbox", { name: /Green/ })).not.toBeChecked();
+  await expect(red.getByRole("checkbox")).not.toBeChecked();
+  await selectFixSpools.press("Control+Shift+z");
+  await expect(eligible.getByRole("checkbox", { name: /Green/ })).toBeChecked();
   await weight.fill("750");
   await page.getByRole("button", { name: "Stage fix", exact: true }).click();
   await expect(page).toHaveURL(/#\/apply\?from=health$/);

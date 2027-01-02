@@ -24,13 +24,17 @@
   {pressed}
   aria-label={count === undefined ? undefined : label}
   aria-describedby={count === undefined ? undefined : countId}
-  ref={(element: HTMLButtonElement | null) => { button = element ?? undefined; }}
+  ref={(element: HTMLButtonElement | null) => {
+    button = element ?? undefined;
+  }}
   {disabled}
   onPressedChange={() => onclick()}
 >
   {label}
   {#if count !== undefined}
-    <span class="count" id={countId}>{count.toLocaleString()}<span class="sr-only">{count === 1 ? " result" : " results"}</span></span>
+    <span class="count" id={countId}>
+      {count.toLocaleString()}<span class="sr-only">{count === 1 ? " result" : " results"}</span>
+    </span>
   {/if}
 </ToggleRoot>
 

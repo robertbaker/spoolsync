@@ -48,8 +48,9 @@ export function filamentDbApiKey(
 export function* remoteServices(
   options: Options,
   environment: Readonly<Record<string, string | undefined>>,
+  target?: SourceId,
 ): Generator<RemoteService> {
-  if (options.spoolmanUrl) {
+  if (options.spoolmanUrl && (!target || target === "spoolman")) {
     const token = options.spoolmanToken ?? environment["SPOOLMAN_TOKEN"];
     const connection = {
       baseUrl: options.spoolmanUrl,
@@ -63,7 +64,7 @@ export function* remoteServices(
         (await applyAndReloadSpoolman(connection, changes, progress)).log,
     };
   }
-  if (options.filamentdbUrl) {
+  if (options.filamentdbUrl && (!target || target === "filamentdb")) {
     const token = options.filamentdbToken ?? environment["FILAMENTDB_TOKEN"];
     const connection = {
       baseUrl: options.filamentdbUrl,
@@ -77,7 +78,7 @@ export function* remoteServices(
         (await applyAndReloadFilamentDb(connection, changes, progress)).log,
     };
   }
-  if (options.filamentDbUrl) {
+  if (options.filamentDbUrl && (!target || target === "filamentDbApp")) {
     const token = filamentDbApiKey(options, environment);
     const connection = {
       baseUrl: options.filamentDbUrl,
@@ -91,7 +92,7 @@ export function* remoteServices(
         (await applyAndReloadFilamentDbApp(connection, changes, progress)).log,
     };
   }
-  if (options.bambuddyUrl) {
+  if (options.bambuddyUrl && (!target || target === "bambuddy")) {
     const apiKey = options.bambuddyToken ?? environment["BAMBUDDY_API_KEY"];
     if (!apiKey)
       throw new Error(
@@ -106,7 +107,7 @@ export function* remoteServices(
         (await applyAndReloadBambuddy(connection, changes, progress)).log,
     };
   }
-  if (options.printstudioUrl) {
+  if (options.printstudioUrl && (!target || target === "printstudio")) {
     const operatorId = options.printstudioOperator ?? environment["PRINTSTUDIO_OPERATOR_ID"];
     if (!operatorId)
       throw new Error(
@@ -121,7 +122,7 @@ export function* remoteServices(
         (await applyAndReloadPrintStudio(connection, changes, progress)).log,
     };
   }
-  if (options.filadexUrl && options.filadexUser) {
+  if (options.filadexUrl && options.filadexUser && (!target || target === "filadex")) {
     const password = environment["FILADEX_PASSWORD"];
     if (!password) throw new Error("Set FILADEX_PASSWORD to the Filadex account password.");
     const connection = {

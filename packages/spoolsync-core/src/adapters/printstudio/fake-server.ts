@@ -25,7 +25,7 @@ export function createFakePrintStudio(initial: PrintStudioLot[] = [], operatorId
     if (method === "POST" && adjust) {
       const lot = store.get(decodeURIComponent(adjust[1]!));
       if (!lot) return Response.json({ error: "missing" }, { status: 404 });
-      lot["quantityOnHand"] = Number(lot["quantityOnHand"]) + body.quantityDelta;
+      lot["quantityOnHand"] = Number(lot["quantityOnHand"] ?? 0) + body.quantityDelta;
       return Response.json({ material: lot });
     }
     const details = /^\/api\/materials\/([^/]+)\/details$/.exec(url.pathname);

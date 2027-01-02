@@ -245,11 +245,13 @@
     }
   }
 
-  function recordAttempt(attempt: RollbackAttempt): void {
+  function recordAttempt(attempt: RollbackAttempt, checkpoint = false): void {
     const next = attempts.some(({ id }) => id === attempt.id)
       ? attempts.map((item) => (item.id === attempt.id ? attempt : item))
       : [...attempts, attempt];
-    reportSaved = saveRollbackAttempt(rollback, attempt);
+    const saved = saveRollbackAttempt(rollback, attempt);
+    if (checkpoint && !saved) throw new Error(tr("app.rb.checkpointFailed"));
+    reportSaved = saved;
     attempts = reportSaved ? (readRollbackReport(rollback.id)?.report.attempts ?? next) : next;
     viewedId = attempt.id;
     if (reportSaved) onReportSaved();
@@ -275,8 +277,8 @@
           onApplied,
           isActive: () => !disposed,
           record(attempt) {
+            recordAttempt(attempt, attempt.pending === true);
             if (attempt.pending) retryReview = undefined;
-            recordAttempt(attempt);
           },
           confirm: (details, changes) => {
             const fieldCount = changes.reduce((count, change) => count + change.changes.length, 0);
@@ -315,6 +317,10 @@
       } else if (result.kind === "recheck-failed") {
         if (!retryReview) preview = undefined;
         message = result.error instanceof Error ? result.error.message : tr("app.rb.recheckFailed");
+      } else if (result.kind === "checkpoint-failed") {
+        status.replaceChildren();
+        message =
+          result.error instanceof Error ? result.error.message : tr("app.rb.checkpointFailed");
       } else if (result.kind === "blocked") {
         message = tr("app.rb.blocked");
       } else if (result.kind === "completed") {

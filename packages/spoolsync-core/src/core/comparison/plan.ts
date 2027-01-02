@@ -112,11 +112,13 @@ function groupLinks(group: SpoolGroup, ambiguous: ReadonlySet<string>): CrossIds
   for (const source of presentSources(group)) {
     const member = group.members[source]!;
     if (source === "bambuddy" && member.crossIds.bambuddyId === undefined) continue;
+    const key = NATIVE_CROSS_ID[source];
+    delete links[key];
     const id =
       source === "spoolman" || source === "bambuddy" ? Number(member.sourceId) : member.sourceId;
     if (typeof id === "number" && !Number.isFinite(id)) continue;
     if (ambiguous.has(crossIdKey(source, id))) continue;
-    (links as Record<string, unknown>)[NATIVE_CROSS_ID[source]] = id;
+    (links as Record<string, unknown>)[key] = id;
   }
   return links;
 }

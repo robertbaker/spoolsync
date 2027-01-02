@@ -1,14 +1,26 @@
+import type { CommonSpool, LoadResult } from "@spoolsync/core/core/model";
+import { spoolKey } from "@spoolsync/core/workflow";
 import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
 
 import { tr, trNumber } from "../../i18n";
 
-/** When each spool was last dried, by spool key (`spoolman:12`), as a local calendar day. */
+/** When each spool was last dried, as a local calendar day. */
 export const DRYING_LOG_KEY = "spoolsync:drying-log";
 /** Upper bound on remembered spools, so damaged storage cannot grow without limit. */
 export const MAX_DRYING_LOG = 2000;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
+
+/** API inventories can reuse native spool IDs on different servers or accounts. */
+export function dryingSpoolKey(
+  spool: Pick<CommonSpool, "source" | "sourceId">,
+  inventory: Pick<LoadResult, "origin" | "connectionId"> | undefined,
+): string {
+  return inventory?.origin === "api"
+    ? JSON.stringify([spool.source, inventory.connectionId ?? null, spool.sourceId])
+    : spoolKey(spool);
+}
 
 function dayTimestamp(day: string): number | null {
   if (!DAY.test(day)) return null;

@@ -6,7 +6,11 @@ import { localDay } from "@spoolsync/web-shared/i18n";
 import { download } from "../../browser/file-download";
 import { tr } from "../../i18n";
 import { invalidateApiInventory } from "../sources/invalidate-inventory";
-import { clearLoadResult, saveLoadResult } from "../sources/inventory-storage";
+import {
+  clearLoadResult,
+  saveLoadResult,
+  storedInventoryVersion,
+} from "../sources/inventory-storage";
 import { recordSyncHistory } from "../sync-history/history-storage";
 import { rollbackHook } from "../sync-history/rollback-hook";
 import { withWorkspaceRollback } from "../sync-history/write-history";
@@ -50,6 +54,7 @@ export function createWorkspaceApply(
         onApplied();
       },
       invalidate: invalidateApiInventory,
+      storedInventoryVersion,
     },
     (inventory) => {
       if (!saveLoadResult(inventory)) {

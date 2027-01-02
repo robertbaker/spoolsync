@@ -1,10 +1,17 @@
 <script lang="ts">
-  import { CLI_DOCS_URL } from "../command-palette/commands";
-  import { openPalette, openSetup, openShortcuts, pwaActions, shell, startTour } from "./shell-state.svelte";
-  import { assistantChat } from "../assistant/assistant-chat.svelte";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
   import { tr } from "../../i18n";
+  import { assistantChat } from "../assistant/assistant-chat.svelte";
+  import { CLI_DOCS_URL } from "../command-palette/commands";
   import { revealSection } from "./reveal";
+  import {
+    openPalette,
+    openSetup,
+    openShortcuts,
+    pwaActions,
+    shell,
+    startTour,
+  } from "./shell-state.svelte";
   import ShellAppearance from "./ShellAppearance.svelte";
 
   // 24px stroke icon paths, one per footer entry.
@@ -21,31 +28,151 @@
 </script>
 
 <div class="rail-actions">
-  <ButtonRoot class="rail-search" data-tour="palette" aria-haspopup="dialog"
-    aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} onclick={() => openPalette()}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+  <ButtonRoot
+    class="rail-search"
+    data-tour="palette"
+    aria-haspopup="dialog"
+    aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
+    onclick={() => openPalette()}
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m16 16 5 5" />
     </svg>
     <span>{tr("app.shell.search")}</span>
     <kbd aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</kbd>
   </ButtonRoot>
   {#if shell.installAvailable}
-    <ButtonRoot class="rail-action" onclick={() => pwaActions.install()}>{tr("app.shell.install")}</ButtonRoot>
+    <ButtonRoot class="rail-action" onclick={() => pwaActions.install()}>
+      {tr("app.shell.install")}
+    </ButtonRoot>
   {/if}
   {#if shell.updateWaiting}
-    <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>{tr("app.shell.update")}</ButtonRoot>
+    <ButtonRoot class="rail-action" onclick={() => pwaActions.update()}>
+      {tr("app.shell.update")}
+    </ButtonRoot>
   {/if}
   <div class="rail-ai">
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Alt+A" onclick={() => assistantChat.toggle()}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.ai} /></svg>{tr("app.ai.title")}</ButtonRoot>
+    <ButtonRoot
+      class="rail-action"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Alt+A"
+      onclick={() => assistantChat.toggle()}
+    >
+      <svg
+        class="rail-icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d={icons.ai} />
+      </svg>{tr("app.ai.title")}
+    </ButtonRoot>
   </div>
   <details class="rail-group">
     <summary>{tr("app.shell.help")}</summary>
     <div class="rail-help">
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.tour} /></svg>{tr("app.shell.tour")}</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.setup} /></svg>{tr("app.shell.setup")}</ButtonRoot>
-    <ButtonRoot class="rail-action" aria-haspopup="dialog" aria-keyshortcuts="Shift+?" onclick={openShortcuts}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.keys} /></svg>{tr("app.shell.shortcuts")}</ButtonRoot>
-    <ButtonRoot class="rail-action" onclick={() => revealSection("settings", "changelog-title")}><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.changelog} /></svg>{tr("app.log.title")}</ButtonRoot>
-    <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer"><svg class="rail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons.cli} /></svg>{tr("app.shell.cli")}<span class="visually-hidden"> {tr("app.shell.newTab")}</span> <span aria-hidden="true" class="rail-out">↗</span></a>
+      <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={startTour}>
+        <svg
+          class="rail-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icons.tour} />
+        </svg>{tr("app.shell.tour")}
+      </ButtonRoot>
+      <ButtonRoot class="rail-action" aria-haspopup="dialog" onclick={openSetup}>
+        <svg
+          class="rail-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icons.setup} />
+        </svg>{tr("app.shell.setup")}
+      </ButtonRoot>
+      <ButtonRoot
+        class="rail-action"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Shift+?"
+        onclick={openShortcuts}
+      >
+        <svg
+          class="rail-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icons.keys} />
+        </svg>{tr("app.shell.shortcuts")}
+      </ButtonRoot>
+      <ButtonRoot class="rail-action" onclick={() => revealSection("settings", "changelog-title")}>
+        <svg
+          class="rail-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icons.changelog} />
+        </svg>{tr("app.log.title")}
+      </ButtonRoot>
+      <a href={CLI_DOCS_URL} target="_blank" rel="noopener noreferrer">
+        <svg
+          class="rail-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icons.cli} />
+        </svg>{tr("app.shell.cli")}<span class="visually-hidden">{tr("app.shell.newTab")}</span>
+        <span aria-hidden="true" class="rail-out">↗</span>
+      </a>
     </div>
   </details>
   <details class="rail-group">
@@ -127,12 +254,28 @@
     list-style: none;
   }
 
-  .rail-group summary::-webkit-details-marker { display: none; }
-  .rail-group summary::after { content: "▾"; font-size: 10px; }
-  .rail-group[open] summary::after { rotate: 180deg; }
-  .rail-group summary:hover { background: var(--secondary); color: var(--ink); }
-  .rail-group summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .rail-group > :global(.rail-appearance), .rail-group > .rail-help { margin-block-start: 0.25rem; }
+  .rail-group summary::-webkit-details-marker {
+    display: none;
+  }
+  .rail-group summary::after {
+    content: "▾";
+    font-size: 10px;
+  }
+  .rail-group[open] summary::after {
+    rotate: 180deg;
+  }
+  .rail-group summary:hover {
+    background: var(--secondary);
+    color: var(--ink);
+  }
+  .rail-group summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .rail-group > :global(.rail-appearance),
+  .rail-group > .rail-help {
+    margin-block-start: 0.25rem;
+  }
 
   .rail-group::details-content {
     interpolate-size: allow-keywords;

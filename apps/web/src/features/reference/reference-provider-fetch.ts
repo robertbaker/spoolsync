@@ -63,12 +63,13 @@ export interface ProviderFetchOptions {
 /**
  * Gets a provider's catalog with as little traffic to the service as possible, newest data first:
  *
- * 1. A copy this browser kept, or the snapshot built into the site (whichever is newer), is used while
- *    it is fresh (the TTL, default 24 hours).
- * 2. Once stale, one small request asks the service whether anything changed; if not, the copy is kept
- *    and marked current. If the service cannot be reached the copy is used and the person is told.
- * 3. Only when the data changed, there is no copy, or `force` is set, is the catalog downloaded, and
- *    it is kept for next time.
+ * 1. A copy this browser kept, or the snapshot built into the site (whichever is newer), is used
+ *    while it is fresh (the TTL, default 24 hours).
+ * 2. Once stale, one small request asks the service whether anything changed; if not, the copy is
+ *    kept and marked current. If the service cannot be reached the copy is used and the person is
+ *    told.
+ * 3. Only when the data changed, there is no copy, or `force` is set, is the catalog downloaded,
+ *    and it is kept for next time.
  *
  * Snapshots and the freshness check apply to a provider's built-in address and mapping only. Only
  * the latest request is applied.
@@ -125,7 +126,7 @@ export async function fetchProviderCatalog(
     if (!options.force) {
       const meta = store.loadCache()[providerId];
       if (meta && meta.key === key) {
-        const filaments = await store.loadCatalog(providerId);
+        const filaments = await store.loadCatalog(providerId, meta);
         if (superseded()) return { kind: "stale" };
         if (filaments) base = { meta, filaments, from: "cache" };
       }
@@ -133,12 +134,21 @@ export async function fetchProviderCatalog(
     if (built.builtIn && snapshots && (!options.force || provider.snapshotOnly)) {
       const snapshot = await snapshots.load(providerId, signal).catch(() => null);
       if (superseded()) return { kind: "stale" };
-      if (snapshot && (!base || snapshot.generatedAt > base.meta.fetchedAt)) {
+      if (
+        snapshot &&
+        (!snapshot.configKey || snapshot.configKey === cacheKey(built.config)) &&
+        (!base ||
+          snapshot.generatedAt > (base.meta.catalogAt ?? base.meta.fetchedAt) ||
+          (provider.snapshotOnly &&
+            base.meta.catalogAt === undefined &&
+            snapshot.sourceToken !== base.meta.sourceToken))
+      ) {
         base = {
           meta: {
             providerId,
             key,
             fetchedAt: snapshot.generatedAt,
+            catalogAt: snapshot.generatedAt,
             ttlMs: ttl,
             attribution: snapshot.attribution,
             license: snapshot.license,
@@ -163,7 +173,7 @@ export async function fetchProviderCatalog(
         await store.saveCache({ ...meta, filaments: copy.filaments });
         if (superseded()) return { kind: "stale" };
       } else if (confirmedAt !== undefined) {
-        store.touchCache(providerId, confirmedAt);
+        store.touchCache(providerId, confirmedAt, copy.meta);
       }
       const info = infoFor(copy.from, meta, copy.filaments.length, { note });
       host.setCatalog(copy.filaments, info);

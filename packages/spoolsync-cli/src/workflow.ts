@@ -13,6 +13,7 @@ import { loadReferenceFile, referenceMismatches, runReference } from "./referenc
 import { reportInventoryOnly, reportWorkflow } from "./report";
 import { runRestore, saveRollbackBeforeWrite } from "./rollback";
 import type { CliDependencies, CliOutput } from "./runtime";
+import { isInventoryReportOnly } from "./validate-options";
 
 export async function runWorkflow(
   options: Options,
@@ -66,20 +67,13 @@ export async function runWorkflow(
     throw error;
   }
   const loadedSpools = allSpools(loaded.values());
-  // `--cleanup-report` on its own lists proposals for what is loaded and plans nothing.
-  const cleanupOnly = options.cleanupReport && !options.cleanup;
-  // The same for `--reference-report` without `--reference`. The reference file is read once here.
   const referenceFile = await loadReferenceFile(options, dependencies);
   const reference = referenceFile ? runReference(referenceFile, loaded, options) : undefined;
-  const referenceOnly = Boolean(options.referenceReport) && !options.reference;
   const mismatched = Boolean(
     options.failOnMismatch && reference && referenceMismatches(reference).total,
   );
   if (
-    options.summary ||
-    options.reorder ||
-    cleanupOnly ||
-    referenceOnly ||
+    isInventoryReportOnly(options) ||
     (options.exportCsv && loaded.size < 2 && !options.cleanup)
   ) {
     // Nothing to compare: a report of what is loaded, an export of it, or both.
@@ -194,6 +188,7 @@ export async function runWorkflow(
       written,
       exportWarnings,
       rollbackFiles,
+      ...(!activeOptions.reference && reference ? { referenceReport: reference } : {}),
       ...(changes ? { changes } : {}),
     },
     output,

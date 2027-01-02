@@ -3,15 +3,20 @@
   import { isTypingTarget } from "@spoolsync/web-shared/features/keyboard-shortcuts/shortcuts";
 
   import type { PaletteDestination } from "../command-palette/commands";
-  import { ShortcutSequence } from "./shell-shortcuts";
-  import { openPalette, openShortcuts, shell } from "./shell-state.svelte";
   import PaletteDialog from "../command-palette/PaletteDialog.svelte";
   import PwaStatus from "../offline/PwaStatus.svelte";
   import SetupGuide from "../onboarding/SetupGuide.svelte";
-  import ShortcutsDialog from "./ShortcutsDialog.svelte";
   import TourDialog from "../onboarding/TourDialog.svelte";
+  import { ShortcutSequence } from "./shell-shortcuts";
+  import { openPalette, openShortcuts, shell } from "./shell-state.svelte";
+  import ShortcutsDialog from "./ShortcutsDialog.svelte";
 
-  let { destinations, current, inventories, onRedraw }: {
+  let {
+    destinations,
+    current,
+    inventories,
+    onRedraw,
+  }: {
     destinations: readonly PaletteDestination[];
     current: string;
     inventories: readonly LoadResult[];

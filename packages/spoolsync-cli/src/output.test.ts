@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  link,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -70,6 +80,21 @@ test("accepts distinct existing files", async () => {
   await writeFile(output, "old export");
   await validateOutputPaths([input], [output]);
 });
+
+test.skipIf(process.platform !== "win32")(
+  "rejects a read-only Windows export before staging",
+  async () => {
+    await chmod(input, 0o444);
+    try {
+      await expect(stageOutputFiles(directory, [{ filename: input, text: "NEW" }])).rejects.toThrow(
+        "Export destination is read-only",
+      );
+      expect(await readFile(input, "utf8")).toBe("original");
+    } finally {
+      await chmod(input, 0o666);
+    }
+  },
+);
 
 test("staged exports leave previous files intact until commit and clean up afterward", async () => {
   const output = path.join(directory, "output.json");

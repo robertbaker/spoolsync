@@ -24,11 +24,14 @@ export interface ReferenceStore {
   /** What is kept, without the records (small, so it can be read at once). */
   loadCache(): Record<string, ReferenceCacheMeta>;
   /** The kept records of one provider; `null` when none are kept or they cannot be read. */
-  loadCatalog(providerId: string): Promise<ReferenceFilament[] | null>;
+  loadCatalog(
+    providerId: string,
+    expected?: ReferenceCacheMeta,
+  ): Promise<ReferenceFilament[] | null>;
   /** Keeps a catalog; `false` when it could not be stored (the page still works from memory). */
   saveCache(entry: ReferenceCacheEntry): Promise<boolean>;
   /** Marks the kept catalog as confirmed current at `fetchedAt`, without rewriting its records. */
-  touchCache(providerId: string, fetchedAt: number): void;
+  touchCache(providerId: string, fetchedAt: number, expected?: ReferenceCacheMeta): void;
   clearCache(providerId?: string): Promise<void>;
 }
 

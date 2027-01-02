@@ -1,6 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { rejects } from "node:assert/strict";
 
+import { applyAndReloadTigertag } from "../../apply";
 import { buildPlan } from "../../core/compare";
 import { matchSpools } from "../../core/match";
 import { makeSpool } from "../../core/testing";
@@ -58,6 +59,49 @@ function fakeFirestore(patchStatus = 200) {
 }
 
 describe("optimistic concurrency", () => {
+  test("the public apply path sends the reviewed version through a new client", async () => {
+    const oldTime = "2024-01-05T00:00:00.000000Z";
+    const newTime = "2024-02-02T00:00:00.000000Z";
+    let currentTime = oldTime;
+    const versions: Array<string | null> = [];
+    const fetchMock = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/racks")) return Response.json({ documents: [] });
+      if (init?.method === "PATCH") {
+        versions.push(url.searchParams.get("currentDocument.updateTime"));
+        return Response.json({ error: { status: "FAILED_PRECONDITION" } }, { status: 400 });
+      }
+      return Response.json({
+        documents: [{ name: "inventory/docA", updateTime: currentTime, fields: typedFields }],
+      });
+    };
+    const fetchSpy = spyOn(globalThis, "fetch").mockImplementation(
+      Object.assign(fetchMock, { preconnect: fetch.preconnect }),
+    );
+    try {
+      const inventory = await loadTigertagCloud(new TigertagCloud(session));
+      currentTime = newTime;
+      const { log } = await applyAndReloadTigertag(
+        session,
+        [
+          {
+            kind: "update",
+            source: "tigertag",
+            spool: inventory.spools[0]!,
+            groupId: "group",
+            changes: [{ field: "remainingWeight", from: 870, to: 850 }],
+            links: {},
+          },
+        ],
+        () => {},
+      );
+      expect(versions).toEqual([oldTime]);
+      expect(log[0]?.ok).toBe(false);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
   test("sends the loaded updateTime as a precondition", async () => {
     const { fetchImpl, patches } = fakeFirestore();
     const cloud = new TigertagCloud(session, () => {}, fetchImpl);

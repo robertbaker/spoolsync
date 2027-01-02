@@ -54,6 +54,7 @@
   } from "@spoolsync/core/workflow";
   import type { SyncSession } from "@spoolsync/core/workflow";
   import { local, read, write } from "@spoolsync/web-shared/browser/storage-access";
+  import { onDestroy } from "svelte";
 
   import { download } from "../../browser/file-download";
   import { tr } from "../../i18n";
@@ -104,6 +105,10 @@
   let editingCardLocation = $state(false);
   let cardLocationDraft = $state("");
   let focusedKey = $state<string | null>(null);
+  let importRevision = 0;
+  onDestroy(() => {
+    importRevision++;
+  });
 
   const cards = $derived(
     organizeCards(
@@ -381,9 +386,12 @@
   async function importFile(event: Event, kind: "plan" | "progress"): Promise<void> {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
+    input.value = "";
     if (!file) return;
+    const revision = ++importRevision;
     try {
       const text = await file.text();
+      if (revision !== importRevision) return;
       if (kind === "plan") {
         const plan = parseOrganizePlan(text);
         update({ ...progress, plan });
@@ -395,9 +403,8 @@
       skipped = new Set();
       history = [];
     } catch (error) {
+      if (revision !== importRevision) return;
       message = error instanceof Error ? error.message : tr("app.org.unreadable");
-    } finally {
-      input.value = "";
     }
   }
 

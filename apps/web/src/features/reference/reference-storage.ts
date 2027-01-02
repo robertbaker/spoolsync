@@ -65,12 +65,37 @@ function writeMeta(meta: Record<string, ReferenceCacheMeta>): boolean {
   return write(local, CACHE_KEY, Object.keys(meta).length ? JSON.stringify(meta) : null);
 }
 
+function sameCatalog(
+  current: ReferenceCacheMeta | undefined,
+  expected: ReferenceCacheMeta,
+): boolean {
+  return (
+    current?.key === expected.key &&
+    current.catalogId === expected.catalogId &&
+    (current.catalogId !== undefined || current.fetchedAt === expected.fetchedAt)
+  );
+}
+
 /** The kept records of one provider, re-validated; `null` when none are kept. */
 export async function loadReferenceCatalog(
   providerId: string,
+  expected = loadReferenceCache()[providerId],
 ): Promise<ReferenceFilament[] | null> {
+  if (!expected) return null;
   try {
-    return sanitizeFilaments(await bodies.get(providerId));
+    const body: unknown = await bodies.get(providerId);
+    if (!sameCatalog(loadReferenceCache()[providerId], expected)) return null;
+    if (Array.isArray(body) && !expected.catalogId) return sanitizeFilaments(body);
+    if (
+      !body ||
+      typeof body !== "object" ||
+      !("catalogId" in body) ||
+      !expected.catalogId ||
+      body.catalogId !== expected.catalogId ||
+      !("filaments" in body)
+    )
+      return null;
+    return sanitizeFilaments(body.filaments);
   } catch {
     return null;
   }
@@ -84,37 +109,40 @@ export async function loadReferenceCatalog(
  */
 export async function saveReferenceCacheEntry(entry: ReferenceCacheEntry): Promise<boolean> {
   if (entry.filaments.length > MAX_CACHED_FILAMENTS) return false;
+  const { filaments, ...rest } = entry;
+  let catalogId: string;
   try {
-    if (!(await bodies.put(entry.providerId, entry.filaments))) return false;
+    catalogId = crypto.randomUUID();
+    if (!(await bodies.put(entry.providerId, { catalogId, filaments }))) return false;
   } catch {
     return false;
   }
-  const { filaments, ...rest } = entry;
-  const stored = writeMeta({
+  return writeMeta({
     ...loadReferenceCache(),
     [entry.providerId]: {
       ...rest,
+      catalogId,
+      catalogAt: entry.catalogAt ?? entry.fetchedAt,
       sourceToken: entry.sourceToken ?? null,
       via: entry.via ?? "fetch",
       count: filaments.length,
     },
   });
-  if (!stored) {
-    // The new records must not stay under the old description.
-    try {
-      await bodies.remove(entry.providerId);
-    } catch {
-      // Nothing more can be done; without a matching description the records are never used.
-    }
-  }
-  return stored;
 }
 
 /** Records that the kept catalog was confirmed current at `fetchedAt`; its records are untouched. */
-export function touchReferenceCache(providerId: string, fetchedAt: number): void {
+export function touchReferenceCache(
+  providerId: string,
+  fetchedAt: number,
+  expected?: ReferenceCacheMeta,
+): void {
   const all = loadReferenceCache();
   const found = all[providerId];
-  if (found) writeMeta({ ...all, [providerId]: { ...found, fetchedAt } });
+  if (found && (!expected || sameCatalog(found, expected)) && found.fetchedAt < fetchedAt)
+    writeMeta({
+      ...all,
+      [providerId]: { ...found, catalogAt: found.catalogAt ?? found.fetchedAt, fetchedAt },
+    });
 }
 
 export async function clearReferenceCache(providerId?: string): Promise<void> {

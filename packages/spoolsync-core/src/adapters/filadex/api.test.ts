@@ -36,6 +36,8 @@ test("FilamentDB loads over the API and applies updates and creations", async ()
   const auth: Array<string | null> = [];
   const { baseUrl, fetchImpl } = serve(async (request) => {
     auth.push(request.headers.get("authorization"));
+    if (new URL(request.url).pathname === "/api/config/auth")
+      return Response.json({ enabled: false });
     if (request.method === "POST") {
       const spool = (await request.json()) as Record<string, unknown>;
       store.set(String(spool["serial"]), spool);

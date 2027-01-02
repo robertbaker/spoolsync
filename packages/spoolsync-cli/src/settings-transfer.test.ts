@@ -63,6 +63,25 @@ test("the CLI's own section wins over the browser entry, which only fills a gap"
   expect(filled.settings).toEqual({ "output-dir": "/out", "low-threshold": 50 });
 });
 
+test("settings accepted in the active config round-trip through a portable export", () => {
+  const base = path.resolve("/config/spoolsync");
+  const text = buildExportDocument(
+    { summary: true, "export-csv": "inventory.csv", spoolman: "spools.json" },
+    new Date("2026-11-03T12:00:00Z"),
+    base,
+  );
+  expect(parseImportDocument(text, "other/backup.json").settings).toEqual({
+    summary: true,
+    "export-csv": path.join(base, "inventory.csv"),
+    spoolman: path.join(base, "spools.json"),
+  });
+});
+
+test("a portable import rejects invalid values before settings can be saved", () => {
+  const text = buildExportDocument({ format: "cvs" });
+  expect(() => parseImportDocument(text, "backup.json")).toThrow('Unknown format "cvs"');
+});
+
 test("an export with no settings still has a valid shape, and unusable files are refused clearly", () => {
   expect(JSON.parse(buildExportDocument(null))).toMatchObject({
     format: "spoolsync-settings",

@@ -142,6 +142,42 @@ describe("buildSnapshots for a snapshot-only provider", () => {
     },
   };
 
+  test("a changed mapping rebuilds an unchanged upstream revision", async () => {
+    const fs = disk();
+    const deps = { io, ...fs, now: () => 7, log: () => {} };
+    const sources = { openprinttag: async () => ({ records, token: "abc123" }) };
+    const provider = only[0]!;
+    const defaults = provider.defaults!;
+    await buildSnapshots(deps, { outDir: "public", providers: only, sources });
+    const changed = {
+      ...provider,
+      defaults: {
+        ...defaults,
+        mapping: {
+          ...defaults.mapping,
+          fields: { ...defaults.mapping.fields, colorName: ["brand"] },
+        },
+      },
+    };
+    const result = await buildSnapshots(deps, { outDir: "public", providers: [changed], sources });
+    expect(result[0]!.status).toBe("written");
+    const snapshot = decodeSnapshot(
+      JSON.parse(fs.files.get("public/reference/openprinttag.json")!),
+    );
+    expect(snapshot?.filaments[0]?.colorName).toBe("Acme");
+  });
+
+  test("a snapshot with no usable records fails instead of publishing an unreadable file", async () => {
+    const fs = disk();
+    const deps = { io, ...fs, now: () => 7, log: () => {} };
+    const sources = {
+      openprinttag: async () => ({ records: [{ id: "invalid" }], token: "abc123" }),
+    };
+    const results = await buildSnapshots(deps, { outDir: "public", providers: only, sources });
+    expect(results[0]!.status).toBe("failed");
+    expect(fs.files.size).toBe(0);
+  });
+
   test("builds from its source, skips an unchanged token, and fails softly without a source", async () => {
     const fs = disk();
     const deps = { io, ...fs, now: () => 7, log: () => {} };

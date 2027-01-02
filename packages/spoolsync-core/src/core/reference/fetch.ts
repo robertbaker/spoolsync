@@ -272,6 +272,7 @@ export async function fetchReferenceCatalog(
   let received = 0;
   const visited = new Set<string>();
   const seenIds = new Set<string>();
+  const seenRecords = new Set<string>();
   let url: string | null = requestUrl(
     config,
     0,
@@ -319,13 +320,21 @@ export async function fetchReferenceCatalog(
     // A page that repeats earlier records (a service that ignores the offset) must not loop.
     let fresh = 0;
     for (const filament of batch.filaments) {
-      if (seenIds.has(filament.id)) continue;
-      seenIds.add(filament.id);
-      filaments.push(filament);
+      const record = JSON.stringify(filament);
+      if (seenRecords.has(record)) continue;
+      seenRecords.add(record);
+      let id = filament.id;
+      for (let suffix = 2; seenIds.has(id); suffix++) id = `${filament.id}#${suffix}`;
+      seenIds.add(id);
+      filaments.push(id === filament.id ? filament : { ...filament, id });
       fresh += 1;
     }
     options.onProgress?.({ pages, records: filaments.length });
-    if (!records.length || (fresh === 0 && batch.filaments.length > 0)) break;
+    if (
+      !records.length ||
+      (paging.kind !== "next-link" && fresh === 0 && batch.filaments.length > 0)
+    )
+      break;
 
     if (paging.kind === "next-link") {
       const next = readPath(document, paging.path);

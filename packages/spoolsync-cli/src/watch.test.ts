@@ -38,6 +38,38 @@ const abs = (value: string) => path.resolve(value);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+test("a second save during a run restarts the debounce without an empty rerun", async () => {
+  const h = harness();
+  h.dependencies.debounceMs = 40;
+  const held = Promise.withResolvers<void>();
+  let runs = 0;
+  const done = runWatch({
+    files: ["/data/a.json"],
+    async run() {
+      if (++runs === 1) await held.promise;
+    },
+    output: h.output,
+    signal: h.stop.signal,
+    dependencies: h.dependencies,
+  });
+  try {
+    const changed = h.handlers.get(abs("/data"))!;
+    changed("a.json");
+    await wait(70);
+    changed("a.json");
+    held.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(runs).toBe(1);
+    await wait(110);
+    expect(runs).toBe(2);
+  } finally {
+    held.resolve();
+    h.stop.abort();
+    await done;
+  }
+});
+
 test("runs once, then again for each change to a watched file only", async () => {
   const h = harness();
   let runs = 0;

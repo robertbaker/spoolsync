@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { tr } from "../../i18n";
-  import { download } from "../../browser/file-download";
   import { serializeRollbackReport } from "@spoolsync/core/workflow";
   import type { RollbackReport } from "@spoolsync/core/workflow";
+
+  import { download } from "../../browser/file-download";
   import { ButtonRoot } from "../../components/starwind-primitives/button";
+  import { tr } from "../../i18n";
 
   let { rollbackId, attempts }: RollbackReport & { rollbackId: string } = $props();
 

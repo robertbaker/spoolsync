@@ -164,30 +164,31 @@ export function writePortableEntries(
     : [...entries.keys()];
   const previous = new Map(keys.map((key) => [key, storage.getItem(key)]));
   const removed: string[] = [];
+  const changed: string[] = [];
   try {
     if (replace)
       for (const key of keys)
         if (!entries.has(key) && previous.get(key) !== null) {
           storage.removeItem(key);
           removed.push(key);
+          changed.push(key);
         }
-    for (const [key, value] of entries) storage.setItem(key, value);
+    for (const [key, value] of entries) {
+      storage.setItem(key, value);
+      if (previous.get(key) !== value) changed.push(key);
+    }
   } catch {
-    // Undo only what this call changed, one key at a time: a key that was never touched must not be
-    // removed first, or storage that keeps refusing writes would lose it too. New keys go first so
-    // the space they took is free again before the earlier values are written back.
+    // Reversing successful operations restores each earlier quota state before moving to the next.
     let restored = true;
-    const undo = (key: string, value: string | null): void => {
+    for (const key of changed.reverse()) {
+      const value = previous.get(key) ?? null;
       try {
-        if (storage.getItem(key) === value) return;
         if (value === null) storage.removeItem(key);
         else storage.setItem(key, value);
       } catch {
         restored = false;
       }
-    };
-    for (const [key, value] of previous) if (value === null) undo(key, value);
-    for (const [key, value] of previous) if (value !== null) undo(key, value);
+    }
     throw new Error(
       `Browser storage refused the ${subject}. It may be full or blocked.${restored ? " No settings were changed." : " Some previous settings may not have been restored."}`,
     );

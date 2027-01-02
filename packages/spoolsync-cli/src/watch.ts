@@ -186,9 +186,10 @@ export async function runWatch(request: WatchRequest): Promise<WatchResult> {
   }
 
   function schedule(): void {
+    again = false;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (stop.aborted) return;
+      if (stop.aborted || !changed.size) return;
       if (running) again = true;
       else {
         // A failed run is reported, never an unhandled rejection or a throw from `await running`.

@@ -16,6 +16,8 @@ export interface ReferenceSnapshot {
   generatedAt: number;
   /** The service's freshness token at that time, or `null`. */
   sourceToken: string | null;
+  /** Identifies the build configuration that normalized these records. */
+  configKey?: string;
   /** The address it was fetched from. */
   source: string;
   attribution: string;
@@ -60,6 +62,7 @@ export function encodeSnapshot(snapshot: ReferenceSnapshot): string {
     providerId: snapshot.providerId,
     generatedAt: snapshot.generatedAt,
     sourceToken: snapshot.sourceToken,
+    configKey: snapshot.configKey,
     source: snapshot.source,
     attribution: snapshot.attribution,
     license: snapshot.license,
@@ -119,11 +122,13 @@ export function decodeSnapshot(raw: unknown): ReferenceSnapshot | null {
   }
   if (!filaments.length) return null;
   const token = raw["sourceToken"];
+  const configKey = raw["configKey"];
   const skipped = raw["skipped"];
   return {
     providerId,
     generatedAt,
     sourceToken: typeof token === "string" && token ? token.slice(0, 120) : null,
+    ...(typeof configKey === "string" && configKey ? { configKey: configKey.slice(0, 40) } : {}),
     source: typeof raw["source"] === "string" ? raw["source"].slice(0, 2000) : "",
     attribution,
     license,

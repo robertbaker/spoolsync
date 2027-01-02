@@ -994,7 +994,7 @@ export const fr: Catalogue = {
     "Le poids restant total et le nombre de bobines de chaque service à chaque chargement, et le score de qualité à chaque chargement, pour les graphiques d’évolution. Jamais de noms ni de contenu.",
   "app.saved.sync-history": "Historique de synchro",
   "app.saved.sync-history.desc":
-    "Quand chaque application ou téléchargement a eu lieu, avec les nombres par service et les éventuels messages d’erreur. Jamais le détail des bobines. Gardé sur cet appareil uniquement, jamais exporté.",
+    "Dates, nombres et erreurs des écritures et téléchargements précédents. Les restaurations récentes de Spoolman conservent aussi l’adresse du serveur, les détails des bobines et les valeurs avant et après modification. Ces données restent sur cet appareil et sont exclues des sauvegardes.",
   "app.saved.reference-ruled-out": "Correspondances de référence écartées",
   "app.saved.reference-ruled-out.desc":
     "Bobines pour lesquelles vous avez indiqué qu’aucune fiche de référence ne convient, par service et identifiant uniquement, pour ne plus poser la question. Gardé sur cet appareil uniquement, jamais exporté.",
@@ -1627,6 +1627,7 @@ export const fr: Catalogue = {
   "sync.write.rollbackFailed":
     "Le fichier de retour arrière n’a pas pu être enregistré. Désactivez « Enregistrer un fichier de retour arrière » pour écrire sans.",
   "sync.write.applying": "Application…",
+  "sync.write.alreadyApplying": "Une écriture vers ce service est déjà en cours.",
   "sync.write.progress": "Application… {done} sur {total}",
   "sync.write.serverChanged":
     "La connexion a changé. Récupérez à nouveau l’inventaire de ce serveur avant d’appliquer.",
@@ -1766,6 +1767,8 @@ export const fr: Catalogue = {
     "Les champs de poids en échec ne peuvent pas être restaurés ensemble en toute sécurité.",
   "app.rb.resultsTitle": "Résultats du retour arrière",
   "app.rb.previewTitle": "Aperçu du retour arrière",
+  "app.rb.checkpointFailed":
+    "Impossible d’enregistrer la tentative de restauration dans ce navigateur. Rien n’a été envoyé à Spoolman.",
   "app.rb.notSaved":
     "Le navigateur n’a pas pu enregistrer les derniers résultats du retour arrière. Gardez cette vue ouverte pour les conserver.",
   "app.rb.compareToggle": "Comparer les tentatives",

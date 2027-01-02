@@ -64,15 +64,19 @@ export function recordsFromArchive(archive: Uint8Array, parse: (text: string) =>
  */
 export function openPrintTagSource(fetchImpl: typeof fetch = fetch): SnapshotSource {
   return async () => {
-    const commit = await fetchImpl(`https://api.github.com/repos/${REPOSITORY}/commits/main`, {
-      headers: { accept: "application/vnd.github+json" },
-      signal: AbortSignal.timeout(30_000),
-    });
-    const token = commit.ok
-      ? ((((await commit.json()) as { sha?: unknown }).sha as string | undefined) ?? null)
-      : null;
+    let token: string | null = null;
+    try {
+      const commit = await fetchImpl(`https://api.github.com/repos/${REPOSITORY}/commits/main`, {
+        headers: { accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(30_000),
+      });
+      const sha = commit.ok ? ((await commit.json()) as { sha?: unknown } | null)?.sha : null;
+      if (typeof sha === "string" && /^[a-f\d]{40}$/i.test(sha)) token = sha;
+    } catch {
+      // The archive can still be available when the commit endpoint cannot be used.
+    }
     const response = await fetchImpl(
-      `https://codeload.github.com/${REPOSITORY}/tar.gz/refs/heads/main`,
+      `https://codeload.github.com/${REPOSITORY}/tar.gz/${token ?? "refs/heads/main"}`,
       {
         signal: AbortSignal.timeout(180_000),
       },

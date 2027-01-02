@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { parseRuleSelection } from "@spoolsync/core/core/cleanup";
 import {
   isLowStockPercent,
   MAX_LOW_STOCK_PERCENT,
   MIN_LOW_STOCK_PERCENT,
 } from "@spoolsync/core/core/stock";
 
+import { OUTPUT_FORMATS, type OutputFormat } from "./json-report";
 import { closestOption } from "./suggest";
 import { urlCredential } from "./url-credentials";
 
@@ -41,7 +43,7 @@ const SOURCE_KEYS = [
   "spool",
   "spoolkeep",
 ] as const;
-const PATH_KEYS = new Set<string>([
+export const CONFIG_PATH_KEYS: ReadonlySet<string> = new Set([
   ...SOURCE_KEYS,
   "output-dir",
   "export-csv",
@@ -57,7 +59,7 @@ const URL_KEYS = new Set([
   "printstudio-url",
   "filadex-url",
 ]);
-const STRING_KEYS = new Set<string>([...PATH_KEYS, "format", ...URL_KEYS, "filadex-user"]);
+const STRING_KEYS = new Set<string>([...CONFIG_PATH_KEYS, "format", ...URL_KEYS, "filadex-user"]);
 const NUMBER_KEYS = new Set(["low-threshold"]);
 const LIST_KEYS = new Set(["resolve", "confirm", "reject", "create-in", "empty"]);
 const BOOLEAN_KEYS = new Set(["json", "summary", "reorder", "fail-on-mismatch", "no-rollback"]);
@@ -181,9 +183,13 @@ function optionsFromFile(
     if (key === "cleanup" || key === "cleanup-report") {
       // true turns it on with every rule; text names the rules, like `--cleanup=casing,whitespace`.
       // Rules from a stronger layer replace these (the option stays on), since both options share one set.
-      if (typeof value === "string" && value)
+      if (typeof value === "string" && value) {
+        if (!strongerRules) {
+          const selection = parseRuleSelection(value);
+          if (!selection.ok) fail(configFile, `"${key}": ${selection.error}`);
+        }
         expanded.push(strongerRules ? `--${key}` : `--${key}=${value}`);
-      else if (typeof value !== "boolean")
+      } else if (typeof value !== "boolean")
         fail(configFile, `"${key}" must be true, false, or a list of cleanup rules as text.`);
       else if (value) expanded.push(`--${key}`);
     } else if (BOOLEAN_KEYS.has(key)) {
@@ -205,6 +211,8 @@ function optionsFromFile(
       for (const item of items as string[]) expanded.push(`--${key}=${item}`);
     } else {
       if (typeof value !== "string" || !value) fail(configFile, `"${key}" must be a text value.`);
+      if (key === "format" && !OUTPUT_FORMATS.includes(value as OutputFormat))
+        fail(configFile, `Unknown format "${value}". Choose one of: ${OUTPUT_FORMATS.join(", ")}.`);
       if (URL_KEYS.has(key)) {
         let parsedUrl: URL;
         try {
@@ -221,7 +229,7 @@ function optionsFromFile(
             `"${key}" contains credentials in the URL (${credential}). Keep tokens and passwords out of config files; set ${credentialVariableList} in the environment instead.`,
           );
       }
-      expanded.push(`--${key}=${PATH_KEYS.has(key) ? resolvePath(value as string) : value}`);
+      expanded.push(`--${key}=${CONFIG_PATH_KEYS.has(key) ? resolvePath(value) : value}`);
     }
   }
   return expanded;

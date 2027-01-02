@@ -104,6 +104,17 @@ test("Bambuddy weight writes keep the spool's weight lock as it was", async () =
   expect(calls[0]).toEqual(["update", 4, { weight_used: 500, weight_locked: false }]);
 });
 
+test("a new net weight preserves the freshly read remaining weight", async () => {
+  const { client, calls } = fakeClient();
+  client.listSpools = async () => [{ ...records[0]!, weight_used: 300 }];
+  await applyToBambuddy(client, [update(4, [{ field: "initialWeight", from: 1000, to: 1100 }])]);
+  expect(calls[0]).toEqual([
+    "update",
+    4,
+    { label_weight: 1100, weight_used: 400, weight_locked: false, cost_per_kg: 18.1818 },
+  ]);
+});
+
 test("Bambuddy writes are refused while its inventory lives in Spoolman", async () => {
   const { client, calls } = fakeClient();
   client.usesSpoolman = async () => true;

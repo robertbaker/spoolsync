@@ -159,6 +159,8 @@ export async function stageOutputFiles(
       const info = await stat(file.filename);
       if (!info.isFile())
         throw new Error(`Export destination is not a regular file: ${file.filename}`);
+      if (process.platform === "win32" && (info.mode & 0o222) === 0)
+        throw new Error(`Export destination is read-only: ${file.filename}`);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }

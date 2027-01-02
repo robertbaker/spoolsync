@@ -19,6 +19,16 @@ function parseWith(saved: Record<string, unknown>, args: string[]) {
 
 const compare = ["--spoolman", "a.json", "--spoolio", "b.json"];
 
+test("a single writable inventory keeps cleanup and export defaults", () => {
+  const options = parseWith({ cleanup: "casing", "output-dir": "/updated" }, [
+    "--spoolman",
+    "a.json",
+  ]);
+  expect(options.cleanup).toBe(true);
+  expect(options.cleanupRules).toEqual(["casing"]);
+  expect(options.outputDir).toBe("/updated");
+});
+
 test("a saved threshold does not stop a comparison, and still applies to a summary", () => {
   expect(parseWith({ "low-threshold": 30 }, compare).lowThreshold).toBeUndefined();
   expect(

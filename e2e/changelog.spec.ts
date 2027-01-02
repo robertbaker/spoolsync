@@ -85,6 +85,27 @@ test("an unreachable GitHub is explained, and a saved copy is used when there is
   await expect(dialog).toContainText("brand new thing");
 });
 
+test("a failed changelog fetch keeps the previous read version until notes are shown", async ({
+  page,
+}) => {
+  const key = "spoolsync:changelog-read";
+  await page.route(RAW, (route) => route.abort());
+  await page.goto("/");
+  await page.evaluate((readKey) => localStorage.setItem(readKey, "0.0.1"), key);
+  const opener = page.getByRole("button", { name: /show what's new/ });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "What's new" });
+  await expect(dialog.locator("#changelog-error")).toBeVisible();
+  expect(await page.evaluate((readKey) => localStorage.getItem(readKey), key)).toBe("0.0.1");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.unroute(RAW);
+  await serveChangelog(page);
+  await opener.click();
+  await expect(dialog).toContainText("new since v0.0.1");
+  expect(await page.evaluate((readKey) => localStorage.getItem(readKey), key)).toBe(version);
+});
+
 test("a changelog cannot inject markup or non-https links", async ({ page }) => {
   await serveChangelog(
     page,

@@ -20,6 +20,7 @@ Spoolman, Bambuddy, FilamentDB, and TigerTag cloud reads, empty target inventori
 inventories (also opened by `#/load?sample=1`). Sample loading stops if an inventory has already
 finished loading in the tab. Clearing samples checks each stored inventory against the built-in set
 of sample records and removes only workspace choices that refer to those records.
+Unloading all services also invalidates loads in progress, including services with no loaded snapshot.
 The Bambuddy and FilamentDB forms share one component
 driven by the `SERVER_CONNECTIONS` registry (`apps/web/src/features/sources/server-connections.ts`); the source
 lists there derive from the shared service registry. Health links findings to the affected spool records and includes the reorder list.
@@ -52,7 +53,8 @@ The rollback results compare each attempted field with the refreshed Spoolman in
 fields can be retried after reviewing current eligibility and selecting the fields to try again.
 Fields without a readback can be verified separately before they become eligible for retry.
 Before dispatching a confirmed restore, the app saves an attempt so that reopening it after
-an interrupted request can check what reached Spoolman.
+an interrupted request can check what reached Spoolman. If the browser cannot save that attempt,
+the restore stops before sending any updates.
 Sync history stores each confirmed rollback and retry under the original write. It retains up to
 20 recent writes and 20 attempts per write within a browser storage budget. A retry report lists
 only the failed fields it considered, and older attempts remain available for review. Verification
@@ -98,6 +100,8 @@ confirmation, and save a downloadable rollback file first by default. Settings r
 file against the loaded inventory and restores it through the same controller. Connections are saved in browser storage and requests
 go directly from the browser; Spoolman must allow the app's exact origin through CORS. Insights,
 Workshop and Settings load on demand. Screens never copy inventory rules into Svelte components.
+Only one write per service can run in a tab. An older write can record its outcome after a source
+changes or is unloaded, but its readback cannot overwrite or invalidate the newer workspace snapshot.
 On-demand screens show a loading status and offer an app reload if their download fails.
 Accepted cleanups and reference values join the plan through `acceptedRecordEdits`.
 
@@ -165,7 +169,8 @@ once it is accepted, so a dropped, oversize or unparseable file cannot cancel a 
 flight, and a server request is also checked against an API floor (`invalidateApi`) that a
 connection change raises. `SyncSession` (`packages/spoolsync-core/src/workflow/sync/sync-session.ts`) receives a `SyncPersistence`
 implementation and owns matching, resolution reconciliation, source selection, and group filtering
-without accessing browser storage or the DOM. `DownloadController` receives export, download, and
+without accessing browser storage or the DOM. `sync-history-cursor.ts` manages history navigation
+and the undo and redo stacks. `DownloadController` receives export, download, and
 date functions; it handles alternate files, combined warnings, status updates, and errors in one
 place. `ApplyController` depends on `ApplyService` and `ApplyTarget` interfaces; its constructor
 receives inventory persistence and confirmation callbacks. `createApplyServices` supplies the
@@ -798,6 +803,10 @@ barcode, date) and each sees what the earlier ones produced, so a field ends wit
 step. A proposal carries `id` (`source:sourceId#field`), spool key, field, before, after, the deciding
 `rule` plus every rule that touched it, `confidence`, `reason`, an optional `bundle`, and `applicable`.
 
+`rules.ts` registers the implementations from `text-rules.ts`, `measurement-rules.ts`, and
+`format-rules.ts`. The registry follows `CLEANUP_RULE_IDS` for execution order. Shared construction
+of rule steps and warnings lives in `rule-output.ts`.
+
 - **safe** means only form changes (case, spacing, punctuation, a format with one reading, rounding
   noise); **review** means a judgement (alias, unit conversion, `Nylon` to `PA`, a snapped
   diameter, a finish moved from material to name, a reversed temperature range). Bundled proposals
@@ -877,6 +886,10 @@ dropped with a warning, a finish such as "Silk" moves from the material to the p
 column is told apart from a color-name column, bare weights of 10 or less are kilograms, and ids come
 from the source or a stable content hash (repeats get `#2`). `file.ts` reads JSON (a list, or an
 object holding one, optionally with `attribution` and `license`) or CSV with the same mapping.
+Cell extraction, color parsing and measurement parsing live in `cell-values.ts`, `color-cells.ts`
+and `measurement-cells.ts` respectively.
+`mapping.ts` exposes the mapping types, presets, validation and record paths from their respective
+modules. `record-paths.ts` handles path parsing and record-list discovery.
 
 **Matching.** `ReferenceCatalog` holds records in a fixed order (vendor, material, color name, name,
 id) and indexes them by brand identity (cleanup's vendor-alias table, so `PRUSAMENT inc` finds
@@ -946,19 +959,23 @@ visitor, so the catalog is kept in three layers, newest data first:
    stored once: the Open Filament Database shrinks from 16 MB of JSON to about 3.5 MB (850 KB
    compressed). A build never fails because a service is down: the snapshot on disk is kept, a
    response under half the old size is distrusted unless `--force`, and a site built without a
-   snapshot fetches live. A rebuild is skipped when the service's freshness token is unchanged. The
+   snapshot fetches live where the provider supports it. A rebuild is skipped when both the service's
+   freshness token and the build configuration match the previous snapshot. A catalog without usable
+   records is treated as a failed fetch. The
    snapshot is only as new as the last deploy; deploy regularly (the Open Filament Database
    rebuilds daily) and visitors still get newer data through layer 3.
 2. _In the browser._ A catalog the browser has seen is kept in IndexedDB (`apps/web/src/features/reference/catalog-db.ts`;
    the 24,000 Open Filament Database records are far past localStorage's 5 MB), with a small
    description (`ReferenceCacheMeta`: key, time, TTL, credit line, freshness token, count, and
    whether it came from the snapshot or the service) in `spoolsync:reference-cache`. The description
-   is written only after the records are stored, and records are re-validated on read. Earlier
+   is written only after the records are stored. A shared catalog identifier keeps the description
+   tied to its records when multiple tabs update the cache, and records are re-validated on read. Earlier
    versions kept records in that key; they are dropped on first read. "Forget" in Settings also empties the database.
 3. _Update checks._ Each provider has a `freshness` request (Open Filament Database: `api/v1/index.json`,
    token `generated_at`; FilamentColors: `?page_size=1`, token `count:firstId:firstPublishDate`, so a
    swatch edited in place is only picked up by "Fetch again"). `ReferenceController.fetchProvider`
-   takes the newer of the kept copy and the snapshot; while it is under the provider's current TTL
+   takes the newer of the kept copy and the snapshot by when the records were obtained. A later
+   freshness check extends the TTL without changing that order. While the copy is under the current TTL
    (default 24 hours) nothing else happens. Once stale it makes the one small request: an equal token
    keeps the copy and records the check time, a changed token downloads the catalog and keeps it, and an
    unreachable service keeps the copy and says so (`CatalogInfo.note`); a failed download falls back to
@@ -1060,6 +1077,9 @@ lists spools of moisture-prone materials (archived and empty ones, and materials
 drying, only on request) and `groupDrying` groups them for a dryer run. The figures are marked "typical" or "from the
 catalog" and are advice, not a manufacturer's word. Workshop previews the first 30 spools in each
 group and lets you expand it to reach every spool. The local drying log accepts real calendar dates.
+API entries use the service, server or account identity, and native spool ID. Older unscoped records
+cannot be assigned to a server or account reliably, so they retain the original service-and-ID key
+used for file inventories.
 
 **Scan lookup.** `packages/spoolsync-core/src/workflow/workshop/spool-scan.ts` (`readScan`) reads what a barcode scanner that types, or a
 paste, puts in the filter box. `spoolman:12` opens that spool's drawer. The service name is
@@ -1084,7 +1104,8 @@ bulk edit of the spool's match group (`SpoolDetail.groupId`); Sync then plans it
 from `uniqueSpools` (a spool linked across services counts once, using the first finite remaining
 weight when available): totals, percent left, a split by
 material and by brand, spools running low under the current threshold, and spend and remaining value
-from recorded prices (no currency conversion). Markdown and CSV serialization live there too.
+from recorded prices (no currency conversion). Its adjacent modules handle report construction,
+summaries, and Markdown and CSV serialization.
 Weights and money are formatted through an injected `ReportFormat` built from
 `units.ts`, and the CSV names its unit in the headers and defuses formula cells. `apps/web/src/features/insights/InsightsReport.svelte`
 adds an "Inventory report" button beside the combined CSV button, a dialog preview, and print (a
@@ -1257,11 +1278,15 @@ The loaded-spools table gained three things, all in the browser and none changin
 
 ## Organize (storage check)
 
+The `shelves.ts` entry point exposes shelf views, storage actions and templates implemented in
+adjacent modules. Storage actions and views share unit ordering through `shelf-order.ts`.
+
 `packages/spoolsync-core/src/workflow/organize/organize.ts` holds the flashcard rules shared by the web
 app's Organize screen and `spoolsync organize`: card order (by target location), answers
 (in place or not available), search, and the progress file both read and write. A target comes from
 an optional plan CSV (`ID` and `Location` columns), else the spool's saved location. Plans with
-malformed quoting are rejected before replacing the current plan. An answer is
+malformed quoting are rejected before replacing the current plan. A newer file choice or leaving
+the screen supersedes an unfinished import. An answer is
 asked again when the target changes. `OrganizeShelfMap.svelte` draws the room by reading target names
 ("Unit - Tier 1, Row A, Slot 3", "Unit - Box 2") and writes them back when a spool is moved on the
 web app's shelf map; the progress file keeps the slot counts of the storage the user added, so its
@@ -1270,6 +1295,8 @@ An old location outside the saved layout appears while a spool is assigned to it
 empty cells nor capacity to the shelf map. A new session starts from
 `defaultOrganizeState`, an example room; `STORAGE_TEMPLATES` offers other starting points and a blank slate.
 `arrangeOrganizeSpools` plans spools into that storage, filling units in the order they were added.
+`arrange-config.ts`, `arrange-card-order.ts` and `arrange-rows.ts` provide the presets, card ordering
+and available destinations used by the planner.
 The shelf map lists units in that same order (an explicit `unitOrder` first), with old locations
 outside the layout after them by name. Renaming a storage unit keeps its placement priority.
 Base-material grouping keeps numbered nylon types such as PA6 and PA12 separate. A filled grade

@@ -32,15 +32,15 @@ import {
 } from "../../planner";
 import {
   freezeResolution,
-  syncHistoryLimit,
   type HistorySave,
   type SyncHistoryEntry,
   type SyncPersistence,
 } from "./sync-history";
+import { SyncHistoryCursor } from "./sync-history-cursor";
 import { compareSyncHistory } from "./sync-history-preview";
 
 // Public entry point: callers import the history types from here.
-export { syncHistoryLimit };
+export { syncHistoryLimit } from "./sync-history";
 export type { SyncHistory, SyncHistoryEntry, SyncPersistence } from "./sync-history";
 
 export class SyncSession {
@@ -255,8 +255,7 @@ export class SyncSession {
     return cleared;
   }
 
-  private undoStack: SyncHistoryEntry[] = [];
-  private redoStack: SyncHistoryEntry[] = [];
+  private readonly historyCursor = new SyncHistoryCursor();
   private historyScope?: string;
 
   private refreshHistoryScope(): void {
@@ -266,18 +265,14 @@ export class SyncSession {
     if (scope === this.historyScope) return;
     const saved = history.load(scope);
     this.historyScope = scope;
-    this.undoStack = saved?.undo ?? [];
-    this.redoStack = saved?.redo ?? [];
+    this.historyCursor.load(saved);
     this.historySave = "history";
   }
 
   private saveHistory(): void {
     const history = this.persistence.history;
     if (history && this.historyScope !== undefined) {
-      this.historySave = history.save(this.historyScope, {
-        undo: this.undoStack,
-        redo: this.redoStack,
-      });
+      this.historySave = history.save(this.historyScope, this.historyCursor.history());
     }
   }
 
@@ -287,9 +282,7 @@ export class SyncSession {
    */
   checkpoint(label: string): void {
     this.refreshHistoryScope();
-    this.undoStack.push(this.snapshot(label));
-    if (this.undoStack.length > syncHistoryLimit) this.undoStack.shift();
-    this.redoStack = [];
+    this.historyCursor.checkpoint(this.snapshot(label));
     this.saveHistory();
   }
 
@@ -321,28 +314,20 @@ export class SyncSession {
 
   /** What undoing would reverse, or `null` when there is nothing to undo. */
   undoLabel(): string | null {
-    return this.undoStack.at(-1)?.label ?? null;
+    return this.historyCursor.undoLabel();
   }
 
   redoLabel(): string | null {
-    return this.redoStack.at(-1)?.label ?? null;
+    return this.historyCursor.redoLabel();
   }
 
   historyTimeline() {
-    const labels = [
-      ...this.undoStack.map(({ label }) => label),
-      ...this.redoStack.toReversed().map(({ label }) => label),
-    ];
-    return ["", ...labels].map((label, position) => ({
-      label,
-      position,
-      current: position === this.undoStack.length,
-    }));
+    return this.historyCursor.timeline();
   }
 
   previewHistory(position: number) {
-    if (position === this.undoStack.length) return undefined;
-    return this.compareHistory(this.undoStack.length, position);
+    if (position === this.historyCursor.position) return undefined;
+    return this.compareHistory(this.historyCursor.position, position);
   }
 
   /** Compares the selected snapshots without moving the history cursor. */
@@ -363,38 +348,20 @@ export class SyncSession {
   }
 
   private historyEntryAt(position: number): SyncHistoryEntry | undefined {
-    if (!Number.isInteger(position) || position < 0) return;
-    const current = this.undoStack.length;
-    if (position < current) return this.undoStack[position];
-    if (position > current) return this.redoStack.at(current - position);
-    return {
+    return this.historyCursor.entryAt(position, () => ({
       label: "",
       resolutions: this.resolutions,
       decisions: this.decisions,
       excluded: this.excludedKeys,
       bulkEdits: this.edits,
-    };
+    }));
   }
 
   /** Move the history cursor and restore a single snapshot. The intervening steps stay redoable. */
   restoreHistoryPosition(position: number): boolean {
     this.refreshHistoryScope();
-    const current = this.undoStack.length;
-    if (
-      !Number.isInteger(position) ||
-      position < 0 ||
-      position > current + this.redoStack.length ||
-      position === current
-    )
-      return false;
-    const [from, to] =
-      position < current ? [this.undoStack, this.redoStack] : [this.redoStack, this.undoStack];
-    let state = this.snapshot("");
-    for (let step = 0; step < Math.abs(position - current); step++) {
-      const next = from.pop()!;
-      to.push({ ...state, label: next.label });
-      state = next;
-    }
+    const state = this.historyCursor.move(position, (label) => this.snapshot(label));
+    if (!state) return false;
     this.restore(state);
     this.recompute();
     this.saveHistory();
@@ -404,9 +371,8 @@ export class SyncSession {
   /** Restores the choices from before the last change. Returns its label, or `null` if none. */
   undo(): string | null {
     this.refreshHistoryScope();
-    const entry = this.undoStack.pop();
+    const entry = this.historyCursor.undo((label) => this.snapshot(label));
     if (!entry) return null;
-    this.redoStack.push(this.snapshot(entry.label));
     this.restore(entry);
     this.saveHistory();
     return entry.label;
@@ -414,9 +380,8 @@ export class SyncSession {
 
   redo(): string | null {
     this.refreshHistoryScope();
-    const entry = this.redoStack.pop();
+    const entry = this.historyCursor.redo((label) => this.snapshot(label));
     if (!entry) return null;
-    this.undoStack.push(this.snapshot(entry.label));
     this.restore(entry);
     this.saveHistory();
     return entry.label;

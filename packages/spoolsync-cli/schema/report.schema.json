@@ -6,9 +6,19 @@
   "oneOf": [
     { "$ref": "#/$defs/compareReport" },
     { "$ref": "#/$defs/inventoryReport" },
-    { "$ref": "#/$defs/rollbackReport" }
+    { "$ref": "#/$defs/rollbackReport" },
+    { "$ref": "#/$defs/organizeReport" }
   ],
   "$defs": {
+    "organizeReport": {
+      "type": "object",
+      "required": ["schemaVersion", "report", "lines"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "report": { "const": "organize" },
+        "lines": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "sourceId": { "type": "string" },
     "pendingMatch": {
       "type": "object",

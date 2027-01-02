@@ -69,7 +69,10 @@ export function applyAndReloadTigertag(
   const cloud = new TigertagCloud(session, onFreshSession);
   return runApplyAndReload(
     "TigerTag",
-    () => applyToTigertagCloud(cloud, changes, onProgress),
+    async () => {
+      if (changes.some((change) => change.kind === "update")) await cloud.listInventory();
+      return applyToTigertagCloud(cloud, changes, onProgress);
+    },
     () => loadTigertagCloud(cloud),
   );
 }

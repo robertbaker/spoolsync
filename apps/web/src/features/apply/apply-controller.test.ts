@@ -86,6 +86,67 @@ test("reports progress, persists the refreshed inventory and retains logs", asyn
   expect(f.onApplied).toHaveBeenCalledTimes(1);
 });
 
+test("a second screen cannot dispatch an apply while the first write is still pending", async () => {
+  const f = await fixture();
+  const started = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<Awaited<ReturnType<ApplyTarget["apply"]>>>();
+  f.apply.mockImplementationOnce(() => {
+    started.resolve();
+    return response.promise;
+  });
+  const pending = f.controller.run("spoolman", [], f.status);
+  await started.promise;
+  const remounted = new ApplyController(
+    { spoolman: { changedMessage: "Reload changed server", connect: f.connect } },
+    { loaded: f.loaded, onApplied: f.onApplied },
+    f.save,
+    f.confirm,
+  );
+  try {
+    await remounted.run("spoolman", [], f.status);
+    expect(f.apply).toHaveBeenCalledTimes(1);
+    expect(f.status.textContent).toContain("already in progress");
+  } finally {
+    response.resolve({ log: f.log, inventory: f.inventory });
+    await pending;
+  }
+});
+
+test("late apply results preserve a replaced or unloaded tab snapshot", async () => {
+  for (const failReload of [false, true]) {
+    const f = await fixture();
+    let version: string | null = "original";
+    const started = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<Awaited<ReturnType<ApplyTarget["apply"]>>>();
+    f.apply.mockImplementationOnce(() => {
+      started.resolve();
+      return response.promise;
+    });
+    const invalidate = mock(() => {});
+    const controller = new ApplyController(
+      { spoolman: { changedMessage: "Reload changed server", connect: f.connect } },
+      {
+        loaded: f.loaded,
+        onApplied: f.onApplied,
+        storedInventoryVersion: () => version,
+        invalidate,
+      },
+      f.save,
+      f.confirm,
+    );
+    const pending = controller.run("spoolman", [], f.status);
+    await started.promise;
+    version = failReload ? "replacement" : null;
+    if (failReload) response.reject(new ApplyReloadError("Spoolman", f.log, new Error("Offline")));
+    else response.resolve({ log: f.log, inventory: f.inventory });
+    await pending;
+    expect(f.save).not.toHaveBeenCalled();
+    expect(invalidate).not.toHaveBeenCalled();
+    expect(f.onApplied).not.toHaveBeenCalled();
+    expect(controller.logs.get("spoolman")?.[0]).toEqual(f.log[0]!);
+  }
+});
+
 test("records failures and rerenders without replacing the previous inventory", async () => {
   const f = await fixture();
   f.apply.mockRejectedValue(new Error("Server unavailable"));

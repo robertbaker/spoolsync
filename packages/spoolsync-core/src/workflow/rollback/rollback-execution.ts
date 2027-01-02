@@ -49,6 +49,7 @@ type RestoreResult =
   | { kind: "completed"; succeeded: boolean }
   | { kind: "changed"; review: RollbackReview }
   | { kind: "recheck-failed"; error: unknown }
+  | { kind: "checkpoint-failed"; error: unknown }
   | { kind: "blocked" }
   | { kind: "cancelled" };
 
@@ -94,7 +95,7 @@ export async function executeRollback(
     },
     checkpoint() {
       const at = execution.now();
-      pending = {
+      const attempt: RollbackAttempt = {
         id: execution.createId(),
         kind: retry ? "retry" : "rollback",
         at,
@@ -103,7 +104,13 @@ export async function executeRollback(
         outcomes: pendingRollbackOutcomes(baseline, attempted),
         messages: [],
       };
-      execution.record(pending);
+      try {
+        execution.record(attempt);
+      } catch (error) {
+        interrupted = { kind: "checkpoint-failed", error };
+        throw error;
+      }
+      pending = attempt;
     },
   });
   if (!log || !pending) return interrupted;

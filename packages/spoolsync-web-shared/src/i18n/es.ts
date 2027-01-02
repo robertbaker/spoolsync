@@ -984,7 +984,7 @@ export const es: Catalogue = {
     "El peso restante total y el número de bobinas de cada servicio en cada carga, y la puntuación de calidad en cada carga, para los gráficos de tendencia. Nunca nombres ni contenido.",
   "app.saved.sync-history": "Historial de sincronización",
   "app.saved.sync-history.desc":
-    "Cuándo ocurrió cada aplicación o descarga, con recuentos por servicio y cualquier texto de error. Nunca detalles de bobinas. Solo en este dispositivo y nunca se exporta.",
+    "Fechas, recuentos y errores de escrituras y descargas anteriores. Los registros recientes de reversión de Spoolman también guardan la dirección del servidor, los detalles de las bobinas y los valores antes y después de los cambios. Se guardan en este dispositivo y se excluyen de las copias de seguridad.",
   "app.saved.reference-ruled-out": "Coincidencias de referencia descartadas",
   "app.saved.reference-ruled-out.desc":
     "Bobinas para las que dijiste que ningún registro de referencia encaja, solo por servicio e id, para no volver a preguntar. Solo en este dispositivo y nunca se exporta.",
@@ -1609,6 +1609,7 @@ export const es: Catalogue = {
   "sync.write.rollbackFailed":
     "No se pudo guardar el archivo de reversión. Desactiva «Guardar un archivo de reversión» para escribir sin él.",
   "sync.write.applying": "Aplicando…",
+  "sync.write.alreadyApplying": "Ya hay una escritura en curso para este servicio.",
   "sync.write.progress": "Aplicando… {done} de {total}",
   "sync.write.serverChanged":
     "La conexión cambió. Vuelve a obtener el inventario de este servidor antes de aplicar.",
@@ -1744,6 +1745,8 @@ export const es: Catalogue = {
   "app.rb.blocked": "Los campos de peso fallidos no pueden restaurarse juntos de forma segura.",
   "app.rb.resultsTitle": "Resultados de la reversión",
   "app.rb.previewTitle": "Vista previa de la reversión",
+  "app.rb.checkpointFailed":
+    "No se pudo guardar el intento de reversión en este navegador. No se envió nada a Spoolman.",
   "app.rb.notSaved":
     "El navegador no pudo guardar los últimos resultados de la reversión. Mantén esta vista abierta para conservarlos.",
   "app.rb.compareToggle": "Comparar intentos",

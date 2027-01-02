@@ -97,8 +97,9 @@
 
   async function openCamera(): Promise<void> {
     if (!dialog || dialog.open) return;
+    stopCamera();
     dialog.showModal();
-    const token = ++run;
+    const token = run;
     cameraChoices = [];
     cameraStatus = tr("app.scan.starting");
     const started = await startCamera(browserCameraEnvironment());
@@ -121,7 +122,8 @@
       cameraStatus = tr("app.scan.startFailed");
       return;
     }
-    if (token !== run || !dialog.open) {
+    if (token !== run) return;
+    if (!dialog.open) {
       stopCamera();
       return;
     }
@@ -183,7 +185,9 @@
   bind:this={dialog}
   aria-labelledby="camera-scan-title"
   closedby="any"
-  onclose={stopCamera}
+  onclose={() => {
+    if (!dialog?.open) stopCamera();
+  }}
 >
   <div class="camera-body">
     <div class="camera-head">

@@ -2,7 +2,11 @@
 <script lang="ts">
   import { getContext, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { CheckboxIndicatorContext, type CheckboxIndicatorContextValue } from "./CheckboxRoot.svelte";
+
+  import {
+    CheckboxIndicatorContext,
+    type CheckboxIndicatorContextValue,
+  } from "./CheckboxRoot.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
     children?: Snippet;
@@ -10,13 +14,7 @@
     ref?: (element: HTMLSpanElement | null) => void;
   };
 
-  let {
-    children,
-    hidden,
-    keepMounted = false,
-    ref,
-    ...rest
-  }: Props = $props();
+  let { children, hidden, keepMounted = false, ref, ...rest }: Props = $props();
   const state = getContext<CheckboxIndicatorContextValue | undefined>(CheckboxIndicatorContext) ?? {
     checked: false,
     disabled: false,

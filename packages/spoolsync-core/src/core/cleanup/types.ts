@@ -23,10 +23,10 @@ export const CLEANUP_RULE_IDS = [
 export type CleanupRuleId = (typeof CLEANUP_RULE_IDS)[number];
 
 /**
- * - `safe`: cosmetic only (case, spacing, punctuation, a format that has one reading). Nothing about
- *   the meaning of the value changes, so the CLI applies these on request.
- * - `review`: a person should look first (an alias, a unit conversion, a value moved between fields,
- *   a guess between two readings). Never applied without an explicit choice.
+ * - `safe`: cosmetic only (case, spacing, punctuation, a format that has one reading). Nothing
+ *   about the meaning of the value changes, so the CLI applies these on request.
+ * - `review`: a person should look first (an alias, a unit conversion, a value moved between
+ *   fields, a guess between two readings). Never applied without an explicit choice.
  */
 export type CleanupConfidence = "safe" | "review";
 

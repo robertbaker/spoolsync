@@ -1,8 +1,10 @@
 import type { PlannedChange } from "../../core/compare";
+import { strictValuesEqual } from "../../core/comparison/record-edits";
 import type { ApplyLogEntry } from "../../core/model";
 import { validateTargetChanges } from "../../core/plan";
 import { applyEachChange, changedFieldNames } from "../../remote-access/apply-loop";
 import type { FilamentDbClient } from "./client";
+import { mapSpool } from "./map";
 import { createRecord, updateRecord } from "./records";
 
 /** Operations required by the write workflow, without HTTP client internals. */
@@ -25,15 +27,20 @@ export async function applyToFilamentDb(
       spool &&
       typeof spool === "object" &&
       typeof (spool as { serial?: unknown }).serial === "string"
-    )
-      fresh.set((spool as { serial: string }).serial, spool as Record<string, unknown>);
+    ) {
+      const serial = (spool as { serial: string }).serial;
+      if (fresh.has(serial)) throw new Error(`Duplicate FilamentDB spool serial "${serial}".`);
+      fresh.set(serial, spool as Record<string, unknown>);
+    }
 
   return applyEachChange(
     changes,
     {
       async write(change, note) {
         if (change.kind === "update") {
-          const record = fresh.get(change.spool.sourceId);
+          const record = change.requireUnchanged
+            ? await currentRollbackRecord(client, change)
+            : fresh.get(change.spool.sourceId);
           if (!record)
             throw new Error(
               `Spool ${change.spool.sourceId} no longer exists. Reload the inventory before applying this change.`,
@@ -51,4 +58,26 @@ export async function applyToFilamentDb(
     },
     onProgress,
   );
+}
+
+async function currentRollbackRecord(
+  client: FilamentDbWriteClient,
+  change: Extract<PlannedChange, { kind: "update" }>,
+): Promise<Record<string, unknown> | undefined> {
+  const matches = (await client.listSpools()).filter(
+    (spool): spool is Record<string, unknown> =>
+      !!spool &&
+      typeof spool === "object" &&
+      (spool as { serial?: unknown }).serial === change.spool.sourceId,
+  );
+  if (matches.length > 1)
+    throw new Error(`Duplicate FilamentDB spool serial "${change.spool.sourceId}".`);
+  const record = matches[0];
+  if (!record) return;
+  const current = mapSpool(record);
+  if (change.changes.some(({ field, from }) => !strictValuesEqual(current[field], from)))
+    throw new Error(
+      "A selected field changed after the rollback was reviewed. Review this spool again.",
+    );
+  return record;
 }

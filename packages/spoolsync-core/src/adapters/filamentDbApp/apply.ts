@@ -122,10 +122,12 @@ export async function applyToFilamentDbApp(
   /** Empty-spool weight each filament is planned to get, by filament id (legacy rolls own theirs). */
   const plannedTare = new Map<string, number | null>();
   for (const change of updates) {
+    if (conflicts.has(change)) continue;
     const raw = rawOf(change);
+    if (typeof raw?.filamentId !== "string" || !spoolStillExists(filaments, raw.filamentId, change))
+      continue;
     const tare = patchOf(change).filament.spoolWeight;
-    if (raw?.legacyRoll !== true && typeof raw?.filamentId === "string" && tare !== undefined)
-      plannedTare.set(raw.filamentId, tare);
+    if (raw.legacyRoll !== true && tare !== undefined) plannedTare.set(raw.filamentId, tare);
   }
   /**
    * Spools whose remaining weight is re-sent after a new empty-spool weight, so they keep it: every
@@ -135,7 +137,9 @@ export async function applyToFilamentDbApp(
     updates
       .filter((change) => {
         const filamentId = rawOf(change)?.filamentId;
-        return typeof filamentId === "string" && plannedTare.has(filamentId);
+        return (
+          !conflicts.has(change) && typeof filamentId === "string" && plannedTare.has(filamentId)
+        );
       })
       .map((change) => change.spool.sourceId),
   );

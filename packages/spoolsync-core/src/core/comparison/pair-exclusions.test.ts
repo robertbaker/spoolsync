@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { buildPlan, changeParts, comparePair, omitExcluded } from "../compare";
-import { matchSpools } from "../match";
+import { buildPlan, changeParts, compareGroup, comparePair, omitExcluded } from "../compare";
+import { matchSpools, pairKey } from "../match";
 import { makeSpool } from "../testing";
 
 test("comparePair marks differing fields and ignores case, spacing and sub-gram noise", () => {
@@ -31,6 +31,42 @@ test("comparePair keeps a 64-character cut as a difference unless Spoolman is in
     )?.status;
   expect(status("spoolman", "spoolio")).toBe("same");
   expect(status("spoolio", "spoolstock")).toBe("differs");
+});
+
+test("a shortened name cannot hide two different full names in a linked group", () => {
+  const prefix = "x".repeat(64);
+  const members = {
+    spoolman: makeSpool("spoolman", "1", { name: prefix }),
+    spoolio: makeSpool("spoolio", "a", { name: `${prefix} left` }),
+    spoolstock: makeSpool("spoolstock", "b", { name: `${prefix} right` }),
+  };
+  expect(compareGroup({ id: "g", status: "linked", members })).toContainEqual(
+    expect.objectContaining({ field: "name", kind: "conflict" }),
+  );
+  const { spoolio, spoolstock } = members;
+  expect(
+    compareGroup({
+      id: "g2",
+      status: "linked",
+      members: { spoolio, spoolstock: { ...spoolstock, name: prefix } },
+    }),
+  ).toContainEqual(expect.objectContaining({ field: "name", kind: "conflict" }));
+});
+
+test("a disputed native ID does not let the planner write a contradictory foreign ID", () => {
+  const records = [
+    makeSpool("spoolman", "1"),
+    makeSpool("spoolio", "a", { crossIds: { spoolmanId: 2 } }),
+    makeSpool("spoolio", "b", { crossIds: { spoolmanId: 1 } }),
+    makeSpool("spoolio", "c", { crossIds: { spoolmanId: 1 } }),
+    makeSpool("tigertag", "d"),
+  ];
+  const { groups } = matchSpools(records, {
+    confirmed: [pairKey("spoolman:1", "spoolio:a"), pairKey("spoolman:1", "tigertag:d")],
+    rejected: [],
+  });
+  const updates = buildPlan(groups, new Map()).get("tigertag") ?? [];
+  expect(updates.some(({ links }) => links.spoolmanId !== undefined)).toBe(false);
 });
 
 function fixture() {

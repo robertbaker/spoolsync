@@ -92,10 +92,18 @@ export async function applyToTigertagCloud(
             const original = originals[index]!;
             const fields = changedFields(original, record);
             if (!Object.keys(fields).length) continue;
-            await cloud.writeDocument(String(original["__docId"] ?? original.uid), {
-              ...fields,
-              last_update: runtime.now(),
-            });
+            const version = original["__updateTime"];
+            const patch = { ...fields, last_update: runtime.now() };
+            const id = String(original["__docId"] ?? original.uid);
+            if (typeof version === "string")
+              await cloud.writeDocument(id, patch, { expectedUpdateTime: version });
+            else if (typeof original["__docId"] === "string")
+              await cloud.writeDocument(id, patch, {
+                expectedFields: Object.fromEntries(
+                  Object.keys(fields).map((key) => [key, original[key]]),
+                ),
+              });
+            else await cloud.writeDocument(id, patch);
             savedChip = true;
           }
           const twin = updated.length > 1 ? " (both chips)" : "";

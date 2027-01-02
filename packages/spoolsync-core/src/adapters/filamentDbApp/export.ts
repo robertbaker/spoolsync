@@ -1,6 +1,7 @@
 import type { PlannedChange } from "../../core/compare";
 import { systemRuntime, type AdapterRuntime } from "../../remote-access/runtime";
-import { idOf, isLegacyRoll, legacySpoolId } from "./map";
+import { parseFilamentDbApp } from "./load";
+import { filamentProfile, idOf, isLegacyRoll, legacySpoolId } from "./map";
 import {
   changePatches,
   patchSnapshotFilament,
@@ -28,11 +29,16 @@ export function exportFilamentDbApp(
       "A Filament DB spool CSV cannot be updated. Load a snapshot JSON, or use --filament-db-url with --apply.",
     );
   const document = structuredClone(loaded.file.document) as unknown;
-  const filaments = Array.isArray(document)
-    ? document
-    : (((document as Bag).collections as Bag | undefined)?.["filaments"] ??
-      (document as Bag)["filaments"]);
-  if (!Array.isArray(filaments)) throw new Error("The loaded Filament DB file has no filaments.");
+  const { filaments } = parseFilamentDbApp(document);
+  const byFilamentId = new Map(filaments.map((filament) => [idOf(filament["_id"]), filament]));
+  const effectiveTare = (filament: Bag, planned: number | null | undefined) => {
+    const parentId = idOf(filament["parentId"]);
+    const parent = parentId === null ? undefined : byFilamentId.get(parentId);
+    return filamentProfile(
+      planned === undefined ? filament : { ...filament, spoolWeight: planned },
+      parent,
+    ).tare;
+  };
 
   const spools = new Map<string, Bag>();
   const filamentOf = new Map<Bag, string | null>();
@@ -86,9 +92,7 @@ export function exportFilamentDbApp(
         host = (filaments as Bag[]).find((filament) => idOf(filament["_id"]) === target.id)!;
         fields = newSpoolFields(
           change.values,
-          target.id && plannedTare.has(target.id)
-            ? (plannedTare.get(target.id) ?? null)
-            : target.tare,
+          effectiveTare(host, plannedTare.get(target.id)),
           locationIds,
           problem,
         );
@@ -149,9 +153,7 @@ export function exportFilamentDbApp(
     patchSnapshotSpool(
       spool,
       remainingWeight !== undefined ? { ...patches.spool, remainingWeight } : patches.spool,
-      patches.filament.spoolWeight !== undefined
-        ? patches.filament.spoolWeight
-        : change.spool.emptySpoolWeight,
+      host ? effectiveTare(host, undefined) : change.spool.emptySpoolWeight,
     );
     updated++;
   }

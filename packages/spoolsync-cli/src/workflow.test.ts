@@ -126,6 +126,38 @@ test("CLI workflow serializes and stages exports before remote writes, commits, 
   expect(f.exitCode()).toBe(0);
 });
 
+test("reference and cleanup reports can accompany the other feature's plan", async () => {
+  for (const [flags, applied] of [
+    [["--reference-report", "reference.json", "--cleanup"], "cleanup"],
+    [["--cleanup-report", "--reference", "reference.json"], "reference"],
+  ] as const) {
+    const f = fixture();
+    const options = parseArgs([
+      "--spoolman-url",
+      "https://spoolman.test",
+      "--empty",
+      "spoolio",
+      "--json",
+      ...flags,
+    ]);
+    const fakes: CliDependencies = {
+      ...f.dependencies,
+      readText: async () =>
+        JSON.stringify({
+          attribution: "Synthetic fixture",
+          filaments: [{ brand: "Example", material: "PLA", color_name: "Black" }],
+        }),
+    };
+    await runWorkflow(options, fakes, f.output);
+    const report = JSON.parse(String(f.stdout[0]![0]));
+    expect(report.report).toBe("compare");
+    expect(report.plannedChanges).toBeDefined();
+    expect(report.cleanup).toBeDefined();
+    expect(report.reference).toBeDefined();
+    expect(report[applied === "cleanup" ? "reference" : "cleanup"].applied).toEqual([]);
+  }
+});
+
 test("serialization failures stop CLI workflow before staging or remote writes", async () => {
   const f = fixture();
   f.dependencies.exportInventory = async () => {

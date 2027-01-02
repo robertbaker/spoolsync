@@ -982,7 +982,7 @@ export const en = {
     "The total remaining weight and spool count of each service at each load, and the data health score at each load, for the trend charts. Never names or contents.",
   "app.saved.sync-history": "Sync history",
   "app.saved.sync-history.desc":
-    "Timestamps, per-service counts, and errors for past applies and downloads. No spool details. Stored on this device only and never exported.",
+    "Timestamps, counts, and errors for past writes and downloads. Recent Spoolman rollback records also store the server address, spool details, and before and after field values. Kept on this device and excluded from backups.",
   "app.saved.reference-ruled-out": "Reference matches ruled out",
   "app.saved.reference-ruled-out.desc":
     "Spools marked as having no matching reference record (service and ID only). Stored on this device only and never exported.",
@@ -1585,6 +1585,7 @@ export const en = {
   "sync.write.rollbackFailed":
     'The rollback file could not be saved. Turn off "Save a rollback file" to write without one.',
   "sync.write.applying": "Applying…",
+  "sync.write.alreadyApplying": "A write to this service is already in progress.",
   "sync.write.progress": "Applying… {done} of {total}",
   "sync.write.serverChanged":
     "Connection changed. Fetch this server's inventory again before applying.",
@@ -1720,6 +1721,8 @@ export const en = {
   "app.rb.blocked": "The failed weight fields cannot be restored together safely.",
   "app.rb.resultsTitle": "Rollback results",
   "app.rb.previewTitle": "Rollback preview",
+  "app.rb.checkpointFailed":
+    "The rollback attempt could not be saved in this browser. Nothing was sent to Spoolman.",
   "app.rb.notSaved":
     "The browser couldn’t save the latest rollback results. Keep this view open to retain them.",
   "app.rb.compareToggle": "Compare attempts",

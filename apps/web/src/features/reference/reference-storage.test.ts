@@ -154,6 +154,19 @@ describe("reference cache", () => {
     await clearReferenceCache("never-stored");
   });
 
+  test("a tab holding the old description cannot read or freshen a replacement catalog", async () => {
+    await saveReferenceCacheEntry(entry("filamentcolors"));
+    const previous = loadReferenceCache()["filamentcolors"]!;
+    await saveReferenceCacheEntry({ ...entry("filamentcolors"), key: "updated", fetchedAt: 2000 });
+    expect(await loadReferenceCatalog("filamentcolors", previous)).toBeNull();
+    touchReferenceCache("filamentcolors", 9000, previous);
+    expect(loadReferenceCache()["filamentcolors"]).toMatchObject({
+      fetchedAt: 2000,
+      key: "updated",
+    });
+    expect(await loadReferenceCatalog("filamentcolors")).toHaveLength(2);
+  });
+
   test("touching marks the catalog current without rewriting its records", async () => {
     await saveReferenceCacheEntry(entry("filamentcolors"));
     bodies.map.clear();

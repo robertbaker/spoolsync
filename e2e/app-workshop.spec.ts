@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { makeSpool } from "@spoolsync/core/core/testing";
 
 import { APP_URL } from "./app-url";
 
@@ -132,6 +133,35 @@ test("every spool in a large drying group can be marked as dried", async ({ page
   await expect(tpu.locator('[data-spool="spoolio:TPU-30"]')).toHaveCount(0);
   await petg.getByRole("button", { name: "Show fewer" }).click();
   await expect(last).toHaveCount(0);
+});
+
+test("Workshop drying records follow the original server when spool IDs are reused", async ({
+  page,
+}) => {
+  await page.goto(`${APP_URL}#/workshop`);
+  const changeInventory = async (connectionId: string, name: string) => {
+    const inventory = {
+      source: "spoolman",
+      origin: "api",
+      connectionId,
+      loadedAt: new Date().toISOString(),
+      warnings: [],
+      spools: [makeSpool("spoolman", "1", { name, material: "PETG", remainingWeight: 500 })],
+    };
+    await page.evaluate((value) => {
+      sessionStorage.setItem("spoolsync:load:spoolman", JSON.stringify(value));
+    }, inventory);
+    await page.reload();
+  };
+  const entry = page.locator('li[data-spool="spoolman:1"]');
+  await changeInventory("https://first.example", "First server spool");
+  await entry.getByRole("button", { name: /^Mark .* as dried today$/ }).click();
+  await expect(entry).toContainText("Dried today");
+  await changeInventory("https://second.example", "Second server spool");
+  await expect(entry).toContainText("Second server spool");
+  await expect(entry).toContainText("No drying recorded");
+  await changeInventory("https://first.example", "First server spool");
+  await expect(entry).toContainText("Dried today");
 });
 
 test("labels print as a sheet on their own", async ({ page }) => {

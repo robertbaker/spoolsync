@@ -130,8 +130,12 @@ export async function runRestore(
     throw new Error(`Could not load rollback file "${file}": ${reason(error)}`);
   }
   let service: RemoteService | undefined;
-  for (const candidate of dependencies.remoteServices(options))
-    if (candidate.source === document.source && candidate.apply) service = candidate;
+  for (const candidate of dependencies.remoteServices(options, document.source)) {
+    if (candidate.source === document.source && candidate.apply) {
+      service = candidate;
+      break;
+    }
+  }
   if (!service?.apply || !isWritableSource(service.source))
     throw new Error(
       `The rollback file is for ${document.service}. Give its connection to restore it, for example ${document.source === "spoolman" ? "--spoolman-url" : document.source === "filamentdb" ? "--filamentdb-url" : document.source === "filamentDbApp" ? "--filament-db-url" : document.source === "bambuddy" ? "--bambuddy-url" : document.source === "printstudio" ? "--printstudio-url" : "--filadex-url"} <address>.`,

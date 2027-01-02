@@ -1,30 +1,15 @@
 import { formatMaterial, nameMentions, parseMaterial } from "../cleanup/materials";
-import {
-  normalizeBarcode,
-  normalizeHex,
-  parseDecimal,
-  parseDiameter,
-  parsePrice,
-  parseTemperature,
-  parseWeight,
-} from "../cleanup/numbers";
-import { cleanInline } from "../cleanup/text";
+import { normalizeBarcode } from "../cleanup/numbers";
 import { sanitizeBuyLinks } from "./cache";
+import { pick, text } from "./cell-values";
+import { readColors } from "./color-cells";
 import { contentId } from "./content-id";
-import { fieldKey, readPath, type ReferenceKey, type ReferenceMapping } from "./mapping";
-import {
-  BED_RANGE,
-  DENSITY_RANGE,
-  DIAMETER_RANGE,
-  DRYING_HOURS_RANGE,
-  DRYING_TEMP_RANGE,
-  EMPTY_SPOOL_RANGE,
-  inRange,
-  NOZZLE_RANGE,
-  PRICE_RANGE,
-  WEIGHT_RANGE,
-} from "./ranges";
+import { readPath, type ReferenceMapping } from "./mapping";
+import { readMeasurements } from "./measurement-cells";
 import type { ReferenceFilament } from "./types";
+
+export { hexFromCell } from "./color-cells";
+export { parseTemperatureRange } from "./measurement-cells";
 
 export interface RecordContext {
   providerId: string;
@@ -37,143 +22,6 @@ export interface NormalizedRecord {
   filament: ReferenceFilament | null;
   /** Problems with the record: values dropped as unreadable or out of range. */
   warnings: string[];
-}
-
-const MAX_TEXT = 200;
-
-/** A scalar from a record, as text. Numbers are kept; objects, lists and booleans are not values. */
-function scalar(value: unknown): string | number | null {
-  if (typeof value === "string") {
-    const text = cleanInline(value);
-    return text ? text.slice(0, MAX_TEXT * 5) : null;
-  }
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-/** The first non-empty scalar among a key's paths. */
-function pick(
-  record: unknown,
-  mapping: ReferenceMapping,
-  key: ReferenceKey,
-): string | number | null {
-  for (const path of mapping.fields[key] ?? []) {
-    const value = scalar(readPath(record, path));
-    if (value !== null) return value;
-  }
-  return null;
-}
-
-const text = (value: string | number | null): string | null =>
-  value === null ? null : cleanInline(String(value)).slice(0, MAX_TEXT) || null;
-
-/**
- * Reads a color cell as hex. Words that happen to be valid hex digits ("Face", "Deaf") are not
- * colors, so a bare value must be 6 or 8 digits (or carry `#` or `0x`); only a column known to hold
- * hex may use the 3 and 4 digit shorthand.
- */
-export function hexFromCell(value: string | number | null, strict: boolean): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  const marked = /^(#|0x)/i.test(trimmed);
-  const bare = trimmed.replace(/^(#|0x)/i, "");
-  if (!/^[0-9a-f]+$/i.test(bare)) return null;
-  if (!marked && strict && !/^[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(bare)) return null;
-  return normalizeHex(trimmed)?.hex ?? null;
-}
-
-/** `rgb(255, 0, 0)` and `255,0,0` as hex. */
-function hexFromRgb(value: string): string | null {
-  const match =
-    /^(?:rgba?\()?\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[,/ ]\s*[\d.]+%?\s*)?\)?$/i.exec(
-      value.trim(),
-    );
-  if (!match) return null;
-  const channels = [match[1], match[2], match[3]].map(Number);
-  if (channels.some((channel) => channel > 255)) return null;
-  return channels
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
-}
-
-function colorFromCell(value: string | number | null, strict: boolean): string | null {
-  if (typeof value !== "string") return null;
-  return hexFromCell(value, strict) ?? hexFromRgb(value);
-}
-
-function numberCell(value: string | number | null, dotIsDecimal = false): number | null {
-  if (typeof value === "number") return value;
-  if (value === null) return null;
-  // "1.240" g/cm3 or "1.250" kg is a decimal, not one thousand two hundred forty.
-  if (dotIsDecimal && /^\d+\.\d+$/.test(value)) return Number(value);
-  const parsed = parseDecimal(value);
-  return parsed ? parsed.value : null;
-}
-
-function temperature(
-  value: string | number | null,
-  range: readonly [number, number],
-  label: string,
-  warnings: string[],
-): number | null {
-  if (value === null) return null;
-  const parsed = typeof value === "number" ? { celsius: value } : parseTemperature(value);
-  if (!parsed || !inRange(parsed.celsius, range)) {
-    warnings.push(`${label} ${JSON.stringify(value)} was not a usable temperature.`);
-    return null;
-  }
-  return Math.round(parsed.celsius);
-}
-
-/** `190-220`, `190 – 220 °C`, `190 to 220`: the two ends in Celsius, or `null`. */
-export function parseTemperatureRange(
-  input: string | number | null,
-): { min: number; max: number } | null {
-  if (typeof input !== "string") return null;
-  const match =
-    /^\s*(\d{1,3}(?:[.,]\d+)?)\s*(?:°|º)?\s*([CF])?\s*(?:-|–|—|~|\/|to|\.\.)\s*(\d{1,3}(?:[.,]\d+)?)\s*(?:°|º)?\s*([CF])?\s*$/i.exec(
-      input,
-    );
-  if (!match) return null;
-  const unit = (match[4] ?? match[2] ?? "C").toUpperCase();
-  const convert = (raw: string) => {
-    const value = Number(raw.replace(",", "."));
-    return Math.round(unit === "F" ? ((value - 32) * 5) / 9 : value);
-  };
-  const [a, b] = [convert(match[1]!), convert(match[3]!)];
-  return { min: Math.min(a, b), max: Math.max(a, b) };
-}
-
-/**
- * Grams from a weight cell. Text that names a unit ("1 kg") is converted by `parseWeight`; a bare
- * number is read in the mapping's unit, where `auto` takes 10 or less as kilograms (no spool or
- * empty spool weighs that little in grams).
- */
-function weight(
-  value: string | number | null,
-  mapping: ReferenceMapping,
-  range: readonly [number, number],
-  label: string,
-  warnings: string[],
-): number | null {
-  if (value === null) return null;
-  const reject = (): null => {
-    warnings.push(`${label} ${JSON.stringify(value)} was not a usable weight.`);
-    return null;
-  };
-  let grams: number;
-  if (typeof value === "number") grams = value;
-  else {
-    const parsed = parseWeight(value);
-    if (!parsed) return reject();
-    if (parsed.unit !== null) return inRange(parsed.grams, range) ? parsed.grams : reject();
-    // The exact number, because `parsed.grams` is rounded for grams and this may yet be kilograms.
-    grams = numberCell(value, mapping.weightUnit === "kg") ?? parsed.grams;
-  }
-  if (mapping.weightUnit === "kg" || (mapping.weightUnit === "auto" && grams > 0 && grams <= 10))
-    grams *= 1000;
-  grams = Math.round(grams * 10) / 10;
-  return inRange(grams, range) ? grams : reject();
 }
 
 function httpsUrl(value: string | null): string | null {
@@ -203,44 +51,7 @@ export function normalizeReferenceRecord(
   const vendor = text(pick(record, mapping, "vendor"));
   let productName = text(pick(record, mapping, "name"));
 
-  // The color name is a name: a hex value in the same column is the color, not its name.
-  let colorName: string | null = null;
-  for (const path of mapping.fields.colorName ?? []) {
-    const value = scalar(readPath(record, path));
-    if (typeof value === "string" && !colorFromCell(value, true)) {
-      colorName = text(value);
-      break;
-    }
-  }
-
-  let colorHexes: string[] = [];
-  let colorHex: string | null = null;
-  for (const path of mapping.fields.colorHex ?? []) {
-    // Only a column named for hex may use the 3 digit shorthand; "color" might hold a word.
-    const hexColumn = /hex|^rgb$|colou?rcode/.test(fieldKey(path));
-    const found = colorFromCell(scalar(readPath(record, path)), !hexColumn);
-    if (found) {
-      colorHex = found;
-      break;
-    }
-  }
-  for (const path of mapping.fields.colorHexes ?? []) {
-    const raw = readPath(record, path);
-    const items = Array.isArray(raw)
-      ? raw.map((item) => (typeof item === "string" ? item : ""))
-      : typeof raw === "string"
-        ? raw.split(/[\s,;|]+/)
-        : [];
-    const hexes = items
-      .map((item) => colorFromCell(item.trim() || null, false))
-      .filter((hex): hex is string => hex !== null);
-    if (hexes.length) {
-      colorHexes = hexes;
-      break;
-    }
-  }
-  if (colorHexes.length) colorHex = colorHexes[0]!;
-  else if (colorHex) colorHexes = [colorHex];
+  const { colorName, colorHex, colorHexes } = readColors(record, mapping);
 
   let material: string | null = null;
   const rawMaterial = text(pick(record, mapping, "material"));
@@ -272,104 +83,19 @@ export function normalizeReferenceRecord(
       warnings: [...warnings, `${vendor ?? barcode} has nothing that describes a filament.`],
     };
 
-  const diameterRaw = pick(record, mapping, "diameter");
-  let diameter: number | null = null;
-  if (diameterRaw !== null) {
-    diameter = typeof diameterRaw === "number" ? diameterRaw : parseDiameter(diameterRaw);
-    if (diameter === null || !inRange(diameter, DIAMETER_RANGE)) {
-      warnings.push(`Diameter ${JSON.stringify(diameterRaw)} was not usable.`);
-      diameter = null;
-    }
-  }
-  const densityRaw = numberCell(pick(record, mapping, "density"), true);
-  let density: number | null = null;
-  if (densityRaw !== null) {
-    if (inRange(densityRaw, DENSITY_RANGE)) density = densityRaw;
-    else warnings.push(`Density ${densityRaw} was not usable.`);
-  }
-
-  let nozzleTempMin = temperature(
-    pick(record, mapping, "nozzleTempMin"),
-    NOZZLE_RANGE,
-    "Nozzle temperature",
-    warnings,
-  );
-  let nozzleTempMax = temperature(
-    pick(record, mapping, "nozzleTempMax"),
-    NOZZLE_RANGE,
-    "Nozzle temperature",
-    warnings,
-  );
-  let bedTempMin = temperature(
-    pick(record, mapping, "bedTempMin"),
-    BED_RANGE,
-    "Bed temperature",
-    warnings,
-  );
-  let bedTempMax = temperature(
-    pick(record, mapping, "bedTempMax"),
-    BED_RANGE,
-    "Bed temperature",
-    warnings,
-  );
-  // A written range fills only the ends the record does not state itself.
-  const nozzleRange = parseTemperatureRange(pick(record, mapping, "nozzleTempRange"));
-  if (
-    nozzleRange &&
-    inRange(nozzleRange.min, NOZZLE_RANGE) &&
-    inRange(nozzleRange.max, NOZZLE_RANGE)
-  ) {
-    nozzleTempMin ??= nozzleRange.min;
-    nozzleTempMax ??= nozzleRange.max;
-  }
-  const bedRange = parseTemperatureRange(pick(record, mapping, "bedTempRange"));
-  if (bedRange && inRange(bedRange.min, BED_RANGE) && inRange(bedRange.max, BED_RANGE)) {
-    bedTempMin ??= bedRange.min;
-    bedTempMax ??= bedRange.max;
-  }
-  if (nozzleTempMin !== null && nozzleTempMax !== null && nozzleTempMin > nozzleTempMax) {
-    warnings.push("Nozzle temperatures were reversed; both were dropped.");
-    nozzleTempMin = nozzleTempMax = null;
-  }
-  if (bedTempMin !== null && bedTempMax !== null && bedTempMin > bedTempMax) {
-    warnings.push("Bed temperatures were reversed; both were dropped.");
-    bedTempMin = bedTempMax = null;
-  }
-
-  const initialWeight = weight(
-    pick(record, mapping, "initialWeight"),
-    mapping,
-    WEIGHT_RANGE,
-    "Net weight",
-    warnings,
-  );
-  const emptySpoolWeight = weight(
-    pick(record, mapping, "emptySpoolWeight"),
-    mapping,
-    EMPTY_SPOOL_RANGE,
-    "Spool weight",
-    warnings,
-  );
-
-  const priceRaw = pick(record, mapping, "price");
-  let price: number | null = null;
-  if (priceRaw !== null) {
-    const parsed = typeof priceRaw === "number" ? priceRaw : parsePrice(priceRaw)?.amount;
-    if (parsed !== undefined && parsed !== null && inRange(parsed, PRICE_RANGE))
-      price = Math.round(parsed * 100) / 100;
-    else warnings.push(`Price ${JSON.stringify(priceRaw)} was not usable.`);
-  }
-
-  const dryingTempRaw = numberCell(pick(record, mapping, "dryingTemp"), true);
-  const dryingTemp =
-    dryingTempRaw !== null && inRange(dryingTempRaw, DRYING_TEMP_RANGE)
-      ? Math.round(dryingTempRaw)
-      : null;
-  const dryingHoursRaw = numberCell(pick(record, mapping, "dryingHours"), true);
-  const dryingHours =
-    dryingHoursRaw !== null && inRange(dryingHoursRaw, DRYING_HOURS_RANGE)
-      ? Math.round(dryingHoursRaw * 10) / 10
-      : null;
+  const {
+    diameter,
+    density,
+    nozzleTempMin,
+    nozzleTempMax,
+    bedTempMin,
+    bedTempMax,
+    initialWeight,
+    emptySpoolWeight,
+    price,
+    dryingTemp,
+    dryingHours,
+  } = readMeasurements(record, mapping, warnings);
 
   const idRaw = text(pick(record, mapping, "id"));
   const id =

@@ -8,6 +8,10 @@ export interface TigertagInventoryClient {
   writeDocument(
     docId: string,
     fields: Record<string, unknown>,
-    options?: { create?: boolean },
+    options?: {
+      create?: boolean;
+      expectedUpdateTime?: string;
+      expectedFields?: Record<string, unknown>;
+    },
   ): Promise<void>;
 }

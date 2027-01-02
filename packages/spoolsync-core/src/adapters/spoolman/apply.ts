@@ -149,6 +149,12 @@ export async function applyToSpoolman(
         note,
       );
       filamentNote = filament.note;
+      if (
+        before.emptySpoolWeight !== null &&
+        !("spool_weight" in patch) &&
+        spoolmanToCommon(current).emptySpoolWeight !== before.emptySpoolWeight
+      )
+        patch.spool_weight = before.emptySpoolWeight;
       settleRemainingWeight(patch, current, (filament.movedTo ?? current.filament).weight, note);
 
       if (Object.keys(patch).length) {
