@@ -1,5 +1,7 @@
 # Changelog
 
+## [1.5.0](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.2...spoolsync-cli-v1.5.0) (2026-12-30)
+
 ## [1.4.2](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.1...spoolsync-cli-v1.4.2) (2026-12-29)
 
 ## [1.4.1](https://github.com/robertbaker/spoolsync/compare/spoolsync-cli-v1.4.0...spoolsync-cli-v1.4.1) (2026-12-29)
